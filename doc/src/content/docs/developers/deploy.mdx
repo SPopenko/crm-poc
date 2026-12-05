@@ -127,3 +127,13 @@ The deploy action skips the deployment until Supabase is configured. To enable i
 5. The deploy action sets the Site URL (`<frontend URL>auth-callback.html`) and the redirect allow-list of your Supabase instance through the Management API (see [Setting The Login Callback](../supabase-configuration#setting-the-login-callback)). It defaults to the GitHub Pages URL; set the `APP_URL` variable (**Variables** tab) if the frontend is served elsewhere, e.g. a custom domain.
 
 The CRM will be available at `https://<username>.github.io/<repository>/`.
+
+## Smoke Testing The Deployment
+
+After each successful deploy, the smoke test GitHub action opens the deployed CRM in a headless browser, signs in as `SMOKE_ADMIN_EMAIL` (a repository variable, `smoke-admin@example.com` by default) with the `SMOKE_ADMIN_PASSWORD` secret, and creates, edits and deletes a contact. On a fresh instance it creates that user as the first administrator. Screenshots are attached to the run as the `smoke-results` artifact. You can also run it locally:
+
+```sh
+APP_URL=https://<username>.github.io/<repository>/ \
+SMOKE_ADMIN_EMAIL=<email> SMOKE_ADMIN_PASSWORD=<password> \
+node scripts/smoke-test.mjs
+```

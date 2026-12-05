@@ -233,7 +233,9 @@ jobs:
 
             # Keeps the auth redirect settings in sync with the frontend URL
             # (see "Setting The Login Callback" in the Supabase configuration
-            # doc). APP_URL overrides the default GitHub Pages URL, e.g. for a
+            # doc), and disables email confirmation like supabase/config.toml
+            # (enable_confirmations = false): only the first user can sign up,
+            # the others are invited. APP_URL overrides the default GitHub Pages URL, e.g. for a
             # custom domain or a DEPLOY_REPOSITORY.
             - if: ${{ env.IS_SUPABASE_CONFIGURED }}
               name: 🔐 Configure supabase auth URLs
@@ -247,12 +249,12 @@ jobs:
                   app_url="${APP_URL:-https://${REPO_OWNER,,}.github.io/${REPO_NAME}/}"
                   app_url="${app_url%/}/"
                   payload=$(jq -n --arg site "${app_url}auth-callback.html" --arg allow "${app_url}**" \
-                      '{site_url: $site, uri_allow_list: $allow}')
+                      '{site_url: $site, uri_allow_list: $allow, mailer_autoconfirm: true}')
                   curl --fail-with-body -sS -X PATCH \
                       "https://api.supabase.com/v1/projects/${SUPABASE_PROJECT_ID}/config/auth" \
                       -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" \
                       -H "Content-Type: application/json" \
-                      -d "$payload" | jq '{site_url, uri_allow_list}'
+                      -d "$payload" | jq '{site_url, uri_allow_list, mailer_autoconfirm}'
                   echo "Supabase auth site URL: ${app_url}auth-callback.html" >> "$GITHUB_STEP_SUMMARY"
 
             - if: ${{ !env.HAS_SUPABASE_ACCESS_TOKEN }}
