@@ -129,6 +129,8 @@ jobs:
         timeout-minutes: 10
         if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }}
 
+        # SUPABASE_PROJECT_ID, SUPABASE_URL and SB_PUBLISHABLE_KEY are public
+        # values: they may be set as repository variables instead of secrets.
         # Job scope holds only values that are public by design (they are
         # written to the client's config.js) plus the configuration flag the
         # step conditions read. Every platform credential — the Supabase PAT,
@@ -136,23 +138,23 @@ jobs:
         # token — is declared on the single step that uses it, so that
         # `npm ci` install scripts never see them.
         env:
-            VITE_SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
-            VITE_SB_PUBLISHABLE_KEY: ${{ secrets.SB_PUBLISHABLE_KEY }}
+            VITE_SUPABASE_URL: ${{ secrets.SUPABASE_URL || vars.SUPABASE_URL }}
+            VITE_SB_PUBLISHABLE_KEY: ${{ secrets.SB_PUBLISHABLE_KEY || vars.SB_PUBLISHABLE_KEY }}
             VITE_IS_DEMO: ${{ vars.VITE_IS_DEMO }}
             VITE_INBOUND_EMAIL: ${{ vars.VITE_INBOUND_EMAIL }}
             VITE_ATTACHMENTS_BUCKET: ${{ vars.VITE_ATTACHMENTS_BUCKET || 'attachments' }}
             VITE_GOOGLE_WORKPLACE_DOMAIN: ${{ secrets.VITE_GOOGLE_WORKPLACE_DOMAIN }}
             # Yields the literal 'true' or '', never the value of the last
             # secret in the chain.
-            IS_SUPABASE_CONFIGURED: ${{ (secrets.SUPABASE_ACCESS_TOKEN && secrets.SUPABASE_DB_PASSWORD && secrets.SUPABASE_PROJECT_ID && secrets.SUPABASE_URL && secrets.SB_PUBLISHABLE_KEY) && 'true' || '' }}
+            IS_SUPABASE_CONFIGURED: ${{ (secrets.SUPABASE_ACCESS_TOKEN && secrets.SUPABASE_DB_PASSWORD && (secrets.SUPABASE_PROJECT_ID || vars.SUPABASE_PROJECT_ID) && (secrets.SUPABASE_URL || vars.SUPABASE_URL) && (secrets.SB_PUBLISHABLE_KEY || vars.SB_PUBLISHABLE_KEY)) && 'true' || '' }}
             # Presence flags, not values. The `secrets` context is NOT
             # available in a step `if:`, so each condition below reads one
             # of these instead. Each yields the literal 'true' or ''.
             HAS_SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN && 'true' || '' }}
             HAS_SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD && 'true' || '' }}
-            HAS_SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID && 'true' || '' }}
-            HAS_SUPABASE_URL: ${{ secrets.SUPABASE_URL && 'true' || '' }}
-            HAS_SB_PUBLISHABLE_KEY: ${{ secrets.SB_PUBLISHABLE_KEY && 'true' || '' }}
+            HAS_SUPABASE_PROJECT_ID: ${{ (secrets.SUPABASE_PROJECT_ID || vars.SUPABASE_PROJECT_ID) && 'true' || '' }}
+            HAS_SUPABASE_URL: ${{ (secrets.SUPABASE_URL || vars.SUPABASE_URL) && 'true' || '' }}
+            HAS_SB_PUBLISHABLE_KEY: ${{ (secrets.SB_PUBLISHABLE_KEY || vars.SB_PUBLISHABLE_KEY) && 'true' || '' }}
             HAS_POSTMARK_WEBHOOK_USER: ${{ secrets.POSTMARK_WEBHOOK_USER && 'true' || '' }}
             HAS_POSTMARK_WEBHOOK_PASSWORD: ${{ secrets.POSTMARK_WEBHOOK_PASSWORD && 'true' || '' }}
             HAS_POSTMARK_WEBHOOK_AUTHORIZED_IPS: ${{ secrets.POSTMARK_WEBHOOK_AUTHORIZED_IPS && 'true' || '' }}
@@ -192,7 +194,7 @@ jobs:
               env:
                   SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
                   SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
-                  SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+                  SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID || vars.SUPABASE_PROJECT_ID }}
               run: npx supabase link --project-ref "$SUPABASE_PROJECT_ID"
 
             - if: ${{ env.IS_SUPABASE_CONFIGURED }}
@@ -200,14 +202,14 @@ jobs:
               env:
                   SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
                   SUPABASE_DB_PASSWORD: ${{ secrets.SUPABASE_DB_PASSWORD }}
-                  SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+                  SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID || vars.SUPABASE_PROJECT_ID }}
               run: npx supabase db push
 
             - if: ${{ env.IS_SUPABASE_CONFIGURED && env.HAS_POSTMARK_WEBHOOK_USER && env.HAS_POSTMARK_WEBHOOK_PASSWORD && env.HAS_POSTMARK_WEBHOOK_AUTHORIZED_IPS }}
               name: 📡 Push supabase postmark webhook user secret
               env:
                   SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-                  SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+                  SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID || vars.SUPABASE_PROJECT_ID }}
                   POSTMARK_WEBHOOK_USER: ${{ secrets.POSTMARK_WEBHOOK_USER }}
                   POSTMARK_WEBHOOK_PASSWORD: ${{ secrets.POSTMARK_WEBHOOK_PASSWORD }}
                   POSTMARK_WEBHOOK_AUTHORIZED_IPS: ${{ secrets.POSTMARK_WEBHOOK_AUTHORIZED_IPS }}
@@ -224,7 +226,7 @@ jobs:
               name: 📡 Deploy supabase functions
               env:
                   SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-                  SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+                  SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID || vars.SUPABASE_PROJECT_ID }}
               run: |
                   npx supabase secrets set "SB_PUBLISHABLE_KEY=$VITE_SB_PUBLISHABLE_KEY"
                   npx supabase functions deploy
@@ -237,7 +239,7 @@ jobs:
               name: 🔐 Configure supabase auth URLs
               env:
                   SUPABASE_ACCESS_TOKEN: ${{ secrets.SUPABASE_ACCESS_TOKEN }}
-                  SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID }}
+                  SUPABASE_PROJECT_ID: ${{ secrets.SUPABASE_PROJECT_ID || vars.SUPABASE_PROJECT_ID }}
                   APP_URL: ${{ vars.APP_URL }}
                   REPO_OWNER: ${{ github.repository_owner }}
                   REPO_NAME: ${{ github.event.repository.name }}
