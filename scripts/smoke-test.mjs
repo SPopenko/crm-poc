@@ -45,6 +45,9 @@ const step = async (name, fn) => {
   } catch (error) {
     console.log("FAILED");
     await page.screenshot({ path: `${OUTPUT_DIR}/failure.png` });
+    const body = await page.innerText("body").catch(() => "");
+    console.error(`URL: ${page.url()}\nPage text:\n${body.slice(0, 1500)}`);
+    console.error("Console errors:", consoleErrors.slice(0, 10));
     throw error;
   }
 };
@@ -79,6 +82,9 @@ try {
 
   await step("create contact", async () => {
     await page.goto(`${baseUrl}#/contacts/create`);
+    // The form fills defaults (e.g. the account manager) from async queries:
+    // saving before they resolve fails client-side validation.
+    await page.waitForLoadState("networkidle");
     await page.getByLabel("First name").fill(firstName);
     await page.getByLabel("Last name").fill("Test");
     await page.getByRole("button", { name: "Save" }).first().click();
@@ -94,6 +100,7 @@ try {
   await step("update contact", async () => {
     await page.getByText(`${firstName} Test`).first().click();
     await page.getByRole("link", { name: "Edit" }).first().click();
+    await page.waitForLoadState("networkidle");
     await page.getByLabel("Last name").fill("Updated");
     await page.getByRole("button", { name: "Save" }).first().click();
     await page.getByText(`${firstName} Updated`).first().waitFor();
