@@ -1,0 +1,121 @@
+/* eslint-disable no-console */
+// Post-deploy smoke test: drives a deployed Atomic CRM in a headless browser.
+//
+//   APP_URL=https://<owner>.github.io/<repo>/ \
+//   SMOKE_ADMIN_EMAIL=admin@example.com SMOKE_ADMIN_PASSWORD=... \
+//   node scripts/smoke-test.mjs
+//
+// On a fresh instance it creates the first (administrator) user with these
+// credentials; otherwise it signs in with them. It then creates, reads,
+// updates and deletes a contact. Screenshots go to SMOKE_OUTPUT_DIR.
+import { mkdir } from "node:fs/promises";
+import { chromium } from "playwright";
+
+const APP_URL = process.env.APP_URL;
+const EMAIL = process.env.SMOKE_ADMIN_EMAIL;
+const PASSWORD = process.env.SMOKE_ADMIN_PASSWORD;
+const OUTPUT_DIR = process.env.SMOKE_OUTPUT_DIR ?? "smoke-results";
+const TIMEOUT_MS = 20_000;
+
+if (!APP_URL || !EMAIL || !PASSWORD) {
+  console.error(
+    "APP_URL, SMOKE_ADMIN_EMAIL and SMOKE_ADMIN_PASSWORD are required",
+  );
+  process.exit(1);
+}
+
+const baseUrl = APP_URL.replace(/\/?$/, "/");
+await mkdir(OUTPUT_DIR, { recursive: true });
+
+const browser = await chromium.launch({
+  executablePath: process.env.CHROMIUM_PATH || undefined,
+});
+const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
+page.setDefaultTimeout(TIMEOUT_MS);
+const consoleErrors = [];
+page.on("console", (msg) => {
+  if (msg.type() === "error") consoleErrors.push(msg.text());
+});
+
+const step = async (name, fn) => {
+  process.stdout.write(`- ${name}... `);
+  try {
+    await fn();
+    console.log("ok");
+  } catch (error) {
+    console.log("FAILED");
+    await page.screenshot({ path: `${OUTPUT_DIR}/failure.png` });
+    throw error;
+  }
+};
+
+const signIn = async () => {
+  const signUpHeading = page.getByText("Create the first user account");
+  const signInButton = page.getByRole("button", { name: "Sign in" });
+  await signUpHeading.or(signInButton).first().waitFor();
+
+  if (await signUpHeading.isVisible()) {
+    console.log("(fresh instance: creating the first user) ");
+    await page.getByLabel("First name").fill("Admin");
+    await page.getByLabel("Last name").fill("POC");
+    await page.getByLabel("Email").fill(EMAIL);
+    await page.getByLabel("Password").fill(PASSWORD);
+    await page.getByRole("button", { name: "Create account" }).click();
+  } else {
+    await page.getByLabel("Email").fill(EMAIL);
+    await page.getByLabel("Password").fill(PASSWORD);
+    await signInButton.click();
+  }
+  await page.getByRole("link", { name: "Dashboard" }).waitFor();
+};
+
+const suffix = Date.now().toString(36);
+const firstName = `Smoke${suffix}`;
+
+try {
+  await step("load app", () => page.goto(baseUrl));
+  await step("sign up or sign in", signIn);
+  await page.screenshot({ path: `${OUTPUT_DIR}/1-dashboard.png` });
+
+  await step("create contact", async () => {
+    await page.goto(`${baseUrl}#/contacts/create`);
+    await page.getByLabel("First name").fill(firstName);
+    await page.getByLabel("Last name").fill("Test");
+    await page.getByRole("button", { name: "Save" }).first().click();
+    await page.getByText(`${firstName} Test`).first().waitFor();
+  });
+
+  await step("list contacts", async () => {
+    await page.goto(`${baseUrl}#/contacts`);
+    await page.getByText(`${firstName} Test`).first().waitFor();
+  });
+  await page.screenshot({ path: `${OUTPUT_DIR}/2-contacts.png` });
+
+  await step("update contact", async () => {
+    await page.getByText(`${firstName} Test`).first().click();
+    await page.getByRole("link", { name: "Edit" }).first().click();
+    await page.getByLabel("Last name").fill("Updated");
+    await page.getByRole("button", { name: "Save" }).first().click();
+    await page.getByText(`${firstName} Updated`).first().waitFor();
+  });
+
+  await step("delete contact", async () => {
+    await page.getByRole("link", { name: "Edit" }).first().click();
+    await page.getByRole("button", { name: "Delete" }).first().click();
+    const confirm = page.getByRole("button", { name: "Confirm" });
+    if (await confirm.isVisible().catch(() => false)) await confirm.click();
+    await page.goto(`${baseUrl}#/contacts`);
+    await page.getByRole("link", { name: "Create contact" }).waitFor();
+    if (await page.getByText(firstName).count()) {
+      throw new Error(`${firstName} is still listed after deletion`);
+    }
+  });
+  await page.screenshot({ path: `${OUTPUT_DIR}/3-after-delete.png` });
+
+  console.log(`Smoke test passed on ${baseUrl}`);
+  if (consoleErrors.length) {
+    console.log("Console errors:", consoleErrors.slice(0, 10));
+  }
+} finally {
+  await browser.close();
+}
