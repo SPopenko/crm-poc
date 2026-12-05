@@ -45,6 +45,9 @@ const step = async (name, fn) => {
   } catch (error) {
     console.log("FAILED");
     await page.screenshot({ path: `${OUTPUT_DIR}/failure.png` });
+    const body = await page.innerText("body").catch(() => "");
+    console.error(`URL: ${page.url()}\nPage text:\n${body.slice(0, 1500)}`);
+    console.error("Console errors:", consoleErrors.slice(0, 10));
     throw error;
   }
 };
