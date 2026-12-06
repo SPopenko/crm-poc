@@ -224,9 +224,78 @@ export const frenchCrmMessages = {
       tabs: {
         pipeline: "Pipeline",
         details: "Détails",
+        activity: "Activité",
       },
       active_count:
         "%{smart_count} candidat actif |||| %{smart_count} candidats actifs",
+      action: {
+        new: "Nouveau poste",
+        edit: "Modifier le poste",
+        change_pipeline: "Changer de pipeline",
+      },
+      sections: {
+        job: "Poste",
+        position: "Détails du poste",
+        commercial: "Commercial",
+      },
+      form: {
+        client_fee_placeholder: "Honoraires du client : %{fee}%",
+        create_hiring_manager: "Créer %{item}",
+        create_hiring_manager_label:
+          "Commencez à saisir pour créer un nouveau manager recruteur",
+        hiring_manager_error: "Impossible de créer le manager recruteur",
+      },
+      list: {
+        all: "Tous",
+        mine: "Les miens",
+        any_job_type: "Tous les types de poste",
+      },
+      facts: {
+        label: "Informations du poste",
+        filled: "%{filled} sur %{openings} pourvu(s)",
+        days_open:
+          "ouvert depuis %{smart_count} jour |||| ouvert depuis %{smart_count} jours",
+        days_open_label: "Ancienneté",
+      },
+      details: {
+        no_description: "Pas encore de description",
+        terms: "Conditions",
+        fee_type: "Type d'honoraires",
+        guarantee: "Garantie",
+        guarantee_days: "%{smart_count} jour |||| %{smart_count} jours",
+        client_terms: "conditions du client",
+      },
+      activity: {
+        moved: "déplacé vers %{stage}",
+        empty: "Aucune activité pour le moment",
+      },
+      add_candidates: {
+        title: "Ajouter des candidats",
+        description: "Ils rejoignent la première étape du pipeline.",
+        search: "Rechercher par nom, intitulé ou compétence",
+        no_match: "Aucun candidat ne correspond à cette recherche",
+        already_in_job: "Déjà sur ce poste",
+        refine: "%{count} résultats, affinez la recherche pour en voir plus",
+        added:
+          "%{smart_count} candidat ajouté |||| %{smart_count} candidats ajoutés",
+        skipped: "%{smart_count} déjà sur ce poste, ignoré(s)",
+        submit:
+          "Ajouter %{smart_count} candidat |||| Ajouter %{smart_count} candidats",
+      },
+      close: {
+        title: "Marquer le poste comme %{status}",
+        description:
+          "%{smart_count} candidat est encore dans le pipeline. |||| %{smart_count} candidats sont encore dans le pipeline.",
+        reject_others: 'Les rejeter avec le motif "%{reason}"',
+        confirm: "Marquer %{status}",
+        done: "Poste marqué %{status}, %{smart_count} candidat rejeté |||| Poste marqué %{status}, %{smart_count} candidats rejetés",
+      },
+      pipeline_switch: {
+        title: "Changer de pipeline",
+        description:
+          "Choisissez où vont les candidats de chaque étape dans le nouveau pipeline.",
+        done: "Pipeline modifié",
+      },
     },
     applications: {
       name: "Candidature |||| Candidatures",
