@@ -78,14 +78,6 @@ grant all on table public.contact_notes to anon;
 grant all on table public.contact_notes to authenticated;
 grant all on table public.contact_notes to service_role;
 
-grant all on table public.deals to anon;
-grant all on table public.deals to authenticated;
-grant all on table public.deals to service_role;
-
-grant all on table public.deal_notes to anon;
-grant all on table public.deal_notes to authenticated;
-grant all on table public.deal_notes to service_role;
-
 grant all on table public.sales to anon;
 grant all on table public.sales to authenticated;
 grant all on table public.sales to service_role;
@@ -118,6 +110,58 @@ grant all on table public.companies_summary to anon;
 grant all on table public.companies_summary to authenticated;
 grant all on table public.companies_summary to service_role;
 
+grant all on table public.pipelines to anon;
+grant all on table public.pipelines to authenticated;
+grant all on table public.pipelines to service_role;
+
+grant all on table public.pipeline_stages to anon;
+grant all on table public.pipeline_stages to authenticated;
+grant all on table public.pipeline_stages to service_role;
+
+grant all on table public.job_types to anon;
+grant all on table public.job_types to authenticated;
+grant all on table public.job_types to service_role;
+
+grant all on table public.jobs to anon;
+grant all on table public.jobs to authenticated;
+grant all on table public.jobs to service_role;
+
+grant all on table public.applications to anon;
+grant all on table public.applications to authenticated;
+grant all on table public.applications to service_role;
+
+grant all on table public.application_stage_changes to anon;
+grant all on table public.application_stage_changes to authenticated;
+grant all on table public.application_stage_changes to service_role;
+
+grant all on table public.interviews to anon;
+grant all on table public.interviews to authenticated;
+grant all on table public.interviews to service_role;
+
+grant all on table public.offers to anon;
+grant all on table public.offers to authenticated;
+grant all on table public.offers to service_role;
+
+grant all on table public.placements to anon;
+grant all on table public.placements to authenticated;
+grant all on table public.placements to service_role;
+
+grant all on table public.jobs_summary to anon;
+grant all on table public.jobs_summary to authenticated;
+grant all on table public.jobs_summary to service_role;
+
+grant all on table public.applications_summary to anon;
+grant all on table public.applications_summary to authenticated;
+grant all on table public.applications_summary to service_role;
+
+grant all on table public.submissions to anon;
+grant all on table public.submissions to authenticated;
+grant all on table public.submissions to service_role;
+
+grant all on table public.placements_summary to anon;
+grant all on table public.placements_summary to authenticated;
+grant all on table public.placements_summary to service_role;
+
 grant all on table public.contacts_summary to anon;
 grant all on table public.contacts_summary to authenticated;
 grant all on table public.contacts_summary to service_role;
@@ -139,14 +183,6 @@ grant all on sequence public.contacts_id_seq to anon;
 grant all on sequence public.contacts_id_seq to authenticated;
 grant all on sequence public.contacts_id_seq to service_role;
 
-grant all on sequence public."dealNotes_id_seq" to anon;
-grant all on sequence public."dealNotes_id_seq" to authenticated;
-grant all on sequence public."dealNotes_id_seq" to service_role;
-
-grant all on sequence public.deals_id_seq to anon;
-grant all on sequence public.deals_id_seq to authenticated;
-grant all on sequence public.deals_id_seq to service_role;
-
 grant all on sequence public.favicons_excluded_domains_id_seq to anon;
 grant all on sequence public.favicons_excluded_domains_id_seq to authenticated;
 grant all on sequence public.favicons_excluded_domains_id_seq to service_role;
@@ -162,6 +198,42 @@ grant all on sequence public.tags_id_seq to service_role;
 grant all on sequence public.tasks_id_seq to anon;
 grant all on sequence public.tasks_id_seq to authenticated;
 grant all on sequence public.tasks_id_seq to service_role;
+
+grant all on sequence public.pipelines_id_seq to anon;
+grant all on sequence public.pipelines_id_seq to authenticated;
+grant all on sequence public.pipelines_id_seq to service_role;
+
+grant all on sequence public.pipeline_stages_id_seq to anon;
+grant all on sequence public.pipeline_stages_id_seq to authenticated;
+grant all on sequence public.pipeline_stages_id_seq to service_role;
+
+grant all on sequence public.job_types_id_seq to anon;
+grant all on sequence public.job_types_id_seq to authenticated;
+grant all on sequence public.job_types_id_seq to service_role;
+
+grant all on sequence public.jobs_id_seq to anon;
+grant all on sequence public.jobs_id_seq to authenticated;
+grant all on sequence public.jobs_id_seq to service_role;
+
+grant all on sequence public.applications_id_seq to anon;
+grant all on sequence public.applications_id_seq to authenticated;
+grant all on sequence public.applications_id_seq to service_role;
+
+grant all on sequence public.application_stage_changes_id_seq to anon;
+grant all on sequence public.application_stage_changes_id_seq to authenticated;
+grant all on sequence public.application_stage_changes_id_seq to service_role;
+
+grant all on sequence public.interviews_id_seq to anon;
+grant all on sequence public.interviews_id_seq to authenticated;
+grant all on sequence public.interviews_id_seq to service_role;
+
+grant all on sequence public.offers_id_seq to anon;
+grant all on sequence public.offers_id_seq to authenticated;
+grant all on sequence public.offers_id_seq to service_role;
+
+grant all on sequence public.placements_id_seq to anon;
+grant all on sequence public.placements_id_seq to authenticated;
+grant all on sequence public.placements_id_seq to service_role;
 
 -- No default privileges: every new table, view, sequence or function must
 -- declare its grants explicitly in the migration that creates it.

@@ -27,7 +27,7 @@ export const StatusSelector = ({
   setStatus,
   triggerClassName,
 }: StatusSelectorProps) => {
-  const { noteStatuses } = useConfigurationContext();
+  const { candidateStatuses } = useConfigurationContext();
   const translate = useTranslate();
   const isMobile = useIsMobile();
   const noneLabel = translate("resources.contacts.background.status_none", {
@@ -36,7 +36,7 @@ export const StatusSelector = ({
 
   if (isMobile) {
     // use native select on mobile for better performance and accessibility
-    const selectedOption = noteStatuses.find((s) => s.value === status);
+    const selectedOption = candidateStatuses.find((s) => s.value === status);
     return (
       <div className={cn("relative", "w-32", triggerClassName)}>
         <div
@@ -71,7 +71,7 @@ export const StatusSelector = ({
           className="absolute inset-0 opacity-0 w-full h-full cursor-pointer"
         >
           <option value="">{noneLabel}</option>
-          {noteStatuses.map((opt) => (
+          {candidateStatuses.map((opt) => (
             <option key={opt.value} value={opt.value}>
               {opt.label}
             </option>
@@ -92,7 +92,7 @@ export const StatusSelector = ({
   // <SelectValue> renders the trigger label from this map; the items render from it too.
   const items = [
     { value: NONE_VALUE, label: noneLabel },
-    ...noteStatuses.map((statusOption) => ({
+    ...candidateStatuses.map((statusOption) => ({
       value: statusOption.value,
       label: <StatusOption {...statusOption} />,
     })),

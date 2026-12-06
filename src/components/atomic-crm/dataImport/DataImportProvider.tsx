@@ -51,8 +51,8 @@ export const DataImportProvider = ({ children }: { children: ReactNode }) => {
   // The resource is read from `resources` on every render, keeping only the
   // selected name in state: `useConfigurationLoader` fills the configuration
   // asynchronously, so a resource object captured at mount would keep its
-  // `processBatch` pinned to `defaultConfiguration` — importing a deal into a
-  // stage that does not exist in a customized pipeline, and with no `sales_id`.
+  // `processBatch` pinned to `defaultConfiguration` — importing a contact with
+  // labels from defaults instead of the customized settings, and no `sales_id`.
   const resource =
     resources.find(({ name }) => name === resourceName) ?? resources[0];
 

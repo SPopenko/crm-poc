@@ -18,7 +18,7 @@ import { ActiveFilterButton } from "../misc/ActiveFilterButton";
 import { AccountManagerFilter } from "../sales/AccountManagerInput";
 
 export const ContactListFilter = () => {
-  const { noteStatuses } = useConfigurationContext();
+  const { candidateStatuses } = useConfigurationContext();
   const isMobile = useIsMobile();
   const { identity } = useGetIdentity();
   const translate = useTranslate();
@@ -94,7 +94,7 @@ export const ContactListFilter = () => {
         label="resources.notes.fields.status"
         icon={<TrendingUp />}
       >
-        {noteStatuses.map((status) => (
+        {candidateStatuses.map((status) => (
           <ToggleFilterButton
             key={status.value}
             className="w-auto md:w-full justify-between h-10 md:h-8"
@@ -164,7 +164,7 @@ export const ContactListFilter = () => {
 };
 
 export const ContactListFilterSummary = () => {
-  const { noteStatuses } = useConfigurationContext();
+  const { candidateStatuses } = useConfigurationContext();
   const { identity } = useGetIdentity();
   const { data } = useGetList("tags", {
     pagination: { page: 1, perPage: 10 },
@@ -222,7 +222,7 @@ export const ContactListFilterSummary = () => {
         }}
       />
 
-      {noteStatuses.map((status) => (
+      {candidateStatuses.map((status) => (
         <ActiveFilterButton
           key={status.value}
           className="w-auto justify-between h-8"

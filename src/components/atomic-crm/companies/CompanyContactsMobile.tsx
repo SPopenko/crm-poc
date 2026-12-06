@@ -13,7 +13,7 @@ export const CompanyContactsMobile = ({ record }: { record: Company }) => {
 
   return (
     <AsideSection
-      title={translate("resources.contacts.name", { smart_count: 2 })}
+      title={translate("resources.companies.contacts", { _: "Contacts" })}
       noGap
     >
       <ReferenceManyField

@@ -15,7 +15,7 @@ import {
 } from "../contacts/useRecentContacts";
 import { GlobalSearchDialog } from "./GlobalSearchButton";
 
-const PLACEHOLDER = "Search contacts, companies, deals, tasks and notes...";
+const PLACEHOLDER = "Search candidates, clients, jobs, tasks and notes...";
 
 const data = {
   companies: [
@@ -35,22 +35,14 @@ const data = {
       text: "Called about the sourdough contract",
     },
   ],
-  deals: [
+  jobs: [
     {
       company_id: 1,
       created_at: "2025-01-05T10:00:00.000Z",
       description: "sourdough supply",
       id: 1,
-      name: "Live sourdough deal",
-      stage: "opportunity",
-    },
-    {
-      archived_at: "2025-01-20T10:00:00.000Z",
-      company_id: 1,
-      created_at: "2025-01-06T10:00:00.000Z",
-      id: 2,
-      name: "Archived sourdough deal",
-      stage: "lost",
+      title: "Sourdough baker",
+      status: "open",
     },
   ],
   tasks: [
@@ -90,13 +82,13 @@ const zeroIdData = {
       text: "Note on the zeroth contact about sourdough",
     },
   ],
-  deals: [
+  jobs: [
     {
       company_id: 0,
       created_at: "2025-01-05T10:00:00.000Z",
       id: 0,
-      name: "Deal zero for sourdough",
-      stage: "opportunity",
+      title: "Job zero for sourdough",
+      status: "open",
     },
   ],
 } as any;
@@ -240,12 +232,12 @@ describe("GlobalSearchDialog", () => {
       .toBeVisible();
     await expect
       .element(
-        screen.getByRole("group", { name: "Deals" }).getByText("Zero Corp"),
+        screen.getByRole("group", { name: "Jobs" }).getByText("Zero Corp"),
       )
       .toBeVisible();
   });
 
-  it("shows the deal's company as its subtitle", async () => {
+  it("shows the job's client as its subtitle", async () => {
     const screen = await render(<Dialog />);
 
     await screen.getByPlaceholder(PLACEHOLDER).fill("sourdough");
@@ -253,21 +245,20 @@ describe("GlobalSearchDialog", () => {
     await expect
       .element(
         screen
-          .getByRole("group", { name: "Deals" })
+          .getByRole("group", { name: "Jobs" })
           .getByText("Boulangerie Martin"),
       )
       .toBeVisible();
   });
 
-  it("hides archived deals and completed tasks", async () => {
+  it("hides completed tasks", async () => {
     const screen = await render(<Dialog />);
 
     await screen.getByPlaceholder(PLACEHOLDER).fill("sourdough");
 
-    await expect.element(screen.getByText("Live sourdough deal")).toBeVisible();
     await expect
-      .element(screen.getByText("Archived sourdough deal"))
-      .not.toBeInTheDocument();
+      .element(screen.getByText("Chase the sourdough quote"))
+      .toBeVisible();
     await expect
       .element(screen.getByText("Finished sourdough task"))
       .not.toBeInTheDocument();
@@ -276,11 +267,11 @@ describe("GlobalSearchDialog", () => {
   it("shows and highlights where a record matched when its title does not", async () => {
     const screen = await render(<Dialog />);
 
-    // "supply" is only in the deal's description, not in its name
+    // "supply" is only in the job's description, not in its name
     await screen.getByPlaceholder(PLACEHOLDER).fill("supply");
 
     const match = screen
-      .getByRole("group", { name: "Deals" })
+      .getByRole("group", { name: "Jobs" })
       .getByText("supply", { exact: true });
     await expect.element(match).toBeVisible();
     expect(match.element().tagName).toBe("MARK");
@@ -427,7 +418,7 @@ describe("GlobalSearchDialog on mobile", () => {
     await page.viewport(375, 667);
   });
 
-  it("omits deals, which have no page on the mobile layout", async () => {
+  it("omits jobs, which have no page on the mobile layout", async () => {
     const screen = await render(<Dialog />);
 
     await screen.getByPlaceholder(PLACEHOLDER).fill("sourdough");
@@ -437,7 +428,7 @@ describe("GlobalSearchDialog on mobile", () => {
       .element(screen.getByText("Called about the sourdough contract"))
       .toBeVisible();
     await expect
-      .element(screen.getByText("Live sourdough deal"))
+      .element(screen.getByText("Sourdough baker"))
       .not.toBeInTheDocument();
   });
 

@@ -12,8 +12,6 @@ import type {
   Company,
   Contact,
   ContactNote,
-  Deal,
-  DealNote,
   Sale,
   SalesFormData,
   SearchResourceName,
@@ -27,6 +25,8 @@ import { getActivityLog } from "../commons/activity";
 import { getCompanyAvatar } from "../commons/getCompanyAvatar";
 import { getContactAvatar } from "../commons/getContactAvatar";
 import { mergeContacts } from "../commons/mergeContacts";
+import { createRecruitingMethods } from "../commons/recruiting";
+import { defaultConfiguration } from "../../root/defaultConfiguration";
 import { getSearchResults } from "./search";
 import type { CrmDataProvider } from "../types";
 import {
@@ -36,6 +36,7 @@ import {
 import generateData from "./dataGenerator";
 import type { Db } from "./dataGenerator/types";
 import { withSupabaseFilterAdapter } from "./internal/supabaseAdapter";
+import { withRecruitingViews } from "./views";
 
 const TASK_MARKED_AS_DONE = "TASK_MARKED_AS_DONE";
 const TASK_MARKED_AS_UNDONE = "TASK_MARKED_AS_UNDONE";
@@ -144,13 +145,38 @@ const preserveAttachmentMimeType = <
   })),
 });
 
+/**
+ * The views emulation reads the recruiting collections on every contact and
+ * company query, so a partial database (tests, older demo data) gets them empty.
+ */
+const RECRUITING_COLLECTIONS = [
+  "pipelines",
+  "pipeline_stages",
+  "job_types",
+  "jobs",
+  "applications",
+  "application_stage_changes",
+  "interviews",
+  "offers",
+  "placements",
+] as const;
+
+const withRecruitingCollections = (db: Db): Db => ({
+  ...Object.fromEntries(RECRUITING_COLLECTIONS.map((name) => [name, []])),
+  ...db,
+});
+
 export const createDataProvider = ({
   db = generateData(),
   latency = 300,
   authProvider,
   silent = false,
 }: CreateFakeRestDataProviderOptions = {}): CrmDataProvider => {
-  const baseDataProvider = fakeRestDataProvider(db, !silent, latency);
+  const baseDataProvider = fakeRestDataProvider(
+    withRecruitingCollections(db),
+    !silent,
+    latency,
+  );
   let taskUpdateType = TASK_DONE_NOT_CHANGED;
   let companiesToUpdate:
     { increment?: Identifier; decrement?: Identifier } | undefined = undefined;
@@ -174,8 +200,20 @@ export const createDataProvider = ({
     });
   };
 
+  const recruitingMethods = createRecruitingMethods({
+    dataProvider: withSupabaseFilterAdapter(baseDataProvider),
+    getConfiguration: async () => {
+      const { data } = await baseDataProvider.getOne("configuration", {
+        id: 1,
+      });
+      return { ...defaultConfiguration, ...(data?.config ?? {}) };
+    },
+    getCurrentSalesId: async () => (await getIdentity())?.id,
+  });
+
   const dataProviderWithCustomMethod: CrmDataProvider = {
     ...baseDataProvider,
+    ...recruitingMethods,
     async getMany(resource: string, params: any) {
       if (resource === "tags" || resource === "contacts") {
         // like PostgREST, ignore unknown ids (a deleted tag may still be in cached contacts,
@@ -202,31 +240,6 @@ export const createDataProvider = ({
         return { data: all.slice(start, start + perPage), total: all.length };
       }
       return baseDataProvider.getList(resource, params);
-    },
-    unarchiveDeal: async (deal: Deal) => {
-      // get all deals where stage is the same as the deal to unarchive
-      const { data: deals } = await baseDataProvider.getList<Deal>("deals", {
-        filter: { stage: deal.stage },
-        pagination: { page: 1, perPage: 1000 },
-        sort: { field: "index", order: "ASC" },
-      });
-
-      // set index for each deal starting from 1, if the deal to unarchive is found, set its index to the last one
-      const updatedDeals = deals.map((d, index) => ({
-        ...d,
-        index: d.id === deal.id ? 0 : index + 1,
-        archived_at: d.id === deal.id ? null : d.archived_at,
-      }));
-
-      return await Promise.all(
-        updatedDeals.map((updatedDeal) =>
-          dataProvider.update("deals", {
-            id: updatedDeal.id,
-            data: updatedDeal,
-            previousData: deals.find((d) => d.id === updatedDeal.id),
-          }),
-        ),
-      );
     },
     signUp: async ({
       email,
@@ -351,7 +364,9 @@ export const createDataProvider = ({
   };
 
   const dataProvider = withLifecycleCallbacks(
-    withSupabaseFilterAdapter(dataProviderWithCustomMethod),
+    withRecruitingViews(
+      withSupabaseFilterAdapter(dataProviderWithCustomMethod),
+    ),
     [
       {
         resource: "configuration",
@@ -392,7 +407,7 @@ export const createDataProvider = ({
 
           const newSaleId = params.meta.identity.id as Identifier;
 
-          const [companies, contacts, contactNotes, deals] = await Promise.all([
+          const [companies, contacts, contactNotes, jobs] = await Promise.all([
             dataProvider.getList("companies", {
               filter: { sales_id: params.id },
               pagination: {
@@ -417,7 +432,7 @@ export const createDataProvider = ({
               },
               sort: { field: "id", order: "ASC" },
             }),
-            dataProvider.getList("deals", {
+            dataProvider.getList("jobs", {
               filter: { sales_id: params.id },
               pagination: {
                 page: 1,
@@ -446,8 +461,8 @@ export const createDataProvider = ({
                 sales_id: newSaleId,
               },
             }),
-            dataProvider.updateMany("deals", {
-              ids: deals.data.map((company) => company.id),
+            dataProvider.updateMany("jobs", {
+              ids: jobs.data.map((job) => job.id),
               data: {
                 sales_id: newSaleId,
               },
@@ -629,42 +644,6 @@ export const createDataProvider = ({
         },
       } satisfies ResourceCallbacks<Company>,
       {
-        resource: "deals",
-        beforeCreate: async (params) => {
-          return {
-            ...params,
-            data: {
-              ...params.data,
-              created_at: new Date().toISOString(),
-              updated_at: new Date().toISOString(),
-            },
-          };
-        },
-        afterCreate: async (result) => {
-          await updateCompany(result.data.company_id, (company) => ({
-            nb_deals: (company.nb_deals ?? 0) + 1,
-          }));
-
-          return result;
-        },
-        beforeUpdate: async (params) => {
-          return {
-            ...params,
-            data: {
-              ...params.data,
-              updated_at: new Date().toISOString(),
-            },
-          };
-        },
-        afterDelete: async (result) => {
-          await updateCompany(result.data.company_id, (company) => ({
-            nb_deals: (company.nb_deals ?? 1) - 1,
-          }));
-
-          return result;
-        },
-      } satisfies ResourceCallbacks<Deal>,
-      {
         resource: "tags",
         afterDelete: async (result, dataProvider) => {
           // remove the deleted tag from all contacts, like the on_tag_deleted DB trigger
@@ -693,10 +672,6 @@ export const createDataProvider = ({
         resource: "contact_notes",
         beforeSave: async (params) => preserveAttachmentMimeType(params),
       } satisfies ResourceCallbacks<ContactNote>,
-      {
-        resource: "deal_notes",
-        beforeSave: async (params) => preserveAttachmentMimeType(params),
-      } satisfies ResourceCallbacks<DealNote>,
     ],
   ) as CrmDataProvider;
 

@@ -16,16 +16,32 @@ create or replace trigger set_contact_notes_sales_id_trigger
     before insert on public.contact_notes
     for each row execute function public.set_sales_id_default();
 
-create or replace trigger set_deal_sales_id_trigger
-    before insert on public.deals
-    for each row execute function public.set_sales_id_default();
-
-create or replace trigger set_deal_notes_sales_id_trigger
-    before insert on public.deal_notes
-    for each row execute function public.set_sales_id_default();
-
 create or replace trigger set_task_sales_id_trigger
     before insert on public.tasks
+    for each row execute function public.set_sales_id_default();
+
+create or replace trigger set_jobs_sales_id_trigger
+    before insert on public.jobs
+    for each row execute function public.set_sales_id_default();
+
+create or replace trigger set_applications_sales_id_trigger
+    before insert on public.applications
+    for each row execute function public.set_sales_id_default();
+
+create or replace trigger set_application_stage_changes_sales_id_trigger
+    before insert on public.application_stage_changes
+    for each row execute function public.set_sales_id_default();
+
+create or replace trigger set_interviews_sales_id_trigger
+    before insert on public.interviews
+    for each row execute function public.set_sales_id_default();
+
+create or replace trigger set_offers_sales_id_trigger
+    before insert on public.offers
+    for each row execute function public.set_sales_id_default();
+
+create or replace trigger set_placements_sales_id_trigger
+    before insert on public.placements
     for each row execute function public.set_sales_id_default();
 
 -- Auto-fetch company logo from website favicon on save
@@ -57,17 +73,6 @@ create or replace trigger on_contact_notes_attachments_updated_delete_note_attac
 
 create or replace trigger on_contact_notes_deleted_delete_note_attachments
     after delete on public.contact_notes
-    for each row execute function public.cleanup_note_attachments();
-
--- Cleanup storage attachments when deal notes are updated or deleted
-create or replace trigger on_deal_notes_attachments_updated_delete_note_attachments
-    after update on public.deal_notes
-    for each row
-    when (old.attachments is distinct from new.attachments)
-    execute function public.cleanup_note_attachments();
-
-create or replace trigger on_deal_notes_deleted_delete_note_attachments
-    after delete on public.deal_notes
     for each row execute function public.cleanup_note_attachments();
 
 -- Remove a deleted tag from every contact that references it

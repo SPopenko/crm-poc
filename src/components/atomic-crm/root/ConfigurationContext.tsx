@@ -1,7 +1,7 @@
 import { useMemo } from "react";
 import { useStore } from "ra-core";
 
-import type { DealStage, LabeledValue, NoteStatus } from "../types";
+import type { CandidateStatus, LabeledValue } from "../types";
 import { defaultConfiguration } from "./defaultConfiguration";
 
 export const CONFIGURATION_STORE_KEY = "app.configuration";
@@ -9,11 +9,17 @@ export const CONFIGURATION_STORE_KEY = "app.configuration";
 export interface ConfigurationContextValue {
   companySectors: LabeledValue[];
   currency: string;
-  dealCategories: LabeledValue[];
-  dealPipelineStatuses: string[];
-  dealStages: DealStage[];
-  noteStatuses: NoteStatus[];
+  /** Candidate statuses (contacts.status), with a colour */
+  candidateStatuses: CandidateStatus[];
+  candidateSources: LabeledValue[];
+  /** Must keep the "position-filled" value, used by the job-filled flow */
+  rejectionReasons: LabeledValue[];
+  noteTypes: LabeledValue[];
   taskTypes: LabeledValue[];
+  workplaces: LabeledValue[];
+  employmentTypes: LabeledValue[];
+  defaultFeePercent: number;
+  guaranteeDays: number;
   title: string;
   darkModeLogo: string;
   lightModeLogo: string;

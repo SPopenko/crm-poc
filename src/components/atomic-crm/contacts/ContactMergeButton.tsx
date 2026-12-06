@@ -111,10 +111,10 @@ const ContactMergeDialog = ({ open, onClose }: ContactMergeDialogProps) => {
     { enabled: canFetchCounts },
   );
 
-  const { total: dealsCount } = useGetList(
-    "deals",
+  const { total: applicationsCount } = useGetList(
+    "applications",
     {
-      filter: { "contact_ids@cs": `{${loserContact?.id}}` },
+      filter: { contact_id: loserContact?.id },
       pagination: { page: 1, perPage: 1 },
     },
     { enabled: canFetchCounts },
@@ -238,10 +238,10 @@ const ContactMergeDialog = ({ open, onClose }: ContactMergeDialogProps) => {
                       {tasksCount !== 1 ? "s" : ""} will be reassigned
                     </li>
                   )}
-                  {dealsCount != null && dealsCount > 0 && (
+                  {applicationsCount != null && applicationsCount > 0 && (
                     <li>
-                      • {dealsCount} deal
-                      {dealsCount !== 1 ? "s" : ""} will be updated
+                      • {applicationsCount} application
+                      {applicationsCount !== 1 ? "s" : ""} will be moved
                     </li>
                   )}
                   {loserContact.email_jsonb?.length > 0 && (
@@ -260,7 +260,7 @@ const ContactMergeDialog = ({ open, onClose }: ContactMergeDialogProps) => {
                   )}
                   {!notesCount &&
                     !tasksCount &&
-                    !dealsCount &&
+                    !applicationsCount &&
                     !loserContact.email_jsonb?.length &&
                     !loserContact.phone_jsonb?.length && (
                       <li className="text-muted-foreground/60">

@@ -261,7 +261,7 @@ describe("ContactShow", () => {
     mockIsMobile.mockReturnValue(false);
 
     let dataProvider: DataProvider | null = null;
-    const contact = buildContact({ status: "warm" });
+    const contact = buildContact({ status: "new" });
 
     const DataProviderListener = () => {
       dataProvider = useDataProvider();
@@ -279,12 +279,10 @@ describe("ContactShow", () => {
       </StoryWrapper>,
     );
 
-    await expect
-      .element(screen.getByRole("combobox"))
-      .toHaveTextContent("Warm");
+    await expect.element(screen.getByRole("combobox")).toHaveTextContent("New");
 
     await screen.getByRole("combobox").click();
-    await screen.getByRole("option", { name: /hot/i }).click();
+    await screen.getByRole("option", { name: /open to offers/i }).click();
 
     await expect
       .poll(async () => {
@@ -293,8 +291,10 @@ describe("ContactShow", () => {
         });
         return data.status;
       })
-      .toBe("hot");
+      .toBe("open-to-offers");
 
-    await expect.element(screen.getByRole("combobox")).toHaveTextContent("Hot");
+    await expect
+      .element(screen.getByRole("combobox"))
+      .toHaveTextContent("Open to offers");
   });
 });

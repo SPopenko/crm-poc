@@ -1,4 +1,4 @@
-import { Building2, DollarSign, FileText, ListTodo, User } from "lucide-react";
+import { Briefcase, Building2, FileText, ListTodo, User } from "lucide-react";
 import type { ComponentType } from "react";
 
 import type { SearchResourceName, SearchResult } from "../types";
@@ -167,17 +167,12 @@ export const SEARCH_RESOURCES: SearchResourceDescriptor[] = [
     icon: Building2,
     labelKey: "crm.search.groups.companies",
   },
-  { name: "deals", icon: DollarSign, labelKey: "crm.search.groups.deals" },
+  { name: "jobs", icon: Briefcase, labelKey: "crm.search.groups.jobs" },
   { name: "tasks", icon: ListTodo, labelKey: "crm.search.groups.tasks" },
   {
     name: "contact_notes",
     icon: FileText,
     labelKey: "crm.search.groups.contact_notes",
-  },
-  {
-    name: "deal_notes",
-    icon: FileText,
-    labelKey: "crm.search.groups.deal_notes",
   },
 ];
 
@@ -185,20 +180,18 @@ export const DESKTOP_SEARCH_RESOURCES: SearchResourceName[] =
   SEARCH_RESOURCES.map(({ name }) => name);
 
 export const MOBILE_SEARCH_RESOURCES: SearchResourceName[] =
-  DESKTOP_SEARCH_RESOURCES.filter(
-    (name) => name !== "deals" && name !== "deal_notes",
-  );
+  DESKTOP_SEARCH_RESOURCES.filter((name) => name !== "jobs");
 
 type LinkableResult = Pick<
   SearchResult,
-  "resource" | "record_id" | "contact_id" | "deal_id"
+  "resource" | "record_id" | "contact_id" | "job_id"
 >;
 
 /**
  * Resolve the in-app URL for a global search result.
  *
  * Returns null when the result has no reachable page on the current layout:
- * the mobile app registers no deal resource, and a note or task whose parent
+ * the mobile app registers no job resource, and a note or task whose parent
  * record is missing cannot be linked.
  */
 export const getSearchResultUrl = (
@@ -214,8 +207,8 @@ export const getSearchResultUrl = (
       return isMobile
         ? `/contacts/${result.record_id}/show?tab=details`
         : `/contacts/${result.record_id}/show`;
-    case "deals":
-      return isMobile ? null : `/deals/${result.record_id}/show`;
+    case "jobs":
+      return isMobile ? null : `/jobs/${result.record_id}/show`;
     case "tasks":
       // Tasks have no page of their own: link to the contact they belong to,
       // on mobile straight to its tasks tab.
@@ -232,10 +225,6 @@ export const getSearchResultUrl = (
       return isMobile
         ? `/contacts/${result.contact_id}/notes/${result.record_id}`
         : `/contacts/${result.contact_id}/show`;
-    case "deal_notes":
-      return isMobile || result.deal_id == null
-        ? null
-        : `/deals/${result.deal_id}/show`;
     default:
       return null;
   }

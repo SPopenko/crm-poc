@@ -4,7 +4,14 @@ import { useDataProvider, useGetIdentity } from "ra-core";
 import { mapSizeToCategory } from "../companies/sizes";
 import { useConfigurationContext } from "../root/ConfigurationContext";
 import { createEachRow } from "./createEachRow";
-import { toConfiguredValue, toNumber, toText } from "./parseCell";
+import {
+  toBoolean,
+  toConfiguredValue,
+  toEnum,
+  toInteger,
+  toNumber,
+  toText,
+} from "./parseCell";
 import type { ImportCell, ProcessImportBatch } from "./types";
 
 /**
@@ -36,6 +43,11 @@ export function useCompanyImport(): ProcessImportBatch {
               description: toText(row.description),
               revenue: toText(row.revenue),
               tax_identifier: toText(row.tax_identifier),
+              fee_percent: toNumber(row.fee_percent),
+              fee_type: toEnum(row.fee_type, FEE_TYPES),
+              retainer_amount: toInteger(row.retainer_amount),
+              exclusive: toBoolean(row.exclusive),
+              guarantee_days: toInteger(row.guarantee_days),
               sales_id: identity?.id,
               created_at: new Date().toISOString(),
             },
@@ -45,6 +57,8 @@ export function useCompanyImport(): ProcessImportBatch {
     [companySectors, dataProvider, identity?.id],
   );
 }
+
+const FEE_TYPES = ["contingency", "retained"] as const;
 
 /**
  * `size` is a bucket id, not a headcount, so an arbitrary CSV number is coerced

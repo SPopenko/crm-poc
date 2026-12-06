@@ -9,9 +9,9 @@ export const Status = ({
   status: string;
   className?: string;
 }) => {
-  const { noteStatuses } = useConfigurationContext();
-  if (!status || !noteStatuses) return null;
-  const statusObject = noteStatuses.find((s: any) => s.value === status);
+  const { candidateStatuses } = useConfigurationContext();
+  if (!status || !candidateStatuses) return null;
+  const statusObject = candidateStatuses.find((s: any) => s.value === status);
 
   if (!statusObject) return null;
   return (

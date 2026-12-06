@@ -9,10 +9,14 @@ const adminSupabase = createClient(
 
 // Tables in FK-safe deletion order (children before parents)
 const TABLES = [
+  "placements",
+  "offers",
+  "interviews",
+  "application_stage_changes",
   "tasks",
   "contact_notes",
-  "deal_notes",
-  "deals",
+  "applications",
+  "jobs",
   "contacts",
   "companies",
   "tags",
@@ -204,7 +208,7 @@ const getMenuMethod = ({ page }: { page: Page }) => ({
     await page.waitForLoadState("networkidle");
   },
   goToContacts: async () => {
-    await page.getByRole("link", { name: "Contacts" }).click();
+    await page.getByRole("link", { name: "Candidates" }).click();
     await page.waitForLoadState("networkidle");
   },
 });

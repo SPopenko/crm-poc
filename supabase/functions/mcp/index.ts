@@ -309,8 +309,8 @@ function createMcpServer(postgres: RlsPostgres, userId: string): McpServer {
 IMPORTANT: Before using this tool, you MUST call the get_schema tool first to understand what tables and columns are available in the database.
 
 Use this tool when the user asks about their CRM data such as:
-- Contacts, companies, and deals
-- Sales pipeline and forecasting data
+- Candidates and hiring managers (contacts), clients (companies), jobs
+- Applications, their pipeline stages, interviews, offers and placements
 - Customer interactions and notes
 - Tasks and follow-ups
 - Custom fields and metadata
@@ -327,7 +327,7 @@ This tool only supports SELECT queries, executed in a read-only transaction. For
 
 Examples:
 - "SELECT id, first_name, last_name, email_fts FROM contacts_summary WHERE email_fts LIKE '%@company.com%'"
-- "SELECT name, stage, amount FROM deals WHERE created_at > NOW() - INTERVAL '30 days' ORDER BY amount DESC"
+- "SELECT title, company_name, active_count FROM jobs_summary WHERE status = 'open' ORDER BY active_count DESC"
 - "SELECT COUNT(*) as total_tasks, type FROM tasks WHERE done_date IS NULL GROUP BY type"
 - "SELECT c.first_name, c.last_name, co.name as company_name FROM contacts c JOIN companies co ON c.company_id = co.id WHERE co.sector = 'Technology'"`,
       inputSchema: z.object({
@@ -353,7 +353,7 @@ Examples:
 IMPORTANT: Before using this tool, you MUST call the get_schema tool first to understand what tables and columns are available in the database.
 
 Use this tool for data modifications such as:
-- Creating new contacts, companies, deals, tasks, or notes
+- Creating new contacts, companies, jobs, tasks, or notes
 - Updating existing records
 - Deleting records
 
@@ -367,7 +367,7 @@ For read-only queries, use the query tool instead.
 
 Examples:
 - "INSERT INTO contacts (first_name, last_name, email) VALUES ('John', 'Doe', 'john@example.com')"
-- "UPDATE deals SET stage = 'won-deal' WHERE id = 123"
+- "UPDATE jobs SET status = 'on_hold' WHERE id = 123"
 - "DELETE FROM tasks WHERE id = 456"`,
       inputSchema: z.object({
         sql: z

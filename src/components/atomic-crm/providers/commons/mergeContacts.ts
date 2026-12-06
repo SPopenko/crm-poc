@@ -1,12 +1,19 @@
 import type { Identifier, DataProvider } from "ra-core";
 
-import type { Contact, Task, Deal, ContactNote } from "../../types";
+import type {
+  Application,
+  Contact,
+  ContactNote,
+  Job,
+  Placement,
+  Task,
+} from "../../types";
 
 /**
  * Merge one contact (loser) into another contact (winner).
  *
  * This function copies properties from the loser to the winner contact,
- * transfers all associated data (tasks, notes, deals) from the loser to the winner,
+ * transfers all associated data (tasks, notes, applications, placements) from the loser to the winner,
  * and deletes the loser contact.
  */
 export const mergeContacts = async (
@@ -70,29 +77,78 @@ export const mergeContacts = async (
       }),
     ) || [];
 
-  // 3. Change contact in deals - replace loser ID with winner ID in contact_ids array
-  const { data: loserDeals } = await dataProvider.getList<Deal>("deals", {
-    filter: { "contact_ids@cs": `{${loserId}}` },
+  // 3. Move applications to the winner, skipping jobs the winner is already in
+  // (those of the loser are deleted with it)
+  const { data: winnerApplications } = await dataProvider.getList<Application>(
+    "applications",
+    {
+      filter: { contact_id: winnerId },
+      pagination: { page: 1, perPage: 1000 },
+      sort: { field: "id", order: "ASC" },
+    },
+  );
+  const winnerJobIds = new Set(
+    winnerApplications.map((application) => application.job_id),
+  );
+  const { data: loserApplications } = await dataProvider.getList<Application>(
+    "applications",
+    {
+      filter: { contact_id: loserId },
+      pagination: { page: 1, perPage: 1000 },
+      sort: { field: "id", order: "ASC" },
+    },
+  );
+  const applicationUpdates = loserApplications.map((application) =>
+    winnerJobIds.has(application.job_id)
+      ? // FakeRest has no cascade: drop the duplicate the database would delete
+        dataProvider.delete<Application>("applications", {
+          id: application.id,
+          previousData: application,
+        })
+      : dataProvider.update<Application>("applications", {
+          id: application.id,
+          data: { contact_id: winnerId },
+          previousData: application,
+        }),
+  );
+  const winnerApplicationIdByJob = new Map(
+    winnerApplications.map((application) => [
+      String(application.job_id),
+      application.id,
+    ]),
+  );
+  const { data: loserPlacements } = await dataProvider.getList<Placement>(
+    "placements",
+    {
+      filter: { contact_id: loserId },
+      pagination: { page: 1, perPage: 1000 },
+      sort: { field: "id", order: "ASC" },
+    },
+  );
+  const placementUpdates = loserPlacements.map((placement) =>
+    dataProvider.update<Placement>("placements", {
+      id: placement.id,
+      data: {
+        contact_id: winnerId,
+        application_id:
+          winnerApplicationIdByJob.get(String(placement.job_id)) ??
+          placement.application_id,
+      },
+      previousData: placement,
+    }),
+  );
+  const { data: managedJobs } = await dataProvider.getList<Job>("jobs", {
+    filter: { hiring_manager_id: loserId },
     pagination: { page: 1, perPage: 1000 },
     sort: { field: "id", order: "ASC" },
   });
-
-  const dealUpdates =
-    loserDeals?.map((deal) => {
-      const newContactIds = deal.contact_ids
-        .filter((id) => id !== loserId)
-        .concat(winnerId)
-        .filter(
-          (id: Identifier, index: number, self: Identifier[]) =>
-            self.indexOf(id) === index,
-        ); // Remove duplicates
-
-      return dataProvider.update<Deal>("deals", {
-        id: deal.id,
-        data: { contact_ids: newContactIds },
-        previousData: deal,
-      });
-    }) || [];
+  const jobUpdates = managedJobs.map((job) =>
+    dataProvider.update<Job>("jobs", {
+      id: job.id,
+      data: { hiring_manager_id: winnerId },
+      previousData: job,
+    }),
+  );
 
   // 4. Update winner contact with loser data
   const mergedEmails = mergeObjectArraysUnique(
@@ -143,7 +199,9 @@ export const mergeContacts = async (
   await Promise.all([
     ...taskUpdates,
     ...noteUpdates,
-    ...dealUpdates,
+    ...applicationUpdates,
+    ...placementUpdates,
+    ...jobUpdates,
     winnerUpdate,
   ]);
 

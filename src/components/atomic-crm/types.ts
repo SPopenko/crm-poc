@@ -5,8 +5,6 @@ import type {
   COMPANY_CREATED,
   CONTACT_CREATED,
   CONTACT_NOTE_CREATED,
-  DEAL_CREATED,
-  DEAL_NOTE_CREATED,
 } from "./consts";
 
 export type SignUpData = {
@@ -70,9 +68,16 @@ export type Company = {
   tax_identifier: string;
   country: string;
   context_links?: string[];
+  fee_percent?: number | null;
+  fee_type?: FeeType;
+  retainer_amount?: number | null;
+  exclusive?: boolean;
+  guarantee_days?: number | null;
   nb_contacts?: number;
-  nb_deals?: number;
+  nb_open_jobs?: number;
 } & Pick<RaRecord, "id">;
+
+export type FeeType = "contingency" | "retained";
 
 export type EmailAndType = {
   email: string;
@@ -103,7 +108,26 @@ export type Contact = {
   phone_jsonb: PhoneNumberAndType[];
   nb_tasks?: number;
   company_name?: string;
+  /** candidate (default) or client_contact (a hiring manager at a client) */
+  contact_type?: ContactType;
+  current_company?: string | null;
+  location?: string | null;
+  skills?: string[];
+  expected_salary?: number | null;
+  available_from?: string | null;
+  source?: string | null;
+  consent_legal_basis?: ConsentLegalBasis | null;
+  consent_date?: string | null;
+  resume?: Partial<RAFile> | null;
+  resume_text?: string | null;
+  pronouns?: string | null;
+  /** From contacts_summary: applications not in a placed or rejected stage */
+  active_applications?: number;
 } & Pick<RaRecord, "id">;
+
+export type ContactType = "candidate" | "client_contact";
+
+export type ConsentLegalBasis = "consent" | "legitimate_interest" | "contract";
 
 export type ContactNote = {
   contact_id: Identifier;
@@ -112,33 +136,9 @@ export type ContactNote = {
   sales_id: Identifier;
   status: string;
   attachments?: AttachmentNote[];
-} & Pick<RaRecord, "id">;
-
-export type Deal = {
-  name: string;
-  company_id: Identifier;
-  contact_ids: Identifier[];
-  categories: string[];
-  stage: string;
-  description: string;
-  amount: number;
-  created_at: string;
-  updated_at: string;
-  archived_at?: string;
-  expected_closing_date: string | null;
-  sales_id: Identifier;
-  index: number;
-} & Pick<RaRecord, "id">;
-
-export type DealNote = {
-  deal_id: Identifier;
-  text: string;
-  date: string;
-  sales_id: Identifier;
-  attachments?: AttachmentNote[];
-
-  // This is defined for compatibility with `ContactNote`
-  status?: undefined;
+  /** A noteTypes value: note, call, whatsapp, email, meeting, linkedin */
+  type?: string;
+  application_id?: Identifier | null;
 } & Pick<RaRecord, "id">;
 
 export type Tag = {
@@ -155,6 +155,7 @@ export type Task = {
   done_date?: string | null;
   sales_id?: Identifier;
   created_at?: string;
+  application_id?: Identifier | null;
 } & Pick<RaRecord, "id">;
 
 export type ActivityCompanyCreated = {
@@ -180,28 +181,9 @@ export type ActivityContactNoteCreated = {
   date: string;
 } & Pick<RaRecord, "id">;
 
-export type ActivityDealCreated = {
-  type: typeof DEAL_CREATED;
-  company_id: Identifier;
-  sales_id?: Identifier;
-  deal: Deal;
-  date: string;
-};
-
-export type ActivityDealNoteCreated = {
-  type: typeof DEAL_NOTE_CREATED;
-  sales_id?: Identifier;
-  dealNote: DealNote;
-  date: string;
-};
-
 export type Activity = RaRecord &
   (
-    | ActivityCompanyCreated
-    | ActivityContactCreated
-    | ActivityContactNoteCreated
-    | ActivityDealCreated
-    | ActivityDealNoteCreated
+    ActivityCompanyCreated | ActivityContactCreated | ActivityContactNoteCreated
   );
 
 export interface RAFile {
@@ -219,9 +201,7 @@ export interface LabeledValue {
   label: string;
 }
 
-export type DealStage = LabeledValue;
-
-export interface NoteStatus extends LabeledValue {
+export interface CandidateStatus extends LabeledValue {
   color: string;
 }
 
@@ -232,7 +212,7 @@ export interface ContactGender {
 }
 
 export type SearchResourceName =
-  "companies" | "contacts" | "deals" | "tasks" | "contact_notes" | "deal_notes";
+  "companies" | "contacts" | "jobs" | "tasks" | "contact_notes";
 
 export type SearchResult = {
   resource: SearchResourceName;
@@ -240,8 +220,10 @@ export type SearchResult = {
   title: string | null;
   subtitle: string | null;
   contact_id: Identifier | null;
-  deal_id: Identifier | null;
+  job_id: Identifier | null;
   date: string | null;
   /** The searched fields, to show and highlight where the query matched. */
   content: string | null;
 };
+
+export * from "./recruitingTypes";

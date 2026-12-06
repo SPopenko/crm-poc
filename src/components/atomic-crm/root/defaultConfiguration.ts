@@ -10,7 +10,7 @@ export const defaultLightModeLogo = lightModeLogo;
 
 export const defaultCurrency = "USD";
 
-export const defaultTitle = "Atomic CRM";
+export const defaultTitle = "Recruiting CRM";
 
 export const defaultCompanySectors = [
   { value: "communication-services", label: "Communication Services" },
@@ -26,52 +26,87 @@ export const defaultCompanySectors = [
   { value: "utilities", label: "Utilities" },
 ];
 
-export const defaultDealStages = [
-  { value: "opportunity", label: "Opportunity" },
-  { value: "proposal-sent", label: "Proposal Sent" },
-  { value: "in-negociation", label: "In Negotiation" },
-  { value: "won", label: "Won" },
-  { value: "lost", label: "Lost" },
-  { value: "delayed", label: "Delayed" },
+export const defaultCandidateStatuses = [
+  { value: "new", label: "New", color: "#7dbde8" },
+  { value: "actively-looking", label: "Actively looking", color: "#a4e87d" },
+  { value: "open-to-offers", label: "Open to offers", color: "#e8cb7d" },
+  { value: "not-looking", label: "Not looking", color: "#c4c4c4" },
+  { value: "placed", label: "Placed", color: "#e88b7d" },
 ];
 
-export const defaultDealPipelineStatuses = ["won"];
+/** Candidate status set when a candidate is placed (placeApplication) */
+export const PLACED_CANDIDATE_STATUS = "placed";
 
-export const defaultDealCategories = [
+export const defaultCandidateSources = [
+  { value: "linkedin", label: "LinkedIn" },
+  { value: "referral", label: "Referral" },
+  { value: "job-board", label: "Job board" },
+  { value: "company-website", label: "Company website" },
+  { value: "event", label: "Event" },
+  { value: "existing-database", label: "Existing database" },
   { value: "other", label: "Other" },
-  { value: "copywriting", label: "Copywriting" },
-  { value: "print-project", label: "Print project" },
-  { value: "ui-design", label: "UI Design" },
-  { value: "website-design", label: "Website design" },
 ];
 
-export const defaultNoteStatuses = [
-  { value: "cold", label: "Cold", color: "#7dbde8" },
-  { value: "warm", label: "Warm", color: "#e8cb7d" },
-  { value: "hot", label: "Hot", color: "#e88b7d" },
-  { value: "in-contract", label: "In Contract", color: "#a4e87d" },
+/** Required rejection reason, used by the job-filled flow (closeJobAsFilled) */
+export const POSITION_FILLED_REASON = "position-filled";
+
+export const defaultRejectionReasons = [
+  { value: "not-qualified", label: "Not qualified" },
+  { value: "salary-expectations", label: "Salary expectations" },
+  { value: "rejected-by-client", label: "Rejected by client" },
+  { value: "withdrew", label: "Withdrew" },
+  { value: "no-response", label: "No response" },
+  { value: POSITION_FILLED_REASON, label: "Position filled" },
+  { value: "job-cancelled", label: "Job cancelled" },
+  { value: "other", label: "Other" },
+];
+
+export const defaultNoteTypes = [
+  { value: "note", label: "Note" },
+  { value: "call", label: "Call" },
+  { value: "whatsapp", label: "WhatsApp" },
+  { value: "email", label: "Email" },
+  { value: "meeting", label: "Meeting" },
+  { value: "linkedin", label: "LinkedIn" },
 ];
 
 export const defaultTaskTypes = [
-  { value: "none", label: "None" },
-  { value: "email", label: "Email" },
-  { value: "demo", label: "Demo" },
-  { value: "lunch", label: "Lunch" },
-  { value: "meeting", label: "Meeting" },
-  { value: "follow-up", label: "Follow-up" },
-  { value: "thank-you", label: "Thank you" },
-  { value: "ship", label: "Ship" },
   { value: "call", label: "Call" },
+  { value: "email", label: "Email" },
+  { value: "follow-up", label: "Follow-up" },
+  { value: "reference-check", label: "Reference check" },
+  { value: "tech-test", label: "Tech test" },
+  { value: "debrief", label: "Debrief" },
 ];
+
+export const defaultWorkplaces = [
+  { value: "on_site", label: "On-site" },
+  { value: "hybrid", label: "Hybrid" },
+  { value: "remote", label: "Remote" },
+];
+
+export const defaultEmploymentTypes = [
+  { value: "permanent", label: "Permanent" },
+  { value: "contract", label: "Contract" },
+  { value: "temporary", label: "Temporary" },
+];
+
+export const defaultFeePercent = 20;
+
+export const defaultGuaranteeDays = 90;
 
 export const defaultConfiguration: ConfigurationContextValue = {
   companySectors: defaultCompanySectors,
   currency: defaultCurrency,
-  dealCategories: defaultDealCategories,
-  dealPipelineStatuses: defaultDealPipelineStatuses,
-  dealStages: defaultDealStages,
-  noteStatuses: defaultNoteStatuses,
+  candidateStatuses: defaultCandidateStatuses,
+  candidateSources: defaultCandidateSources,
+  rejectionReasons: defaultRejectionReasons,
+  noteTypes: defaultNoteTypes,
   taskTypes: defaultTaskTypes,
+  workplaces: defaultWorkplaces,
+  employmentTypes: defaultEmploymentTypes,
+  defaultFeePercent,
+  guaranteeDays: defaultGuaranteeDays,
   title: defaultTitle,
   darkModeLogo: defaultDarkModeLogo,
   lightModeLogo: defaultLightModeLogo,

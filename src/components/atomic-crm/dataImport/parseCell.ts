@@ -26,6 +26,27 @@ export const toInteger = (cell: ImportCell): number | undefined => {
   return value === undefined ? undefined : Math.round(value);
 };
 
+const TRUE_VALUES = ["true", "yes", "y", "1"];
+const FALSE_VALUES = ["false", "no", "n", "0"];
+
+/** Cell content as a boolean ("true"/"yes"/"1" or "false"/"no"/"0"), else undefined. */
+export const toBoolean = (cell: ImportCell): boolean | undefined => {
+  const text = toText(cell)?.toLowerCase();
+  if (text === undefined) return undefined;
+  if (TRUE_VALUES.includes(text)) return true;
+  if (FALSE_VALUES.includes(text)) return false;
+  return undefined;
+};
+
+/** Cell content if it is one of the allowed values (case-insensitive), else undefined. */
+export const toEnum = <T extends string>(
+  cell: ImportCell,
+  allowed: readonly T[],
+): T | undefined => {
+  const text = toText(cell)?.toLowerCase();
+  return allowed.find((value) => value === text);
+};
+
 const isoDateRegex = /^\d{4}-\d{2}-\d{2}$/;
 
 /**
@@ -35,8 +56,6 @@ const isoDateRegex = /^\d{4}-\d{2}-\d{2}$/;
  * Only that format is accepted because `new Date(text)` reads anything else as
  * local midnight: in a timezone ahead of UTC, `09/30/2026` becomes
  * `2026-09-29T22:00:00Z`, which a `date` column truncates to the day before.
- * `dealUtils.formatISODateString` refuses `new Date` for the same reason on the
- * read path.
  */
 export const toIsoDate = (cell: ImportCell): string | undefined => {
   const text = toText(cell);
