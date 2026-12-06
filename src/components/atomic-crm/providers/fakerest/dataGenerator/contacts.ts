@@ -1,5 +1,5 @@
 import {
-  company as fakerCompany,
+  datatype,
   internet,
   lorem,
   name,
@@ -7,95 +7,157 @@ import {
   random,
 } from "faker/locale/en_US";
 
-import { defaultNoteStatuses } from "../../../root/defaultConfiguration";
+import {
+  defaultCandidateSources,
+  defaultCandidateStatuses,
+} from "../../../root/defaultConfiguration";
 import { contactGender } from "../../../contacts/contactModel";
-import type { Company, Contact } from "../../../types";
+import type { Company, Contact, ContactType } from "../../../types";
+import {
+  CANDIDATE_TITLES,
+  HIRING_MANAGER_TITLES,
+  LOCATIONS,
+  SKILLS,
+} from "./catalog";
 import type { Db } from "./types";
 import { randomDate, weightedBoolean } from "./utils";
 
-const maxContacts = {
-  1: 1,
-  10: 4,
-  50: 12,
-  250: 25,
-  500: 50,
-};
+const HIRING_MANAGERS_PER_CLIENT = 2;
+const NB_AVAILABLE_PICTURES = 223;
+const DAY_MS = 24 * 60 * 60 * 1000;
 
 const getRandomContactDetailsType = () =>
   random.arrayElement(["Work", "Home", "Other"]) as "Work" | "Home" | "Other";
 
-export const generateContacts = (db: Db, size = 500): Required<Contact>[] => {
-  const nbAvailblePictures = 223;
-  let numberOfContacts = 0;
+const toDateString = (date: Date) => date.toISOString().slice(0, 10);
 
-  return Array.from(Array(size).keys()).map((id) => {
-    const has_avatar =
-      weightedBoolean(25) && numberOfContacts < nbAvailblePictures;
+/**
+ * Hiring managers (client_contact, attached to a client) then candidates (no
+ * client: their current employer is free text). Placed statuses are set later,
+ * by the applications generator.
+ */
+export const generateContacts = (
+  db: Db,
+  nbCandidates = 260,
+): Required<Contact>[] => {
+  let nbPictures = 0;
+
+  const buildContact = (
+    id: number,
+    contactType: ContactType,
+    company: Company | undefined,
+  ): Required<Contact> => {
+    const hasAvatar = weightedBoolean(35) && nbPictures < NB_AVAILABLE_PICTURES;
     const gender = random.arrayElement(contactGender).value;
-    const first_name = name.firstName(gender as any);
+    const first_name = name.firstName(gender === "male" ? 0 : 1);
     const last_name = name.lastName();
-    const email_jsonb = [
-      {
-        email: internet.email(first_name, last_name),
-        type: getRandomContactDetailsType(),
-      },
-    ];
-    const phone_jsonb = [
-      {
-        number: phone.phoneNumber(),
-        type: getRandomContactDetailsType(),
-      },
-      {
-        number: phone.phoneNumber(),
-        type: getRandomContactDetailsType(),
-      },
-    ];
     const avatar = {
-      src: has_avatar
-        ? "https://marmelab.com/posters/avatar-" +
-          (223 - numberOfContacts) +
-          ".jpeg"
+      src: hasAvatar
+        ? `https://marmelab.com/posters/avatar-${223 - nbPictures}.jpeg`
         : undefined,
     };
-    const title = fakerCompany.bsAdjective();
-
-    if (has_avatar) {
-      numberOfContacts++;
-    }
-
-    // choose company with people left to know
-    let company: Company;
-    do {
-      company = random.arrayElement(db.companies);
-    } while ((company.nb_contacts ?? 0) >= maxContacts[company.size]);
-    company.nb_contacts = (company.nb_contacts ?? 0) + 1;
-
-    const first_seen = randomDate(new Date(company.created_at)).toISOString();
-    const last_seen = first_seen;
-
+    if (hasAvatar) nbPictures++;
+    const isCandidate = contactType === "candidate";
+    const first_seen = randomDate(
+      company ? new Date(company.created_at) : undefined,
+    ).toISOString();
+    const skills = isCandidate
+      ? random.arrayElements(SKILLS, datatype.number({ min: 2, max: 5 }))
+      : [];
+    const availableInDays = random.arrayElement([-30, 0, 14, 30, 60, null]);
+    const consentDate = randomDate(new Date(first_seen));
     return {
       id,
       first_name,
       last_name,
       gender,
-      title: title.charAt(0).toUpperCase() + title.substr(1),
-      company_id: company.id,
-      company_name: company.name,
-      email_jsonb,
-      phone_jsonb,
-      background: lorem.sentence(),
-      acquisition: random.arrayElement(["inbound", "outbound"]),
+      pronouns: random.arrayElement(["she/her", "he/him", "they/them", null]),
+      title: isCandidate
+        ? random.arrayElement(CANDIDATE_TITLES)
+        : random.arrayElement(HIRING_MANAGER_TITLES),
+      company_id: company?.id ?? null,
+      company_name: company?.name ?? "",
+      email_jsonb: [
+        {
+          email: internet.email(first_name, last_name),
+          type: getRandomContactDetailsType(),
+        },
+      ],
+      phone_jsonb: [
+        { number: phone.phoneNumber(), type: getRandomContactDetailsType() },
+      ],
+      background: isCandidate
+        ? `${datatype.number({ min: 2, max: 15 })} years of experience. ${lorem.sentence()}`
+        : lorem.sentence(),
       avatar,
-      first_seen: first_seen,
-      last_seen: last_seen,
+      first_seen,
+      last_seen: first_seen,
       has_newsletter: weightedBoolean(30),
-      status: random.arrayElement(defaultNoteStatuses).value,
-      tags: random
-        .arrayElements(db.tags, random.arrayElement([0, 0, 0, 1, 1, 2]))
-        .map((tag) => tag.id), // finalize
-      sales_id: company.sales_id!,
+      status: isCandidate
+        ? random.arrayElement(
+            defaultCandidateStatuses.filter(
+              (status) => status.value !== "placed",
+            ),
+          ).value
+        : "",
+      tags: isCandidate
+        ? random
+            .arrayElements(db.tags, random.arrayElement([0, 0, 0, 1, 1, 2]))
+            .map((tag) => tag.id)
+        : [],
+      sales_id: company?.sales_id ?? random.arrayElement(db.sales).id,
       nb_tasks: 0,
-      linkedin_url: null,
+      linkedin_url:
+        `https://www.linkedin.com/in/${first_name}-${last_name}`.toLowerCase(),
+      contact_type: contactType,
+      current_company: isCandidate
+        ? random.arrayElement([
+            "Acme Corp",
+            "Globex",
+            "Initech",
+            "Umbrella Labs",
+            "Hooli",
+            "Stark Industries",
+            "Wayne Tech",
+            "Freelance",
+          ])
+        : null,
+      location: random.arrayElement(LOCATIONS),
+      skills,
+      expected_salary: isCandidate
+        ? datatype.number({ min: 45, max: 180 }) * 1000
+        : null,
+      available_from:
+        isCandidate && availableInDays != null
+          ? toDateString(new Date(Date.now() + availableInDays * DAY_MS))
+          : null,
+      source: isCandidate
+        ? random.arrayElement(defaultCandidateSources).value
+        : null,
+      consent_legal_basis: isCandidate
+        ? random.arrayElement(["consent", "legitimate_interest"])
+        : null,
+      consent_date: isCandidate ? toDateString(consentDate) : null,
+      resume: null,
+      resume_text: isCandidate
+        ? `${skills.join(", ")}. ${lorem.paragraph()}`
+        : null,
+      active_applications: 0,
     };
-  });
+  };
+
+  const hiringManagers = db.companies.flatMap((company, index) =>
+    Array.from(Array(HIRING_MANAGERS_PER_CLIENT).keys()).map((offset) => {
+      company.nb_contacts = (company.nb_contacts ?? 0) + 1;
+      return buildContact(
+        index * HIRING_MANAGERS_PER_CLIENT + offset,
+        "client_contact",
+        company,
+      );
+    }),
+  );
+  const candidates = Array.from(Array(nbCandidates).keys()).map((offset) =>
+    buildContact(hiringManagers.length + offset, "candidate", undefined),
+  );
+  return [...hiringManagers, ...candidates];
 };

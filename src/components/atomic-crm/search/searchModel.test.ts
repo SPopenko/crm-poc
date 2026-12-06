@@ -117,7 +117,7 @@ describe("getSearchResultUrl", () => {
           resource: "companies",
           record_id: 7,
           contact_id: null,
-          deal_id: null,
+          job_id: null,
         },
         false,
       ),
@@ -131,35 +131,35 @@ describe("getSearchResultUrl", () => {
           resource: "contacts",
           record_id: 3,
           contact_id: 3,
-          deal_id: null,
+          job_id: null,
         },
         false,
       ),
     ).toBe("/contacts/3/show");
   });
 
-  it("links a deal to its show page on desktop", () => {
+  it("links a job to its show page on desktop", () => {
     expect(
       getSearchResultUrl(
         {
-          resource: "deals",
+          resource: "jobs",
           record_id: 5,
           contact_id: null,
-          deal_id: 5,
+          job_id: 5,
         },
         false,
       ),
-    ).toBe("/deals/5/show");
+    ).toBe("/jobs/5/show");
   });
 
-  it("returns null for a deal on mobile, where no deal page exists", () => {
+  it("returns null for a job on mobile, where no job page exists", () => {
     expect(
       getSearchResultUrl(
         {
-          resource: "deals",
+          resource: "jobs",
           record_id: 5,
           contact_id: null,
-          deal_id: 5,
+          job_id: 5,
         },
         true,
       ),
@@ -173,7 +173,7 @@ describe("getSearchResultUrl", () => {
           resource: "contacts",
           record_id: 3,
           contact_id: 3,
-          deal_id: null,
+          job_id: null,
         },
         true,
       ),
@@ -187,7 +187,7 @@ describe("getSearchResultUrl", () => {
           resource: "tasks",
           record_id: 11,
           contact_id: 4,
-          deal_id: null,
+          job_id: null,
         },
         false,
       ),
@@ -201,7 +201,7 @@ describe("getSearchResultUrl", () => {
           resource: "tasks",
           record_id: 11,
           contact_id: 4,
-          deal_id: null,
+          job_id: null,
         },
         true,
       ),
@@ -215,7 +215,7 @@ describe("getSearchResultUrl", () => {
           resource: "contact_notes",
           record_id: 12,
           contact_id: 4,
-          deal_id: null,
+          job_id: null,
         },
         false,
       ),
@@ -229,43 +229,18 @@ describe("getSearchResultUrl", () => {
           resource: "contact_notes",
           record_id: 12,
           contact_id: 4,
-          deal_id: null,
+          job_id: null,
         },
         true,
       ),
     ).toBe("/contacts/4/notes/12");
   });
 
-  it("links a deal note to its deal on desktop and nowhere on mobile", () => {
-    expect(
-      getSearchResultUrl(
-        {
-          resource: "deal_notes",
-          record_id: 20,
-          contact_id: null,
-          deal_id: 9,
-        },
-        false,
-      ),
-    ).toBe("/deals/9/show");
-    expect(
-      getSearchResultUrl(
-        {
-          resource: "deal_notes",
-          record_id: 20,
-          contact_id: null,
-          deal_id: 9,
-        },
-        true,
-      ),
-    ).toBeNull();
-  });
-
   it("links records whose parent id is 0", () => {
     // FakeRest generators assign array-index ids, so 0 is a real record.
     expect(
       getSearchResultUrl(
-        { resource: "tasks", record_id: 0, contact_id: 0, deal_id: null },
+        { resource: "tasks", record_id: 0, contact_id: 0, job_id: null },
         false,
       ),
     ).toBe("/contacts/0/show");
@@ -275,17 +250,11 @@ describe("getSearchResultUrl", () => {
           resource: "contact_notes",
           record_id: 0,
           contact_id: 0,
-          deal_id: null,
+          job_id: null,
         },
         true,
       ),
     ).toBe("/contacts/0/notes/0");
-    expect(
-      getSearchResultUrl(
-        { resource: "deal_notes", record_id: 0, contact_id: null, deal_id: 0 },
-        false,
-      ),
-    ).toBe("/deals/0/show");
   });
 
   it("returns null when the parent record of a note or task is missing", () => {
@@ -295,7 +264,7 @@ describe("getSearchResultUrl", () => {
           resource: "tasks",
           record_id: 11,
           contact_id: null,
-          deal_id: null,
+          job_id: null,
         },
         false,
       ),
@@ -306,7 +275,7 @@ describe("getSearchResultUrl", () => {
           resource: "contact_notes",
           record_id: 12,
           contact_id: null,
-          deal_id: null,
+          job_id: null,
         },
         false,
       ),

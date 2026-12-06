@@ -1,9 +1,9 @@
+import { generateApplications } from "./applications";
 import { generateCompanies } from "./companies";
 import { generateContactNotes } from "./contactNotes";
 import { generateContacts } from "./contacts";
-import { generateDealNotes } from "./dealNotes";
-import { generateDeals } from "./deals";
-import { finalize } from "./finalize";
+import { generateJobs } from "./jobs";
+import { generatePipelines } from "./pipelines";
 import { generateSales } from "./sales";
 import { generateTags } from "./tags";
 import { generateTasks } from "./tasks";
@@ -13,11 +13,18 @@ export default (): Db => {
   const db = {} as Db;
   db.sales = generateSales(db);
   db.tags = generateTags(db);
+  Object.assign(db, generatePipelines(db));
   db.companies = generateCompanies(db);
   db.contacts = generateContacts(db);
+  db.jobs = generateJobs(db);
+  const { applications, changes, interviews, offers, placements } =
+    generateApplications(db);
+  db.applications = applications;
+  db.application_stage_changes = changes;
+  db.interviews = interviews;
+  db.offers = offers;
+  db.placements = placements;
   db.contact_notes = generateContactNotes(db);
-  db.deals = generateDeals(db);
-  db.deal_notes = generateDealNotes(db);
   db.tasks = generateTasks(db);
   db.configuration = [
     {
@@ -25,7 +32,6 @@ export default (): Db => {
       config: {} as Db["configuration"][number]["config"],
     },
   ];
-  finalize(db);
 
   return db;
 };

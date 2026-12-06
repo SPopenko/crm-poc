@@ -5,7 +5,7 @@ import type { ImportableResourceName } from "./useImportableResources";
  * boolean cells are already converted, an empty cell is null, and everything
  * else is a string.
  */
-export type ImportCell = string | number | boolean | null;
+export type ImportCell = string | number | boolean | null | undefined;
 
 /** One parsed CSV row, keyed by column header. */
 export type ImportRow = Record<string, ImportCell>;

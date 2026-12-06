@@ -38,6 +38,10 @@ supabase-migrate-database: ## apply the migrations to the database
 supabase-reset-database: ## reset (and clear!) the database
 	npx supabase db reset
 
+seed-demo: ## seed Supabase with the demo recruiting data (local stack unless SUPABASE_URL is set, see scripts/seedDemoData.ts)
+	npx esbuild scripts/seedDemoData.ts --bundle --platform=node --format=esm --loader:.svg=dataurl --alias:@=./src --outfile=node_modules/.cache/seed/seedDemoData.mjs --log-level=warning
+	node node_modules/.cache/seed/seedDemoData.mjs $(ARGS)
+
 start-app: ## start the app locally
 	npm run dev
 

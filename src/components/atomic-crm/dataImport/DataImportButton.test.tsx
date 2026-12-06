@@ -3,16 +3,13 @@ import { render } from "vitest-browser-react";
 import { useState } from "react";
 
 import { createDataProvider } from "@/components/atomic-crm/providers/fakerest";
-import { DEFAULT_USER } from "@/components/atomic-crm/providers/fakerest/authProvider";
 import type { Db } from "@/components/atomic-crm/providers/fakerest/dataGenerator/types";
-import type { Deal } from "@/components/atomic-crm/types";
 import { createCrmDb, StoryWrapper } from "@/test/StoryWrapper";
 import type { DataProvider } from "ra-core";
 import { DataImportButton } from "./DataImportButton";
 import { AllResources, SingleResource } from "./DataImportButton.stories";
 import type { ImportRow, ProcessImportBatch } from "./types";
 import { useCompanyImport } from "./useCompanyImport";
-import { useDealImport } from "./useDealImport";
 
 const mockIsMobile = vi.hoisted(() => vi.fn(() => false));
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: mockIsMobile }));
@@ -92,15 +89,13 @@ describe("DataImportButton", () => {
     await screen.getByLabelText("Resource").click();
     const options = screen.getByRole("listbox");
 
-    await expect.element(options.getByText("Contacts")).toBeVisible();
-    await expect.element(options.getByText("Companies")).toBeVisible();
-    await expect.element(options.getByText("Deals")).toBeVisible();
+    await expect.element(options.getByText("Candidates")).toBeVisible();
+    await expect.element(options.getByText("Clients")).toBeVisible();
   });
 
   it.each([
     ["contacts", "Import contacts"],
     ["companies", "Import companies"],
-    ["deals", "Import deals"],
   ] as const)(
     "imports %s from a dialog with no resource to pick",
     async (resource, heading) => {
@@ -118,13 +113,13 @@ describe("DataImportButton", () => {
   );
 
   it("offers the sample CSV of the imported resource", async () => {
-    const screen = await render(<SingleResource resource="deals" />);
+    const screen = await render(<SingleResource resource="companies" />);
 
     await screen.getByRole("button", { name: "Import CSV" }).click();
 
     await expect
       .element(screen.getByRole("link", { name: "Download CSV sample" }))
-      .toHaveAttribute("download", "crm_deals_sample.csv");
+      .toHaveAttribute("download", "crm_companies_sample.csv");
   });
 
   it("imports companies, mapping sector labels and numeric columns", async () => {
@@ -168,153 +163,6 @@ describe("DataImportButton", () => {
     const { data: companies } = await listAll(dataProvider, "companies");
     // 42 employees is not a bucket id; it belongs to "10-49 employees"
     expect(companies[0].size).toBe(50);
-  });
-
-  it("hides a resource the running app does not register", async () => {
-    // The mobile app has no deals screens, so importing deals would create
-    // records the user could never see.
-    mockIsMobile.mockReturnValue(true);
-    const screen = await render(<AllResources />);
-
-    await screen.getByRole("button", { name: "Import data" }).click();
-    await screen.getByLabelText("Resource").click();
-    const options = screen.getByRole("listbox");
-
-    await expect.element(options.getByText("Contacts")).toBeVisible();
-    await expect.element(options.getByText("Deals")).not.toBeInTheDocument();
-  });
-
-  it("renders nothing for a resource the running app does not register", async () => {
-    mockIsMobile.mockReturnValue(true);
-    const screen = await render(<SingleResource resource="deals" />);
-
-    await expect
-      .element(screen.getByRole("button", { name: "Import CSV" }))
-      .not.toBeInTheDocument();
-  });
-
-  it("imports deals, reusing one company and defaulting a missing stage", async () => {
-    const { dataProvider, screen } = await renderImport(useDealImport, [
-      {
-        name: "New website",
-        company: "Acme",
-        categories: "Website design; Copywriting",
-        stage: "Proposal Sent",
-        amount: "12000",
-        expected_closing_date: "2026-09-30",
-      },
-      { name: "Print campaign", company: "Acme", stage: null },
-    ]);
-
-    await screen.getByRole("button", { name: "run import" }).click();
-    await expect.element(screen.getByText("imported")).toBeVisible();
-
-    const { data: companies } = await listAll(dataProvider, "companies");
-    expect(companies).toHaveLength(1);
-    expect(companies[0].name).toBe("Acme");
-
-    const { data: deals } = await listAll(dataProvider, "deals");
-    expect(deals).toHaveLength(2);
-    expect(deals[0]).toMatchObject({
-      amount: 12000,
-      categories: ["website-design", "copywriting"],
-      company_id: companies[0].id,
-      name: "New website",
-      stage: "proposal-sent",
-    });
-    expect(deals[0].expected_closing_date).toBe("2026-09-30");
-    // Both rows name the same company, which is created once and shared
-    expect(deals[1].company_id).toBe(companies[0].id);
-    // stage is required, so an empty cell falls back to the first stage
-    expect(deals[1].stage).toBe("opportunity");
-  });
-
-  it("imports a deal whose closing date the database would refuse, without that date", async () => {
-    const { dataProvider, screen } = await renderImport(useDealImport, [
-      { name: "Typo", expected_closing_date: "0226-09-30" },
-    ]);
-
-    await screen.getByRole("button", { name: "run import" }).click();
-    await expect.element(screen.getByText("imported")).toBeVisible();
-
-    const { data: deals } = await listAll(dataProvider, "deals");
-    expect(deals).toHaveLength(1);
-    expect(deals[0].name).toBe("Typo");
-    expect(deals[0].expected_closing_date).toBeUndefined();
-  });
-
-  it("appends imported deals below the deals already in their stage", async () => {
-    const { dataProvider, screen } = await renderImport(
-      useDealImport,
-      [
-        { name: "First", stage: "Opportunity" },
-        { name: "Second", stage: "Opportunity" },
-        { name: "Other column", stage: "Proposal Sent" },
-      ],
-      {
-        deals: [
-          { id: 1, name: "Already there", stage: "opportunity", index: 0 },
-        ] as Deal[],
-      },
-    );
-
-    await screen.getByRole("button", { name: "run import" }).click();
-    await expect.element(screen.getByText("imported")).toBeVisible();
-
-    const { data: deals } = await listAll(dataProvider, "deals");
-    // The Kanban board sorts a column on `index` and reorders it by shifting
-    // the indexes around the drop target, so two deals of one stage sharing an
-    // index cannot be dragged at all
-    expect(
-      deals.map(({ name, stage, index }) => ({ name, stage, index })),
-    ).toEqual([
-      { name: "Already there", stage: "opportunity", index: 0 },
-      { name: "First", stage: "opportunity", index: 1 },
-      { name: "Second", stage: "opportunity", index: 2 },
-      { name: "Other column", stage: "proposal-sent", index: 0 },
-    ]);
-  });
-
-  it("imports a deal the dialog parsed, down to its owner", async () => {
-    const dataProvider = createDataProvider({
-      db: createCrmDb(),
-      latency: 0,
-      silent: true,
-    });
-    const screen = await render(
-      <StoryWrapper dataProvider={dataProvider}>
-        <DataImportButton />
-      </StoryWrapper>,
-    );
-
-    await screen.getByRole("button", { name: "Import data" }).click();
-    await screen.getByLabelText("Resource").click();
-    await screen.getByRole("listbox").getByText("Deals").click();
-
-    await screen
-      .getByLabelText("CSV File")
-      .upload(
-        csvFile("deals.csv", [
-          "name,company,stage,amount,expected_closing_date",
-          "New website,Acme,Proposal Sent,4500.50,2026-09-30",
-        ]),
-      );
-    await screen.getByRole("button", { name: "Start import" }).click();
-
-    await expect.element(screen.getByText(/Import complete/)).toBeVisible();
-
-    const { data: deals } = await listAll(dataProvider, "deals");
-    expect(deals).toHaveLength(1);
-    // The hooks are read through the dialog rather than called directly, so the
-    // wiring this feature adds is covered too — the owner in particular, which
-    // the dialog is the only thing to bring in
-    expect(deals[0]).toMatchObject({
-      // A fractional amount would make the bigint column reject the row
-      amount: 4501,
-      sales_id: DEFAULT_USER.id,
-      stage: "proposal-sent",
-    });
-    expect(deals[0].expected_closing_date).toBe("2026-09-30");
   });
 
   it("keeps the leading zero of the text columns of a company CSV", async () => {

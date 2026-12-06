@@ -17,9 +17,12 @@ import { OAuthConsentPage } from "@/components/supabase/oauth-consent-page";
 
 import companies from "../companies";
 import contacts from "../contacts";
+import jobs from "../jobs";
+import submissions from "../submissions";
+import { ListGuesser } from "@/components/admin/list-guesser";
+import { ShowGuesser } from "@/components/admin/show-guesser";
 import { Dashboard } from "../dashboard/Dashboard";
 import { MobileDashboard } from "../dashboard/MobileDashboard";
-import deals from "../deals";
 import { Layout } from "../layout/Layout";
 import { MobileLayout } from "../layout/MobileLayout";
 import { SignupPage } from "../login/SignupPage";
@@ -39,18 +42,7 @@ import {
   type ConfigurationContextValue,
 } from "./ConfigurationContext";
 import type { CrmDataProvider } from "../providers/types";
-import {
-  defaultCompanySectors,
-  defaultCurrency,
-  defaultDarkModeLogo,
-  defaultDealCategories,
-  defaultDealPipelineStatuses,
-  defaultDealStages,
-  defaultLightModeLogo,
-  defaultNoteStatuses,
-  defaultTaskTypes,
-  defaultTitle,
-} from "./defaultConfiguration";
+import { defaultConfiguration } from "./defaultConfiguration";
 import { i18nProvider as defaulti18nProvider } from "../providers/commons/i18nProvider";
 import { StartPage } from "../login/StartPage.tsx";
 import { useIsMobile } from "@/hooks/use-mobile.ts";
@@ -61,6 +53,17 @@ import { CompanyShow } from "../companies/CompanyShow.tsx";
 import { NoteShowPage } from "../notes/NoteShowPage.tsx";
 
 const defaultStore = localStorageStore(undefined, "CRM");
+
+/** Recruiting resources whose list/show the feature epics replace */
+const GUESSED_RESOURCES = [
+  "applications",
+  "interviews",
+  "offers",
+  "placements",
+  "pipelines",
+  "pipeline_stages",
+  "job_types",
+];
 
 export type CRMProps = {
   dataProvider?: CrmDataProvider;
@@ -82,13 +85,12 @@ export type CRMProps = {
  * @param {LabeledValue[]} companySectors - The list of company sectors used in the application.
  * @param {string} currency - The ISO 4217 currency code used to format monetary values (e.g. "USD", "EUR", "GBP").
  * @param {RaThemeOptions} darkTheme - The theme to use when the application is in dark mode.
- * @param {LabeledValue[]} dealCategories - The categories of deals used in the application.
- * @param {string[]} dealPipelineStatuses - The statuses of deals in the pipeline used in the application.
- * @param {DealStage[]} dealStages - The stages of deals used in the application.
  * @param {RaThemeOptions} lightTheme - The theme to use when the application is in light mode.
  * @param {string} darkModeLogo - Logo shown in dark mode and on the auth pages. Must be an imported asset, an absolute URL, or a data URI — never a route-relative path like "./logos/x.svg", which breaks on nested routes such as /oauth/consent (issue #291).
  * @param {string} lightModeLogo - Logo shown in light mode. Same rule as darkModeLogo: imported asset, absolute URL, or data URI only.
- * @param {NoteStatus[]} noteStatuses - The statuses of notes used in the application.
+ * @param {CandidateStatus[]} candidateStatuses - The candidate statuses, with a colour.
+ * Other configuration keys (candidateSources, rejectionReasons, noteTypes, workplaces,
+ * employmentTypes, defaultFeePercent, guaranteeDays) default to defaultConfiguration.
  * @param {LabeledValue[]} taskTypes - The types of tasks used in the application.
  * @param {string} title - The title of the CRM application.
  *
@@ -115,23 +117,17 @@ export type CRMProps = {
  * export default App;
  */
 export const CRM = ({
-  companySectors = defaultCompanySectors,
-  currency = defaultCurrency,
-  dealCategories = defaultDealCategories,
-  dealPipelineStatuses = defaultDealPipelineStatuses,
-  dealStages = defaultDealStages,
-  darkModeLogo = defaultDarkModeLogo,
-  lightModeLogo = defaultLightModeLogo,
-  noteStatuses = defaultNoteStatuses,
-  taskTypes = defaultTaskTypes,
-  title = defaultTitle,
   dataProvider = defaultDataProviderBuilder(),
   authProvider = defaultAuthProviderBuilder(),
   i18nProvider = defaulti18nProvider,
   store = defaultStore,
   disableTelemetry,
-  ...rest
+  dashboard,
+  layout,
+  ...configurationProps
 }: CRMProps) => {
+  // Only defined overrides: the admins spread these after their own defaults
+  const rest = { ...(dashboard && { dashboard }), ...(layout && { layout }) };
   useEffect(() => {
     if (
       disableTelemetry ||
@@ -151,16 +147,8 @@ export const CRM = ({
   useEffect(() => {
     if (!store.getItem(CONFIGURATION_STORE_KEY)) {
       store.setItem(CONFIGURATION_STORE_KEY, {
-        companySectors,
-        currency,
-        dealCategories,
-        dealPipelineStatuses,
-        dealStages,
-        noteStatuses,
-        taskTypes,
-        title,
-        darkModeLogo,
-        lightModeLogo,
+        ...defaultConfiguration,
+        ...configurationProps,
       } satisfies ConfigurationContextValue);
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -262,11 +250,25 @@ const DesktopAdmin = (
         <Route path={ImportPage.path} element={<ImportPage />} />
         <Route path={ChangelogPage.path} element={<ChangelogPage />} />
       </CustomRoutes>
-      <Resource name="deals" {...deals} />
+      <Resource name="jobs" {...jobs} />
       <Resource name="contacts" {...contacts} />
       <Resource name="companies" {...companies} />
+      <Resource name="submissions" {...submissions} />
+      {/* Recruiting resources without their feature UI yet: ra-core guessers */}
+      {GUESSED_RESOURCES.map((name) => (
+        <Resource
+          key={name}
+          name={name}
+          list={ListGuesser}
+          show={ShowGuesser}
+        />
+      ))}
+      {/* Read-only views, used as references */}
+      <Resource name="jobs_summary" recordRepresentation="title" />
+      <Resource name="applications_summary" />
+      <Resource name="placements_summary" />
+      <Resource name="application_stage_changes" />
       <Resource name="contact_notes" />
-      <Resource name="deal_notes" />
       <Resource name="tasks" />
       <Resource name="sales" {...sales} />
       <Resource name="tags" />

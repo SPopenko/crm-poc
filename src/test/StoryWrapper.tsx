@@ -8,12 +8,8 @@ import { Notification } from "@/components/admin/notification";
 import { createDataProvider } from "@/components/atomic-crm/providers/fakerest";
 import { DEFAULT_USER } from "@/components/atomic-crm/providers/fakerest/authProvider";
 import type { Db } from "@/components/atomic-crm/providers/fakerest/dataGenerator/types";
-import type {
-  Company,
-  Contact,
-  Deal,
-  Sale,
-} from "@/components/atomic-crm/types";
+import type { Company, Contact, Sale } from "@/components/atomic-crm/types";
+import { generatePipelines } from "@/components/atomic-crm/providers/fakerest/dataGenerator/pipelines";
 import { DataImportProvider } from "@/components/atomic-crm/dataImport/DataImportProvider";
 import { CRM } from "@/components/atomic-crm/root/CRM";
 import { testI18nProvider } from "@/components/atomic-crm/providers/commons/i18nProvider";
@@ -51,11 +47,17 @@ export const createCrmDb = (overrides: Partial<Db> = {}): Db =>
     configuration: [{ config: {}, id: 1 }],
     contact_notes: [],
     contacts: [],
-    deal_notes: [],
-    deals: [],
     sales: [baseSale],
     tags: [],
     tasks: [],
+    // the seeded pipelines and job types, as in a fresh database
+    ...generatePipelines({} as Db),
+    jobs: [],
+    applications: [],
+    application_stage_changes: [],
+    interviews: [],
+    offers: [],
+    placements: [],
     ...overrides,
   }) as Db;
 
@@ -108,44 +110,6 @@ export const buildContact = (overrides: Partial<Contact> = {}): Contact => ({
   title: "CTO",
   ...overrides,
 });
-
-export const buildDeal = (overrides: Partial<Deal> = {}): Deal => ({
-  amount: 1000,
-  archived_at: undefined,
-  categories: ["other"],
-  company_id: 1,
-  contact_ids: [],
-  created_at: "2025-01-01T09:00:00.000Z",
-  description: "",
-  expected_closing_date: "2025-02-01",
-  id: 1,
-  index: 0,
-  name: "Acme deal",
-  sales_id: 0,
-  stage: "opportunity",
-  updated_at: "2025-01-01T09:00:00.000Z",
-  ...overrides,
-});
-
-/**
- * A deal whose nullable columns are all empty, as a deal inserted with plain SQL
- * (e.g. by the MCP server) can be, although the Deal type says most are set.
- */
-export const buildDealWithRequiredFieldsOnly = (
-  overrides: Partial<Deal> = {},
-): Deal =>
-  ({
-    ...buildDeal(),
-    amount: null,
-    categories: null,
-    company_id: null,
-    contact_ids: null,
-    description: null,
-    expected_closing_date: null,
-    index: null,
-    sales_id: null,
-    ...overrides,
-  }) as unknown as Deal;
 
 export const StoryWrapper = ({
   authProvider: authProviderOverrides,

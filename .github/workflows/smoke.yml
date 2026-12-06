@@ -15,7 +15,8 @@ jobs:
         name: 🔥 Smoke test (deployed app)
         runs-on: ubuntu-latest
         timeout-minutes: 15
-        if: ${{ github.repository != 'marmelab/atomic-crm' && (github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success') }}
+        # Follows deploy.yml's AUTO_DEPLOY switch: no deploy, nothing to smoke-test.
+        if: ${{ github.repository != 'marmelab/atomic-crm' && (github.event_name == 'workflow_dispatch' || (vars.AUTO_DEPLOY == 'true' && github.event.workflow_run.conclusion == 'success')) }}
 
         steps:
             - name: 📥 Checkout repo

@@ -61,9 +61,8 @@ describe("fakerest dataProvider", () => {
       db: {
         companies: [],
         contacts: [{ id: 1, first_name: "Ann", nb_tasks: 1 }],
-        deals: [],
+        jobs: [],
         contact_notes: [],
-        deal_notes: [],
         tasks: [
           {
             id: 1,
@@ -101,7 +100,7 @@ describe("fakerest dataProvider", () => {
             first_seen: "2021-03-01T00:00:00.000Z",
           },
         ],
-        deals: [],
+        jobs: [],
         tasks: [],
         contact_notes: Array.from({ length: 20 }, (_, index) => ({
           id: index + 1,
@@ -110,7 +109,6 @@ describe("fakerest dataProvider", () => {
           date: "2026-09-01T00:00:00.000Z",
           attachments: [],
         })),
-        deal_notes: [],
       } as unknown as Db,
       latency: 0,
       silent: true,
@@ -149,10 +147,9 @@ describe("fakerest dataProvider", () => {
             first_seen: "2020-01-01T00:00:00.000Z",
           },
         ],
-        deals: [],
+        jobs: [],
         tasks: [],
         contact_notes: [],
-        deal_notes: [],
       } as unknown as Db,
       latency: 0,
       silent: true,
@@ -170,41 +167,40 @@ describe("fakerest dataProvider", () => {
     ]);
   });
 
-  it("finds a deal in the global search by any of its categories", async () => {
+  it("finds a job in the global search by any of its skills", async () => {
     const dataProvider = createDataProvider({
       db: {
         companies: [],
         contacts: [],
-        deals: [
+        jobs: [
           {
             id: 1,
-            name: "Acme rebrand",
-            categories: ["copywriting", "design"],
-            description: "New logo",
+            title: "Senior designer",
+            skills: ["copywriting", "design"],
+            location: "Paris",
           },
-          { id: 2, name: "Design review", description: "No categories" },
+          { id: 2, title: "Design lead", description: "No skills" },
         ],
         tasks: [],
         contact_notes: [],
-        deal_notes: [],
       } as unknown as Db,
       latency: 0,
       silent: true,
     });
 
-    const copyResults = await dataProvider.globalSearch("copy", ["deals"], 10);
+    const copyResults = await dataProvider.globalSearch("copy", ["jobs"], 10);
     const designResults = await dataProvider.globalSearch(
       "design",
-      ["deals"],
+      ["jobs"],
       10,
     );
 
-    expect(copyResults.map((result) => result.content)).toEqual([
-      "copywriting · design · New logo",
+    expect(copyResults.map((result) => result.title)).toEqual([
+      "Senior designer",
     ]);
     expect(designResults.map((result) => result.title).sort()).toEqual([
-      "Acme rebrand",
-      "Design review",
+      "Design lead",
+      "Senior designer",
     ]);
   });
 });

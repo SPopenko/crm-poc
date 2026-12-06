@@ -1,8 +1,8 @@
 export const englishCrmMessages = {
   resources: {
     companies: {
-      name: "Company |||| Companies",
-      forcedCaseName: "Company",
+      name: "Client |||| Clients",
+      forcedCaseName: "Client",
       fields: {
         name: "Company name",
         website: "Website",
@@ -47,7 +47,8 @@ export const englishCrmMessages = {
       followed_by_you: "Followed by you",
       no_contacts: "No contact",
       nb_contacts: "%{smart_count} contact |||| %{smart_count} contacts",
-      nb_deals: "%{smart_count} deal |||| %{smart_count} deals",
+      nb_open_jobs: "open job |||| open jobs",
+      contacts: "Contacts",
       sizes: {
         one_employee: "1 employee",
         two_to_nine_employees: "2-9 employees",
@@ -62,8 +63,8 @@ export const englishCrmMessages = {
       },
     },
     contacts: {
-      name: "Contact |||| Contacts",
-      forcedCaseName: "Contact",
+      name: "Candidate |||| Candidates",
+      forcedCaseName: "Candidate",
       field_categories: {
         background_info: "Background info",
         identity: "Identity",
@@ -183,56 +184,94 @@ export const englishCrmMessages = {
         title: "Hot Contacts",
       },
     },
-    deals: {
-      name: "Deal |||| Deals",
+    jobs: {
+      name: "Job |||| Jobs",
+      forcedCaseName: "Job",
       fields: {
-        name: "Name",
+        title: "Title",
+        company_id: "Client",
+        job_type_id: "Job type",
+        pipeline_id: "Pipeline",
+        status: "Status",
+        openings: "Openings",
+        location: "Location",
+        workplace: "Workplace",
+        employment_type: "Employment type",
+        salary: "Salary range",
+        salary_min: "Minimum salary",
+        salary_max: "Maximum salary",
+        fee_percent: "Fee %",
+        effective_fee_percent: "Fee %",
+        hiring_manager_id: "Hiring manager",
+        recruiter: "Recruiter",
+        sales_id: "Recruiter",
+        skills: "Skills",
         description: "Description",
-        company_id: "Company",
-        contact_ids: "Contacts",
-        categories: "Categories",
-        amount: "Budget",
-        expected_closing_date: "Expected closing date",
-        stage: "Stage",
+        opened_at: "Opened on",
+        closed_at: "Closed on",
+        active_count: "Active candidates",
       },
-      action: {
-        back_to_deal: "Back to deal",
-        create: "Create deal",
-        new: "New Deal",
+      statuses: {
+        open: "Open",
+        on_hold: "On hold",
+        filled: "Filled",
+        cancelled: "Cancelled",
       },
-      field_categories: {
-        misc: "Misc",
+      tabs: {
+        pipeline: "Pipeline",
+        details: "Details",
       },
-      filters: {
-        only_mine: "Only deals I manage",
+      active_count:
+        "%{smart_count} active candidate |||| %{smart_count} active candidates",
+    },
+    applications: {
+      name: "Application |||| Applications",
+      fields: {
+        job_id: "Job",
+        contact_id: "Candidate",
+        stage_id: "Stage",
+        rejection_reason: "Rejection reason",
       },
-      archived: {
-        action: "Archive",
-        error: "Error: deal not archived",
-        list_title: "Archived Deals",
-        success: "Deal archived",
-        title: "Archived Deal",
-        view: "View archived deals",
+      submitted_on: "Submitted on %{date}",
+      days_in_stage:
+        "%{smart_count} day in stage |||| %{smart_count} days in stage",
+    },
+    submissions: {
+      name: "Submission |||| Submissions",
+      fields: {
+        candidate: "Candidate",
+        job_title: "Job",
+        company_name: "Client",
+        stage_name: "Current stage",
+        submitted_at: "Submitted on",
+        submitted_by: "Submitted by",
       },
-      inputs: {
-        linked_to: "Linked to",
+    },
+    interviews: {
+      name: "Interview |||| Interviews",
+    },
+    offers: {
+      name: "Offer |||| Offers",
+    },
+    placements: {
+      name: "Placement |||| Placements",
+      fields: {
+        salary: "Salary",
+        start_date: "Start date",
+        fee_percent: "Fee %",
+        fee_amount: "Fee",
+        guarantee_end_date: "Guarantee ends",
       },
-      unarchived: {
-        action: "Send back to the board",
-        error: "Error: deal not unarchived",
-        success: "Deal unarchived",
-      },
-      updated: "Deal updated",
-      empty: {
-        before_create: "before creating a deal.",
-        description: "It seems your deal list is empty.",
-        title: "No deals found",
-      },
-      import: {
-        title: "Import deals",
-      },
-      invalid_date: "Invalid date",
-      no_closing_date: "No closing date",
+    },
+    pipelines: {
+      name: "Pipeline |||| Pipelines",
+      default: "Default",
+    },
+    pipeline_stages: {
+      name: "Stage |||| Stages",
+    },
+    job_types: {
+      name: "Job type |||| Job types",
     },
     notes: {
       name: "Note |||| Notes",
@@ -242,7 +281,6 @@ export const englishCrmMessages = {
         date: "Date",
         attachments: "Attachments",
         contact_id: "Contact",
-        deal_id: "Deal",
       },
       action: {
         add: "Add note",
@@ -420,21 +458,13 @@ export const englishCrmMessages = {
       you_added_contact: "You added",
       added_note: "%{name} added a note about",
       you_added_note: "You added a note about",
-      added_note_about_deal: "%{name} added a note about deal",
-      you_added_note_about_deal: "You added a note about deal",
-      added_deal: "%{name} added deal",
-      you_added_deal: "You added deal",
       at_company: "at",
       to: "to",
       load_more: "Load more activity",
     },
     dashboard: {
-      deals_chart: "Upcoming Deal Revenue",
-      deals_pipeline: "Deals Pipeline",
       latest_activity: "Latest Activity",
       latest_activity_error: "Error loading latest activity",
-      latest_notes: "My Latest Notes",
-      latest_notes_added_ago: "added %{timeAgo}",
       stepper: {
         install: "Install Atomic CRM",
         progress: "%{step}/3 done",
@@ -467,7 +497,7 @@ export const englishCrmMessages = {
     },
     search: {
       title: "Search",
-      placeholder: "Search contacts, companies, deals, tasks and notes...",
+      placeholder: "Search candidates, clients, jobs, tasks and notes...",
       hint: "Type at least %{min} characters to search",
       recent_contacts: "Recently viewed",
       empty: "No result found",
@@ -477,10 +507,9 @@ export const englishCrmMessages = {
       groups: {
         contacts: "Contacts",
         companies: "Companies",
-        deals: "Deals",
         tasks: "Tasks",
         contact_notes: "Contact notes",
-        deal_notes: "Deal notes",
+        jobs: "Jobs",
       },
     },
     image_editor: {
@@ -521,19 +550,21 @@ export const englishCrmMessages = {
       companies: {
         sectors: "Sectors",
       },
-      dark_mode_logo: "Dark Mode Logo",
-      deals: {
-        categories: "Categories",
+      candidates: {
+        statuses: "Candidate statuses",
+        sources: "Candidate sources",
+      },
+      activity: {
+        note_types: "Note types",
+      },
+      clients: {
         currency: "Currency",
-        pipeline_help:
-          "Select which deal stages should count as pipeline deals.",
-        pipeline_statuses: "Pipeline Statuses",
-        stages: "Stages",
+        default_fee_percent: "Default fee %",
+        guarantee_days: "Guarantee period (days)",
+        rejection_reasons: "Rejection reasons",
       },
+      dark_mode_logo: "Dark Mode Logo",
       light_mode_logo: "Light Mode Logo",
-      notes: {
-        statuses: "Statuses",
-      },
       reset_defaults: "Reset to Defaults",
       save_error: "Failed to save configuration",
       saved: "Configuration saved successfully",
@@ -546,17 +577,46 @@ export const englishCrmMessages = {
       app_title: "App Title",
       sections: {
         branding: "Branding",
+        candidates: "Candidates",
+        activity: "Activity",
+        clients_placements: "Clients & placements",
       },
       validation: {
         duplicate: "Duplicate %{display_name}: %{items}",
-        in_use:
-          "Cannot remove %{display_name} that are still used by deals: %{items}",
+        in_use: "Cannot remove %{display_name} that are still in use: %{items}",
         validating: "Validating\u2026",
         entities: {
           categories: "categories",
           stages: "stages",
         },
       },
+    },
+    stage_kinds: {
+      active: "Active",
+      submitted: "Submitted",
+      interview: "Interview",
+      offer: "Offer",
+      placed: "Placed",
+      rejected: "Rejected",
+    },
+    pipelines: {
+      validation: {
+        one_placed: "A pipeline needs exactly one Placed stage.",
+        one_rejected: "A pipeline needs exactly one Rejected stage.",
+        one_active: "A pipeline needs at least one Active stage.",
+        first_active: "The first stage must be an Active stage.",
+      },
+    },
+    stage_move: {
+      skip: "Skip",
+      reject_title: "Reject %{name}",
+      rejection_reason: "Rejection reason",
+      note: "Note",
+      interview_title: "Schedule an interview with %{name}",
+      offer_title: "Record an offer for %{name}",
+      placement_title: "Place %{name}",
+      move_to: "Move",
+      move_to_label: "Move %{name} to another stage",
     },
     theme: {
       dark: "Dark",

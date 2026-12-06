@@ -1,0 +1,388 @@
+import type { DataProvider, Identifier, RaRecord } from "ra-core";
+import fakeRestDataProvider from "ra-data-fakerest";
+
+import type {
+  Application,
+  Company,
+  Contact,
+  Interview,
+  Job,
+  JobType,
+  PipelineStage,
+  Placement,
+  Sale,
+} from "../../types";
+import { withSupabaseFilterAdapter } from "./internal/supabaseAdapter";
+
+/**
+ * Emulates the recruiting database views for the FakeRest provider, the way
+ * Postgres computes them (supabase/schemas/03_views.sql): jobs_summary,
+ * applications_summary, submissions, placements_summary, plus the computed
+ * columns contacts_summary and companies_summary gained (active_applications,
+ * nb_open_jobs). Rows are rebuilt from the base tables on every read, then the
+ * read itself (filters, sort, pagination) runs on an in-memory FakeRest
+ * provider holding them, so filter syntax behaves like every other resource.
+ */
+
+const VIEW_RESOURCES = [
+  "jobs_summary",
+  "applications_summary",
+  "submissions",
+  "placements_summary",
+] as const;
+
+type ViewResource = (typeof VIEW_RESOURCES)[number];
+
+/** Base resources whose reads gain computed columns */
+const AUGMENTED_RESOURCES = [
+  "contacts",
+  "contacts_summary",
+  "companies",
+  "companies_summary",
+] as const;
+
+type AugmentedResource = (typeof AUGMENTED_RESOURCES)[number];
+
+const isView = (resource: string): resource is ViewResource =>
+  (VIEW_RESOURCES as readonly string[]).includes(resource);
+
+const isAugmented = (resource: string): resource is AugmentedResource =>
+  (AUGMENTED_RESOURCES as readonly string[]).includes(resource);
+
+const MAX_ROWS = Number.MAX_SAFE_INTEGER;
+
+const getAll = async <T extends RaRecord>(
+  dataProvider: DataProvider,
+  resource: string,
+): Promise<T[]> => {
+  const { data } = await dataProvider.getList<T>(resource, {
+    filter: {},
+    pagination: { page: 1, perPage: MAX_ROWS },
+    sort: { field: "id", order: "ASC" },
+  });
+  return data;
+};
+
+const byId = <T extends RaRecord>(rows: T[]) =>
+  new Map<string, T>(rows.map((row) => [String(row.id), row]));
+
+const fullName = (
+  person: { first_name?: string | null; last_name?: string | null } | undefined,
+) =>
+  person
+    ? [person.first_name, person.last_name].filter(Boolean).join(" ") || null
+    : null;
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+
+const daysBetween = (from: string, to: Date) =>
+  Math.floor((to.getTime() - new Date(from).getTime()) / DAY_MS);
+
+interface Tables {
+  jobs: Job[];
+  applications: Application[];
+  stages: Map<string, PipelineStage>;
+  contacts: Map<string, Contact>;
+  companies: Map<string, Company>;
+  jobTypes: Map<string, JobType>;
+  sales: Map<string, Sale>;
+  interviews: Interview[];
+  placements: Placement[];
+}
+
+const loadTables = async (dataProvider: DataProvider): Promise<Tables> => {
+  const [
+    jobs,
+    applications,
+    stages,
+    contacts,
+    companies,
+    jobTypes,
+    sales,
+    interviews,
+    placements,
+  ] = await Promise.all([
+    getAll<Job>(dataProvider, "jobs"),
+    getAll<Application>(dataProvider, "applications"),
+    getAll<PipelineStage>(dataProvider, "pipeline_stages"),
+    getAll<Contact>(dataProvider, "contacts"),
+    getAll<Company>(dataProvider, "companies"),
+    getAll<JobType>(dataProvider, "job_types"),
+    getAll<Sale>(dataProvider, "sales"),
+    getAll<Interview>(dataProvider, "interviews"),
+    getAll<Placement>(dataProvider, "placements"),
+  ]);
+  return {
+    jobs,
+    applications,
+    stages: byId(stages),
+    contacts: byId(contacts),
+    companies: byId(companies),
+    jobTypes: byId(jobTypes),
+    sales: byId(sales),
+    interviews,
+    placements,
+  };
+};
+
+const stageKind = (tables: Tables, stageId: Identifier) =>
+  tables.stages.get(String(stageId))?.kind;
+
+const isActiveKind = (kind: string | undefined) =>
+  kind != null && kind !== "placed" && kind !== "rejected";
+
+export const computeJobsSummary = (tables: Tables, now = new Date()) =>
+  tables.jobs.map((job) => {
+    const jobApplications = tables.applications.filter(
+      (application) => String(application.job_id) === String(job.id),
+    );
+    const stageCounts: Record<string, number> = {};
+    for (const application of jobApplications) {
+      if (stageKind(tables, application.stage_id) !== "rejected") {
+        const key = String(application.stage_id);
+        stageCounts[key] = (stageCounts[key] ?? 0) + 1;
+      }
+    }
+    const company = tables.companies.get(String(job.company_id));
+    const closedAt = job.closed_at ? new Date(job.closed_at) : now;
+    return {
+      ...job,
+      company_name: company?.name ?? null,
+      job_type_name: tables.jobTypes.get(String(job.job_type_id))?.name ?? null,
+      recruiter_name:
+        job.sales_id != null
+          ? fullName(tables.sales.get(String(job.sales_id)))
+          : null,
+      hiring_manager_name:
+        job.hiring_manager_id != null
+          ? fullName(tables.contacts.get(String(job.hiring_manager_id)))
+          : null,
+      stage_counts: stageCounts,
+      active_count: jobApplications.filter((application) =>
+        isActiveKind(stageKind(tables, application.stage_id)),
+      ).length,
+      placed_count: jobApplications.filter(
+        (application) => stageKind(tables, application.stage_id) === "placed",
+      ).length,
+      days_open: Math.max(0, daysBetween(job.opened_at, closedAt)),
+      effective_fee_percent: job.fee_percent ?? company?.fee_percent ?? null,
+    };
+  });
+
+export const computeApplicationsSummary = (
+  tables: Tables,
+  now = new Date(),
+) => {
+  const jobs = byId(tables.jobs);
+  return tables.applications.flatMap((application) => {
+    const contact = tables.contacts.get(String(application.contact_id));
+    const job = jobs.get(String(application.job_id));
+    const stage = tables.stages.get(String(application.stage_id));
+    // inner joins in the view
+    if (!contact || !job || !stage) return [];
+    const nextInterview = tables.interviews
+      .filter(
+        (interview) =>
+          String(interview.application_id) === String(application.id) &&
+          interview.status === "scheduled" &&
+          new Date(interview.scheduled_at) >= now,
+      )
+      .map((interview) => interview.scheduled_at)
+      .sort()[0];
+    return [
+      {
+        ...application,
+        first_name: contact.first_name,
+        last_name: contact.last_name,
+        avatar: contact.avatar ?? null,
+        title: contact.title,
+        location: contact.location ?? null,
+        job_title: job.title,
+        job_status: job.status,
+        company_id: job.company_id,
+        job_sales_id: job.sales_id ?? null,
+        company_name:
+          tables.companies.get(String(job.company_id))?.name ?? null,
+        stage_name: stage.name,
+        stage_kind: stage.kind,
+        stage_position: stage.position,
+        days_in_stage: Math.max(
+          0,
+          daysBetween(application.stage_entered_at, now),
+        ),
+        next_interview_at: nextInterview ?? null,
+      },
+    ];
+  });
+};
+
+export const computeSubmissions = (tables: Tables) => {
+  const jobs = byId(tables.jobs);
+  return tables.applications.flatMap((application) => {
+    if (!application.submitted_at) return [];
+    const contact = tables.contacts.get(String(application.contact_id));
+    const job = jobs.get(String(application.job_id));
+    const stage = tables.stages.get(String(application.stage_id));
+    if (!contact || !job || !stage) return [];
+    return [
+      {
+        id: application.id,
+        job_id: application.job_id,
+        contact_id: application.contact_id,
+        stage_id: application.stage_id,
+        submitted_at: application.submitted_at,
+        submitted_by: application.submitted_by ?? null,
+        rejection_reason: application.rejection_reason ?? null,
+        rejected_at: application.rejected_at ?? null,
+        first_name: contact.first_name,
+        last_name: contact.last_name,
+        avatar: contact.avatar ?? null,
+        job_title: job.title,
+        company_id: job.company_id,
+        company_name:
+          tables.companies.get(String(job.company_id))?.name ?? null,
+        submitted_by_name:
+          application.submitted_by != null
+            ? fullName(tables.sales.get(String(application.submitted_by)))
+            : null,
+        stage_name: stage.name,
+        stage_kind: stage.kind,
+      },
+    ];
+  });
+};
+
+export const computePlacementsSummary = (tables: Tables) => {
+  const jobs = byId(tables.jobs);
+  return tables.placements.map((placement) => {
+    const contact = tables.contacts.get(String(placement.contact_id));
+    return {
+      ...placement,
+      first_name: contact?.first_name ?? null,
+      last_name: contact?.last_name ?? null,
+      job_title: jobs.get(String(placement.job_id))?.title ?? null,
+      company_name:
+        tables.companies.get(String(placement.company_id))?.name ?? null,
+      recruiter_name:
+        placement.sales_id != null
+          ? fullName(tables.sales.get(String(placement.sales_id)))
+          : null,
+    };
+  });
+};
+
+const computeView = async (
+  dataProvider: DataProvider,
+  resource: ViewResource,
+): Promise<RaRecord[]> => {
+  const tables = await loadTables(dataProvider);
+  switch (resource) {
+    case "jobs_summary":
+      return computeJobsSummary(tables);
+    case "applications_summary":
+      return computeApplicationsSummary(tables);
+    case "submissions":
+      return computeSubmissions(tables);
+    case "placements_summary":
+      return computePlacementsSummary(tables);
+  }
+};
+
+const augmentRows = async (
+  dataProvider: DataProvider,
+  resource: AugmentedResource,
+): Promise<RaRecord[]> => {
+  if (resource === "contacts" || resource === "contacts_summary") {
+    const [contacts, applications, stages] = await Promise.all([
+      getAll<Contact>(dataProvider, "contacts"),
+      getAll<Application>(dataProvider, "applications"),
+      getAll<PipelineStage>(dataProvider, "pipeline_stages"),
+    ]);
+    const kinds = new Map(
+      stages.map((stage) => [String(stage.id), stage.kind]),
+    );
+    const activeByContact = new Map<string, number>();
+    for (const application of applications) {
+      if (isActiveKind(kinds.get(String(application.stage_id)))) {
+        const key = String(application.contact_id);
+        activeByContact.set(key, (activeByContact.get(key) ?? 0) + 1);
+      }
+    }
+    return contacts.map((contact) => ({
+      ...contact,
+      active_applications: activeByContact.get(String(contact.id)) ?? 0,
+    }));
+  }
+  const [companies, jobs] = await Promise.all([
+    getAll<Company>(dataProvider, "companies"),
+    getAll<Job>(dataProvider, "jobs"),
+  ]);
+  const openJobsByCompany = new Map<string, number>();
+  for (const job of jobs) {
+    if (job.status === "open") {
+      const key = String(job.company_id);
+      openJobsByCompany.set(key, (openJobsByCompany.get(key) ?? 0) + 1);
+    }
+  }
+  return companies.map((company) => ({
+    ...company,
+    nb_open_jobs: openJobsByCompany.get(String(company.id)) ?? 0,
+  }));
+};
+
+/** An in-memory provider over computed rows, reading with PostgREST filter syntax */
+const memoryProvider = (resource: string, rows: RaRecord[]) => {
+  const base = resource.replace(/_summary$/, "");
+  return withSupabaseFilterAdapter(
+    fakeRestDataProvider({ [resource]: rows, [base]: rows }, false, 0),
+  );
+};
+
+/**
+ * Wraps the FakeRest provider (already adapted to PostgREST filters) so reads
+ * of the recruiting views return computed rows. Writes are untouched: views
+ * are read-only, and the augmented resources are written as base tables.
+ */
+export const withRecruitingViews = <T extends DataProvider>(
+  dataProvider: T,
+): T => {
+  const rowsFor = async (resource: string) =>
+    isView(resource)
+      ? computeView(dataProvider, resource)
+      : augmentRows(dataProvider, resource as AugmentedResource);
+  const handles = (resource: string) =>
+    isView(resource) || isAugmented(resource);
+
+  return {
+    ...dataProvider,
+    async getList(resource, params) {
+      if (!handles(resource)) return dataProvider.getList(resource, params);
+      return memoryProvider(resource, await rowsFor(resource)).getList(
+        resource,
+        params,
+      );
+    },
+    async getOne(resource, params) {
+      if (!handles(resource)) return dataProvider.getOne(resource, params);
+      return memoryProvider(resource, await rowsFor(resource)).getOne(
+        resource,
+        params,
+      );
+    },
+    async getMany(resource, params) {
+      if (!handles(resource)) return dataProvider.getMany(resource, params);
+      const rows = await rowsFor(resource);
+      const ids = new Set(params.ids.map(String));
+      // like PostgREST, ignore unknown ids
+      return { data: rows.filter((row) => ids.has(String(row.id))) };
+    },
+    async getManyReference(resource, params) {
+      if (!handles(resource))
+        return dataProvider.getManyReference(resource, params);
+      return memoryProvider(resource, await rowsFor(resource)).getManyReference(
+        resource,
+        params,
+      );
+    },
+  };
+};

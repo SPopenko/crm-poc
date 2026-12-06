@@ -5,6 +5,7 @@ import type { Tag } from "../types";
 import { createEachRow } from "../dataImport/createEachRow";
 import { fetchRecordsWithCache } from "../dataImport/fetchRecordsWithCache";
 import { useCompanyResolver } from "../dataImport/useCompanyResolver";
+import { toEnum, toInteger, toIsoDate, toText } from "../dataImport/parseCell";
 
 export type ContactImportSchema = {
   first_name: string;
@@ -26,7 +27,17 @@ export type ContactImportSchema = {
   status: string;
   tags: string;
   linkedin_url: string;
+  contact_type?: string;
+  current_company?: string;
+  location?: string;
+  skills?: string;
+  expected_salary?: string;
+  available_from?: string;
+  source?: string;
+  pronouns?: string;
 };
+
+const CONTACT_TYPES = ["candidate", "client_contact"] as const;
 
 export function useContactImport() {
   const today = new Date().toISOString();
@@ -86,6 +97,14 @@ export function useContactImport() {
             company: companyName,
             tags: tagNames,
             linkedin_url,
+            contact_type,
+            current_company,
+            location,
+            skills,
+            expected_salary,
+            available_from,
+            source,
+            pronouns,
           }) => {
             const email_jsonb = [
               { email: email_work, type: "Work" },
@@ -125,6 +144,15 @@ export function useContactImport() {
                 tags: tagList.map((tag) => tag.id),
                 sales_id: user?.identity?.id,
                 linkedin_url,
+                contact_type:
+                  toEnum(contact_type, CONTACT_TYPES) ?? "candidate",
+                current_company: toText(current_company),
+                location: toText(location),
+                skills: parseTags(skills ?? ""),
+                expected_salary: toInteger(expected_salary),
+                available_from: toIsoDate(available_from)?.slice(0, 10),
+                source: toText(source),
+                pronouns: toText(pronouns),
               },
             });
           },

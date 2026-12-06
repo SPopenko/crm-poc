@@ -4,8 +4,7 @@ import type {
   Company,
   Contact,
   ContactNote,
-  Deal,
-  DealNote,
+  Job,
   SearchResourceName,
   SearchResult,
   Task,
@@ -38,7 +37,7 @@ const contactName = (contact: Pick<Contact, "first_name" | "last_name">) =>
 const joinFields = (...values: (string | null | undefined)[]) =>
   values.filter(Boolean).join(" · ") || null;
 
-const attachmentTitles = (note: ContactNote | DealNote) =>
+const attachmentTitles = (note: ContactNote) =>
   note.attachments?.map((attachment) => attachment.title).join(" ");
 
 /**
@@ -57,9 +56,9 @@ const byNameMatchThenDateDesc = (a: RankedResult, b: RankedResult) =>
  * Emulates the `global_search` database function for the FakeRest provider.
  *
  * It follows the same rules: the same fields per resource, every query word
- * must start a word of the record (accents and case ignored), open tasks and
- * live deals only, newest first, each resource's first `maxResults` matches.
- * Postgres ranks companies, contacts and deals by relevance with `ts_rank`,
+ * must start a word of the record (accents and case ignored), open tasks
+ * only, newest first, each resource's first `maxResults` matches.
+ * Postgres ranks companies, contacts and jobs by relevance with `ts_rank`,
  * where the name weighs most: this approximates it by listing the records whose
  * name matches first.
  * It scans every record, which is fine for the in-browser demo data.
@@ -75,15 +74,13 @@ export async function getSearchResults(
     return [];
   }
 
-  const [companies, contacts, deals, tasks, contactNotes, dealNotes] =
-    await Promise.all([
-      getAll<Company>(dataProvider, "companies"),
-      getAll<Contact>(dataProvider, "contacts"),
-      getAll<Deal>(dataProvider, "deals"),
-      getAll<Task>(dataProvider, "tasks"),
-      getAll<ContactNote>(dataProvider, "contact_notes"),
-      getAll<DealNote>(dataProvider, "deal_notes"),
-    ]);
+  const [companies, contacts, jobs, tasks, contactNotes] = await Promise.all([
+    getAll<Company>(dataProvider, "companies"),
+    getAll<Contact>(dataProvider, "contacts"),
+    getAll<Job>(dataProvider, "jobs"),
+    getAll<Task>(dataProvider, "tasks"),
+    getAll<ContactNote>(dataProvider, "contact_notes"),
+  ]);
 
   const companiesById = new Map<Identifier, Company>(
     companies.map((company) => [company.id, company]),
@@ -91,16 +88,12 @@ export async function getSearchResults(
   const contactsById = new Map<Identifier, Contact>(
     contacts.map((contact) => [contact.id, contact]),
   );
-  const dealsById = new Map<Identifier, Deal>(
-    deals.map((deal) => [deal.id, deal]),
-  );
   const companyName = (id: Identifier | null | undefined) =>
     id != null ? (companiesById.get(id)?.name ?? null) : null;
   const contactLabel = (id: Identifier) => {
     const contact = contactsById.get(id);
     return contact ? contactName(contact) : null;
   };
-  const liveDeals = deals.filter((deal) => !deal.archived_at);
 
   const candidates: Record<SearchResourceName, () => Candidate[]> = {
     companies: () =>
@@ -123,7 +116,7 @@ export async function getSearchResults(
             title: company.name,
             subtitle: company.sector ?? null,
             contact_id: null,
-            deal_id: null,
+            job_id: null,
             date: company.created_at ?? null,
             content,
           },
@@ -136,6 +129,10 @@ export async function getSearchResults(
           contact.background,
           contact.email_jsonb?.map(({ email }) => email).join(" "),
           contact.phone_jsonb?.map(({ number }) => number).join(" "),
+          contact.current_company,
+          contact.location,
+          ...(contact.skills ?? []),
+          contact.resume_text,
         );
         return {
           document: [contact.first_name, contact.last_name, content].join(" "),
@@ -146,29 +143,30 @@ export async function getSearchResults(
             title: contactName(contact),
             subtitle: companyName(contact.company_id),
             contact_id: contact.id,
-            deal_id: null,
+            job_id: null,
             date: contact.first_seen ?? null,
             content,
           },
         };
       }),
-    deals: () =>
-      liveDeals.map((deal) => {
+    jobs: () =>
+      jobs.map((job) => {
         const content = joinFields(
-          ...(deal.categories ?? []),
-          deal.description,
+          job.location,
+          job.description,
+          ...(job.skills ?? []),
         );
         return {
-          document: [deal.name, content].join(" "),
-          name: deal.name,
+          document: [job.title, content].join(" "),
+          name: job.title,
           result: {
-            resource: "deals",
-            record_id: deal.id,
-            title: deal.name,
-            subtitle: companyName(deal.company_id),
+            resource: "jobs",
+            record_id: job.id,
+            title: job.title,
+            subtitle: companyName(job.company_id),
             contact_id: null,
-            deal_id: deal.id,
-            date: deal.created_at ?? null,
+            job_id: job.id,
+            date: job.created_at ?? null,
             content,
           },
         };
@@ -186,7 +184,7 @@ export async function getSearchResults(
               title: task.text?.slice(0, TITLE_LENGTH) ?? null,
               subtitle: contactLabel(task.contact_id),
               contact_id: task.contact_id,
-              deal_id: null,
+              job_id: null,
               date: task.created_at ?? null,
               content,
             },
@@ -203,34 +201,12 @@ export async function getSearchResults(
             title: note.text?.slice(0, TITLE_LENGTH) ?? null,
             subtitle: contactLabel(note.contact_id),
             contact_id: note.contact_id,
-            deal_id: null,
+            job_id: null,
             date: note.date ?? null,
             content,
           },
         };
       }),
-    deal_notes: () =>
-      dealNotes
-        .filter((note) => {
-          const deal = dealsById.get(note.deal_id);
-          return deal != null && !deal.archived_at;
-        })
-        .map((note) => {
-          const content = joinFields(note.text, attachmentTitles(note));
-          return {
-            document: content ?? "",
-            result: {
-              resource: "deal_notes",
-              record_id: note.id,
-              title: note.text?.slice(0, TITLE_LENGTH) ?? null,
-              subtitle: dealsById.get(note.deal_id)?.name ?? null,
-              contact_id: null,
-              deal_id: note.deal_id,
-              date: note.date ?? null,
-              content,
-            },
-          };
-        }),
   };
 
   return resources

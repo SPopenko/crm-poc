@@ -9,8 +9,6 @@ import {
 } from "ra-core";
 import type {
   ContactNote,
-  Deal,
-  DealNote,
   RAFile,
   Sale,
   SalesFormData,
@@ -22,7 +20,8 @@ import type { ConfigurationContextValue } from "../../root/ConfigurationContext"
 import { ATTACHMENTS_BUCKET } from "../commons/attachments";
 import { config } from "../../root/config";
 import { getIsInitialized } from "./authProvider";
-import { searchDealCategories } from "./searchDealCategories";
+import { createRecruitingMethods } from "../commons/recruiting";
+import { defaultConfiguration } from "../../root/defaultConfiguration";
 import { getSupabaseClient } from "./supabase";
 
 const getBaseDataProvider = () =>
@@ -49,11 +48,33 @@ const processCompanyLogo = async (params: any) => {
   };
 };
 
+const getCurrentSalesId = async (): Promise<Identifier | undefined> => {
+  const { data } = await getSupabaseClient().auth.getUser();
+  if (!data?.user) return undefined;
+  const { data: sale } = await getSupabaseClient()
+    .from("sales")
+    .select("id")
+    .eq("user_id", data.user.id)
+    .maybeSingle();
+  return sale?.id;
+};
+
 const getDataProviderWithCustomMethods = () => {
   const baseDataProvider = getBaseDataProvider();
+  const recruitingMethods = createRecruitingMethods({
+    dataProvider: baseDataProvider,
+    getConfiguration: async () => {
+      const { data } = await baseDataProvider.getOne("configuration", {
+        id: 1,
+      });
+      return { ...defaultConfiguration, ...(data?.config ?? {}) };
+    },
+    getCurrentSalesId,
+  });
 
   return {
     ...baseDataProvider,
+    ...recruitingMethods,
     async getList(resource: string, params: GetListParams) {
       if (resource === "companies") {
         return baseDataProvider.getList("companies_summary", params);
@@ -71,9 +92,7 @@ const getDataProviderWithCustomMethods = () => {
           data: data.map((row: any) => ({
             ...row,
             contactNote: row.contact_note ?? undefined,
-            dealNote: row.deal_note ?? undefined,
             contact_note: undefined,
-            deal_note: undefined,
           })),
           total,
         };
@@ -209,31 +228,6 @@ const getDataProviderWithCustomMethods = () => {
 
       return passwordUpdated;
     },
-    async unarchiveDeal(deal: Deal) {
-      // get all deals where stage is the same as the deal to unarchive
-      const { data: deals } = await baseDataProvider.getList<Deal>("deals", {
-        filter: { stage: deal.stage },
-        pagination: { page: 1, perPage: 1000 },
-        sort: { field: "index", order: "ASC" },
-      });
-
-      // set index for each deal starting from 1, if the deal to unarchive is found, set its index to the last one
-      const updatedDeals = deals.map((d, index) => ({
-        ...d,
-        index: d.id === deal.id ? 0 : index + 1,
-        archived_at: d.id === deal.id ? null : d.archived_at,
-      }));
-
-      return await Promise.all(
-        updatedDeals.map((updatedDeal) =>
-          baseDataProvider.update("deals", {
-            id: updatedDeal.id,
-            data: updatedDeal,
-            previousData: deals.find((d) => d.id === updatedDeal.id),
-          }),
-        ),
-      );
-    },
     async isInitialized() {
       return getIsInitialized();
     },
@@ -325,17 +319,6 @@ const lifeCycleCallbacks: ResourceCallbacks[] = [
     },
   },
   {
-    resource: "deal_notes",
-    beforeSave: async (data: DealNote, _, __) => {
-      if (data.attachments) {
-        data.attachments = await Promise.all(
-          data.attachments.map((fi) => uploadToBucket(fi)),
-        );
-      }
-      return data;
-    },
-  },
-  {
     resource: "sales",
     beforeGetList: async (params) => {
       return applyFullTextSearch(["first_name", "last_name"])(params);
@@ -358,6 +341,8 @@ const lifeCycleCallbacks: ResourceCallbacks[] = [
         "email",
         "phone",
         "background",
+        "current_company",
+        "location",
       ])(params);
     },
   },
@@ -392,16 +377,6 @@ const lifeCycleCallbacks: ResourceCallbacks[] = [
     resource: "contacts_summary",
     beforeGetList: async (params) => {
       return applyFullTextSearch(["first_name", "last_name"])(params);
-    },
-  },
-  {
-    resource: "deals",
-    beforeGetList: async (params, dataProvider) => {
-      return searchDealCategories(
-        applyFullTextSearch(["name", "description"])(params),
-        params.filter?.q,
-        dataProvider,
-      );
     },
   },
 ];

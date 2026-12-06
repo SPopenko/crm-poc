@@ -3,8 +3,8 @@ import type { CrmMessages } from "./englishCrmMessages";
 export const frenchCrmMessages = {
   resources: {
     companies: {
-      name: "Entreprise |||| Entreprises",
-      forcedCaseName: "Entreprise",
+      name: "Client |||| Clients",
+      forcedCaseName: "Client",
       fields: {
         name: "Nom de l'entreprise",
         website: "Site web",
@@ -49,7 +49,8 @@ export const frenchCrmMessages = {
       followed_by_you: "Suivie par vous",
       no_contacts: "Aucun contact",
       nb_contacts: "%{smart_count} contact |||| %{smart_count} contacts",
-      nb_deals: "%{smart_count} affaire |||| %{smart_count} affaires",
+      nb_open_jobs: "poste ouvert |||| postes ouverts",
+      contacts: "Contacts",
       sizes: {
         one_employee: "1 employé",
         two_to_nine_employees: "2-9 employés",
@@ -65,8 +66,8 @@ export const frenchCrmMessages = {
       },
     },
     contacts: {
-      name: "Contact |||| Contacts",
-      forcedCaseName: "Contact",
+      name: "Candidat |||| Candidats",
+      forcedCaseName: "Candidat",
       field_categories: {
         background_info: "Informations complémentaires",
         identity: "Identité",
@@ -187,56 +188,94 @@ export const frenchCrmMessages = {
         title: "Contacts chauds",
       },
     },
-    deals: {
-      name: "Affaire |||| Affaires",
+    jobs: {
+      name: "Poste |||| Postes",
+      forcedCaseName: "Poste",
       fields: {
-        name: "Nom",
+        title: "Intitulé",
+        company_id: "Client",
+        job_type_id: "Type de poste",
+        pipeline_id: "Pipeline",
+        status: "Statut",
+        openings: "Postes à pourvoir",
+        location: "Lieu",
+        workplace: "Mode de travail",
+        employment_type: "Type de contrat",
+        salary: "Fourchette de salaire",
+        salary_min: "Salaire minimum",
+        salary_max: "Salaire maximum",
+        fee_percent: "Honoraires %",
+        effective_fee_percent: "Honoraires %",
+        hiring_manager_id: "Manager recruteur",
+        recruiter: "Recruteur",
+        sales_id: "Recruteur",
+        skills: "Compétences",
         description: "Description",
-        company_id: "Entreprise",
-        contact_ids: "Contacts",
-        categories: "Catégories",
-        amount: "Budget",
-        expected_closing_date: "Date de clôture prévue",
-        stage: "Étape",
+        opened_at: "Ouvert le",
+        closed_at: "Clôturé le",
+        active_count: "Candidats actifs",
       },
-      action: {
-        back_to_deal: "Retour à l'affaire",
-        create: "Créer une affaire",
-        new: "Nouvelle affaire",
+      statuses: {
+        open: "Ouvert",
+        on_hold: "En pause",
+        filled: "Pourvu",
+        cancelled: "Annulé",
       },
-      field_categories: {
-        misc: "Divers",
+      tabs: {
+        pipeline: "Pipeline",
+        details: "Détails",
       },
-      filters: {
-        only_mine: "Seulement les affaires que je gère",
+      active_count:
+        "%{smart_count} candidat actif |||| %{smart_count} candidats actifs",
+    },
+    applications: {
+      name: "Candidature |||| Candidatures",
+      fields: {
+        job_id: "Poste",
+        contact_id: "Candidat",
+        stage_id: "Étape",
+        rejection_reason: "Motif de refus",
       },
-      archived: {
-        action: "Archiver",
-        error: "Erreur : affaire non archivée",
-        list_title: "Affaires archivées",
-        success: "Affaire archivée",
-        title: "Affaire archivée",
-        view: "Afficher les affaires archivées",
+      submitted_on: "Présenté le %{date}",
+      days_in_stage:
+        "%{smart_count} jour dans l'étape |||| %{smart_count} jours dans l'étape",
+    },
+    submissions: {
+      name: "Présentation |||| Présentations",
+      fields: {
+        candidate: "Candidat",
+        job_title: "Poste",
+        company_name: "Client",
+        stage_name: "Étape actuelle",
+        submitted_at: "Présenté le",
+        submitted_by: "Présenté par",
       },
-      inputs: {
-        linked_to: "Lié à",
+    },
+    interviews: {
+      name: "Entretien |||| Entretiens",
+    },
+    offers: {
+      name: "Offre |||| Offres",
+    },
+    placements: {
+      name: "Placement |||| Placements",
+      fields: {
+        salary: "Salaire",
+        start_date: "Date de début",
+        fee_percent: "Honoraires %",
+        fee_amount: "Honoraires",
+        guarantee_end_date: "Fin de garantie",
       },
-      unarchived: {
-        action: "Renvoyer au tableau",
-        error: "Erreur : affaire non désarchivée",
-        success: "Affaire désarchivée",
-      },
-      updated: "Affaire mise à jour",
-      empty: {
-        before_create: "avant de créer une affaire.",
-        description: "Il semble que votre liste d'affaires soit vide.",
-        title: "Aucune affaire trouvée",
-      },
-      import: {
-        title: "Importer des affaires",
-      },
-      invalid_date: "Date invalide",
-      no_closing_date: "Aucune date de clôture",
+    },
+    pipelines: {
+      name: "Pipeline |||| Pipelines",
+      default: "Par défaut",
+    },
+    pipeline_stages: {
+      name: "Étape |||| Étapes",
+    },
+    job_types: {
+      name: "Type de poste |||| Types de poste",
     },
     notes: {
       name: "Note |||| Notes",
@@ -246,7 +285,6 @@ export const frenchCrmMessages = {
         date: "Date",
         attachments: "Pièces jointes",
         contact_id: "Contact",
-        deal_id: "Affaire",
       },
       action: {
         add: "Ajouter une note",
@@ -425,22 +463,14 @@ export const frenchCrmMessages = {
       you_added_contact: "Vous avez ajouté le contact",
       added_note: "%{name} a ajouté une note sur",
       you_added_note: "Vous avez ajouté une note sur",
-      added_note_about_deal: "%{name} a ajouté une note sur l'affaire",
-      you_added_note_about_deal: "Vous avez ajouté une note sur l'affaire",
-      added_deal: "%{name} a ajouté l'affaire",
-      you_added_deal: "Vous avez ajouté l'affaire",
       at_company: "chez",
       to: "à",
       load_more: "Charger plus d'activité",
     },
     dashboard: {
-      deals_chart: "Revenus des affaires à venir",
-      deals_pipeline: "Pipeline des affaires",
       latest_activity: "Dernière activité",
       latest_activity_error:
         "Erreur lors du chargement de la dernière activité",
-      latest_notes: "Mes dernières notes",
-      latest_notes_added_ago: "ajouté %{timeAgo}",
       stepper: {
         install: "Installer Atomic CRM",
         progress: "%{step}/3 terminé",
@@ -475,7 +505,7 @@ export const frenchCrmMessages = {
     search: {
       title: "Rechercher",
       placeholder:
-        "Rechercher un contact, une entreprise, une affaire, une tâche, une note...",
+        "Rechercher un candidat, un client, un poste, une tâche, une note...",
       hint: "Saisissez au moins %{min} caractères pour lancer la recherche",
       recent_contacts: "Consultés récemment",
       empty: "Aucun résultat",
@@ -486,10 +516,9 @@ export const frenchCrmMessages = {
       groups: {
         contacts: "Contacts",
         companies: "Entreprises",
-        deals: "Affaires",
         tasks: "Tâches",
         contact_notes: "Notes de contact",
-        deal_notes: "Notes d'affaire",
+        jobs: "Postes",
       },
     },
     image_editor: {
@@ -530,19 +559,21 @@ export const frenchCrmMessages = {
       companies: {
         sectors: "Secteurs",
       },
-      dark_mode_logo: "Logo du mode sombre",
-      deals: {
-        categories: "Catégories",
+      candidates: {
+        statuses: "Statuts des candidats",
+        sources: "Sources des candidats",
+      },
+      activity: {
+        note_types: "Types de note",
+      },
+      clients: {
         currency: "Devise",
-        pipeline_help:
-          "Sélectionnez les étapes d'affaire à considérer comme des affaires dans le pipeline.",
-        pipeline_statuses: "Statuts des pipelines",
-        stages: "Étapes",
+        default_fee_percent: "Honoraires par défaut (%)",
+        guarantee_days: "Période de garantie (jours)",
+        rejection_reasons: "Motifs de refus",
       },
+      dark_mode_logo: "Logo du mode sombre",
       light_mode_logo: "Logo du mode clair",
-      notes: {
-        statuses: "Statuts",
-      },
       reset_defaults: "Réinitialiser aux valeurs par défaut",
       save_error: "Échec de l'enregistrement de la configuration",
       saved: "Configuration enregistrée avec succès",
@@ -555,17 +586,47 @@ export const frenchCrmMessages = {
       app_title: "Titre de l'application",
       sections: {
         branding: "Image de marque",
+        candidates: "Candidats",
+        activity: "Activité",
+        clients_placements: "Clients et placements",
       },
       validation: {
         duplicate: "%{display_name} en double : %{items}",
         in_use:
-          "Impossible de supprimer %{display_name} encore utilisés par des affaires : %{items}",
+          "Impossible de supprimer %{display_name} encore utilisés : %{items}",
         validating: "Validation\u2026",
         entities: {
           categories: "catégories",
           stages: "étapes",
         },
       },
+    },
+    stage_kinds: {
+      active: "Actif",
+      submitted: "Présenté",
+      interview: "Entretien",
+      offer: "Offre",
+      placed: "Placé",
+      rejected: "Refusé",
+    },
+    pipelines: {
+      validation: {
+        one_placed: "Un pipeline doit avoir exactement une étape Placé.",
+        one_rejected: "Un pipeline doit avoir exactement une étape Refusé.",
+        one_active: "Un pipeline doit avoir au moins une étape Actif.",
+        first_active: "La première étape doit être une étape Actif.",
+      },
+    },
+    stage_move: {
+      skip: "Passer",
+      reject_title: "Refuser %{name}",
+      rejection_reason: "Motif de refus",
+      note: "Note",
+      interview_title: "Planifier un entretien avec %{name}",
+      offer_title: "Enregistrer une offre pour %{name}",
+      placement_title: "Placer %{name}",
+      move_to: "Déplacer",
+      move_to_label: "Déplacer %{name} vers une autre étape",
     },
     theme: {
       dark: "Sombre",

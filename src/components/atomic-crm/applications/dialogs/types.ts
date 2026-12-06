@@ -1,0 +1,34 @@
+import type { Application, PipelineStage } from "../../types";
+
+/** What a stage dialog hands back when the user confirms it */
+export interface StageDialogResult {
+  /** Required to enter a rejected stage */
+  rejectionReason?: string;
+  /** Optional activity note saved with the move */
+  note?: { text: string; type?: string };
+  /**
+   * True when the dialog performed the move itself (the placement dialog
+   * calls placeApplication, which moves the card), so useStageMove must not
+   * call moveApplication again.
+   */
+  moved?: boolean;
+}
+
+export interface StageDialogProps {
+  application: Pick<
+    Application,
+    "id" | "job_id" | "contact_id" | "stage_id"
+  > & {
+    first_name?: string | null;
+    last_name?: string | null;
+    job_title?: string | null;
+  };
+  toStage: PipelineStage;
+  /** Whether the dialog may be skipped (offer, interview) */
+  skippable: boolean;
+  onConfirm: (result: StageDialogResult) => void;
+  /** Move without the dialog's record (only when skippable) */
+  onSkip: () => void;
+  /** Abort the move: the board reverts the drag */
+  onCancel: () => void;
+}

@@ -1,4 +1,4 @@
-import { Handshake } from "lucide-react";
+import { Briefcase } from "lucide-react";
 import { Link } from "react-router";
 import {
   useCreatePath,
@@ -49,14 +49,14 @@ export const CompanyCard = (props: { record?: Company }) => {
               </ReferenceManyField>
             ) : null}
           </div>
-          {record.nb_deals ? (
+          {record.nb_open_jobs ? (
             <div className="flex items-center ml-2 gap-0.5">
-              <Handshake className="w-4 h-4 text-muted-foreground" />
-              <span className="text-sm font-medium">{record.nb_deals}</span>
+              <Briefcase className="w-4 h-4 text-muted-foreground" />
+              <span className="text-sm font-medium">{record.nb_open_jobs}</span>
               <span className="text-xs text-muted-foreground">
-                {translate("resources.deals.name", {
-                  smart_count: record.nb_deals ?? 0,
-                  _: "Deal |||| Deals",
+                {translate("resources.companies.nb_open_jobs", {
+                  smart_count: record.nb_open_jobs ?? 0,
+                  _: "open job |||| open jobs",
                 })}
               </span>
             </div>

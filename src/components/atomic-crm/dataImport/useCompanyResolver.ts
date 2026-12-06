@@ -5,9 +5,9 @@ import type { Company } from "../types";
 import { fetchRecordsWithCache } from "./fetchRecordsWithCache";
 
 /**
- * Resolves companies by name, creating the missing ones. Both the contact and
- * the deal importer name companies in a text column, so they share one cache:
- * a company named twice in a CSV is created once.
+ * Resolves companies by name, creating the missing ones. Importers that name
+ * companies in a text column share one cache: a company named twice in a CSV
+ * is created once.
  */
 export function useCompanyResolver() {
   const { identity } = useGetIdentity();

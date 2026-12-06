@@ -127,7 +127,10 @@ jobs:
         name: 🚀 Deploy (supabase)
         runs-on: ubuntu-latest
         timeout-minutes: 10
-        if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }}
+        # Prod deploys are switched off until every epic of the backlog is done
+        # and tested locally: set the repository variable AUTO_DEPLOY to 'true',
+        # then re-run the latest Check run on main to deploy it.
+        if: ${{ vars.AUTO_DEPLOY == 'true' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }}
 
         # SUPABASE_PROJECT_ID, SUPABASE_URL and SB_PUBLISHABLE_KEY are public
         # values: they may be set as repository variables instead of secrets.

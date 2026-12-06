@@ -9,10 +9,14 @@ const adminSupabase = createClient(
 
 // Tables in FK-safe deletion order (children before parents)
 const TABLES = [
+  "placements",
+  "offers",
+  "interviews",
+  "application_stage_changes",
   "tasks",
   "contact_notes",
-  "deal_notes",
-  "deals",
+  "applications",
+  "jobs",
   "contacts",
   "companies",
   "tags",

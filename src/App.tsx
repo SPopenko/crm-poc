@@ -6,13 +6,11 @@ import { CRM } from "@/components/atomic-crm/root/CRM";
  * Customize Atomic CRM by passing props to the CRM component:
  *  - companySectors
  *  - darkTheme
- *  - dealCategories
- *  - dealPipelineStatuses
- *  - dealStages
  *  - lightTheme
  *  - darkModeLogo / lightModeLogo
- *  - noteStatuses
- *  - taskTypes
+ *  - candidateStatuses / candidateSources / rejectionReasons
+ *  - noteTypes / taskTypes / workplaces / employmentTypes
+ *  - currency / defaultFeePercent / guaranteeDays
  *  - title
  * ... as well as all the props accepted by shadcn-admin-kit's <Admin> component.
  *

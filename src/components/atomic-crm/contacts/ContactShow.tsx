@@ -27,6 +27,7 @@ import { ContactEditSheet } from "./ContactEditSheet";
 import { ContactStatusSelector } from "./ContactInputs";
 import { ContactPersonalInfo } from "./ContactPersonalInfo";
 import { ContactBackgroundInfo } from "./ContactBackgroundInfo";
+import { CandidateApplications } from "./CandidateApplications";
 import { ContactTasksList } from "./ContactTasksList";
 import type { Contact } from "../types";
 import { Avatar } from "./Avatar";
@@ -313,6 +314,7 @@ const ContactShowContent = () => {
                 </ReferenceField>
               </div>
             </div>
+            <CandidateApplications />
             <InfiniteListBase
               resource="contact_notes"
               filter={{ contact_id: record.id }}
