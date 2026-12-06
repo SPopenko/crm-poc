@@ -444,6 +444,30 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/pipelines/pipelineEditing.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/pipelines/pipelineActions.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/pipelines/StageMappingDialog.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/pipelines/PipelineStageEditor.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/pipelines/PipelinePreview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/pipelines/MoveApplicationsDialog.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/notes/utils.ts",
           "type": "registry:component"
         },
@@ -660,7 +684,27 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/jobs/useStagesByPipeline.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/jobs/jobModel.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/jobs/index.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/jobs/SimpleSelect.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/jobs/PipelineMiniBar.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/jobs/JobStatusMenu.tsx",
           "type": "registry:component"
         },
         {
@@ -668,7 +712,15 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/jobs/JobPipelineSwitchDialog.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/jobs/JobList.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/jobs/JobInputs.tsx",
           "type": "registry:component"
         },
         {
@@ -676,7 +728,23 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/jobs/JobEditSheet.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/jobs/JobDetails.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/jobs/JobCreateSheet.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/jobs/JobActivity.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/jobs/AddCandidatesDialog.tsx",
           "type": "registry:component"
         },
         {

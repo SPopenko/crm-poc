@@ -220,9 +220,77 @@ export const englishCrmMessages = {
       tabs: {
         pipeline: "Pipeline",
         details: "Details",
+        activity: "Activity",
       },
       active_count:
         "%{smart_count} active candidate |||| %{smart_count} active candidates",
+      action: {
+        new: "New job",
+        edit: "Edit job",
+        change_pipeline: "Change pipeline",
+      },
+      sections: {
+        job: "Job",
+        position: "Position",
+        commercial: "Commercial",
+      },
+      form: {
+        client_fee_placeholder: "Client's fee: %{fee}%",
+        create_hiring_manager: "Create %{item}",
+        create_hiring_manager_label:
+          "Start typing to create a new hiring manager",
+        hiring_manager_error: "Could not create the hiring manager",
+      },
+      list: {
+        all: "All",
+        mine: "Mine",
+        any_job_type: "Any job type",
+      },
+      facts: {
+        label: "Job facts",
+        filled: "%{filled} of %{openings} filled",
+        days_open: "%{smart_count} day open |||| %{smart_count} days open",
+        days_open_label: "Days open",
+      },
+      details: {
+        no_description: "No description yet",
+        terms: "Terms",
+        fee_type: "Fee type",
+        guarantee: "Guarantee",
+        guarantee_days: "%{smart_count} day |||| %{smart_count} days",
+        client_terms: "client terms",
+      },
+      activity: {
+        moved: "moved to %{stage}",
+        empty: "No activity yet",
+      },
+      add_candidates: {
+        title: "Add candidates",
+        description: "They join the first stage of the pipeline.",
+        search: "Search by name, title or skill",
+        no_match: "No candidate matches this search",
+        already_in_job: "Already in this job",
+        refine: "%{count} matches, refine the search to see more",
+        added:
+          "%{smart_count} candidate added |||| %{smart_count} candidates added",
+        skipped: "%{smart_count} already in this job, skipped",
+        submit:
+          "Add %{smart_count} candidate |||| Add %{smart_count} candidates",
+      },
+      close: {
+        title: "Mark job as %{status}",
+        description:
+          "%{smart_count} candidate is still in the pipeline. |||| %{smart_count} candidates are still in the pipeline.",
+        reject_others: 'Reject them with reason "%{reason}"',
+        confirm: "Mark %{status}",
+        done: "Job marked %{status}, %{smart_count} candidate rejected |||| Job marked %{status}, %{smart_count} candidates rejected",
+      },
+      pipeline_switch: {
+        title: "Change pipeline",
+        description:
+          "Choose where the candidates of each stage go in the new pipeline.",
+        done: "Pipeline changed",
+      },
     },
     applications: {
       name: "Application |||| Applications",

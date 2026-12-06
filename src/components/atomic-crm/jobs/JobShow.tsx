@@ -1,10 +1,10 @@
 import { ShowBase, useShowContext, useTranslate } from "ra-core";
-import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import { ApplicationSheet } from "../applications/ApplicationSheet";
 import { useOpenApplicationParam } from "../applications/useOpenApplicationParam";
 import type { JobSummary } from "../types";
+import { JobActivity } from "./JobActivity";
 import { JobDetails } from "./JobDetails";
 import { JobHeader } from "./JobHeader";
 import { JobPipelineBoard } from "./pipeline/JobPipelineBoard";
@@ -36,16 +36,18 @@ const JobShowContent = () => {
           <TabsTrigger value="details">
             {translate("resources.jobs.tabs.details")}
           </TabsTrigger>
+          <TabsTrigger value="activity">
+            {translate("resources.jobs.tabs.activity", { _: "Activity" })}
+          </TabsTrigger>
         </TabsList>
         <TabsContent value="pipeline" className="pt-2">
           <JobPipelineBoard onOpenApplication={setOpenApplicationId} />
         </TabsContent>
         <TabsContent value="details" className="pt-2">
-          <Card>
-            <CardContent>
-              <JobDetails />
-            </CardContent>
-          </Card>
+          <JobDetails />
+        </TabsContent>
+        <TabsContent value="activity" className="pt-2">
+          <JobActivity />
         </TabsContent>
       </Tabs>
       <ApplicationSheet
