@@ -720,7 +720,27 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/jobs/pipeline/usePersistColumnOrder.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/jobs/pipeline/boardColumns.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/jobs/pipeline/PipelineColumn.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/jobs/pipeline/JobPipelineBoard.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/jobs/pipeline/ApplicationCard.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/jobs/pipeline/AddCandidatesButton.tsx",
           "type": "registry:component"
         },
         {

@@ -349,6 +349,12 @@ const MobileAdmin = (
         </Resource>
         <Resource name="companies" show={CompanyShow} />
         <Resource name="tasks" list={MobileTasksList} />
+        {/* the job page, so its board works on mobile (E05) */}
+        <Resource
+          name="jobs"
+          show={jobs.show}
+          recordRepresentation={jobs.recordRepresentation}
+        />
       </Admin>
     </PersistQueryClientProvider>
   );
