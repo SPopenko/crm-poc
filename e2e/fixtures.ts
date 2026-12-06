@@ -208,7 +208,7 @@ const getMenuMethod = ({ page }: { page: Page }) => ({
     await page.waitForLoadState("networkidle");
   },
   goToContacts: async () => {
-    await page.getByRole("link", { name: "Contacts" }).click();
+    await page.getByRole("link", { name: "Candidates" }).click();
     await page.waitForLoadState("networkidle");
   },
 });
