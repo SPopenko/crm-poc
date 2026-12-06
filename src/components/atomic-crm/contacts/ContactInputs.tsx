@@ -7,7 +7,7 @@ import {
   useNotify,
 } from "ra-core";
 import type { FocusEvent, ClipboardEventHandler } from "react";
-import { useFormContext } from "react-hook-form";
+import { useFormContext, useWatch } from "react-hook-form";
 import { Separator } from "@/components/ui/separator";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { BooleanInput } from "@/components/admin/boolean-input";
@@ -22,6 +22,12 @@ import { isLinkedinUrl } from "../misc/isLinkedInUrl";
 import { StatusSelector } from "../notes";
 import type { Sale, Contact } from "../types";
 import { Avatar } from "./Avatar";
+import {
+  CandidateConsentInputs,
+  CandidateProfileInputs,
+  CandidateResumeInputs,
+  ContactTypeInput,
+} from "./CandidateInputs";
 import { AutocompleteCompanyInput } from "../companies/AutocompleteCompanyInput.tsx";
 import {
   contactGender,
@@ -31,6 +37,8 @@ import {
 
 export const ContactInputs = () => {
   const isMobile = useIsMobile();
+  const contactType = useWatch({ name: "contact_type" });
+  const isHiringManager = contactType === "client_contact";
 
   return (
     <div className="flex flex-col gap-2 p-1 relative md:static">
@@ -40,13 +48,23 @@ export const ContactInputs = () => {
       <div className="flex gap-10 md:gap-6 flex-col md:flex-row">
         <div className="flex flex-col gap-10 flex-1">
           <ContactIdentityInputs />
-          <ContactPositionInputs />
+          {isHiringManager ? (
+            <ContactPositionInputs />
+          ) : (
+            <CandidateProfileInputs />
+          )}
         </div>
         {isMobile ? null : (
           <Separator orientation="vertical" className="flex-shrink-0" />
         )}
         <div className="flex flex-col gap-10 flex-1">
           <ContactPersonalInformationInputs />
+          {!isHiringManager && (
+            <>
+              <CandidateResumeInputs />
+              <CandidateConsentInputs />
+            </>
+          )}
           <ContactMiscInputs />
         </div>
       </div>
@@ -61,6 +79,7 @@ const ContactIdentityInputs = () => {
       <h6 className="text-lg font-semibold">
         {translate("resources.contacts.field_categories.identity")}
       </h6>
+      <ContactTypeInput />
       <RadioButtonGroupInput
         label={false}
         row

@@ -14,6 +14,9 @@ import { AsideSection } from "../misc/AsideSection";
 import type { Contact } from "../types";
 import { ContactMergeButton } from "./ContactMergeButton";
 import { ExportVCardButton } from "./ExportVCardButton";
+import { CandidateResume } from "./CandidateResume";
+import { CandidateConsent } from "./CandidateConsent";
+import { isClientContact } from "./candidateProfile";
 
 export const ContactAside = ({ link = "edit" }: { link?: "edit" | "show" }) => {
   const record = useRecordContext<Contact>();
@@ -40,6 +43,25 @@ export const ContactAside = ({ link = "edit" }: { link?: "edit" | "show" }) => {
       >
         <ContactPersonalInfo />
       </AsideSection>
+
+      {!isClientContact(record) && (
+        <>
+          <AsideSection
+            title={translate("resources.contacts.profile.resume", {
+              _: "Resume",
+            })}
+          >
+            <CandidateResume />
+          </AsideSection>
+          <AsideSection
+            title={translate("resources.contacts.profile.consent", {
+              _: "Consent",
+            })}
+          >
+            <CandidateConsent />
+          </AsideSection>
+        </>
+      )}
 
       <AsideSection
         title={translate("resources.contacts.field_categories.background_info")}

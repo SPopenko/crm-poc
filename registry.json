@@ -484,7 +484,15 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/notes/noteTypes.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/notes/noteModel.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/notes/noteComposer.ts",
           "type": "registry:component"
         },
         {
@@ -508,7 +516,15 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/notes/NoteTypeInput.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/notes/NoteShowPage.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/notes/NoteRelatedJob.tsx",
           "type": "registry:component"
         },
         {
@@ -532,7 +548,15 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/notes/NoteComposerContext.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/notes/NoteAttachments.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/notes/NoteApplicationInput.tsx",
           "type": "registry:component"
         },
         {
@@ -912,11 +936,27 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/contacts/candidateProfile.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/contacts/candidateFields.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/contacts/TagsListEdit.tsx",
           "type": "registry:component"
         },
         {
           "path": "src/components/atomic-crm/contacts/TagsList.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/contacts/QuickActions.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/contacts/HiringManagerJobs.tsx",
           "type": "registry:component"
         },
         {
@@ -992,6 +1032,22 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/contacts/CandidateResume.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/contacts/CandidateInputs.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/contacts/CandidateHeader.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/contacts/CandidateConsent.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/contacts/CandidateApplications.tsx",
           "type": "registry:component"
         },
@@ -1005,6 +1061,10 @@
         },
         {
           "path": "src/components/atomic-crm/contacts/AutocompleteContactInput.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/contacts/AddToJobButton.tsx",
           "type": "registry:component"
         },
         {

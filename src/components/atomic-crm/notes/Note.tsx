@@ -28,6 +28,9 @@ import type { ContactNote } from "../types";
 import { NoteAttachments } from "./NoteAttachments";
 import { NoteInputs } from "./NoteInputs";
 import { useGetSalesName } from "../sales/useGetSalesName";
+import { useConfigurationContext } from "../root/ConfigurationContext";
+import { getNoteTypeIcon, getNoteTypeLabel } from "./noteTypes";
+import { NoteRelatedJob } from "./NoteRelatedJob";
 
 export const Note = ({
   showStatus,
@@ -51,6 +54,10 @@ export const Note = ({
   const salesName = useGetSalesName(note.sales_id, {
     enabled: !isCurrentUser,
   });
+
+  const { noteTypes } = useConfigurationContext();
+  const TypeIcon = getNoteTypeIcon(note.type);
+  const isTypedNote = !!note.type && note.type !== "note";
 
   const isCollapsedCompact = isCompact && !isExpanded;
 
@@ -112,13 +119,29 @@ export const Note = ({
         <ReferenceField source="company_id" reference="companies" link="show">
           <CompanyAvatar width={20} height={20} />
         </ReferenceField>
-        <div className="inline-flex h-full items-center text-sm text-muted-foreground">
-          {translate(
-            isCurrentUser
-              ? "resources.notes.you_added"
-              : "resources.notes.author_added",
-            { name: salesName },
-          )}{" "}
+        <TypeIcon
+          className="size-4 shrink-0 text-muted-foreground"
+          aria-label={getNoteTypeLabel(note.type, noteTypes)}
+          role="img"
+        />
+        <div className="inline-flex h-full flex-wrap items-center gap-x-1 text-sm text-muted-foreground">
+          {isTypedNote
+            ? translate("resources.notes.type_logged_by", {
+                _: "%{type} logged by %{name}",
+                type: getNoteTypeLabel(note.type, noteTypes),
+                name: isCurrentUser
+                  ? translate("resources.notes.you", { _: "you" })
+                  : salesName,
+              })
+            : translate(
+                isCurrentUser
+                  ? "resources.notes.you_added"
+                  : "resources.notes.author_added",
+                { name: salesName },
+              )}{" "}
+          {note.application_id != null && (
+            <NoteRelatedJob applicationId={note.application_id} />
+          )}
           {showStatus && note.status && (
             <Status className="ml-2" status={note.status} />
           )}
