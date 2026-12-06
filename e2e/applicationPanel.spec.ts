@@ -73,6 +73,9 @@ test.describe("application panel", () => {
     await page.getByLabel("Password").fill("password");
     await page.getByRole("button", { name: "Sign in" }).click();
 
+    // wait for the signed-in app before navigating by URL
+    await expect(page.getByLabel("Email")).toBeHidden();
+
     await page.goto(`/#/jobs/${jobId}/show?application=${applicationId}`);
     await expect(
       page.getByRole("link", { name: "Ada Lovelace" }),
