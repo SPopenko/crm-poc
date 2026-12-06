@@ -7,14 +7,21 @@
 alter table public.companies enable row level security;
 alter table public.contacts enable row level security;
 alter table public.contact_notes enable row level security;
-alter table public.deals enable row level security;
-alter table public.deal_notes enable row level security;
 alter table public.sales enable row level security;
 alter table public.tags enable row level security;
 alter table public.tasks enable row level security;
 alter table public.configuration enable row level security;
 alter table public.favicons_excluded_domains enable row level security;
 alter table public.user_invitations enable row level security;
+alter table public.pipelines enable row level security;
+alter table public.pipeline_stages enable row level security;
+alter table public.job_types enable row level security;
+alter table public.jobs enable row level security;
+alter table public.applications enable row level security;
+alter table public.application_stage_changes enable row level security;
+alter table public.interviews enable row level security;
+alter table public.offers enable row level security;
+alter table public.placements enable row level security;
 
 -- Companies
 create policy "Enable read access for authenticated users" on public.companies for select to authenticated using (true);
@@ -34,18 +41,6 @@ create policy "Enable insert for authenticated users only" on public.contact_not
 create policy "Contact Notes Update policy" on public.contact_notes for update to authenticated using (true);
 create policy "Contact Notes Delete Policy" on public.contact_notes for delete to authenticated using (true);
 
--- Deals
-create policy "Enable read access for authenticated users" on public.deals for select to authenticated using (true);
-create policy "Enable insert for authenticated users only" on public.deals for insert to authenticated with check (true);
-create policy "Enable update for authenticated users only" on public.deals for update to authenticated using (true) with check (true);
-create policy "Deals Delete Policy" on public.deals for delete to authenticated using (true);
-
--- Deal Notes
-create policy "Enable read access for authenticated users" on public.deal_notes for select to authenticated using (true);
-create policy "Enable insert for authenticated users only" on public.deal_notes for insert to authenticated with check (true);
-create policy "Deal Notes Update Policy" on public.deal_notes for update to authenticated using (true);
-create policy "Deal Notes Delete Policy" on public.deal_notes for delete to authenticated using (true);
-
 -- Sales
 create policy "Enable read access for authenticated users" on public.sales for select to authenticated using (true);
 
@@ -60,6 +55,60 @@ create policy "Enable read access for authenticated users" on public.tasks for s
 create policy "Enable insert for authenticated users only" on public.tasks for insert to authenticated with check (true);
 create policy "Task Update Policy" on public.tasks for update to authenticated using (true);
 create policy "Task Delete Policy" on public.tasks for delete to authenticated using (true);
+
+-- pipelines
+create policy "Enable read access for authenticated users" on public.pipelines for select to authenticated using (true);
+create policy "Enable insert for authenticated users only" on public.pipelines for insert to authenticated with check (true);
+create policy "Enable update for authenticated users only" on public.pipelines for update to authenticated using (true) with check (true);
+create policy "Enable delete for authenticated users only" on public.pipelines for delete to authenticated using (true);
+
+-- pipeline_stages
+create policy "Enable read access for authenticated users" on public.pipeline_stages for select to authenticated using (true);
+create policy "Enable insert for authenticated users only" on public.pipeline_stages for insert to authenticated with check (true);
+create policy "Enable update for authenticated users only" on public.pipeline_stages for update to authenticated using (true) with check (true);
+create policy "Enable delete for authenticated users only" on public.pipeline_stages for delete to authenticated using (true);
+
+-- job_types
+create policy "Enable read access for authenticated users" on public.job_types for select to authenticated using (true);
+create policy "Enable insert for authenticated users only" on public.job_types for insert to authenticated with check (true);
+create policy "Enable update for authenticated users only" on public.job_types for update to authenticated using (true) with check (true);
+create policy "Enable delete for authenticated users only" on public.job_types for delete to authenticated using (true);
+
+-- jobs
+create policy "Enable read access for authenticated users" on public.jobs for select to authenticated using (true);
+create policy "Enable insert for authenticated users only" on public.jobs for insert to authenticated with check (true);
+create policy "Enable update for authenticated users only" on public.jobs for update to authenticated using (true) with check (true);
+create policy "Enable delete for authenticated users only" on public.jobs for delete to authenticated using (true);
+
+-- applications
+create policy "Enable read access for authenticated users" on public.applications for select to authenticated using (true);
+create policy "Enable insert for authenticated users only" on public.applications for insert to authenticated with check (true);
+create policy "Enable update for authenticated users only" on public.applications for update to authenticated using (true) with check (true);
+create policy "Enable delete for authenticated users only" on public.applications for delete to authenticated using (true);
+
+-- application_stage_changes
+create policy "Enable read access for authenticated users" on public.application_stage_changes for select to authenticated using (true);
+create policy "Enable insert for authenticated users only" on public.application_stage_changes for insert to authenticated with check (true);
+create policy "Enable update for authenticated users only" on public.application_stage_changes for update to authenticated using (true) with check (true);
+create policy "Enable delete for authenticated users only" on public.application_stage_changes for delete to authenticated using (true);
+
+-- interviews
+create policy "Enable read access for authenticated users" on public.interviews for select to authenticated using (true);
+create policy "Enable insert for authenticated users only" on public.interviews for insert to authenticated with check (true);
+create policy "Enable update for authenticated users only" on public.interviews for update to authenticated using (true) with check (true);
+create policy "Enable delete for authenticated users only" on public.interviews for delete to authenticated using (true);
+
+-- offers
+create policy "Enable read access for authenticated users" on public.offers for select to authenticated using (true);
+create policy "Enable insert for authenticated users only" on public.offers for insert to authenticated with check (true);
+create policy "Enable update for authenticated users only" on public.offers for update to authenticated using (true) with check (true);
+create policy "Enable delete for authenticated users only" on public.offers for delete to authenticated using (true);
+
+-- placements
+create policy "Enable read access for authenticated users" on public.placements for select to authenticated using (true);
+create policy "Enable insert for authenticated users only" on public.placements for insert to authenticated with check (true);
+create policy "Enable update for authenticated users only" on public.placements for update to authenticated using (true) with check (true);
+create policy "Enable delete for authenticated users only" on public.placements for delete to authenticated using (true);
 
 -- Configuration (admin-only for writes)
 create policy "Enable read for authenticated" on public.configuration for select to authenticated using (true);

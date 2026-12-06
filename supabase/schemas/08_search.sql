@@ -51,16 +51,21 @@ alter table public.companies add column fts tsvector generated always as (
 alter table public.contacts add column fts tsvector generated always as (
     setweight(public.search_document(first_name, last_name), 'A')
     || public.search_document(
-        title,
-        background,
-        jsonb_path_query_array(email_jsonb, '$[*]."email"')::text,
-        jsonb_path_query_array(phone_jsonb, '$[*]."number"')::text
+        variadic array[
+            title,
+            background,
+            jsonb_path_query_array(email_jsonb, '$[*]."email"')::text,
+            jsonb_path_query_array(phone_jsonb, '$[*]."number"')::text,
+            current_company,
+            location,
+            resume_text
+        ] || skills
     )
 ) stored;
 
-alter table public.deals add column fts tsvector generated always as (
-    setweight(public.search_document(name), 'A')
-    || public.search_document(variadic array[description] || categories)
+alter table public.jobs add column fts tsvector generated always as (
+    setweight(public.search_document(title), 'A')
+    || public.search_document(variadic array[location, description] || skills)
 ) stored;
 
 alter table public.tasks add column fts tsvector generated always as (
@@ -71,17 +76,13 @@ alter table public.contact_notes add column fts tsvector generated always as (
     public.search_document(text, public.search_attachment_titles(attachments))
 ) stored;
 
-alter table public.deal_notes add column fts tsvector generated always as (
-    public.search_document(text, public.search_attachment_titles(attachments))
-) stored;
 
--- Partial indexes mirror what global_search() returns: open tasks, live deals.
+-- Partial indexes mirror what global_search() returns: open tasks.
 create index companies_fts_idx on public.companies using gin (fts);
 create index contacts_fts_idx on public.contacts using gin (fts);
-create index deals_fts_idx on public.deals using gin (fts) where archived_at is null;
+create index jobs_fts_idx on public.jobs using gin (fts);
 create index tasks_fts_idx on public.tasks using gin (fts) where done_date is null;
 create index contact_notes_fts_idx on public.contact_notes using gin (fts);
-create index deal_notes_fts_idx on public.deal_notes using gin (fts);
 
 -- A word found in most rows (a common word, a 2-letter prefix) makes the GIN
 -- path fetch and sort every match. Walking a date index backwards instead stops
@@ -92,19 +93,17 @@ create index deal_notes_fts_idx on public.deal_notes using gin (fts);
 create index contacts_first_seen_idx on public.contacts using btree (first_seen desc nulls last);
 create index tasks_open_created_at_idx on public.tasks using btree (created_at desc) where done_date is null;
 create index contact_notes_date_idx on public.contact_notes using btree (date desc nulls last);
-create index deal_notes_date_idx on public.deal_notes using btree (date desc nulls last);
 
 alter table public.contacts alter column fts set statistics 10000;
 alter table public.tasks alter column fts set statistics 10000;
 alter table public.contact_notes alter column fts set statistics 10000;
-alter table public.deal_notes alter column fts set statistics 10000;
 
--- Companies, contacts and deals are ranked by relevance (ts_rank): their name
+-- Companies, contacts and jobs are ranked by relevance (ts_rank): their name
 -- is weighted A in fts, so a contact named John Doe ranks before one whose
 -- background mentions John Doe. Ties, tasks and notes go newest first.
 --
 -- Each branch takes its own max_results best matches (at most 200), so the
--- union never holds more than 6 * max_results rows, and the lookups that build
+-- union never holds more than 5 * max_results rows, and the lookups that build
 -- display labels only run on those. The cap is per resource, not overall: an
 -- old contact must not be crowded out by newer notes that mention its name.
 -- `content` carries the searched fields in their original form, so the client
@@ -113,7 +112,7 @@ alter table public.deal_notes alter column fts set statistics 10000;
 -- force_custom_plan plans each call with the actual query: with a generic plan
 -- the planner could not tell a rare word (use the GIN index) from a common one
 -- (walk the date index), and could not skip the resources left out.
-CREATE OR REPLACE FUNCTION "public"."global_search"("query" "text", "resources" "text"[] DEFAULT NULL::"text"[], "max_results" integer DEFAULT 50) RETURNS TABLE("resource" "text", "record_id" bigint, "title" "text", "subtitle" "text", "contact_id" bigint, "deal_id" bigint, "date" timestamp with time zone, "content" "text")
+CREATE OR REPLACE FUNCTION "public"."global_search"("query" "text", "resources" "text"[] DEFAULT NULL::"text"[], "max_results" integer DEFAULT 50) RETURNS TABLE("resource" "text", "record_id" bigint, "title" "text", "subtitle" "text", "contact_id" bigint, "job_id" bigint, "date" timestamp with time zone, "content" "text")
     LANGUAGE "plpgsql" STABLE
     SET "search_path" TO ''
     SET "plan_cache_mode" TO 'force_custom_plan'
@@ -128,10 +127,10 @@ begin
     end if;
 
     return query
-    select resource, record_id, title, subtitle, contact_id, deal_id, date, content
+    select resource, record_id, title, subtitle, contact_id, job_id, date, content
     from (
         (select 'companies' as resource, c.id as record_id, c.name as title, c.sector as subtitle,
-            null::bigint as contact_id, null::bigint as deal_id, c.created_at as date,
+            null::bigint as contact_id, null::bigint as job_id, c.created_at as date,
             concat_ws(' · ', c.sector, c.description, c.website::text, c.phone_number, c.zipcode, c.city, c.state_abbr) as content,
             ts_rank(c.fts, tsq) as rank
         from public.companies c
@@ -150,13 +149,13 @@ begin
         order by rank desc, co.first_seen desc nulls last
         limit row_limit)
         union all
-        (select 'deals', d.id, d.name,
-            (select dc.name from public.companies dc where dc.id = d.company_id), null::bigint, d.id, d.created_at,
-            concat_ws(' · ', variadic d.categories || d.description),
-            ts_rank(d.fts, tsq) as rank
-        from public.deals d
-        where (resources is null or 'deals' = any(resources)) and d.archived_at is null and d.fts @@ tsq
-        order by rank desc, d.created_at desc
+        (select 'jobs', j.id, j.title,
+            (select jc.name from public.companies jc where jc.id = j.company_id), null::bigint, j.id, j.created_at,
+            concat_ws(' · ', variadic array[j.location, j.description] || j.skills),
+            ts_rank(j.fts, tsq) as rank
+        from public.jobs j
+        where (resources is null or 'jobs' = any(resources)) and j.fts @@ tsq
+        order by rank desc, j.created_at desc
         limit row_limit)
         union all
         (select 'tasks', t.id, left(t.text, 200),
@@ -177,15 +176,6 @@ begin
         from public.contact_notes cn
         where (resources is null or 'contact_notes' = any(resources)) and cn.fts @@ tsq
         order by cn.date desc nulls last
-        limit row_limit)
-        union all
-        (select 'deal_notes', dn.id, left(dn.text, 200), nd.name, null::bigint, dn.deal_id, dn.date,
-            concat_ws(' · ', dn.text, public.search_attachment_titles(dn.attachments)),
-            0
-        from public.deal_notes dn
-            join public.deals nd on nd.id = dn.deal_id
-        where (resources is null or 'deal_notes' = any(resources)) and nd.archived_at is null and dn.fts @@ tsq
-        order by dn.date desc nulls last
         limit row_limit)
     ) results
     order by rank desc, date desc nulls last;

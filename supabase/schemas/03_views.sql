@@ -12,9 +12,7 @@ select
     c.sales_id,
     (to_jsonb(c.*) - 'fts')::json as company,
     null::json as contact,
-    null::json as deal,
-    null::json as contact_note,
-    null::json as deal_note
+    null::json as contact_note
 from public.companies c
 union all
 select
@@ -25,9 +23,7 @@ select
     co.sales_id,
     null::json as company,
     (to_jsonb(co.*) - 'fts')::json as contact,
-    null::json as deal,
-    null::json as contact_note,
-    null::json as deal_note
+    null::json as contact_note
 from public.contacts co
 union all
 select
@@ -38,38 +34,9 @@ select
     cn.sales_id,
     null::json as company,
     null::json as contact,
-    null::json as deal,
-    (to_jsonb(cn.*) - 'fts')::json as contact_note,
-    null::json as deal_note
+    (to_jsonb(cn.*) - 'fts')::json as contact_note
 from public.contact_notes cn
-    left join public.contacts co on co.id = cn.contact_id
-union all
-select
-    ('deal.' || d.id || '.created') as id,
-    'deal.created' as type,
-    d.created_at as date,
-    d.company_id,
-    d.sales_id,
-    null::json as company,
-    null::json as contact,
-    (to_jsonb(d.*) - 'fts')::json as deal,
-    null::json as contact_note,
-    null::json as deal_note
-from public.deals d
-union all
-select
-    ('dealNote.' || dn.id || '.created') as id,
-    'dealNote.created' as type,
-    dn.date,
-    d.company_id,
-    dn.sales_id,
-    null::json as company,
-    null::json as contact,
-    null::json as deal,
-    null::json as contact_note,
-    (to_jsonb(dn.*) - 'fts')::json as deal_note
-from public.deal_notes dn
-    left join public.deals d on d.id = dn.deal_id;
+    left join public.contacts co on co.id = cn.contact_id;
 
 create or replace view public.companies_summary with (security_invoker = on) as
 select
@@ -92,11 +59,16 @@ select
     c.revenue,
     c.tax_identifier,
     c.logo,
-    count(distinct d.id) as nb_deals,
-    count(distinct co.id) as nb_contacts
+    c.fee_percent,
+    c.fee_type,
+    c.retainer_amount,
+    c.exclusive,
+    c.guarantee_days,
+    count(distinct co.id) as nb_contacts,
+    count(distinct j.id) filter (where j.status = 'open') as nb_open_jobs
 from public.companies c
-    left join public.deals d on c.id = d.company_id
     left join public.contacts co on c.id = co.company_id
+    left join public.jobs j on c.id = j.company_id
 group by c.id;
 
 create or replace view public.contacts_summary with (security_invoker = on) as
@@ -118,14 +90,137 @@ select
     co.linkedin_url,
     co.email_jsonb,
     co.phone_jsonb,
+    co.contact_type,
+    co.current_company,
+    co.location,
+    co.skills,
+    co.expected_salary,
+    co.available_from,
+    co.source,
+    co.consent_legal_basis,
+    co.consent_date,
+    co.resume,
+    co.pronouns,
     (jsonb_path_query_array(co.email_jsonb, '$[*]."email"'))::text as email_fts,
     (jsonb_path_query_array(co.phone_jsonb, '$[*]."number"'))::text as phone_fts,
     c.name as company_name,
-    count(distinct t.id) filter (where t.done_date is null) as nb_tasks
+    count(distinct t.id) filter (where t.done_date is null) as nb_tasks,
+    (
+        select count(*)
+        from public.applications a
+            join public.pipeline_stages ps on ps.id = a.stage_id
+        where a.contact_id = co.id and ps.kind not in ('placed', 'rejected')
+    ) as active_applications
 from public.contacts co
     left join public.tasks t on co.id = t.contact_id
     left join public.companies c on co.company_id = c.id
 group by co.id, c.name;
+
+create or replace view public.jobs_summary with (security_invoker = on) as
+select
+    j.*,
+    c.name as company_name,
+    jt.name as job_type_name,
+    nullif(concat_ws(' ', s.first_name, s.last_name), '') as recruiter_name,
+    nullif(concat_ws(' ', hm.first_name, hm.last_name), '') as hiring_manager_name,
+    coalesce((
+        select jsonb_object_agg(counts.stage_id, counts.n)
+        from (
+            select a.stage_id, count(*) as n
+            from public.applications a
+                join public.pipeline_stages ps on ps.id = a.stage_id
+            where a.job_id = j.id and ps.kind <> 'rejected'
+            group by a.stage_id
+        ) counts
+    ), '{}'::jsonb) as stage_counts,
+    (
+        select count(*)
+        from public.applications a
+            join public.pipeline_stages ps on ps.id = a.stage_id
+        where a.job_id = j.id and ps.kind not in ('placed', 'rejected')
+    ) as active_count,
+    (
+        select count(*)
+        from public.applications a
+            join public.pipeline_stages ps on ps.id = a.stage_id
+        where a.job_id = j.id and ps.kind = 'placed'
+    ) as placed_count,
+    (coalesce(j.closed_at, current_date) - j.opened_at) as days_open,
+    coalesce(j.fee_percent, c.fee_percent) as effective_fee_percent
+from public.jobs j
+    left join public.companies c on c.id = j.company_id
+    left join public.job_types jt on jt.id = j.job_type_id
+    left join public.sales s on s.id = j.sales_id
+    left join public.contacts hm on hm.id = j.hiring_manager_id;
+
+create or replace view public.applications_summary with (security_invoker = on) as
+select
+    a.*,
+    co.first_name,
+    co.last_name,
+    co.avatar,
+    co.title,
+    co.location,
+    j.title as job_title,
+    j.status as job_status,
+    j.company_id,
+    j.sales_id as job_sales_id,
+    c.name as company_name,
+    ps.name as stage_name,
+    ps.kind as stage_kind,
+    ps.position as stage_position,
+    extract(day from now() - a.stage_entered_at)::integer as days_in_stage,
+    (
+        select min(i.scheduled_at)
+        from public.interviews i
+        where i.application_id = a.id and i.status = 'scheduled' and i.scheduled_at >= now()
+    ) as next_interview_at
+from public.applications a
+    join public.contacts co on co.id = a.contact_id
+    join public.jobs j on j.id = a.job_id
+    left join public.companies c on c.id = j.company_id
+    join public.pipeline_stages ps on ps.id = a.stage_id;
+
+create or replace view public.submissions with (security_invoker = on) as
+select
+    a.id,
+    a.job_id,
+    a.contact_id,
+    a.stage_id,
+    a.submitted_at,
+    a.submitted_by,
+    a.rejection_reason,
+    a.rejected_at,
+    co.first_name,
+    co.last_name,
+    co.avatar,
+    j.title as job_title,
+    j.company_id,
+    c.name as company_name,
+    nullif(concat_ws(' ', s.first_name, s.last_name), '') as submitted_by_name,
+    ps.name as stage_name,
+    ps.kind as stage_kind
+from public.applications a
+    join public.contacts co on co.id = a.contact_id
+    join public.jobs j on j.id = a.job_id
+    left join public.companies c on c.id = j.company_id
+    left join public.sales s on s.id = a.submitted_by
+    join public.pipeline_stages ps on ps.id = a.stage_id
+where a.submitted_at is not null;
+
+create or replace view public.placements_summary with (security_invoker = on) as
+select
+    p.*,
+    co.first_name,
+    co.last_name,
+    j.title as job_title,
+    c.name as company_name,
+    nullif(concat_ws(' ', s.first_name, s.last_name), '') as recruiter_name
+from public.placements p
+    left join public.contacts co on co.id = p.contact_id
+    left join public.jobs j on j.id = p.job_id
+    left join public.companies c on c.id = p.company_id
+    left join public.sales s on s.id = p.sales_id;
 
 create or replace view public.init_state with (security_invoker = off) as
 select count(sub.id) as is_initialized

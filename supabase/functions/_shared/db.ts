@@ -57,28 +57,30 @@ interface ContactNotesTable {
   attachments: unknown[] | null; // JSONB array
 }
 
-interface DealsTable {
+interface ApplicationsTable {
   id: Generated<number>;
-  name: string;
-  company_id: number | null;
-  contact_ids: number[];
-  categories: string[] | null;
-  stage: string;
-  description: string | null;
-  amount: number | null;
-  created_at: Date;
-  updated_at: Date;
-  archived_at: Date | null;
-  expected_closing_date: Date | null;
-  sales_id: number | null;
-  index: number | null;
+  job_id: number;
+  contact_id: number;
+  stage_id: number;
+}
+
+interface PlacementsTable {
+  id: Generated<number>;
+  contact_id: number;
+}
+
+interface JobsTable {
+  id: Generated<number>;
+  hiring_manager_id: number | null;
 }
 
 interface Database {
   contacts: ContactsTable;
   tasks: TasksTable;
   contact_notes: ContactNotesTable;
-  deals: DealsTable;
+  applications: ApplicationsTable;
+  placements: PlacementsTable;
+  jobs: JobsTable;
 }
 
 // Deno Postgres Driver for Kysely
