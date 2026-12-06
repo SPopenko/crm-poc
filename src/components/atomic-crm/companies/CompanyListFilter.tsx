@@ -1,4 +1,4 @@
-import { Building, Truck, Users } from "lucide-react";
+import { Briefcase, Building, Truck, Users } from "lucide-react";
 import { FilterLiveForm, useGetIdentity, useTranslate } from "ra-core";
 import { ToggleFilterButton } from "@/components/admin/toggle-filter-button";
 import { SearchInput } from "@/components/admin/search-input";
@@ -24,6 +24,19 @@ export const CompanyListFilter = () => {
       </FilterLiveForm>
 
       <FilterCategory
+        icon={<Briefcase className="h-4 w-4" />}
+        label={translate("resources.companies.fields.jobs", { _: "Jobs" })}
+      >
+        <ToggleFilterButton
+          className="w-full justify-between"
+          label={translate("resources.companies.filters.has_open_jobs", {
+            _: "Has open jobs",
+          })}
+          value={{ "nb_open_jobs@gt": 0 }}
+        />
+      </FilterCategory>
+
+      <FilterCategory
         icon={<Building className="h-4 w-4" />}
         label="resources.companies.fields.size"
       >
@@ -39,7 +52,9 @@ export const CompanyListFilter = () => {
 
       <FilterCategory
         icon={<Truck className="h-4 w-4" />}
-        label="resources.companies.fields.sector"
+        label={translate("resources.companies.fields.industry", {
+          _: "Industry",
+        })}
       >
         {companySectors.map((sector) => (
           <ToggleFilterButton
@@ -53,7 +68,9 @@ export const CompanyListFilter = () => {
 
       <FilterCategory
         icon={<Users className="h-4 w-4" />}
-        label="resources.companies.fields.sales_id"
+        label={translate("resources.companies.fields.recruiter", {
+          _: "Recruiter",
+        })}
       >
         <ToggleFilterButton
           className="w-full justify-between"

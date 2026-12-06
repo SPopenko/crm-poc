@@ -3,11 +3,14 @@ import { Card, CardContent } from "@/components/ui/card";
 import { CancelButton } from "@/components/admin/cancel-button";
 import { SaveButton } from "@/components/admin/form";
 
+import { useConfigurationContext } from "../root/ConfigurationContext";
+import { withoutStaleRetainer } from "./clientTerms";
 import { CompanyInputs } from "./CompanyInputs";
 
 export const CompanyCreate = () => {
   const { identity } = useGetIdentity();
   const translate = useTranslate();
+  const { defaultFeePercent } = useConfigurationContext();
   return (
     <CreateBase
       redirect="show"
@@ -16,12 +19,19 @@ export const CompanyCreate = () => {
         if (values.website && !values.website.startsWith("http")) {
           values.website = `https://${values.website}`;
         }
-        return values;
+        return withoutStaleRetainer(values);
       }}
     >
       <div className="mt-2 flex lg:mr-72">
         <div className="flex-1">
-          <Form defaultValues={{ sales_id: identity?.id }}>
+          <Form
+            defaultValues={{
+              sales_id: identity?.id,
+              fee_percent: defaultFeePercent,
+              fee_type: "contingency",
+              exclusive: false,
+            }}
+          >
             <Card>
               <CardContent>
                 <CompanyInputs />
