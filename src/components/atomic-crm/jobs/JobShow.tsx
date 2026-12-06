@@ -1,10 +1,9 @@
-import { useState } from "react";
-import type { Identifier } from "ra-core";
 import { ShowBase, useShowContext, useTranslate } from "ra-core";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import { ApplicationSheet } from "../applications/ApplicationSheet";
+import { useOpenApplicationParam } from "../applications/useOpenApplicationParam";
 import type { JobSummary } from "../types";
 import { JobDetails } from "./JobDetails";
 import { JobHeader } from "./JobHeader";
@@ -24,9 +23,7 @@ export const JobShow = () => (
 const JobShowContent = () => {
   const translate = useTranslate();
   const { record, isPending } = useShowContext<JobSummary>();
-  const [openApplicationId, setOpenApplicationId] = useState<Identifier | null>(
-    null,
-  );
+  const [openApplicationId, setOpenApplicationId] = useOpenApplicationParam();
   if (isPending || !record) return null;
   return (
     <div className="mt-2 space-y-4">

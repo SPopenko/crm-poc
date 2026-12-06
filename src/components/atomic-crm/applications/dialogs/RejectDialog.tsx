@@ -1,16 +1,16 @@
 import { useState } from "react";
-import { useTranslate } from "ra-core";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
 import { useConfigurationContext } from "../../root/ConfigurationContext";
+import { useApplicationTranslate } from "../useApplicationTranslate";
 import { candidateName } from "./candidateName";
 import { StageDialogFrame } from "./StageDialogFrame";
 import type { StageDialogProps } from "./types";
 
 /**
- * Placeholder: reason (required) and optional note. E06 replaces it with the
- * real rejection modal.
+ * Rejection modal (flows.md §2): a reason from Settings is required, the note
+ * is optional and saved as a note on the application.
  */
 export const RejectDialog = ({
   application,
@@ -19,33 +19,36 @@ export const RejectDialog = ({
   onSkip,
   onCancel,
 }: StageDialogProps) => {
-  const translate = useTranslate();
+  const t = useApplicationTranslate();
   const { rejectionReasons } = useConfigurationContext();
   const [reason, setReason] = useState("");
   const [note, setNote] = useState("");
   return (
     <StageDialogFrame
-      title={translate("crm.stage_move.reject_title", {
+      title={t("reject_title", {
         name: candidateName(application),
         job: application.job_title ?? "",
       })}
       skippable={skippable}
       onSkip={onSkip}
       onCancel={onCancel}
+      confirmLabel={t("reject")}
       confirmDisabled={!reason}
       onConfirm={() =>
         onConfirm({
           rejectionReason: reason,
-          note: note ? { text: note } : undefined,
+          note: note.trim() ? { text: note.trim() } : undefined,
         })
       }
     >
       <div className="space-y-2">
         <Label htmlFor="rejection-reason">
-          {translate("crm.stage_move.rejection_reason")}
+          {t("rejection_reason")}
+          <span aria-hidden="true"> *</span>
         </Label>
         <select
           id="rejection-reason"
+          required
           className="w-full rounded-md border bg-background px-3 py-2 text-sm"
           value={reason}
           onChange={(event) => setReason(event.target.value)}
@@ -57,9 +60,7 @@ export const RejectDialog = ({
             </option>
           ))}
         </select>
-        <Label htmlFor="rejection-note">
-          {translate("crm.stage_move.note")}
-        </Label>
+        <Label htmlFor="rejection-note">{t("rejection_note")}</Label>
         <Textarea
           id="rejection-note"
           value={note}
