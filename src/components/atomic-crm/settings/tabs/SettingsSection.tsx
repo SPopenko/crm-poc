@@ -2,21 +2,26 @@ import type { ReactNode } from "react";
 import { useInput, useTranslate } from "ra-core";
 import { Card, CardContent } from "@/components/ui/card";
 
-/** A titled card inside a settings tab */
+/** A titled card inside a settings tab, with optional header actions */
 export const SettingsSection = ({
   title,
+  actions,
   children,
 }: {
   title: string;
+  actions?: ReactNode;
   children: ReactNode;
 }) => {
   const translate = useTranslate();
   return (
     <Card>
       <CardContent className="space-y-4">
-        <h2 className="text-xl font-semibold text-muted-foreground">
-          {translate(title, { smart_count: 2 })}
-        </h2>
+        <div className="flex items-center justify-between gap-2">
+          <h2 className="text-xl font-semibold text-muted-foreground">
+            {translate(title, { smart_count: 2 })}
+          </h2>
+          {actions}
+        </div>
         {children}
       </CardContent>
     </Card>

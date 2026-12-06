@@ -1,22 +1,28 @@
-import { RotateCcw, Save } from "lucide-react";
-import { EditBase, Form, useNotify, useTranslate } from "ra-core";
-import { useMemo, useState } from "react";
+import { Save, Undo2 } from "lucide-react";
+import {
+  EditBase,
+  Form,
+  useEditContext,
+  useNotify,
+  useTranslate,
+} from "ra-core";
+import { useMemo } from "react";
 import { useFormContext } from "react-hook-form";
+import { useSearchParams } from "react-router";
 import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { toSlug } from "@/lib/toSlug";
 
 import {
   useConfigurationContext,
   useConfigurationUpdater,
   type ConfigurationContextValue,
 } from "../root/ConfigurationContext";
-import { defaultConfiguration } from "../root/defaultConfiguration";
 import { ActivityTab } from "./tabs/ActivityTab";
 import { BrandingTab } from "./tabs/BrandingTab";
 import { CandidatesTab } from "./tabs/CandidatesTab";
 import { ClientsPlacementsTab } from "./tabs/ClientsPlacementsTab";
 import { JobTypesTab } from "./tabs/JobTypesTab";
+import { normalizeLabeledValues } from "./tabs/labeledValues";
 import { PipelinesTab } from "./tabs/PipelinesTab";
 import { TagsTab } from "./tabs/TagsTab";
 
@@ -59,10 +65,6 @@ const TABS = [
   { id: "tags", label: "resources.tags.name", component: TagsTab },
 ];
 
-/** Ensure every item in a { value, label } array has a value (slug from label). */
-const ensureValues = (items: { value?: string; label: string }[] | undefined) =>
-  items?.map((item) => ({ ...item, value: item.value || toSlug(item.label) }));
-
 const LABELED_VALUE_KEYS = [
   "companySectors",
   "candidateStatuses",
@@ -83,7 +85,7 @@ const transformFormValues = (data: Record<string, any>) => ({
     defaultFeePercent: Number(data.defaultFeePercent),
     guaranteeDays: Number(data.guaranteeDays),
     ...Object.fromEntries(
-      LABELED_VALUE_KEYS.map((key) => [key, ensureValues(data[key])]),
+      LABELED_VALUE_KEYS.map((key) => [key, normalizeLabeledValues(data[key])]),
     ),
   } as ConfigurationContextValue,
 });
@@ -120,6 +122,7 @@ SettingsPage.path = "/settings";
 
 const SettingsForm = () => {
   const config = useConfigurationContext();
+  const { isPending } = useEditContext();
 
   const defaultValues = useMemo(
     () => ({
@@ -129,6 +132,10 @@ const SettingsForm = () => {
     }),
     [config],
   );
+
+  // Mount the form once the stored configuration is loaded, so that loading it
+  // never resets edits already made
+  if (isPending) return null;
 
   return (
     <Form defaultValues={defaultValues}>
@@ -141,9 +148,22 @@ const SettingsFormFields = () => {
   const translate = useTranslate();
   const {
     reset,
-    formState: { isSubmitting },
+    formState: { isDirty, isSubmitting },
   } = useFormContext();
-  const [tab, setTab] = useState(TABS[0].id);
+  // The active tab lives in the URL, so a reload or a link keeps it
+  const [searchParams, setSearchParams] = useSearchParams();
+  const tab = TABS.some(({ id }) => id === searchParams.get("tab"))
+    ? searchParams.get("tab")!
+    : TABS[0].id;
+  const setTab = (id: string) =>
+    setSearchParams(
+      (params) => {
+        const next = new URLSearchParams(params);
+        next.set("tab", id);
+        return next;
+      },
+      { replace: true },
+    );
 
   return (
     <div className="mt-4 pb-20">
@@ -168,29 +188,15 @@ const SettingsFormFields = () => {
       {/* Sticky save button */}
       <div className="fixed bottom-0 left-0 right-0 border-t bg-background p-4">
         <div className="max-w-screen-xl mx-auto flex gap-8 px-4">
-          <div className="flex-1 min-w-0 max-w-3xl flex justify-between">
-            <Button
-              type="button"
-              variant="ghost"
-              onClick={() =>
-                reset({
-                  ...defaultConfiguration,
-                  lightModeLogo: {
-                    src: defaultConfiguration.lightModeLogo,
-                  },
-                  darkModeLogo: { src: defaultConfiguration.darkModeLogo },
-                })
-              }
-            >
-              <RotateCcw className="h-4 w-4 mr-1" />
-              {translate("crm.settings.reset_defaults")}
-            </Button>
+          <div className="flex-1 min-w-0 max-w-3xl flex justify-end">
             <div className="flex gap-2">
               <Button
                 type="button"
                 variant="outline"
-                onClick={() => window.history.back()}
+                disabled={!isDirty || isSubmitting}
+                onClick={() => reset()}
               >
+                <Undo2 className="h-4 w-4 mr-1" />
                 {translate("ra.action.cancel")}
               </Button>
               <Button type="submit" disabled={isSubmitting}>

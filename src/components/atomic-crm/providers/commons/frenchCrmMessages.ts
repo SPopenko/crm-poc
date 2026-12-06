@@ -565,12 +565,19 @@ export const frenchCrmMessages = {
       },
       activity: {
         note_types: "Types de note",
+        task_types: "Types de tâche",
       },
       clients: {
         currency: "Devise",
         default_fee_percent: "Honoraires par défaut (%)",
         guarantee_days: "Période de garantie (jours)",
         rejection_reasons: "Motifs de refus",
+        industries: "Secteurs d'activité",
+        default_fee_percent_help:
+          "Pré-remplit les honoraires des nouveaux clients",
+        guarantee_days_help:
+          "Définit la fin de garantie par défaut des placements",
+        whole_days: "Saisissez un nombre entier de jours",
       },
       dark_mode_logo: "Logo du mode sombre",
       light_mode_logo: "Logo du mode clair",
@@ -584,6 +591,28 @@ export const frenchCrmMessages = {
       preferences: "Préférences",
       title: "Paramètres",
       app_title: "Titre de l'application",
+      reset_tab_title: "Réinitialiser cet onglet ?",
+      reset_tab_content:
+        "Les valeurs par défaut remplacent celles de cet onglet. Rien n'est enregistré avant de sauvegarder.",
+      lists: {
+        move_up: "Monter",
+        move_down: "Descendre",
+        delete: "Supprimer %{label}",
+        locked: "Verrouillé",
+        locked_reason: {
+          candidateStatuses:
+            "Attribué automatiquement quand un candidat est placé. Il peut être renommé, pas supprimé.",
+          rejectionReasons:
+            "Utilisé quand un poste est clôturé comme pourvu. Il peut être renommé, pas supprimé.",
+          noteTypes:
+            "Utilisé par une action rapide du profil candidat. Il peut être renommé, pas supprimé.",
+        },
+        duplicate_label: "Ce libellé existe déjà dans la liste",
+        usage_error: "Impossible de vérifier où cette valeur est utilisée",
+        delete_used_title: "Supprimer « %{label} » ?",
+        delete_used_content:
+          "Utilisé par %{count} %{noun} — ils gardent l'ancienne valeur.",
+      },
       sections: {
         branding: "Image de marque",
         candidates: "Candidats",
