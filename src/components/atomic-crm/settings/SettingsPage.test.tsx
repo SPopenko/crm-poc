@@ -77,6 +77,8 @@ describe("SettingsPage", () => {
     // Arrange
     const { screen, getStoredConfig } = await renderSettings();
     await openTab(screen, "Candidates");
+    // Wait until the whole tab is rendered before counting its inputs
+    await getInput("Job cancelled");
     const before = visibleTextInputs();
 
     // Act: the second list of the tab is the sources
