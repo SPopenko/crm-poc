@@ -73,6 +73,7 @@ export const applicationPanelMessages = {
   reject_title: "Reject %{name} for %{job}",
   rejection_reason: "Reason",
   rejection_note: "Note",
+  panel_title: "Application",
   list_title: "Applications",
   candidate: "Candidate",
   job: "Job",

@@ -38,6 +38,7 @@ export const ApplicationSheet = ({
   job: Pick<Job, "id" | "pipeline_id">;
   onClose: () => void;
 }) => {
+  const t = useApplicationTranslate();
   const { data: application } = useGetOne<ApplicationSummary>(
     "applications_summary",
     { id: applicationId! },
@@ -50,9 +51,7 @@ export const ApplicationSheet = ({
     >
       <SheetContent className="w-full overflow-y-auto sm:max-w-[520px]">
         <SheetHeader>
-          <SheetTitle className="sr-only">
-            {application ? candidateName(application) : ""}
-          </SheetTitle>
+          <SheetTitle className="sr-only">{t("panel_title")}</SheetTitle>
           <SheetDescription className="sr-only">
             {application?.job_title ?? ""}
           </SheetDescription>
