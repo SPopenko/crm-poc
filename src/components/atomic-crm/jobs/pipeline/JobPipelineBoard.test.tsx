@@ -179,13 +179,12 @@ describe("JobPipelineBoard", () => {
     const screen = await render(<Empty />);
 
     await expect.element(screen.getByText(/No candidates yet/)).toBeVisible();
-    // The job page header has its own "Add candidates": use the board's
     await screen
       .getByRole("tabpanel", { name: "Pipeline" })
       .getByRole("button", { name: "Add candidates" })
       .click();
     await screen.getByRole("checkbox", { name: "Ada Lovelace" }).click();
-    await screen.getByRole("button", { name: "Add 1" }).click();
+    await screen.getByRole("button", { name: "Add 1 candidate" }).click();
 
     await expect
       .element(column(screen, "Sourced").getByText("Ada Lovelace"))
