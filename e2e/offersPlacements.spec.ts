@@ -97,9 +97,16 @@ test.describe("offers and placements", () => {
     await expect(placement.getByLabel("Fee amount")).toHaveValue("18000");
     await placement.getByRole("button", { name: "Place", exact: true }).click();
 
-    await page
-      .getByRole("button", { name: "Mark filled and reject others" })
-      .click();
+    const markFilled = page.getByRole("button", {
+      name: "Mark filled and reject others",
+    });
+    await expect(markFilled)
+      .toBeVisible({ timeout: 10_000 })
+      .catch(async (error: unknown) => {
+        const text = await page.locator("body").innerText();
+        throw new Error(`${String(error)}\nPage text:\n${text.slice(0, 2000)}`);
+      });
+    await markFilled.click();
 
     const section = page.getByRole("region", { name: "Placement" });
     await expect(section.getByText("18,000")).toBeVisible();
