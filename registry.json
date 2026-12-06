@@ -460,6 +460,18 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/placements/placementFee.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/placements/index.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/placements/PlacementList.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/pipelines/stageKinds.ts",
           "type": "registry:component"
         },
@@ -1268,6 +1280,10 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/applications/dialogs/offerStatuses.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/applications/dialogs/interviewForm.ts",
           "type": "registry:component"
         },
@@ -1292,11 +1308,19 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/applications/dialogs/OfferFormDialog.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/applications/dialogs/OfferDialog.tsx",
           "type": "registry:component"
         },
         {
           "path": "src/components/atomic-crm/applications/dialogs/LogOutcomeDialog.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/applications/dialogs/JobFilledDialog.tsx",
           "type": "registry:component"
         },
         {
