@@ -19,6 +19,7 @@ import companies from "../companies";
 import contacts from "../contacts";
 import jobs from "../jobs";
 import submissions from "../submissions";
+import applications from "../applications";
 import { ListGuesser } from "@/components/admin/list-guesser";
 import { ShowGuesser } from "@/components/admin/show-guesser";
 import { Dashboard } from "../dashboard/Dashboard";
@@ -56,7 +57,6 @@ const defaultStore = localStorageStore(undefined, "CRM");
 
 /** Recruiting resources whose list/show the feature epics replace */
 const GUESSED_RESOURCES = [
-  "applications",
   "interviews",
   "offers",
   "placements",
@@ -254,6 +254,7 @@ const DesktopAdmin = (
       <Resource name="contacts" {...contacts} />
       <Resource name="companies" {...companies} />
       <Resource name="submissions" {...submissions} />
+      <Resource name="applications" {...applications} />
       {/* Recruiting resources without their feature UI yet: ra-core guessers */}
       {GUESSED_RESOURCES.map((name) => (
         <Resource

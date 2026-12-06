@@ -1,0 +1,281 @@
+import { render } from "vitest-browser-react";
+import { userEvent } from "vitest/browser";
+
+import { buildCompany, buildContact, StoryWrapper } from "@/test/StoryWrapper";
+import { DEFAULT_USER } from "../providers/fakerest/authProvider";
+import type {
+  Application,
+  ApplicationStageChange,
+  Interview,
+  Job,
+} from "../types";
+import { ApplicationSheet } from "./ApplicationSheet";
+
+// Seeded "Agency – tech" pipeline (generatePipelines): ids by position
+const SOURCED = 1;
+const SCREENING = 2;
+const SUBMITTED = 4;
+const CLIENT_INTERVIEW = 5;
+const OFFER = 6;
+const REJECTED = 8;
+
+const DAY_MS = 24 * 60 * 60 * 1000;
+const daysAgo = (days: number) =>
+  new Date(Date.now() - days * DAY_MS).toISOString();
+
+const job: Job = {
+  id: 1,
+  title: "Senior Frontend Engineer",
+  company_id: 1,
+  job_type_id: 1,
+  pipeline_id: 1,
+  status: "open",
+  workplace: "remote",
+  employment_type: "permanent",
+  openings: 1,
+  skills: [],
+  opened_at: daysAgo(30),
+  sales_id: DEFAULT_USER.id,
+};
+
+const buildApplication = (
+  overrides: Partial<Application> = {},
+): Application => ({
+  id: 9,
+  job_id: 1,
+  contact_id: 1,
+  stage_id: SCREENING,
+  stage_entered_at: daysAgo(3),
+  index: 0,
+  ...overrides,
+});
+
+const change = (
+  id: number,
+  from: number | null,
+  to: number,
+  toName: string,
+  days: number,
+): ApplicationStageChange => ({
+  id,
+  application_id: 9,
+  from_stage_id: from,
+  to_stage_id: to,
+  to_stage_name: toName,
+  changed_at: daysAgo(days),
+  sales_id: DEFAULT_USER.id,
+});
+
+const renderPanel = (data: {
+  application?: Application;
+  changes?: ApplicationStageChange[];
+  interviews?: Interview[];
+}) =>
+  render(
+    <StoryWrapper
+      data={{
+        companies: [buildCompany({ id: 1, name: "Acme" })],
+        contacts: [
+          buildContact({
+            id: 1,
+            first_name: "Ada",
+            last_name: "Lovelace",
+            phone_jsonb: [{ number: "+1 555 0100", type: "Work" }],
+          }),
+        ],
+        jobs: [job],
+        applications: [data.application ?? buildApplication()],
+        application_stage_changes: data.changes ?? [],
+        interviews: data.interviews ?? [],
+      }}
+    >
+      <ApplicationSheet applicationId={9} job={job} onClose={() => {}} />
+    </StoryWrapper>,
+  );
+
+const userName = `${DEFAULT_USER.first_name} ${DEFAULT_USER.last_name}`;
+
+describe("ApplicationSheet", () => {
+  it("shows the candidate in this job with quick actions", async () => {
+    const screen = await renderPanel({});
+
+    await expect
+      .element(screen.getByRole("link", { name: "Ada Lovelace" }))
+      .toBeVisible();
+    await expect
+      .element(screen.getByText("Senior Frontend Engineer at Acme"))
+      .toBeVisible();
+    await expect
+      .element(screen.getByRole("link", { name: "Call" }))
+      .toHaveAttribute("href", "tel:+1 555 0100");
+    await expect
+      .element(screen.getByText("In this stage for 3 days"))
+      .toBeVisible();
+  });
+
+  it("lists every stage move in order with its date and user", async () => {
+    const screen = await renderPanel({
+      application: buildApplication({ stage_id: SUBMITTED }),
+      changes: [
+        change(3, SCREENING, SUBMITTED, "Submitted to client", 1),
+        change(1, null, SOURCED, "Sourced", 10),
+        change(2, SOURCED, SCREENING, "Screening", 5),
+      ],
+    });
+
+    const history = screen.getByRole("region", { name: "Stage history" });
+    await expect.element(history.getByRole("listitem").nth(2)).toBeVisible();
+    const items = history.getByRole("listitem").elements();
+    expect(
+      items.map((item) => item.querySelector(".font-medium")?.textContent),
+    ).toEqual(["Sourced", "Screening", "Submitted to client"]);
+    await expect.poll(() => items[0].textContent).toContain(`by ${userName}`);
+  });
+
+  it("requires a reason to reject, then shows it until Reopen moves back", async () => {
+    const screen = await renderPanel({
+      changes: [
+        change(1, null, SOURCED, "Sourced", 10),
+        change(2, SOURCED, SCREENING, "Screening", 5),
+      ],
+    });
+    const stageSelect = screen.getByRole("combobox", {
+      name: "Move Ada Lovelace to",
+      exact: false,
+    });
+    await expect.element(stageSelect).toBeVisible();
+
+    await stageSelect.selectOptions(String(REJECTED));
+    const dialog = screen.getByRole("dialog", {
+      name: "Reject Ada Lovelace for Senior Frontend Engineer",
+    });
+    const rejectButton = dialog.getByRole("button", { name: "Reject" });
+    await expect.element(rejectButton).toBeDisabled();
+    const reasonSelect = dialog.getByRole("combobox");
+    await expect.element(reasonSelect).toBeVisible();
+    await reasonSelect.selectOptions("not-qualified");
+    await rejectButton.click();
+
+    await expect
+      .element(screen.getByText("Rejected: Not qualified").first())
+      .toBeVisible();
+
+    await screen.getByRole("button", { name: "Reopen" }).click();
+
+    await expect.element(stageSelect).toHaveValue(String(SCREENING));
+    await expect
+      .element(screen.getByText("Rejected: Not qualified"))
+      .not.toBeInTheDocument();
+  });
+
+  it("schedules an interview from the panel", async () => {
+    const screen = await renderPanel({
+      application: buildApplication({ stage_id: CLIENT_INTERVIEW }),
+    });
+
+    await screen.getByRole("button", { name: "Schedule interview" }).click();
+    const dialog = screen.getByRole("dialog");
+    await dialog.getByLabelText("Interviewers").fill("Grace Hopper");
+    await dialog.getByRole("button", { name: "Schedule" }).click();
+
+    const interviews = screen.getByRole("region", { name: "Interviews" });
+    await expect
+      .element(interviews.getByText("Grace Hopper", { exact: false }))
+      .toBeVisible();
+    await expect.element(interviews.getByText("Scheduled")).toBeVisible();
+  });
+
+  it("logs an outcome with rating and feedback, then offers the next stage", async () => {
+    const screen = await renderPanel({
+      application: buildApplication({ stage_id: CLIENT_INTERVIEW }),
+      interviews: [
+        {
+          id: 1,
+          application_id: 9,
+          stage_id: CLIENT_INTERVIEW,
+          scheduled_at: daysAgo(1),
+          duration_minutes: 60,
+          format: "video",
+          status: "scheduled",
+        },
+      ],
+    });
+
+    await screen.getByRole("button", { name: "Log outcome" }).click();
+    const dialog = screen.getByRole("dialog");
+    await dialog.getByLabelText("Outcome").selectOptions("advance");
+    await dialog.getByRole("button", { name: "4 out of 5" }).click();
+    await dialog.getByLabelText("Feedback").fill("Strong React skills");
+    await dialog.getByRole("button", { name: "Log outcome" }).click();
+
+    const advance = screen.getByRole("dialog", {
+      name: "Move Ada Lovelace to Offer?",
+    });
+    await advance.getByRole("button", { name: "Move" }).click();
+    // Offer is an offer stage: its (skippable) dialog opens before the move
+    await screen.getByRole("button", { name: "Skip" }).click();
+
+    await expect
+      .element(
+        screen.getByRole("combobox", {
+          name: "Move Ada Lovelace to",
+          exact: false,
+        }),
+      )
+      .toHaveValue(String(OFFER));
+    const interviews = screen.getByRole("region", { name: "Interviews" });
+    await expect
+      .element(interviews.getByRole("img", { name: "4 out of 5" }))
+      .toBeVisible();
+    await expect
+      .element(interviews.getByText("Strong React skills"))
+      .toBeVisible();
+  });
+
+  it("adds notes linked to the application", async () => {
+    const screen = await renderPanel({});
+
+    await screen
+      .getByRole("textbox", { name: "Add a note about this application…" })
+      .fill("Prefers a remote role");
+    await screen.getByRole("button", { name: "Add note" }).click();
+
+    const notes = screen.getByRole("region", {
+      name: "Notes about this application",
+    });
+    await expect
+      .element(notes.getByText("Prefers a remote role"))
+      .toBeVisible();
+  });
+
+  it("removes the candidate from the pipeline after confirmation", async () => {
+    let closed = false;
+    const screen = await render(
+      <StoryWrapper
+        data={{
+          companies: [buildCompany({ id: 1 })],
+          contacts: [buildContact({ id: 1 })],
+          jobs: [job],
+          applications: [buildApplication()],
+        }}
+      >
+        <ApplicationSheet
+          applicationId={9}
+          job={job}
+          onClose={() => {
+            closed = true;
+          }}
+        />
+      </StoryWrapper>,
+    );
+
+    await screen.getByRole("button", { name: "Remove from pipeline" }).click();
+    await userEvent.click(
+      screen
+        .getByRole("dialog")
+        .getByRole("button", { name: "Remove from pipeline" }),
+    );
+
+    await expect.poll(() => closed).toBe(true);
+  });
+});
