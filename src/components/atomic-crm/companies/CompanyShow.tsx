@@ -1,38 +1,22 @@
 import { ReferenceManyField } from "@/components/admin/reference-many-field";
-import { SortButton } from "@/components/admin/sort-button";
-import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
-import { UserPlus } from "lucide-react";
 import {
-  RecordContextProvider,
   ShowBase,
   type ShowBaseProps,
-  useListContext,
-  useLocaleState,
-  useRecordContext,
   useShowContext,
   useTranslate,
 } from "ra-core";
-import {
-  Link,
-  Link as RouterLink,
-  useLocation,
-  useMatch,
-  useNavigate,
-} from "react-router";
+import { Link, useMatch, useNavigate } from "react-router";
 
 import { useIsMobile } from "@/hooks/use-mobile";
-import { cn } from "@/lib/utils";
 import { ActivityLog } from "../activity/ActivityLog";
-import { Avatar } from "../contacts/Avatar";
-import { TagsList } from "../contacts/TagsList";
 import { MobileContent } from "../layout/MobileContent";
 import MobileHeader from "../layout/MobileHeader";
 import { MobileBackButton } from "../misc/MobileBackButton";
-import { formatRelativeDate } from "../misc/RelativeDate";
-import { Status } from "../misc/Status";
-import type { Company, Contact } from "../types";
+import { useConfigurationContext } from "../root/ConfigurationContext";
+import { SubmissionsTable } from "../submissions/SubmissionsTable";
+import type { Company } from "../types";
 import {
   AdditionalInfo,
   AddressInfo,
@@ -42,6 +26,10 @@ import {
 } from "./CompanyAside";
 import { CompanyAvatar } from "./CompanyAvatar";
 import { CompanyContactsMobile } from "./CompanyContactsMobile";
+import { ClientTermsCard } from "./ClientTermsCard";
+import { CompanyHiringManagersTab } from "./CompanyHiringManagersTab";
+import { CompanyJobsTab } from "./CompanyJobsTab";
+import { CompanyPlacementsTab } from "./CompanyPlacementsTab";
 
 export const CompanyShow = (props: ShowBaseProps = {}) => {
   const isMobile = useIsMobile();
@@ -80,6 +68,9 @@ const CompanyShowContentMobile = () => {
             </div>
           </div>
         </div>
+        <div className="mb-4">
+          <ClientTermsCard />
+        </div>
         <CompanyInfo record={record} />
         <CompanyContactsMobile record={record} />
         <AddressInfo record={record} />
@@ -90,79 +81,103 @@ const CompanyShowContentMobile = () => {
   );
 };
 
+const COMPANY_TABS = [
+  "jobs",
+  "hiring-managers",
+  "submissions",
+  "placements",
+  "activity",
+] as const;
+
+type CompanyTab = (typeof COMPANY_TABS)[number];
+
+const DEFAULT_TAB: CompanyTab = "jobs";
+
 const CompanyShowContent = () => {
   const translate = useTranslate();
   const { record, isPending } = useShowContext<Company>();
+  const { companySectors } = useConfigurationContext();
   const navigate = useNavigate();
 
-  // Get tab from URL or default to "activity"
+  // The tab lives in the URL so that it survives a reload
   const tabMatch = useMatch("/companies/:id/show/:tab");
-  const currentTab = tabMatch?.params?.tab || "activity";
+  const tabParam = tabMatch?.params?.tab as CompanyTab | undefined;
+  const currentTab =
+    tabParam && COMPANY_TABS.includes(tabParam) ? tabParam : DEFAULT_TAB;
 
   const handleTabChange = (value: string) => {
     if (value === currentTab) return;
-    if (value === "activity") {
-      navigate(`/companies/${record?.id}/show`);
-      return;
-    }
-    navigate(`/companies/${record?.id}/show/${value}`);
+    navigate(
+      value === DEFAULT_TAB
+        ? `/companies/${record?.id}/show`
+        : `/companies/${record?.id}/show/${value}`,
+    );
   };
 
   if (isPending || !record) return null;
 
+  const industry = companySectors.find((s) => s.value === record.sector)?.label;
+  const tabLabels: Record<CompanyTab, string> = {
+    jobs: translate("resources.companies.tabs.jobs", { _: "Jobs" }),
+    "hiring-managers": translate("resources.companies.tabs.hiring_managers", {
+      _: "Hiring managers",
+    }),
+    submissions: translate("resources.submissions.name", { smart_count: 2 }),
+    placements: translate("resources.placements.name", { smart_count: 2 }),
+    activity: translate("crm.common.activity"),
+  };
+
   return (
     <div className="mt-2 flex pb-2 gap-8">
-      <div className="flex-1">
+      <div className="flex-1 min-w-0">
         <Card>
-          <CardContent>
-            <div className="flex mb-3">
+          <CardContent className="flex flex-col gap-4">
+            <div className="flex items-center gap-2">
               <CompanyAvatar />
-              <h5 className="text-xl font-semibold ml-2 flex-1">
-                {record.name}
-              </h5>
+              <div className="flex-1">
+                <h5 className="text-xl font-semibold">{record.name}</h5>
+                {industry ? (
+                  <p className="text-sm text-muted-foreground">{industry}</p>
+                ) : null}
+              </div>
             </div>
-            <Tabs defaultValue={currentTab} onValueChange={handleTabChange}>
-              <TabsList className="grid w-full grid-cols-2">
-                <TabsTrigger value="activity">
-                  {translate("crm.common.activity")}
-                </TabsTrigger>
-                <TabsTrigger value="contacts">
-                  {record.nb_contacts === 0
-                    ? translate("resources.companies.no_contacts")
-                    : translate("resources.companies.nb_contacts", {
-                        smart_count: record.nb_contacts ?? 0,
-                      })}
-                </TabsTrigger>
+            <ClientTermsCard />
+            <Tabs value={currentTab} onValueChange={handleTabChange}>
+              <TabsList className="grid w-full grid-cols-5">
+                {COMPANY_TABS.map((tab) => (
+                  <TabsTrigger key={tab} value={tab}>
+                    {tabLabels[tab]}
+                  </TabsTrigger>
+                ))}
               </TabsList>
+              <TabsContent value="jobs" className="pt-2">
+                <CompanyJobsTab />
+              </TabsContent>
+              <TabsContent value="hiring-managers" className="pt-2">
+                <CompanyHiringManagersTab />
+              </TabsContent>
+              <TabsContent value="submissions" className="pt-2">
+                <ReferenceManyField
+                  reference="submissions"
+                  target="company_id"
+                  sort={{ field: "submitted_at", order: "DESC" }}
+                  perPage={100}
+                  empty={
+                    <p className="text-sm text-muted-foreground py-4">
+                      {translate("resources.companies.empty_submissions", {
+                        _: "No candidate submitted to this client yet.",
+                      })}
+                    </p>
+                  }
+                >
+                  <SubmissionsTable hideClient />
+                </ReferenceManyField>
+              </TabsContent>
+              <TabsContent value="placements" className="pt-2">
+                <CompanyPlacementsTab />
+              </TabsContent>
               <TabsContent value="activity" className="pt-2">
                 <ActivityLog companyId={record.id} context="company" />
-              </TabsContent>
-              <TabsContent value="contacts">
-                {record.nb_contacts ? (
-                  <ReferenceManyField
-                    reference="contacts_summary"
-                    target="company_id"
-                    sort={{ field: "last_name", order: "ASC" }}
-                  >
-                    <div className="flex flex-col gap-4">
-                      <div className="flex flex-row justify-end space-x-2 mt-1">
-                        {!!record.nb_contacts && (
-                          <SortButton
-                            fields={["last_name", "first_name", "last_seen"]}
-                          />
-                        )}
-                        <CreateRelatedContactButton />
-                      </div>
-                      <ContactsIterator />
-                    </div>
-                  </ReferenceManyField>
-                ) : (
-                  <div className="flex flex-col gap-4">
-                    <div className="flex flex-row justify-end space-x-2 mt-1">
-                      <CreateRelatedContactButton />
-                    </div>
-                  </div>
-                )}
               </TabsContent>
             </Tabs>
           </CardContent>
@@ -170,77 +185,5 @@ const CompanyShowContent = () => {
       </div>
       <CompanyAside />
     </div>
-  );
-};
-
-const ContactsIterator = () => {
-  const translate = useTranslate();
-  const [locale = "en"] = useLocaleState();
-  const location = useLocation();
-  const { data: contacts, error, isPending } = useListContext<Contact>();
-
-  if (isPending || error) return null;
-
-  return (
-    <div className="pt-0">
-      {contacts.map((contact) => (
-        <RecordContextProvider key={contact.id} value={contact}>
-          <div className="p-0 text-sm">
-            <RouterLink
-              to={`/contacts/${contact.id}/show`}
-              state={{ from: location.pathname }}
-              className="flex items-center justify-between hover:bg-muted py-2 transition-colors"
-            >
-              <div className="mr-4">
-                <Avatar />
-              </div>
-              <div className="flex-1 min-w-0">
-                <div className="font-medium">
-                  {`${contact.first_name} ${contact.last_name}`}
-                </div>
-                <div className="text-sm text-muted-foreground">
-                  {contact.title}
-                  {contact.nb_tasks
-                    ? ` - ${translate("crm.common.task_count", {
-                        smart_count: contact.nb_tasks ?? 0,
-                      })}`
-                    : ""}
-                  &nbsp; &nbsp;
-                  <TagsList />
-                </div>
-              </div>
-              {contact.last_seen && (
-                <div className="text-right">
-                  <div className="text-sm text-muted-foreground">
-                    {translate("crm.common.last_activity_with_date", {
-                      date: formatRelativeDate(contact.last_seen, locale),
-                    })}{" "}
-                    <Status status={contact.status} />
-                  </div>
-                </div>
-              )}
-            </RouterLink>
-          </div>
-        </RecordContextProvider>
-      ))}
-    </div>
-  );
-};
-
-const CreateRelatedContactButton = () => {
-  const translate = useTranslate();
-  const company = useRecordContext<Company>();
-  return (
-    <RouterLink
-      to="/contacts/create"
-      state={company ? { record: { company_id: company.id } } : undefined}
-      className={cn(
-        buttonVariants({ variant: "outline", size: "sm" }),
-        "h-9 flex items-center gap-2",
-      )}
-    >
-      <UserPlus className="h-4 w-4" />
-      {translate("resources.contacts.action.add")}
-    </RouterLink>
   );
 };
