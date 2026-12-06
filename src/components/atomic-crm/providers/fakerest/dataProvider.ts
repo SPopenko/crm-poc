@@ -37,6 +37,7 @@ import generateData from "./dataGenerator";
 import type { Db } from "./dataGenerator/types";
 import { withSupabaseFilterAdapter } from "./internal/supabaseAdapter";
 import { withRecruitingViews } from "./views";
+import { withCandidateSearch } from "../commons/candidateSearch";
 
 const TASK_MARKED_AS_DONE = "TASK_MARKED_AS_DONE";
 const TASK_MARKED_AS_UNDONE = "TASK_MARKED_AS_UNDONE";
@@ -675,7 +676,7 @@ export const createDataProvider = ({
     ],
   ) as CrmDataProvider;
 
-  return dataProvider;
+  return withCandidateSearch(dataProvider as CrmDataProvider);
 };
 
 export const dataProvider = createDataProvider();

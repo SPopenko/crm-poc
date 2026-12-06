@@ -191,6 +191,26 @@ export const mergeContacts = async (
         winnerContact.tags || [],
         loserContact.tags || [],
       ),
+      // Candidate profile: same rules as the merge_contacts edge function
+      status: winnerContact.status ?? loserContact.status,
+      current_company:
+        winnerContact.current_company ?? loserContact.current_company,
+      location: winnerContact.location ?? loserContact.location,
+      skills: mergeArraysUnique(
+        winnerContact.skills || [],
+        loserContact.skills || [],
+      ),
+      expected_salary:
+        winnerContact.expected_salary ?? loserContact.expected_salary,
+      available_from:
+        winnerContact.available_from ?? loserContact.available_from,
+      source: winnerContact.source ?? loserContact.source,
+      consent_legal_basis:
+        winnerContact.consent_legal_basis ?? loserContact.consent_legal_basis,
+      consent_date: winnerContact.consent_date ?? loserContact.consent_date,
+      resume: winnerContact.resume ?? loserContact.resume,
+      resume_text: winnerContact.resume_text ?? loserContact.resume_text,
+      pronouns: winnerContact.pronouns ?? loserContact.pronouns,
     },
     previousData: winnerContact,
   });

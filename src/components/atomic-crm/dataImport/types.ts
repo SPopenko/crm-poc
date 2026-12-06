@@ -1,3 +1,4 @@
+import type { BatchResult } from "../misc/usePapaParse";
 import type { ImportableResourceName } from "./useImportableResources";
 
 /**
@@ -13,8 +14,9 @@ export type ImportRow = Record<string, ImportCell>;
 /**
  * Creates the records of one batch of parsed CSV rows, and returns how many of
  * them were created: the rows the database refused are the batch's errors.
+ * Contacts also report how many rows were flagged as possible duplicates.
  */
-export type ProcessImportBatch = (batch: ImportRow[]) => Promise<number>;
+export type ProcessImportBatch = (batch: ImportRow[]) => Promise<BatchResult>;
 
 /** A resource the import dialog can import a CSV file into. */
 export type ImportableResource = {
