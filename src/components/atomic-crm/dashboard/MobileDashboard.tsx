@@ -1,9 +1,15 @@
-import { useGetList, useTimeout } from "ra-core";
+import { useTimeout } from "ra-core";
 import { Skeleton } from "@/components/ui/skeleton";
 
-import type { Contact, ContactNote } from "../types";
 import { DashboardActivityLog } from "./DashboardActivityLog";
+import { DashboardScopeToggle } from "./DashboardHeader";
 import { DashboardStepper } from "./DashboardStepper";
+import { OpenJobs } from "./OpenJobs";
+import { PipelineHealth } from "./PipelineHealth";
+import { RecentPlacements } from "./RecentPlacements";
+import { TasksList } from "./TasksList";
+import { UpcomingInterviews } from "./UpcomingInterviews";
+import { useDashboardOnboarding } from "./useDashboardOnboarding";
 import { Welcome } from "./Welcome";
 import MobileHeader from "../layout/MobileHeader";
 import { MobileContent } from "../layout/MobileContent";
@@ -45,44 +51,32 @@ const Loading = () => (
 );
 
 export const MobileDashboard = () => {
-  const {
-    data: dataContact,
-    total: totalContact,
-    isPending: isPendingContact,
-  } = useGetList<Contact>("contacts", {
-    pagination: { page: 1, perPage: 1 },
-  });
-  const { total: totalContactNotes, isPending: isPendingContactNotes } =
-    useGetList<ContactNote>("contact_notes", {
-      pagination: { page: 1, perPage: 1 },
-    });
+  const { isPending, isNewAccount, hasClient, firstJobId } =
+    useDashboardOnboarding();
   const oneSecondHasPassed = useTimeout(1000);
-
-  const isPending = isPendingContact || isPendingContactNotes;
 
   if (isPending) {
     return oneSecondHasPassed ? <Loading /> : null;
   }
 
-  if (!totalContact) {
+  if (isNewAccount) {
     return (
       <Wrapper>
-        <DashboardStepper step={1} />
+        <DashboardStepper hasClient={hasClient} firstJobId={firstJobId} />
       </Wrapper>
     );
   }
 
-  if (!totalContactNotes) {
-    return (
-      <Wrapper>
-        <DashboardStepper step={2} contactId={dataContact?.[0]?.id} />
-      </Wrapper>
-    );
-  }
-
+  // Mobile shows what a recruiter needs on the go first: interviews and tasks
   return (
     <Wrapper>
-      <div className="grid grid-cols-1 md:grid-cols-12 gap-6 mt-1">
+      <div className="flex flex-col gap-6 mt-1">
+        <DashboardScopeToggle />
+        <UpcomingInterviews />
+        <TasksList />
+        <PipelineHealth />
+        <OpenJobs />
+        <RecentPlacements />
         {config.isDemo ? <Welcome /> : null}
         <DashboardActivityLog />
       </div>
