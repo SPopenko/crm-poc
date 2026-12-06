@@ -16,7 +16,6 @@ import { AttachmentField } from "./AttachmentField";
 import { foreignKeyMapping } from "./foreignKeyMapping";
 import { validateNoteOrAttachmentRequired } from "./noteModel";
 import type { ContactNote } from "../types";
-import { NoteTypeInput } from "./NoteTypeInput";
 
 export const NoteInputsMobile = ({
   selectContact,
@@ -62,9 +61,6 @@ export const NoteInputsMobile = ({
           </ReferenceInput>
         </div>
       )}
-      <div className="px-4 pb-2">
-        <NoteTypeInput />
-      </div>
       <div className="px-4">
         <AttachmentPreviewsMobile />
         <AttachButton />

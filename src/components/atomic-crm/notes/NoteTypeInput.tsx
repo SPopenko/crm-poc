@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { useInput, useTranslate } from "ra-core";
+import { useInput } from "ra-core";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
@@ -9,7 +9,6 @@ import { DEFAULT_NOTE_TYPE, getNoteTypeIcon } from "./noteTypes";
 
 /** Type chips of the note composer (Note, Call, WhatsApp, ...), from settings noteTypes */
 export const NoteTypeInput = () => {
-  const translate = useTranslate();
   const { noteTypes } = useConfigurationContext();
   const { field } = useInput({
     source: "type",
@@ -32,14 +31,7 @@ export const NoteTypeInput = () => {
     form?.querySelector("textarea")?.focus();
   }, [request, clearRequest, onChange]);
   return (
-    <div
-      ref={containerRef}
-      role="radiogroup"
-      aria-label={translate("resources.notes.fields.note_type", {
-        _: "Note type",
-      })}
-      className="flex flex-wrap gap-1"
-    >
+    <div ref={containerRef} role="radiogroup" className="flex flex-wrap gap-1">
       {noteTypes.map((noteType) => {
         const Icon = getNoteTypeIcon(noteType.value);
         const isSelected = selected === noteType.value;

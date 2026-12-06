@@ -39,14 +39,16 @@ export const CandidateHeader = () => {
     <div className="flex gap-2">
       <Avatar />
       <div className="ml-2 flex-1 space-y-1">
-        <h5 className="text-xl font-semibold">
-          <RecordRepresentation />
+        <div className="flex items-baseline gap-2">
+          <h5 className="text-xl font-semibold">
+            <RecordRepresentation />
+          </h5>
           {pronouns && (
-            <span className="ml-2 text-sm font-normal text-muted-foreground">
+            <span className="text-sm text-muted-foreground">
               ({translateContactGenderLabel(pronouns, translate)})
             </span>
           )}
-        </h5>
+        </div>
         <div className="inline-flex flex-wrap gap-x-1 text-sm text-muted-foreground">
           <PositionLine record={record} />
         </div>
