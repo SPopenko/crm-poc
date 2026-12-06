@@ -23,6 +23,8 @@ const Header = () => {
     currentPath = "/contacts";
   } else if (matchPath("/companies/*", location.pathname)) {
     currentPath = "/companies";
+  } else if (matchPath("/placements/*", location.pathname)) {
+    currentPath = "/placements";
   } else if (matchPath("/jobs/*", location.pathname)) {
     currentPath = "/jobs";
   } else if (matchPath("/submissions/*", location.pathname)) {
@@ -87,6 +89,13 @@ const Header = () => {
                     })}
                     to="/submissions"
                     isActive={currentPath === "/submissions"}
+                  />
+                  <NavigationTab
+                    label={translate("resources.placements.name", {
+                      smart_count: 2,
+                    })}
+                    to="/placements"
+                    isActive={currentPath === "/placements"}
                   />
                 </nav>
               </div>

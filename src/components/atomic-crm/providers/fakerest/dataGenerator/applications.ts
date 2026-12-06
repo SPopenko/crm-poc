@@ -254,6 +254,21 @@ export const generateApplications = (db: Db) => {
             stepTimes[index] + datatype.number({ min: 20, max: 45 }) * DAY_MS,
           ),
         );
+        if (status === "accepted" && datatype.boolean()) {
+          // A first, lower offer that was revised: several offers per application
+          offers.push({
+            id: counters.offer++,
+            application_id: applicationId,
+            salary: Math.round((salary * 0.92) / 500) * 500,
+            start_date: startDate,
+            status: "withdrawn",
+            extended_at: toDateString(new Date(stepTimes[index] - 3 * DAY_MS)),
+            responded_at: toDateString(new Date(stepTimes[index])),
+            notes: "Revised after negotiation",
+            sales_id: salesId,
+            created_at: new Date(stepTimes[index] - 3 * DAY_MS).toISOString(),
+          });
+        }
         const offerId = counters.offer++;
         offers.push({
           id: offerId,

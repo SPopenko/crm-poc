@@ -94,7 +94,7 @@ const ApplicationPanelBody = ({
       />
       <Separator />
       <ApplicationInterviews application={application} stages={stages} />
-      <ApplicationOfferSection application={application} />
+      <ApplicationOfferSection application={application} stages={stages} />
       <ApplicationPlacementSection application={application} />
       <Separator />
       <ApplicationHistory application={application} stages={stages} />
