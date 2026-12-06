@@ -12,11 +12,15 @@ test.describe("admin configuring pipelines per job type", () => {
 
   test("creates a pipeline with 5 stages and assigns it to a new job type", async ({
     page,
+    isMobile,
   }) => {
+    // the mobile settings page has no pipeline tabs
+    test.skip(isMobile, "Pipelines are configured on desktop");
     await page.goto("/");
     await page.getByLabel("Email").fill("john@doe.com");
     await page.getByLabel("Password").fill("password");
     await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page.getByRole("link", { name: "Candidates" })).toBeVisible();
     await page.goto("/#/settings");
 
     await page.getByRole("tab", { name: "Pipelines" }).click();
