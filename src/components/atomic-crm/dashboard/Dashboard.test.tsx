@@ -263,7 +263,7 @@ describe("Dashboard", () => {
       .element(screen.getByRole("link", { name: "Open a job" }))
       .toHaveAttribute("href", "/jobs");
     await expect
-      .element(screen.getByRole("link", { name: "Add candidates" }))
+      .element(screen.getByRole("link", { name: "Go to the job" }))
       .toHaveAttribute("aria-disabled", "true");
   });
 });

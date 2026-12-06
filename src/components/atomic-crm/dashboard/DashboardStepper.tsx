@@ -73,8 +73,9 @@ export const DashboardStepper = ({
       hint: translate("crm.dashboard.stepper.candidates_hint", {
         _: "Add candidates to the job from its page",
       }),
+      // not "Add candidates": the nav "Candidates" link must stay unambiguous
       label: translate("crm.dashboard.stepper.candidates_action", {
-        _: "Add candidates",
+        _: "Go to the job",
       }),
       to: hasJob ? `/jobs/${firstJobId}/show` : "/jobs",
       isDone: false,

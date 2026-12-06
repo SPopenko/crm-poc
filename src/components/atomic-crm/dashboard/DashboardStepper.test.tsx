@@ -42,7 +42,7 @@ describe("DashboardStepper", () => {
     const screen = await render(<JobOpened />);
 
     await expect.element(screen.getByText("2/3 done")).toBeVisible();
-    const addCandidates = screen.getByRole("link", { name: "Add candidates" });
+    const addCandidates = screen.getByRole("link", { name: "Go to the job" });
     await expect.element(addCandidates).toHaveAttribute("href", "/jobs/3/show");
     await expect.element(addCandidates).not.toHaveAttribute("aria-disabled");
   });
