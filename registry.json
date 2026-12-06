@@ -424,6 +424,10 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/providers/commons/candidateSearch.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/providers/commons/canAccess.ts",
           "type": "registry:component"
         },
@@ -820,11 +824,19 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/contacts/ContactListFilterValues.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/contacts/ContactListFilter.tsx",
           "type": "registry:component"
         },
         {
           "path": "src/components/atomic-crm/contacts/ContactListContent.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/contacts/ContactListAddToJobButton.tsx",
           "type": "registry:component"
         },
         {
@@ -877,6 +889,22 @@
         },
         {
           "path": "src/components/atomic-crm/contacts/AutocompleteContactInput.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/contacts/duplicates/importDuplicates.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/contacts/duplicates/fetchDuplicateCandidates.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/contacts/duplicates/duplicateMatching.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/contacts/duplicates/DuplicateCandidatesWarning.tsx",
           "type": "registry:component"
         },
         {

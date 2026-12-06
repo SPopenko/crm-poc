@@ -34,6 +34,12 @@ import { TopToolbar } from "../layout/TopToolbar";
 import { InfinitePagination } from "../misc/InfinitePagination";
 import MobileHeader from "../layout/MobileHeader";
 import { MobileContent } from "../layout/MobileContent";
+import { CANDIDATE_SEARCH_FILTER } from "../providers/commons/candidateSearch";
+import { ContactListAddToJobButton } from "./ContactListAddToJobButton";
+
+// Hiring managers are contacts too (contact_type = client_contact): they are
+// listed on their client's page, not in the talent pool
+const CANDIDATES_ONLY = { contact_type: "candidate" };
 
 export const ContactList = () => {
   const { identity } = useGetIdentity();
@@ -44,6 +50,7 @@ export const ContactList = () => {
     <List
       title={false}
       actions={<ContactListActions />}
+      filter={CANDIDATES_ONLY}
       perPage={25}
       sort={{ field: "last_seen", order: "DESC" }}
       exporter={exporter}
@@ -80,6 +87,7 @@ const ContactListLayoutDesktop = () => {
 const ContactBulkActionButtons = () => (
   <>
     <SelectAllButton />
+    <ContactListAddToJobButton />
     <BulkTagButton />
     <BulkExportButton />
     <BulkDeleteButton />
@@ -88,7 +96,7 @@ const ContactBulkActionButtons = () => (
 
 const ContactListActions = () => (
   <TopToolbar>
-    <SortButton fields={["first_name", "last_name", "last_seen"]} />
+    <SortButton fields={["last_seen", "last_name", "first_seen"]} />
     <DataImportButton resource="contacts" />
     <ExportButton exporter={exporter} />
     <CreateButton />
@@ -101,6 +109,7 @@ export const ContactListMobile = () => {
 
   return (
     <InfiniteListBase
+      filter={CANDIDATES_ONLY}
       perPage={25}
       sort={{ field: "last_seen", order: "DESC" }}
       exporter={exporter}
@@ -120,10 +129,14 @@ const ContactListLayoutMobile = () => {
   const { isPending, data, error, filterValues, displayedFilters, setFilters } =
     useListContext();
 
-  // No search box here to show or clear a name search set on desktop or in a URL
-  const { q, ...filtersWithoutSearch } = filterValues ?? {};
+  // No search box here to show or clear a search set on desktop or in a URL
+  const {
+    q,
+    [CANDIDATE_SEARCH_FILTER]: search,
+    ...filtersWithoutSearch
+  } = filterValues ?? {};
   useEffect(() => {
-    if (q != null) {
+    if (q != null || search != null) {
       setFilters(filtersWithoutSearch, displayedFilters);
     }
   });
@@ -193,9 +206,11 @@ const exporter: Exporter<Contact> = async (records, fetchRelatedRecords) => {
         ?.number,
       phone_jsonb: JSON.stringify(contact.phone_jsonb),
       phone_fts: undefined,
+      skills: contact.skills?.join(", "),
     };
     delete exportedContact.email_fts;
     delete exportedContact.phone_fts;
+    delete (exportedContact as { search_snippet?: string }).search_snippet;
     return exportedContact;
   });
   return jsonExport(contacts, {}, (_err: any, csv: string) => {

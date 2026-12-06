@@ -1,0 +1,114 @@
+import type { DataProvider, GetListParams, Identifier } from "ra-core";
+
+import { getSearchTerms, getSnippet } from "../../search/searchModel";
+import type { Contact, SearchResourceName, SearchResult } from "../../types";
+
+/**
+ * Filter key of the candidates list search box. Unlike `q` (name lookups in
+ * autocompletes), it runs the full-text search: names, titles, current
+ * company, skills, locations, resume text and the candidate's notes.
+ */
+export const CANDIDATE_SEARCH_FILTER = "search";
+
+/** Most matches per searched resource (global_search caps it at 200) */
+export const CANDIDATE_SEARCH_MAX_RESULTS = 200;
+
+const SEARCHED_RESOURCES: readonly SearchResourceName[] = [
+  "contacts",
+  "contact_notes",
+];
+
+/** A candidates list row: found through a note, it carries the excerpt */
+export type CandidateListRecord = Contact & { search_snippet?: string };
+
+// No id is negative: an empty match list still yields a valid `in` filter
+const NO_MATCH = "(-1)";
+
+type GlobalSearch = (
+  query: string,
+  resources: readonly SearchResourceName[],
+  maxResults: number,
+) => Promise<SearchResult[]>;
+
+export interface CandidateSearchMatches {
+  ids: Identifier[];
+  /** Note excerpt for the candidates found only through one of their notes */
+  noteSnippets: Map<string, string>;
+}
+
+/** Turns global search results into the matching candidate ids. */
+export const getCandidateSearchMatches = (
+  results: SearchResult[],
+  query: string,
+): CandidateSearchMatches => {
+  const terms = getSearchTerms(query);
+  const contactIds = new Set(
+    results
+      .filter((result) => result.resource === "contacts")
+      .map((result) => String(result.record_id)),
+  );
+  const ids = new Map<string, Identifier>();
+  const noteSnippets = new Map<string, string>();
+  for (const result of results) {
+    const id = result.resource === "contacts" ? result.record_id : null;
+    const noteContactId =
+      result.resource === "contact_notes" ? result.contact_id : null;
+    if (id != null) {
+      ids.set(String(id), id);
+    }
+    if (noteContactId != null) {
+      const key = String(noteContactId);
+      ids.set(key, noteContactId);
+      if (!contactIds.has(key) && !noteSnippets.has(key) && result.content) {
+        noteSnippets.set(
+          key,
+          getSnippet("", result.content, terms) ?? result.content,
+        );
+      }
+    }
+  }
+  return { ids: [...ids.values()], noteSnippets };
+};
+
+/**
+ * Adds the candidates full-text search to `getList("contacts")`: the
+ * `search` filter is resolved with `globalSearch` (the same Postgres search
+ * the header uses, emulated in FakeRest) into an `id@in` filter, so it
+ * combines with every other filter, sort and pagination. Rows found through
+ * a note carry `search_snippet`.
+ */
+export const withCandidateSearch = <T extends DataProvider>(
+  dataProvider: T & { globalSearch: GlobalSearch },
+): T => ({
+  ...dataProvider,
+  async getList(resource: string, params: GetListParams) {
+    const query = params.filter?.[CANDIDATE_SEARCH_FILTER];
+    if (resource !== "contacts" || typeof query !== "string") {
+      return dataProvider.getList(resource, params);
+    }
+    const { [CANDIDATE_SEARCH_FILTER]: _search, ...filter } = params.filter;
+    if (!query.trim()) {
+      return dataProvider.getList(resource, { ...params, filter });
+    }
+    const results = await dataProvider.globalSearch(
+      query,
+      SEARCHED_RESOURCES,
+      CANDIDATE_SEARCH_MAX_RESULTS,
+    );
+    const { ids, noteSnippets } = getCandidateSearchMatches(results, query);
+    const response = await dataProvider.getList(resource, {
+      ...params,
+      filter: {
+        ...filter,
+        "id@in": ids.length ? `(${ids.join(",")})` : NO_MATCH,
+      },
+    });
+    return {
+      ...response,
+      data: response.data.map((record) => {
+        const snippet = noteSnippets.get(String(record.id));
+        return snippet ? { ...record, search_snippet: snippet } : record;
+      }),
+    };
+  },
+});

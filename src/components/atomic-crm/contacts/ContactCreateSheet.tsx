@@ -1,6 +1,7 @@
 import { useGetIdentity, useTranslate } from "ra-core";
 import { CreateSheet, type CreateSheetProps } from "../misc/CreateSheet";
 import { ContactInputs } from "./ContactInputs";
+import { DuplicateCandidatesWarning } from "./duplicates/DuplicateCandidatesWarning";
 import {
   cleanupContactForCreate,
   defaultEmailJsonb,
@@ -41,6 +42,7 @@ export const ContactCreateSheet = ({
       mutationOptions={mutationOptions}
       redirect={redirect}
     >
+      <DuplicateCandidatesWarning />
       <ContactInputs />
     </CreateSheet>
   );

@@ -35,6 +35,18 @@ export interface ContactsTable {
   company_id: number | null;
   sales_id: number | null;
   linkedin_url: string | null;
+  contact_type: string;
+  current_company: string | null;
+  location: string | null;
+  skills: string[];
+  expected_salary: number | null;
+  available_from: string | null;
+  source: string | null;
+  consent_legal_basis: string | null;
+  consent_date: string | null;
+  resume: unknown | null; // JSONB
+  resume_text: string | null;
+  pronouns: string | null;
 }
 
 interface TasksTable {

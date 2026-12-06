@@ -8,9 +8,10 @@ import {
   useState,
   type ReactNode,
 } from "react";
-import { useNotify, useRefresh } from "ra-core";
+import { useNotify, useRefresh, useTranslate } from "ra-core";
 
 import { usePapaParse } from "../misc/usePapaParse";
+import { POSSIBLE_DUPLICATE_TAG } from "../contacts/duplicates/importDuplicates";
 import { DataImportDialog } from "./DataImportDialog";
 import { DataImportProgressToast } from "./DataImportProgressToast";
 import type { ImportableResource, ImportRow } from "./types";
@@ -39,6 +40,7 @@ export const useDataImportContext = () => {
 
 export const DataImportProvider = ({ children }: { children: ReactNode }) => {
   const notify = useNotify();
+  const translate = useTranslate();
   const refresh = useRefresh();
   const resources = useImportableResources();
   const [isDialogOpen, setIsDialogOpen] = useState(false);
@@ -76,10 +78,20 @@ export const DataImportProvider = ({ children }: { children: ReactNode }) => {
         },
       });
     }
+    if (importer.state === "complete" && importer.duplicateCount) {
+      notify(
+        translate("crm.data_import.duplicates", {
+          _: '%{smart_count} possible duplicate flagged with the "%{tag}" tag |||| %{smart_count} possible duplicates flagged with the "%{tag}" tag',
+          smart_count: importer.duplicateCount,
+          tag: POSSIBLE_DUPLICATE_TAG,
+        }),
+        { type: "warning", multiLine: true },
+      );
+    }
     if (importer.state === "error") {
       notify("crm.data_import.error", { type: "error" });
     }
-  }, [importer, notify, refresh]);
+  }, [importer, notify, refresh, translate]);
 
   useEffect(() => {
     if (!isImporting) return;

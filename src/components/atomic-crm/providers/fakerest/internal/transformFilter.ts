@@ -33,6 +33,12 @@ export function transformFilter(filter: Record<string, any>) {
       continue;
     }
 
+    if (key.endsWith("@ilike")) {
+      // PostgREST ilike as used by ra-data-postgrest: case-insensitive "contains"
+      transformedFilters[`${key.slice(0, -6)}_q`] = escapeRegExp(String(value));
+      continue;
+    }
+
     if (key.endsWith("@in")) {
       transformedFilters[`${key.slice(0, -3)}_eq_any`] =
         transformInFilter(value);
@@ -61,3 +67,6 @@ export function transformFilter(filter: Record<string, any>) {
   }
   return transformedFilters;
 }
+
+const escapeRegExp = (value: string) =>
+  value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
