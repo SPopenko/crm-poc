@@ -20,6 +20,7 @@ import type { ConfigurationContextValue } from "../../root/ConfigurationContext"
 import { ATTACHMENTS_BUCKET } from "../commons/attachments";
 import { config } from "../../root/config";
 import { getIsInitialized } from "./authProvider";
+import { withCandidateSearch } from "../commons/candidateSearch";
 import { createRecruitingMethods } from "../commons/recruiting";
 import { defaultConfiguration } from "../../root/defaultConfiguration";
 import { getSupabaseClient } from "./supabase";
@@ -397,10 +398,12 @@ export const getDataProvider = () => {
       "Please set the VITE_SB_PUBLISHABLE_KEY environment variable (or supabasePublishableKey in config.js)",
     );
   }
-  return withLifecycleCallbacks(
-    getDataProviderWithCustomMethods(),
-    lifeCycleCallbacks,
-  ) as CrmDataProvider;
+  return withCandidateSearch(
+    withLifecycleCallbacks(
+      getDataProviderWithCustomMethods(),
+      lifeCycleCallbacks,
+    ) as CrmDataProvider,
+  );
 };
 
 const applyFullTextSearch = (columns: string[]) => (params: GetListParams) => {

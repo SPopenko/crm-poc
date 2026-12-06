@@ -2,6 +2,7 @@ import { CreateBase, Form, useGetIdentity, type MutationMode } from "ra-core";
 import { Card, CardContent } from "@/components/ui/card";
 
 import { ContactInputs } from "./ContactInputs";
+import { DuplicateCandidatesWarning } from "./duplicates/DuplicateCandidatesWarning";
 import { FormToolbar } from "../layout/FormToolbar";
 import {
   cleanupContactForCreate,
@@ -33,6 +34,7 @@ export const ContactCreate = ({
           >
             <Card>
               <CardContent>
+                <DuplicateCandidatesWarning />
                 <ContactInputs />
                 <FormToolbar />
               </CardContent>

@@ -6,6 +6,11 @@ import { createEachRow } from "../dataImport/createEachRow";
 import { fetchRecordsWithCache } from "../dataImport/fetchRecordsWithCache";
 import { useCompanyResolver } from "../dataImport/useCompanyResolver";
 import { toEnum, toInteger, toIsoDate, toText } from "../dataImport/parseCell";
+import type { DuplicateProbe } from "./duplicates/duplicateMatching";
+import {
+  createImportDuplicateChecker,
+  POSSIBLE_DUPLICATE_TAG,
+} from "./duplicates/importDuplicates";
 
 export type ContactImportSchema = {
   first_name: string;
@@ -65,47 +70,64 @@ export function useContactImport() {
     [tagsCache, dataProvider],
   );
 
+  const isDuplicate = useMemo(
+    () => createImportDuplicateChecker(dataProvider),
+    [dataProvider],
+  );
+
   const processBatch = useCallback(
     async (batch: ContactImportSchema[]) => {
+      // sequential, so a person listed twice in one batch is caught as well
+      const duplicateFlags: boolean[] = [];
+      for (const row of batch) {
+        duplicateFlags.push(await isDuplicate(toDuplicateProbe(row)));
+      }
+      const duplicates = duplicateFlags.filter(Boolean).length;
       const [companies, tags] = await Promise.all([
         getCompanies(
           batch
             .map((contact) => contact.company?.trim())
             .filter((name) => name),
         ),
-        getTags(batch.flatMap((batch) => parseTags(batch.tags))),
+        getTags([
+          ...batch.flatMap((batch) => parseTags(batch.tags)),
+          ...(duplicates ? [POSSIBLE_DUPLICATE_TAG] : []),
+        ]),
       ]);
 
-      return createEachRow(
+      const created = await createEachRow(
         batch.map(
-          ({
-            first_name,
-            last_name,
-            gender,
-            title,
-            email_work,
-            email_home,
-            email_other,
-            phone_work,
-            phone_home,
-            phone_other,
-            background,
-            first_seen,
-            last_seen,
-            has_newsletter,
-            status,
-            company: companyName,
-            tags: tagNames,
-            linkedin_url,
-            contact_type,
-            current_company,
-            location,
-            skills,
-            expected_salary,
-            available_from,
-            source,
-            pronouns,
-          }) => {
+          (
+            {
+              first_name,
+              last_name,
+              gender,
+              title,
+              email_work,
+              email_home,
+              email_other,
+              phone_work,
+              phone_home,
+              phone_other,
+              background,
+              first_seen,
+              last_seen,
+              has_newsletter,
+              status,
+              company: companyName,
+              tags: tagNames,
+              linkedin_url,
+              contact_type,
+              current_company,
+              location,
+              skills,
+              expected_salary,
+              available_from,
+              source,
+              pronouns,
+            },
+            index,
+          ) => {
             const email_jsonb = [
               { email: email_work, type: "Work" },
               { email: email_home, type: "Home" },
@@ -119,7 +141,10 @@ export function useContactImport() {
             const company = companyName?.trim()
               ? companies.get(companyName.trim())
               : undefined;
-            const tagList = parseTags(tagNames)
+            const tagList = [
+              ...parseTags(tagNames),
+              ...(duplicateFlags[index] ? [POSSIBLE_DUPLICATE_TAG] : []),
+            ]
               .map((name) => tags.get(name))
               .filter((tag): tag is Tag => !!tag);
 
@@ -158,12 +183,32 @@ export function useContactImport() {
           },
         ),
       );
+      return { created, duplicates };
     },
-    [dataProvider, getCompanies, getTags, user?.identity?.id, today],
+    [
+      dataProvider,
+      getCompanies,
+      getTags,
+      isDuplicate,
+      user?.identity?.id,
+      today,
+    ],
   );
 
   return processBatch;
 }
+
+const toDuplicateProbe = (row: ContactImportSchema): DuplicateProbe => ({
+  first_name: row.first_name,
+  last_name: row.last_name,
+  email_jsonb: [row.email_work, row.email_home, row.email_other]
+    .filter(Boolean)
+    .map((email) => ({ email: String(email), type: "Other" as const })),
+  phone_jsonb: [row.phone_work, row.phone_home, row.phone_other]
+    .filter(Boolean)
+    .map((number) => ({ number: String(number), type: "Other" as const })),
+  linkedin_url: row.linkedin_url,
+});
 
 const parseTags = (tags: string) =>
   tags

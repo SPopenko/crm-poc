@@ -73,6 +73,25 @@ function mergeContactData(winner: Contact, loser: Contact) {
         : (winner.last_seen ?? loser.last_seen),
     sales_id: winner.sales_id ?? loser.sales_id,
     tags: mergeArraysUnique(winner.tags || [], loser.tags || []),
+    // Candidate profile: the survivor keeps its values, gaps are filled from
+    // the merged record, and both skill sets are kept
+    status: winner.status ?? loser.status,
+    current_company: winner.current_company ?? loser.current_company,
+    location: winner.location ?? loser.location,
+    skills: mergeArraysUnique(winner.skills || [], loser.skills || []),
+    expected_salary: winner.expected_salary ?? loser.expected_salary,
+    available_from: winner.available_from ?? loser.available_from,
+    source: winner.source ?? loser.source,
+    consent_legal_basis:
+      winner.consent_legal_basis ?? loser.consent_legal_basis,
+    consent_date: winner.consent_date ?? loser.consent_date,
+    resume: winner.resume
+      ? (JSON.stringify(winner.resume) as any)
+      : loser.resume
+        ? (JSON.stringify(loser.resume) as any)
+        : null,
+    resume_text: winner.resume_text ?? loser.resume_text,
+    pronouns: winner.pronouns ?? loser.pronouns,
   };
 }
 

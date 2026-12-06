@@ -14,6 +14,8 @@ export type ImportState =
       rowCount: number;
       importCount: number;
       errorCount: number;
+      // Rows imported but flagged as possible duplicates of existing records
+      duplicateCount?: number;
 
       // The remaining time in milliseconds
       remainingTime: number | null;
@@ -31,9 +33,12 @@ type usePapaParseProps<T> = {
   // Columns to keep as text, because a leading zero is meaningful there
   textColumns?: string[];
 
-  // processBatch returns the number of imported items
-  processBatch(batch: T[]): Promise<number>;
+  // processBatch returns the number of imported items, optionally with how
+  // many of them were flagged as possible duplicates
+  processBatch(batch: T[]): Promise<BatchResult>;
 };
+
+export type BatchResult = number | { created: number; duplicates: number };
 
 export function usePapaParse<T>({
   batchSize = 10,
@@ -88,7 +93,11 @@ export function usePapaParse<T>({
               // A batch reports how many of its rows the backend accepted, so
               // the rows it refused count as errors while the records that did
               // land are not reported as failures.
-              const created = await processBatch(batch);
+              const result = await processBatch(batch);
+              const created =
+                typeof result === "number" ? result : result.created;
+              const duplicates =
+                typeof result === "number" ? 0 : result.duplicates;
               totalTime += Date.now() - start;
 
               const meanTime = totalTime / (i + batch.length);
@@ -101,6 +110,7 @@ export function usePapaParse<T>({
                     ...previous,
                     importCount,
                     errorCount,
+                    duplicateCount: (previous.duplicateCount ?? 0) + duplicates,
                     remainingTime:
                       meanTime *
                       (results.data.length - importCount - errorCount),

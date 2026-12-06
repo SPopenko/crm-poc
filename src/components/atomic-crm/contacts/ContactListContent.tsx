@@ -15,13 +15,19 @@ import { TextField } from "@/components/admin/text-field";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
-import { RotateCcw } from "lucide-react";
+import { RotateCcw, StickyNote } from "lucide-react";
+import { Badge } from "@/components/ui/badge";
 
 import { Status } from "../misc/Status";
 import { formatRelativeDate } from "../misc/RelativeDate";
 import type { Contact } from "../types";
 import { Avatar } from "./Avatar";
 import { TagsList } from "./TagsList";
+import { getSearchTerms, highlight } from "../search/searchModel";
+import {
+  CANDIDATE_SEARCH_FILTER,
+  type CandidateListRecord,
+} from "../providers/commons/candidateSearch";
 
 export const ContactListContent = () => {
   const translate = useTranslate();
@@ -124,53 +130,103 @@ const ContactItemContent = ({
       </div>
       <Link
         to={`/contacts/${contact.id}/show`}
-        className="flex-1 flex flex-row gap-4 items-center"
+        className="flex-1 flex flex-row gap-4 items-center min-w-0"
       >
         <Avatar />
         <div className="flex-1 min-w-0">
-          <div className="font-medium">
+          <div className="font-medium flex items-center gap-2">
             {`${contact.first_name} ${contact.last_name ?? ""}`}
+            <Status status={contact.status} />
           </div>
-          {contact.title || contact.company_id != null || contact.nb_tasks ? (
-            <div className="text-sm text-muted-foreground">
-              {contact.title && contact.company_id != null
-                ? `${translate("resources.contacts.position_at", {
-                    title: contact.title,
-                  })} `
-                : contact.title}
-              {contact.company_id != null && (
-                <ReferenceField
-                  source="company_id"
-                  reference="companies"
-                  link={false}
-                >
-                  <TextField source="name" />
-                </ReferenceField>
-              )}
-              {contact.nb_tasks
-                ? ` - ${translate("crm.common.task_count", {
-                    smart_count: contact.nb_tasks,
-                  })}`
-                : ""}
-              &nbsp;&nbsp;
-              <TagsList />
-            </div>
-          ) : null}
+          <CandidateHeadline contact={contact} />
+          <div className="flex flex-wrap items-center gap-1 mt-1">
+            <SkillChips skills={contact.skills} />
+            <TagsList />
+          </div>
+          {(contact as CandidateListRecord).search_snippet && (
+            <SearchSnippet
+              snippet={(contact as CandidateListRecord).search_snippet!}
+            />
+          )}
         </div>
-        {contact.last_seen && (
-          <div className="text-right ml-4">
-            <div
-              className="text-sm text-muted-foreground"
-              title={contact.last_seen}
-            >
+        <div className="text-right ml-4 shrink-0 text-sm text-muted-foreground flex flex-col gap-1">
+          {contact.active_applications ? (
+            <span>
+              {translate("crm.candidates.active_applications", {
+                _: "%{smart_count} active application |||| %{smart_count} active applications",
+                smart_count: contact.active_applications,
+              })}
+            </span>
+          ) : null}
+          {lastActivity && (
+            <span title={contact.last_seen}>
               {translate("crm.common.last_activity_with_date", {
                 date: lastActivity,
-              })}{" "}
-              <Status status={contact.status} />
-            </div>
-          </div>
-        )}
+              })}
+            </span>
+          )}
+        </div>
       </Link>
+    </div>
+  );
+};
+
+const MAX_SKILL_CHIPS = 4;
+
+/** "Title at Company · Location" */
+export const CandidateHeadline = ({ contact }: { contact: Contact }) => {
+  const translate = useTranslate();
+  const company = contact.current_company;
+  const position =
+    contact.title && company
+      ? `${translate("resources.contacts.position_at", { title: contact.title })} ${company}`
+      : (contact.title ?? company);
+  const parts = [position, contact.location].filter(Boolean);
+  if (!parts.length) return null;
+  return (
+    <div className="text-sm text-muted-foreground truncate">
+      {parts.join(" · ")}
+    </div>
+  );
+};
+
+export const SkillChips = ({ skills }: { skills?: string[] | null }) => {
+  if (!skills?.length) return null;
+  const hidden = skills.length - MAX_SKILL_CHIPS;
+  return (
+    <>
+      {skills.slice(0, MAX_SKILL_CHIPS).map((skill) => (
+        <Badge key={skill} variant="outline" className="font-normal">
+          {skill}
+        </Badge>
+      ))}
+      {hidden > 0 && (
+        <span className="text-xs text-muted-foreground">+{hidden}</span>
+      )}
+    </>
+  );
+};
+
+/** The note excerpt that matched the search, terms highlighted */
+const SearchSnippet = ({ snippet }: { snippet: string }) => {
+  const { filterValues } = useListContext<Contact>();
+  const terms = getSearchTerms(
+    String(filterValues?.[CANDIDATE_SEARCH_FILTER] ?? ""),
+  );
+  return (
+    <div className="text-xs text-muted-foreground mt-1 flex gap-1 items-start">
+      <StickyNote className="size-3 mt-0.5 shrink-0" />
+      <span className="line-clamp-2">
+        {highlight(snippet, terms).map((part, index) =>
+          part.isMatch ? (
+            <mark key={index} className="bg-yellow-200 dark:bg-yellow-800">
+              {part.text}
+            </mark>
+          ) : (
+            <span key={index}>{part.text}</span>
+          ),
+        )}
+      </span>
     </div>
   );
 };
