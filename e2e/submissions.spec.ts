@@ -72,7 +72,7 @@ test.describe("client submissions", () => {
     ).toBeVisible();
     await expect(page.getByText("Platform engineer")).toBeVisible();
     await expect(page.getByRole("row", { name: /Ada Lovelace/ })).toContainText(
-      "Rita Recruiter",
+      "Submitted to client",
     );
     await expect(page.getByText(/^1 submissions ·/)).toBeVisible();
 
