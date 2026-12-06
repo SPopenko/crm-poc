@@ -72,6 +72,14 @@ test.describe("offers and placements", () => {
 
   test("offer, accept, place and fill the job", async ({ page, isMobile }) => {
     test.skip(isMobile, "The mobile app has no job pages");
+    const failures: string[] = [];
+    page.on("response", async (response) => {
+      if (response.status() >= 400) {
+        failures.push(
+          `${response.status()} ${response.request().method()} ${response.url()} ${(await response.text().catch(() => "")).slice(0, 300)}`,
+        );
+      }
+    });
     await page.goto("/");
     await page.getByLabel("Email").fill("john@doe.com");
     await page.getByLabel("Password").fill("password");
@@ -104,7 +112,9 @@ test.describe("offers and placements", () => {
       .toBeVisible({ timeout: 10_000 })
       .catch(async (error: unknown) => {
         const text = await page.locator("body").innerText();
-        throw new Error(`${String(error)}\nPage text:\n${text.slice(0, 2000)}`);
+        throw new Error(
+          `${String(error)}\nFailed requests:\n${failures.join("\n")}\nPage text:\n${text.slice(0, 2000)}`,
+        );
       });
     await markFilled.click();
 
