@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { useSearchParams } from "react-router";
 import type { Identifier } from "ra-core";
 import { ShowBase, useShowContext, useTranslate } from "ra-core";
 import { Card, CardContent } from "@/components/ui/card";
@@ -24,8 +25,10 @@ export const JobShow = () => (
 const JobShowContent = () => {
   const translate = useTranslate();
   const { record, isPending } = useShowContext<JobSummary>();
+  // ?application=<id> (links from the dashboard) opens that application's panel
+  const [searchParams] = useSearchParams();
   const [openApplicationId, setOpenApplicationId] = useState<Identifier | null>(
-    null,
+    () => parseApplicationParam(searchParams.get("application")),
   );
   if (isPending || !record) return null;
   return (
@@ -58,4 +61,9 @@ const JobShowContent = () => {
       />
     </div>
   );
+};
+
+const parseApplicationParam = (value: string | null): Identifier | null => {
+  if (!value) return null;
+  return /^\d+$/.test(value) ? Number(value) : value;
 };
