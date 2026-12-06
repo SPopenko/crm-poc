@@ -67,7 +67,8 @@ test.describe("application panel", () => {
     applicationId = application.id;
   });
 
-  test("schedule an interview from the panel", async ({ page }) => {
+  test("schedule an interview from the panel", async ({ page, isMobile }) => {
+    test.skip(isMobile, "The mobile app has no job pages");
     await page.goto("/");
     await page.getByLabel("Email").fill("john@doe.com");
     await page.getByLabel("Password").fill("password");
