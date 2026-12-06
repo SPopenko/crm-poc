@@ -1,10 +1,11 @@
 import { useMemo } from "react";
-import { required } from "ra-core";
+import { maxValue, minValue, number, required } from "ra-core";
 import { Separator } from "@/components/ui/separator";
 import { AutocompleteInput } from "@/components/admin/autocomplete-input";
 import { NumberInput } from "@/components/admin/number-input";
 
 import { LabeledValuesInput } from "./LabeledValuesInput";
+import { ResetTabButton } from "./ResetTabButton";
 import { SettingsSection, SettingsSubheading } from "./SettingsSection";
 
 const getCurrencyChoices = () => {
@@ -20,37 +21,64 @@ const getCurrencyChoices = () => {
   }));
 };
 
+const MAX_GUARANTEE_DAYS = 730;
+
+const validateFeePercent = [required(), number(), minValue(0), maxValue(100)];
+
+const validateGuaranteeDays = [
+  required(),
+  number(),
+  minValue(0),
+  maxValue(MAX_GUARANTEE_DAYS),
+  (value: unknown) =>
+    Number.isInteger(Number(value))
+      ? undefined
+      : "crm.settings.clients.whole_days",
+];
+
 /** Owned by E01 (settings building blocks) */
 export const ClientsPlacementsTab = () => {
   const currencyChoices = useMemo(() => getCurrencyChoices(), []);
   return (
-    <SettingsSection title="crm.settings.sections.clients_placements">
+    <SettingsSection
+      title="crm.settings.sections.clients_placements"
+      actions={
+        <ResetTabButton
+          keys={[
+            "defaultFeePercent",
+            "guaranteeDays",
+            "currency",
+            "companySectors",
+          ]}
+        />
+      }
+    >
+      <div className="flex gap-4">
+        <NumberInput
+          source="defaultFeePercent"
+          label="crm.settings.clients.default_fee_percent"
+          helperText="crm.settings.clients.default_fee_percent_help"
+          validate={validateFeePercent}
+        />
+        <NumberInput
+          source="guaranteeDays"
+          label="crm.settings.clients.guarantee_days"
+          helperText="crm.settings.clients.guarantee_days_help"
+          validate={validateGuaranteeDays}
+        />
+      </div>
       <SettingsSubheading title="crm.settings.clients.currency" />
       <AutocompleteInput
         source="currency"
         label={false}
         choices={currencyChoices}
         inputText={(choice) => choice?.id}
+        validate={required()}
         modal
       />
-      <div className="flex gap-4">
-        <NumberInput
-          source="defaultFeePercent"
-          label="crm.settings.clients.default_fee_percent"
-          validate={required()}
-        />
-        <NumberInput
-          source="guaranteeDays"
-          label="crm.settings.clients.guarantee_days"
-          validate={required()}
-        />
-      </div>
       <Separator />
-      <SettingsSubheading title="crm.settings.companies.sectors" />
+      <SettingsSubheading title="crm.settings.clients.industries" />
       <LabeledValuesInput source="companySectors" />
-      <Separator />
-      <SettingsSubheading title="crm.settings.clients.rejection_reasons" />
-      <LabeledValuesInput source="rejectionReasons" />
     </SettingsSection>
   );
 };

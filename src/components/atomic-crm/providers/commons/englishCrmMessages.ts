@@ -624,12 +624,17 @@ export const englishCrmMessages = {
       },
       activity: {
         note_types: "Note types",
+        task_types: "Task types",
       },
       clients: {
         currency: "Currency",
         default_fee_percent: "Default fee %",
         guarantee_days: "Guarantee period (days)",
         rejection_reasons: "Rejection reasons",
+        industries: "Industries",
+        default_fee_percent_help: "Prefills the fee of new clients",
+        guarantee_days_help: "Sets the default guarantee end of placements",
+        whole_days: "Enter a whole number of days",
       },
       dark_mode_logo: "Dark Mode Logo",
       light_mode_logo: "Light Mode Logo",
@@ -643,6 +648,28 @@ export const englishCrmMessages = {
       preferences: "Preferences",
       title: "Settings",
       app_title: "App Title",
+      reset_tab_title: "Reset this tab to defaults?",
+      reset_tab_content:
+        "The default values replace this tab's values. Nothing is stored until you save.",
+      lists: {
+        move_up: "Move up",
+        move_down: "Move down",
+        delete: "Delete %{label}",
+        locked: "Locked",
+        locked_reason: {
+          candidateStatuses:
+            "Set automatically when a candidate is placed. It can be renamed, not deleted.",
+          rejectionReasons:
+            "Used when a job is closed as filled. It can be renamed, not deleted.",
+          noteTypes:
+            "Backs a quick action on the candidate profile. It can be renamed, not deleted.",
+        },
+        duplicate_label: "This label is already in the list",
+        usage_error: "Could not check where this value is used",
+        delete_used_title: 'Delete "%{label}"?',
+        delete_used_content:
+          "Used by %{count} %{noun} — they keep the old value.",
+      },
       sections: {
         branding: "Branding",
         candidates: "Candidates",
