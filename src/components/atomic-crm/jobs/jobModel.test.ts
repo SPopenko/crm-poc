@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   formatSalaryRange,
-  getDefaultStageMapping,
   getFilledLabelArgs,
   getJobTypeDefaults,
   getMiniBarSegments,
@@ -63,27 +62,6 @@ describe("matchesCandidateSearch", () => {
 
   it("matches everyone on an empty search", () => {
     expect(matchesCandidateSearch(candidate, "  ")).toBe(true);
-  });
-});
-
-describe("getDefaultStageMapping", () => {
-  const current = [
-    { id: 1, kind: "active", position: 0 },
-    { id: 2, kind: "interview", position: 1 },
-    { id: 3, kind: "rejected", position: 2 },
-  ] as const;
-  const next = [
-    { id: 20, kind: "active", position: 0 },
-    { id: 21, kind: "submitted", position: 1 },
-    { id: 22, kind: "rejected", position: 2 },
-  ] as const;
-
-  it("maps each stage to the first stage of the same kind, else the entry stage", () => {
-    expect(getDefaultStageMapping([...current], [...next])).toEqual({
-      "1": 20,
-      "2": 20,
-      "3": 22,
-    });
   });
 });
 

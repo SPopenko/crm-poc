@@ -444,6 +444,30 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/pipelines/pipelineEditing.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/pipelines/pipelineActions.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/pipelines/StageMappingDialog.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/pipelines/PipelineStageEditor.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/pipelines/PipelinePreview.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/pipelines/MoveApplicationsDialog.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/notes/utils.ts",
           "type": "registry:component"
         },

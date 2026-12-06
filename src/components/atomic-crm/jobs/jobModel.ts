@@ -115,31 +115,3 @@ export const matchesCandidateSearch = (
     .toLowerCase();
   return terms.every((term) => haystack.includes(term));
 };
-
-/**
- * Default stage mapping when switching a job to another pipeline: the first
- * stage of the same kind, otherwise the stage at the same rank, otherwise the
- * entry stage of the new pipeline.
- */
-export const getDefaultStageMapping = (
-  currentStages: Pick<PipelineStage, "id" | "kind" | "position">[],
-  newStages: Pick<PipelineStage, "id" | "kind" | "position">[],
-): Record<string, Identifier> => {
-  const ordered = [...newStages].sort((a, b) => a.position - b.position);
-  const currentOrdered = [...currentStages].sort(
-    (a, b) => a.position - b.position,
-  );
-  const entry = ordered.find((stage) => stage.kind === "active") ?? ordered[0];
-  return Object.fromEntries(
-    currentOrdered.map((stage, rank) => {
-      const sameKind = ordered.find(
-        (candidate) => candidate.kind === stage.kind,
-      );
-      const target =
-        sameKind ??
-        (stage.kind === "active" ? ordered[rank] : undefined) ??
-        entry;
-      return [String(stage.id), target?.id];
-    }),
-  );
-};
