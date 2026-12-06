@@ -17,7 +17,7 @@ test("user onboarding", async ({ page }) => {
   await expect(page.getByText("What's next?")).toBeVisible();
   await expect(page.getByText("0/3 done")).toBeVisible();
   await expect(page.getByText("Add your first client")).toBeVisible();
-  await expect(page.getByText("Open a job", { exact: true })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Open a job" })).toBeVisible();
   await expect(page.getByRole("button", { name: "Import data" })).toBeVisible();
 
   // Later steps wait for the earlier ones

@@ -23,7 +23,7 @@ interface Step {
 
 /**
  * Empty state of the dashboard for a new account: Add a client → Open a job →
- * Add candidates. Shown until the first candidate is added to a job.
+ * Add candidates. Shown while the account has no job and no candidate.
  */
 export const DashboardStepper = ({
   hasClient,
