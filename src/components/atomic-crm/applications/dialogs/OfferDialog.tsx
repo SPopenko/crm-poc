@@ -1,32 +1,22 @@
-import { useTranslate } from "ra-core";
-
-import { candidateName } from "./candidateName";
-import { StageDialogFrame } from "./StageDialogFrame";
+import { OfferFormDialog } from "./OfferFormDialog";
 import type { StageDialogProps } from "./types";
 
 /**
- * Placeholder: confirms the move without an offer. E07 replaces it with the
- * Offer dialog (flows.md §4).
+ * Offer dialog of the stage move (flows.md §4): records the offer, then the
+ * card moves. Skippable: the card can move to an offer stage without a record.
  */
 export const OfferDialog = ({
   application,
-  toStage,
   skippable,
   onConfirm,
   onSkip,
   onCancel,
-}: StageDialogProps) => {
-  const translate = useTranslate();
-  return (
-    <StageDialogFrame
-      title={translate("crm.stage_move.offer_title", {
-        name: candidateName(application),
-      })}
-      description={translate("crm.stage_move.move_to", { stage: toStage.name })}
-      skippable={skippable}
-      onSkip={onSkip}
-      onCancel={onCancel}
-      onConfirm={() => onConfirm({})}
-    />
-  );
-};
+}: StageDialogProps) => (
+  <OfferFormDialog
+    application={application}
+    skippable={skippable}
+    onSkip={onSkip}
+    onCancel={onCancel}
+    onSaved={() => onConfirm({})}
+  />
+);

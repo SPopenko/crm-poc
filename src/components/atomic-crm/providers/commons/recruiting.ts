@@ -79,6 +79,17 @@ export const getEffectiveFeePercent = (
       defaultFeePercent,
   );
 
+/** client.guarantee_days ?? settings.guaranteeDays */
+export const getEffectiveGuaranteeDays = (
+  company: Pick<Company, "guarantee_days"> | undefined,
+  configuration: Partial<ConfigurationContextValue>,
+): number =>
+  Number(
+    company?.guarantee_days ??
+      configuration.guaranteeDays ??
+      defaultGuaranteeDays,
+  );
+
 export const computeFeeAmount = (salary: number, feePercent: number): number =>
   Math.round((salary * feePercent) / 100);
 
@@ -316,10 +327,7 @@ export const createRecruitingMethods = ({
     }
     const effectiveFeePercent =
       feePercent ?? getEffectiveFeePercent(job, company, configuration);
-    const guaranteeDays =
-      company.guarantee_days ??
-      configuration.guaranteeDays ??
-      defaultGuaranteeDays;
+    const guaranteeDays = getEffectiveGuaranteeDays(company, configuration);
 
     const { data: placement } = await dataProvider.create<Placement>(
       "placements",
