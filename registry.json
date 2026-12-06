@@ -176,11 +176,19 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/settings/tabs/labeledValues.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/settings/tabs/TagsTab.tsx",
           "type": "registry:component"
         },
         {
           "path": "src/components/atomic-crm/settings/tabs/SettingsSection.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/settings/tabs/ResetTabButton.tsx",
           "type": "registry:component"
         },
         {
