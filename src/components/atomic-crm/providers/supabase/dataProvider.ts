@@ -64,9 +64,10 @@ const getDataProviderWithCustomMethods = () => {
   const recruitingMethods = createRecruitingMethods({
     dataProvider: baseDataProvider,
     getConfiguration: async () => {
-      const { data } = await baseDataProvider.getOne("configuration", {
-        id: 1,
-      });
+      // A fresh database has no configuration row yet: use the defaults
+      const { data } = await baseDataProvider
+        .getOne("configuration", { id: 1 })
+        .catch(() => ({ data: undefined }));
       return { ...defaultConfiguration, ...(data?.config ?? {}) };
     },
     getCurrentSalesId,
