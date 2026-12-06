@@ -28,6 +28,11 @@ import { ContactStatusSelector } from "./ContactInputs";
 import { ContactPersonalInfo } from "./ContactPersonalInfo";
 import { ContactBackgroundInfo } from "./ContactBackgroundInfo";
 import { CandidateApplications } from "./CandidateApplications";
+import { CandidateHeader } from "./CandidateHeader";
+import { HiringManagerJobs } from "./HiringManagerJobs";
+import { QuickActions } from "./QuickActions";
+import { isClientContact } from "./candidateProfile";
+import { NoteComposerProvider } from "../notes/NoteComposerContext";
 import { ContactTasksList } from "./ContactTasksList";
 import type { Contact } from "../types";
 import { Avatar } from "./Avatar";
@@ -162,6 +167,8 @@ const ContactShowContentMobile = () => {
           </div>
         </div>
 
+        <QuickActions />
+
         <Tabs
           value={activeTab}
           onValueChange={(tab) => setSearchParams({ tab }, { replace: true })}
@@ -275,63 +282,48 @@ const ContactShowContent = () => {
   if (isPending || !record) return null;
 
   return (
-    <div className="mt-2 mb-2 flex gap-8">
-      <div className="flex-1">
-        <Card>
-          <CardContent>
-            <div className="flex">
-              <Avatar />
-              <div className="ml-2 flex-1">
-                <h5 className="text-xl font-semibold">
-                  <RecordRepresentation />
-                </h5>
-                <div className="inline-flex text-sm text-muted-foreground">
-                  {record.title && record.company_id != null
-                    ? `${translate("resources.contacts.position_at", {
-                        title: record.title,
-                      })} `
-                    : record.title}
-                  {record.company_id != null && (
-                    <ReferenceField
-                      source="company_id"
-                      reference="companies"
-                      link="show"
-                    >
-                      &nbsp;
-                      <TextField source="name" />
-                    </ReferenceField>
-                  )}
-                </div>
-              </div>
-              <div>
-                <ReferenceField
-                  source="company_id"
-                  reference="companies"
-                  link="show"
-                  className="no-underline"
+    <NoteComposerProvider>
+      <div className="mt-2 mb-2 flex gap-8">
+        <div className="flex-1 min-w-0">
+          <Card>
+            <CardContent>
+              <CandidateHeader />
+              <QuickActions />
+              {isClientContact(record) ? (
+                <HiringManagerJobs />
+              ) : (
+                <CandidateApplications />
+              )}
+              <section className="mt-6">
+                <h6 className="text-lg font-semibold">
+                  {translate("resources.contacts.profile.activity", {
+                    _: "Activity",
+                  })}
+                </h6>
+                <Separator className="mt-2" />
+                <InfiniteListBase
+                  resource="contact_notes"
+                  filter={{ contact_id: record.id }}
+                  sort={{ field: "date", order: "DESC" }}
+                  perPage={25}
+                  disableSyncWithLocation
+                  storeKey={false}
+                  empty={
+                    <NoteCreate
+                      reference="contacts"
+                      showStatus
+                      className="mt-4"
+                    />
+                  }
                 >
-                  <CompanyAvatar />
-                </ReferenceField>
-              </div>
-            </div>
-            <CandidateApplications />
-            <InfiniteListBase
-              resource="contact_notes"
-              filter={{ contact_id: record.id }}
-              sort={{ field: "date", order: "DESC" }}
-              perPage={25}
-              disableSyncWithLocation
-              storeKey={false}
-              empty={
-                <NoteCreate reference="contacts" showStatus className="mt-4" />
-              }
-            >
-              <NotesIterator reference="contacts" showStatus />
-            </InfiniteListBase>
-          </CardContent>
-        </Card>
+                  <NotesIterator reference="contacts" showStatus />
+                </InfiniteListBase>
+              </section>
+            </CardContent>
+          </Card>
+        </div>
+        <ContactAside />
       </div>
-      <ContactAside />
-    </div>
+    </NoteComposerProvider>
   );
 };

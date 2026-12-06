@@ -1,0 +1,60 @@
+import { useLocaleState, useRecordContext, useTranslate } from "ra-core";
+
+import { formatLocalizedDate } from "../misc/RelativeDate";
+import { useConfigurationContext } from "../root/ConfigurationContext";
+import type { Contact } from "../types";
+import { consentLegalBases } from "./candidateFields";
+
+/** Aside "Consent": legal basis, date and source of the candidate data */
+export const CandidateConsent = () => {
+  const translate = useTranslate();
+  const [locale = "en"] = useLocaleState();
+  const { candidateSources } = useConfigurationContext();
+  const record = useRecordContext<Contact>();
+  if (!record) return null;
+  const basis = consentLegalBases.find(
+    (choice) => choice.id === record.consent_legal_basis,
+  );
+  const source = candidateSources.find(
+    (choice) => choice.value === record.source,
+  );
+  return (
+    <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-sm">
+      <dt className="text-muted-foreground">
+        {translate("resources.contacts.fields.consent_legal_basis", {
+          _: "Legal basis",
+        })}
+      </dt>
+      <dd>
+        {basis
+          ? translate(basis.name, { _: basis.defaultLabel })
+          : translate("resources.contacts.profile.consent_missing", {
+              _: "Not recorded",
+            })}
+      </dd>
+      {record.consent_date && (
+        <>
+          <dt className="text-muted-foreground">
+            {translate("resources.contacts.fields.consent_date", {
+              _: "Date",
+            })}
+          </dt>
+          <dd>
+            {formatLocalizedDate(
+              `${record.consent_date.slice(0, 10)}T00:00:00`,
+              locale,
+            )}
+          </dd>
+        </>
+      )}
+      {record.source && (
+        <>
+          <dt className="text-muted-foreground">
+            {translate("resources.contacts.fields.source", { _: "Source" })}
+          </dt>
+          <dd>{source?.label ?? record.source}</dd>
+        </>
+      )}
+    </dl>
+  );
+};

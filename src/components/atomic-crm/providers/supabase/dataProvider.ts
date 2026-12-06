@@ -8,6 +8,7 @@ import {
   type ResourceCallbacks,
 } from "ra-core";
 import type {
+  Contact,
   ContactNote,
   RAFile,
   Sale,
@@ -333,6 +334,13 @@ const lifeCycleCallbacks: ResourceCallbacks[] = [
   },
   {
     resource: "contacts",
+    beforeSave: async (data: Contact, _, __) => {
+      // The candidate resume is a file of the attachments bucket (E08)
+      if (data.resume?.rawFile instanceof File) {
+        data.resume = await uploadToBucket(data.resume as RAFile);
+      }
+      return data;
+    },
     beforeGetList: async (params) => {
       return applyFullTextSearch([
         "first_name",

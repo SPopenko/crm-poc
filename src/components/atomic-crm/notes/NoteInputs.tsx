@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { required, useGetOne, useTranslate } from "ra-core";
+import { required, useGetOne, useTranslate, type Identifier } from "ra-core";
 import { TextInput } from "@/components/admin/text-input";
 import { FileInput } from "@/components/admin/file-input";
 import { SelectInput } from "@/components/admin/select-input";
@@ -17,17 +17,22 @@ import { foreignKeyMapping } from "./foreignKeyMapping";
 import { AutocompleteInput, ReferenceInput } from "@/components/admin";
 import { contactOptionText } from "../misc/ContactOption";
 import { validateNoteOrAttachmentRequired } from "./noteModel";
+import { NoteTypeInput } from "./NoteTypeInput";
+import { NoteApplicationInput } from "./NoteApplicationInput";
 
 export const NoteInputs = ({
   defaultStatus,
   showStatus,
   selectReference,
   reference,
+  contactId,
 }: {
   defaultStatus?: string;
   showStatus?: boolean;
   selectReference?: boolean;
   reference?: "contacts";
+  /** The candidate the note is about, when not a form value (inline composer) */
+  contactId?: Identifier;
 }) => {
   const { candidateStatuses } = useConfigurationContext();
   const translate = useTranslate();
@@ -92,6 +97,7 @@ export const NoteInputs = ({
   // but we want it to be "notes" regardless of the context
   return (
     <div ref={containerRef} className="space-y-2">
+      <NoteTypeInput />
       <TextInput
         source="text"
         label={false}
@@ -122,6 +128,8 @@ export const NoteInputs = ({
           />
         </ReferenceInput>
       )}
+
+      <NoteApplicationInput contactId={contactId ?? selectedContactId} />
 
       {!displayMore && (
         <div className="flex justify-end items-center gap-2">
