@@ -928,7 +928,39 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/applications/useOpenApplicationParam.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/applications/useApplicationTranslate.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/applications/salesName.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/applications/index.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/applications/applicationPanelPath.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/applications/applicationHistory.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/applications/ApplicationStageSelect.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/applications/ApplicationStageSection.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/applications/ApplicationShow.tsx",
           "type": "registry:component"
         },
         {
@@ -940,7 +972,31 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/applications/ApplicationPanelHeader.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/applications/ApplicationOfferSection.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/applications/ApplicationNotes.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/applications/ApplicationList.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/applications/ApplicationInterviews.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/applications/ApplicationHistory.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/applications/dialogs/useScheduleInterview.ts",
           "type": "registry:component"
         },
         {
@@ -952,11 +1008,19 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/applications/dialogs/interviewForm.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/applications/dialogs/candidateName.ts",
           "type": "registry:component"
         },
         {
           "path": "src/components/atomic-crm/applications/dialogs/StageDialogFrame.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/applications/dialogs/ScheduleInterviewDialog.tsx",
           "type": "registry:component"
         },
         {
@@ -969,6 +1033,14 @@
         },
         {
           "path": "src/components/atomic-crm/applications/dialogs/OfferDialog.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/applications/dialogs/LogOutcomeDialog.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/applications/dialogs/InterviewFields.tsx",
           "type": "registry:component"
         },
         {

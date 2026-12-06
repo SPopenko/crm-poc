@@ -10,7 +10,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
-/** Shared layout of the placeholder stage dialogs */
+/** Shared layout of the stage dialogs */
 export const StageDialogFrame = ({
   title,
   description,
@@ -20,6 +20,8 @@ export const StageDialogFrame = ({
   onCancel,
   onConfirm,
   confirmDisabled = false,
+  confirmLabel,
+  skipLabel,
 }: {
   title: string;
   description?: string;
@@ -29,11 +31,15 @@ export const StageDialogFrame = ({
   onCancel: () => void;
   onConfirm: () => void;
   confirmDisabled?: boolean;
+  /** Defaults to "Confirm" */
+  confirmLabel?: string;
+  /** Defaults to "Skip" */
+  skipLabel?: string;
 }) => {
   const translate = useTranslate();
   return (
     <Dialog open onOpenChange={(open) => (!open ? onCancel() : undefined)}>
-      <DialogContent>
+      <DialogContent className="max-h-[90vh] overflow-y-auto">
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {description ? (
@@ -47,11 +53,11 @@ export const StageDialogFrame = ({
           </Button>
           {skippable ? (
             <Button type="button" variant="outline" onClick={onSkip}>
-              {translate("crm.stage_move.skip")}
+              {skipLabel ?? translate("crm.stage_move.skip")}
             </Button>
           ) : null}
           <Button type="button" onClick={onConfirm} disabled={confirmDisabled}>
-            {translate("ra.action.confirm")}
+            {confirmLabel ?? translate("ra.action.confirm")}
           </Button>
         </DialogFooter>
       </DialogContent>
