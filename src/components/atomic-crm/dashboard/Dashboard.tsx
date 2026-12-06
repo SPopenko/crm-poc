@@ -1,57 +1,43 @@
-import { useGetList } from "ra-core";
-
 import { config } from "../root/config";
-import type { Contact, ContactNote } from "../types";
 import { DashboardActivityLog } from "./DashboardActivityLog";
+import { DashboardHeader } from "./DashboardHeader";
 import { DashboardStepper } from "./DashboardStepper";
-import { HotContacts } from "./HotContacts";
+import { OpenJobs } from "./OpenJobs";
+import { PipelineHealth } from "./PipelineHealth";
+import { RecentPlacements } from "./RecentPlacements";
 import { TasksList } from "./TasksList";
+import { UpcomingInterviews } from "./UpcomingInterviews";
+import { useDashboardOnboarding } from "./useDashboardOnboarding";
 import { Welcome } from "./Welcome";
 
+/** The recruiter dashboard (docs/design/screens.md § Dashboard) */
 export const Dashboard = () => {
-  const {
-    data: dataContact,
-    total: totalContact,
-    isPending: isPendingContact,
-  } = useGetList<Contact>("contacts", {
-    pagination: { page: 1, perPage: 1 },
-  });
-
-  const { total: totalContactNotes, isPending: isPendingContactNotes } =
-    useGetList<ContactNote>("contact_notes", {
-      pagination: { page: 1, perPage: 1 },
-    });
-
-  const isPending = isPendingContact || isPendingContactNotes;
+  const { isPending, isNewAccount, hasClient, firstJobId } =
+    useDashboardOnboarding();
 
   if (isPending) {
     return null;
   }
 
-  if (!totalContact) {
-    return <DashboardStepper step={1} />;
-  }
-
-  if (!totalContactNotes) {
-    return <DashboardStepper step={2} contactId={dataContact?.[0]?.id} />;
+  if (isNewAccount) {
+    return <DashboardStepper hasClient={hasClient} firstJobId={firstJobId} />;
   }
 
   return (
-    <div className="grid grid-cols-1 md:grid-cols-12 gap-6 mt-1">
-      <div className="md:col-span-3">
-        <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6 mt-1">
+      <DashboardHeader />
+      <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
+        <div className="md:col-span-8 flex flex-col gap-6">
           {config.isDemo ? <Welcome /> : null}
-          <HotContacts />
-        </div>
-      </div>
-      <div className="md:col-span-6">
-        <div className="flex flex-col gap-6">
+          <OpenJobs />
+          <RecentPlacements />
+          <PipelineHealth />
           <DashboardActivityLog />
         </div>
-      </div>
-
-      <div className="md:col-span-3">
-        <TasksList />
+        <div className="md:col-span-4 flex flex-col gap-6">
+          <UpcomingInterviews />
+          <TasksList />
+        </div>
       </div>
     </div>
   );

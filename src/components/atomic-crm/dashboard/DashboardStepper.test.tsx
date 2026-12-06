@@ -1,10 +1,8 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { render } from "vitest-browser-react";
 
-import { FirstStep } from "./DashboardStepper.stories";
+import { FirstStep, JobOpened } from "./DashboardStepper.stories";
 
-// The test viewport is narrower than the mobile breakpoint, so the desktop
-// branch of the stepper is only reachable by driving the hook itself.
 const mockIsMobile = vi.hoisted(() => vi.fn(() => false));
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: mockIsMobile }));
 
@@ -25,38 +23,27 @@ describe("DashboardStepper", () => {
     await expect.element(screen.getByLabelText("Resource")).toBeVisible();
   });
 
-  it("links to the contact creation page on desktop", async () => {
+  it("starts with adding a client and disables the next steps", async () => {
     const screen = await render(<FirstStep />);
 
-    // A plain link, as CreateButton renders one: an anchor given role="button"
-    // is announced as a button but does not answer to Space
+    await expect.element(screen.getByText("0/3 done")).toBeVisible();
     await expect
-      .element(screen.getByRole("link", { name: "Add contact" }))
-      .toHaveAttribute("href", "/contacts/create");
-  });
-
-  it("shows the add note link as disabled while no contact exists", async () => {
-    // Arrange: at step 1 the stepper disables "Add note".
-    const screen = await render(<FirstStep />);
-    const addNote = screen.getByRole("link", { name: "Add note" });
-    await expect.element(addNote).toBeVisible();
-
-    // Assert: it is announced as disabled, and it also LOOKS disabled. A link
-    // has no native disabled state, so both are set by hand.
-    await expect.element(addNote).toHaveAttribute("aria-disabled", "true");
-    const style = getComputedStyle(addNote.element());
+      .element(screen.getByRole("link", { name: "Add a client" }))
+      .toHaveAttribute("href", "/companies/create");
+    const openJob = screen.getByRole("link", { name: "Open a job" });
+    // A link has no native disabled state: it is announced and styled by hand
+    await expect.element(openJob).toHaveAttribute("aria-disabled", "true");
+    const style = getComputedStyle(openJob.element());
     expect(style.pointerEvents).toBe("none");
     expect(Number(style.opacity)).toBeLessThan(1);
   });
 
-  it("opens the contact creation sheet on mobile", async () => {
-    mockIsMobile.mockReturnValue(true);
-    const screen = await render(<FirstStep />);
+  it("sends to the job page to add candidates once a job is open", async () => {
+    const screen = await render(<JobOpened />);
 
-    await screen.getByRole("button", { name: "Add contact" }).click();
-
-    await expect
-      .element(screen.getByRole("heading", { name: "New Contact" }))
-      .toBeVisible();
+    await expect.element(screen.getByText("2/3 done")).toBeVisible();
+    const addCandidates = screen.getByRole("link", { name: "Go to the job" });
+    await expect.element(addCandidates).toHaveAttribute("href", "/jobs/3/show");
+    await expect.element(addCandidates).not.toHaveAttribute("aria-disabled");
   });
 });
