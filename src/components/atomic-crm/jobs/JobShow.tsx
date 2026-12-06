@@ -1,11 +1,9 @@
-import { useState } from "react";
-import { useSearchParams } from "react-router";
-import type { Identifier } from "ra-core";
 import { ShowBase, useShowContext, useTranslate } from "ra-core";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import { ApplicationSheet } from "../applications/ApplicationSheet";
+import { useOpenApplicationParam } from "../applications/useOpenApplicationParam";
 import type { JobSummary } from "../types";
 import { JobDetails } from "./JobDetails";
 import { JobHeader } from "./JobHeader";
@@ -25,11 +23,7 @@ export const JobShow = () => (
 const JobShowContent = () => {
   const translate = useTranslate();
   const { record, isPending } = useShowContext<JobSummary>();
-  // ?application=<id> (links from the dashboard) opens that application's panel
-  const [searchParams] = useSearchParams();
-  const [openApplicationId, setOpenApplicationId] = useState<Identifier | null>(
-    () => parseApplicationParam(searchParams.get("application")),
-  );
+  const [openApplicationId, setOpenApplicationId] = useOpenApplicationParam();
   if (isPending || !record) return null;
   return (
     <div className="mt-2 space-y-4">
@@ -61,9 +55,4 @@ const JobShowContent = () => {
       />
     </div>
   );
-};
-
-const parseApplicationParam = (value: string | null): Identifier | null => {
-  if (!value) return null;
-  return /^\d+$/.test(value) ? Number(value) : value;
 };
