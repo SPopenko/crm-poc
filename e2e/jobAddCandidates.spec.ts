@@ -30,7 +30,9 @@ test.describe("recruiter opening a job", () => {
 
   test("creates a job, adds candidates and sees them in the first column", async ({
     page,
+    isMobile,
   }) => {
+    test.skip(isMobile, "The jobs workflow is a desktop screen for now");
     await page.goto("/");
     await page.getByLabel("Email").fill("rita@recruit.com");
     await page.getByLabel("Password").fill("password");
