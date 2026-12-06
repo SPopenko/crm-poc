@@ -66,7 +66,9 @@ test.describe("client submissions", () => {
     await page.getByLabel("Password").fill("password");
     await page.getByRole("button", { name: "Sign in" }).click();
 
-    await page.getByRole("link", { name: "Submissions" }).first().click();
+    // Signed in once the app navigation is rendered (links on every viewport)
+    await expect(page.getByRole("link", { name: "Candidates" })).toBeVisible();
+    await page.goto("/#/submissions");
     await expect(
       page.getByRole("cell", { name: "Ada Lovelace" }),
     ).toBeVisible();
