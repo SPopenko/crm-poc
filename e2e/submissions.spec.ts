@@ -36,7 +36,7 @@ test.describe("client submissions", () => {
       .eq("pipeline_id", jobType!.pipeline_id)
       .order("position");
     const submittedStage = stages!.find((stage) => stage.kind === "submitted");
-    const { data: job } = await adminSupabase
+    const { data: job, error: jobError } = await adminSupabase
       .from("jobs")
       .insert({
         title: "Platform engineer",
@@ -47,24 +47,33 @@ test.describe("client submissions", () => {
       })
       .select("id")
       .single();
+    expect(jobError).toBeNull();
     // What moveApplication stamps when a card enters a submitted stage
-    await adminSupabase.from("applications").insert({
-      job_id: job!.id,
-      contact_id: candidate.id,
-      stage_id: submittedStage!.id,
-      submitted_at: new Date().toISOString(),
-      submitted_by: sales.id,
-    });
+    const { error: applicationError } = await adminSupabase
+      .from("applications")
+      .insert({
+        job_id: job!.id,
+        contact_id: candidate.id,
+        stage_id: submittedStage!.id,
+        submitted_at: new Date().toISOString(),
+        submitted_by: sales.id,
+      });
+
+    expect(applicationError).toBeNull();
 
     await page.goto("/");
     await page.getByLabel("Email").fill("rita@agency.test");
     await page.getByLabel("Password").fill("password");
     await page.getByRole("button", { name: "Sign in" }).click();
 
-    await page.goto("/#/submissions");
-    await expect(page.getByText("Ada Lovelace")).toBeVisible();
+    await page.getByRole("link", { name: "Submissions" }).first().click();
+    await expect(
+      page.getByRole("cell", { name: "Ada Lovelace" }),
+    ).toBeVisible();
     await expect(page.getByText("Platform engineer")).toBeVisible();
-    await expect(page.getByText("Rita Recruiter")).toBeVisible();
+    await expect(
+      page.getByRole("cell", { name: "Rita Recruiter" }),
+    ).toBeVisible();
     await expect(page.getByText(/^1 submissions ·/)).toBeVisible();
 
     await page.goto(`/#/companies/${company.id}/show/submissions`);
