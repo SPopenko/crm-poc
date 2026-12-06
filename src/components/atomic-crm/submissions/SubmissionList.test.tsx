@@ -1,0 +1,188 @@
+import { render } from "vitest-browser-react";
+import {
+  buildCompany,
+  buildContact,
+  createCrmDb,
+  createTestAuthProvider,
+  StoryWrapper,
+} from "@/test/StoryWrapper";
+
+import { createDataProvider } from "../providers/fakerest";
+import type { Db } from "../providers/fakerest/dataGenerator/types";
+import type { Submission } from "../types";
+import { SubmissionList } from "./SubmissionList";
+
+// Stage ids of the seeded "Agency – tech" pipeline (generatePipelines)
+const SCREENING = 2;
+const SUBMITTED_TO_CLIENT = 4;
+const CLIENT_INTERVIEW = 5;
+
+const ME = 0;
+const COLLEAGUE = 1;
+const DAY_MS = 24 * 60 * 60 * 1000;
+const daysAgo = (days: number) =>
+  new Date(Date.now() - days * DAY_MS).toISOString();
+
+const application = (overrides: Record<string, unknown>) => ({
+  stage_id: SCREENING,
+  index: 0,
+  stage_entered_at: daysAgo(1),
+  submitted_at: null,
+  submitted_by: null,
+  created_at: daysAgo(200),
+  ...overrides,
+});
+
+const buildData = (): Partial<Db> =>
+  ({
+    sales: [
+      { id: ME, first_name: "Jane", last_name: "Doe", administrator: true },
+      { id: COLLEAGUE, first_name: "Colin", last_name: "Colleague" },
+    ],
+    companies: [buildCompany({ id: 1, name: "Acme" })],
+    contacts: [
+      buildContact({ id: 1, first_name: "Ann", last_name: "Recent" }),
+      buildContact({ id: 2, first_name: "Bob", last_name: "Old" }),
+      buildContact({ id: 3, first_name: "Cid", last_name: "Theirs" }),
+    ],
+    jobs: [
+      {
+        id: 1,
+        title: "Backend engineer",
+        company_id: 1,
+        job_type_id: 1,
+        pipeline_id: 1,
+        status: "open",
+        openings: 1,
+        skills: [],
+        opened_at: daysAgo(200),
+      },
+    ],
+    applications: [
+      application({
+        id: 1,
+        job_id: 1,
+        contact_id: 1,
+        stage_id: SUBMITTED_TO_CLIENT,
+        submitted_at: daysAgo(2),
+        submitted_by: ME,
+      }),
+      application({
+        id: 2,
+        job_id: 1,
+        contact_id: 2,
+        stage_id: CLIENT_INTERVIEW,
+        submitted_at: daysAgo(120),
+        submitted_by: ME,
+      }),
+      application({
+        id: 3,
+        job_id: 1,
+        contact_id: 3,
+        stage_id: SUBMITTED_TO_CLIENT,
+        submitted_at: daysAgo(3),
+        submitted_by: COLLEAGUE,
+      }),
+    ],
+  }) as unknown as Partial<Db>;
+
+describe("Submissions page", () => {
+  it("lists every submission with submitter, current stage and a summary line", async () => {
+    const screen = await render(
+      <StoryWrapper data={buildData()}>
+        <SubmissionList />
+      </StoryWrapper>,
+    );
+
+    await expect.element(screen.getByText("Ann Recent")).toBeVisible();
+    await expect.element(screen.getByText("Colin Colleague")).toBeVisible();
+    await expect
+      .element(screen.getByText("Client interview").first())
+      .toBeVisible();
+    await expect
+      .element(screen.getByRole("status"))
+      .toHaveTextContent(
+        "3 submissions · 1 interviews · 0 placements (conversion 0%)",
+      );
+  });
+
+  it("keeps only my submissions when 'Mine' is on", async () => {
+    const screen = await render(
+      <StoryWrapper data={buildData()}>
+        <SubmissionList />
+      </StoryWrapper>,
+    );
+    await expect.element(screen.getByText("Cid Theirs")).toBeVisible();
+
+    await screen.getByRole("button", { name: "Mine" }).click();
+
+    await expect
+      .element(screen.getByText("Cid Theirs"))
+      .not.toBeInTheDocument();
+    await expect.element(screen.getByText("Ann Recent")).toBeVisible();
+    await expect.element(screen.getByText(/^2 submissions ·/)).toBeVisible();
+  });
+
+  it("keeps only recent submissions for the 'This month' period", async () => {
+    const screen = await render(
+      <StoryWrapper data={buildData()}>
+        <SubmissionList />
+      </StoryWrapper>,
+    );
+    await expect.element(screen.getByText("Bob Old")).toBeVisible();
+
+    await screen.getByRole("combobox", { name: "Period" }).click();
+    await screen.getByRole("option", { name: "This month" }).click();
+
+    await expect.element(screen.getByText("Bob Old")).not.toBeInTheDocument();
+    await expect.element(screen.getByText("Ann Recent")).toBeVisible();
+  });
+});
+
+describe("submissions view", () => {
+  it("records a submission once, with its submitter, however often the card moves", async () => {
+    const dataProvider = createDataProvider({
+      db: createCrmDb(buildData()),
+      latency: 0,
+      silent: true,
+      authProvider: createTestAuthProvider(),
+    });
+    const listSubmissions = async () =>
+      (
+        await dataProvider.getList<Submission>("submissions", {
+          filter: { contact_id: 4 },
+          pagination: { page: 1, perPage: 100 },
+          sort: { field: "id", order: "ASC" },
+        })
+      ).data;
+    await dataProvider.create("contacts", {
+      data: buildContact({ id: 4, first_name: "Dee", last_name: "New" }),
+    });
+    const { data: created } = await dataProvider.create("applications", {
+      data: application({ job_id: 1, contact_id: 4 }),
+    });
+
+    await dataProvider.moveApplication({
+      applicationId: created.id,
+      toStageId: SUBMITTED_TO_CLIENT,
+    });
+    await dataProvider.moveApplication({
+      applicationId: created.id,
+      toStageId: CLIENT_INTERVIEW,
+    });
+    await dataProvider.moveApplication({
+      applicationId: created.id,
+      toStageId: SUBMITTED_TO_CLIENT,
+    });
+
+    const submissions = await listSubmissions();
+    expect(submissions).toHaveLength(1);
+    expect(submissions[0]).toMatchObject({
+      company_name: "Acme",
+      job_title: "Backend engineer",
+      stage_name: "Submitted to client",
+      submitted_by_name: "Jane Doe",
+    });
+    expect(submissions[0].submitted_at).toBeTruthy();
+  });
+});
