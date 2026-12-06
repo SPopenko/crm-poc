@@ -71,9 +71,9 @@ test.describe("client submissions", () => {
       page.getByRole("cell", { name: "Ada Lovelace" }),
     ).toBeVisible();
     await expect(page.getByText("Platform engineer")).toBeVisible();
-    await expect(
-      page.getByRole("cell", { name: "Rita Recruiter" }),
-    ).toBeVisible();
+    await expect(page.getByRole("row", { name: /Ada Lovelace/ })).toContainText(
+      "Rita Recruiter",
+    );
     await expect(page.getByText(/^1 submissions ·/)).toBeVisible();
 
     await page.goto(`/#/companies/${company.id}/show/submissions`);
