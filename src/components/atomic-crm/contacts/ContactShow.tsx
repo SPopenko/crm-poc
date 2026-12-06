@@ -9,7 +9,6 @@ import {
 import type { ShowBaseProps } from "ra-core";
 import { useIsMobile } from "@/hooks/use-mobile";
 import { ReferenceField } from "@/components/admin/reference-field";
-import { TextField } from "@/components/admin/text-field";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -28,7 +27,7 @@ import { ContactStatusSelector } from "./ContactInputs";
 import { ContactPersonalInfo } from "./ContactPersonalInfo";
 import { ContactBackgroundInfo } from "./ContactBackgroundInfo";
 import { CandidateApplications } from "./CandidateApplications";
-import { CandidateHeader } from "./CandidateHeader";
+import { CandidateHeader, PositionLine } from "./CandidateHeader";
 import { HiringManagerJobs } from "./HiringManagerJobs";
 import { QuickActions } from "./QuickActions";
 import { isClientContact } from "./candidateProfile";
@@ -137,21 +136,8 @@ const ContactShowContentMobile = () => {
               <h2 className="text-2xl font-bold">
                 <RecordRepresentation />
               </h2>
-              <div className="text-sm text-muted-foreground">
-                {record.title && record.company_id != null
-                  ? `${translate("resources.contacts.position_at", {
-                      title: record.title,
-                    })} `
-                  : record.title}
-                {record.company_id != null && (
-                  <ReferenceField
-                    source="company_id"
-                    reference="companies"
-                    link="show"
-                  >
-                    <TextField source="name" className="underline" />
-                  </ReferenceField>
-                )}
+              <div className="inline-flex flex-wrap gap-x-1 text-sm text-muted-foreground">
+                <PositionLine record={record} />
               </div>
             </div>
             <div>

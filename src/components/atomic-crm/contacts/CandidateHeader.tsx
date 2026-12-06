@@ -75,7 +75,7 @@ export const CandidateHeader = () => {
 };
 
 /** "Title at Company": the client for a hiring manager, else current_company */
-const PositionLine = ({ record }: { record: Contact }) => {
+export const PositionLine = ({ record }: { record: Contact }) => {
   const translate = useTranslate();
   if (record.company_id != null) {
     return (

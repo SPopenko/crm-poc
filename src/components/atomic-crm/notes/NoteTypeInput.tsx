@@ -35,7 +35,9 @@ export const NoteTypeInput = () => {
     <div
       ref={containerRef}
       role="radiogroup"
-      aria-label={translate("resources.notes.fields.type", { _: "Type" })}
+      aria-label={translate("resources.notes.fields.note_type", {
+        _: "Note type",
+      })}
       className="flex flex-wrap gap-1"
     >
       {noteTypes.map((noteType) => {
