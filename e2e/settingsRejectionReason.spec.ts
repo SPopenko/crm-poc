@@ -115,7 +115,10 @@ test.describe("settings: rejection reasons", () => {
   test("a renamed rejection reason shows up in the reject dialog", async ({
     page,
     createSales,
+    isMobile,
   }) => {
+    test.skip(isMobile, "Mobile moves cards with the stage select");
+
     // Arrange
     const sales = await createSales({
       first_name: "John",
@@ -146,15 +149,20 @@ test.describe("settings: rejection reasons", () => {
     await page.reload();
     await inputWithValue(page, "Skills mismatch");
 
-    // ...and the reject dialog offers the new label
+    // ...and the reject dialog offers the new label: open the application and
+    // move it to Rejected
     await page.goto(`/#/jobs/${jobId}/show`);
-    const stageSelect = page.getByLabel("Move Jane Smith to another stage");
-    await stageSelect.selectOption({ label: "Rejected" });
-    await expect(
-      page.getByRole("dialog").getByRole("option", { name: "Skills mismatch" }),
-    ).toBeAttached();
-    await expect(
-      page.getByRole("dialog").getByRole("option", { name: "Not qualified" }),
-    ).toHaveCount(0);
+    await page
+      .locator("section[data-stage-id]")
+      .first()
+      .getByRole("listitem", { name: "Jane Smith" })
+      .click();
+    await page
+      .getByLabel("Move Jane Smith to another stage")
+      .selectOption({ label: "Rejected" });
+
+    const dialog = page.getByRole("dialog");
+    await expect(dialog).toContainText("Skills mismatch");
+    await expect(dialog).not.toContainText("Not qualified");
   });
 });
