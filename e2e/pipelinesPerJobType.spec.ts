@@ -1,12 +1,26 @@
+import { createClient } from "@supabase/supabase-js";
 import { expect, test } from "./fixtures";
+
+const adminSupabase = createClient(
+  process.env.VITE_SUPABASE_URL ?? "http://127.0.0.1:54341",
+  process.env.SERVICE_ROLE_KEY!,
+  { auth: { autoRefreshToken: false, persistSession: false } },
+);
 
 test.describe("admin configuring pipelines per job type", () => {
   test.beforeEach(async ({ createSales }) => {
+    // The e2e reset empties the configuration table; the Settings page edits row 1
+    const { error } = await adminSupabase
+      .from("configuration")
+      .upsert({ id: 1, config: {} });
+    if (error)
+      throw new Error(`Failed to seed configuration: ${error.message}`);
     await createSales({
       first_name: "John",
       last_name: "Doe",
       email: "john@doe.com",
       password: "password",
+      administrator: true,
     });
   });
 
