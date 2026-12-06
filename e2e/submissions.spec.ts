@@ -3,10 +3,13 @@ import { adminSupabase, expect, test } from "./fixtures";
 test.describe("client submissions", () => {
   test("a submitted candidate shows on the Submissions page and the client page", async ({
     page,
+    isMobile,
     createSales,
     createCompany,
     createContact,
   }) => {
+    // The submission log is a desktop table; the mobile layout is not designed yet
+    test.skip(isMobile, "Submissions table is desktop only");
     const sales = await createSales({
       first_name: "Rita",
       last_name: "Recruiter",
