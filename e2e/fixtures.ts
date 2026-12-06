@@ -1,7 +1,7 @@
 import { test as base, expect, type Page } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
 
-const adminSupabase = createClient(
+export const adminSupabase = createClient(
   process.env.VITE_SUPABASE_URL ?? "http://127.0.0.1:54341",
   process.env.SERVICE_ROLE_KEY!,
   { auth: { autoRefreshToken: false, persistSession: false } },
