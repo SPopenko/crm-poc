@@ -1,0 +1,85 @@
+{
+  "v": 3,
+  "createdOnFiles": { "v": 1, "at": "2026-12-06T08:52:16Z" },
+  "title": "Recruiting CRM design",
+  "launch": { "view": "canvas" },
+  "pages": [],
+  "boards": {
+    "Main.dc.html": {
+      "x": 0,
+      "y": 0,
+      "w": 1440,
+      "h": 1220,
+      "title": "Dashboard (E10)",
+      "expand": "fill"
+    },
+    "JobBoard.dc.html": {
+      "x": 1520,
+      "y": 0,
+      "w": 1440,
+      "h": 1040,
+      "title": "Job pipeline + application panel (E04, E05, E06)",
+      "expand": "fill"
+    },
+    "Dialogs.dc.html": {
+      "x": 0,
+      "y": 1340,
+      "w": 1440,
+      "h": 960,
+      "title": "Stage dialogs: reject, interview, offer, placement, job filled (E06, E07)"
+    },
+    "Candidate.dc.html": {
+      "x": 1520,
+      "y": 1340,
+      "w": 1440,
+      "h": 1120,
+      "title": "Candidate profile (E08)",
+      "expand": "fill"
+    },
+    "Candidates.dc.html": {
+      "x": 0,
+      "y": 2580,
+      "w": 1440,
+      "h": 1000,
+      "title": "Candidate search (E09)",
+      "expand": "fill"
+    },
+    "Client.dc.html": {
+      "x": 1520,
+      "y": 2580,
+      "w": 1440,
+      "h": 960,
+      "title": "Client, terms and submissions (E03)",
+      "expand": "fill"
+    },
+    "Settings.dc.html": {
+      "x": 0,
+      "y": 3700,
+      "w": 1440,
+      "h": 1180,
+      "is_interactive": true,
+      "title": "Settings: pipelines per job type (E01, E02)",
+      "expand": "fill"
+    }
+  },
+  "order": [
+    "Main.dc.html",
+    "JobBoard.dc.html",
+    "Dialogs.dc.html",
+    "Candidate.dc.html",
+    "Candidates.dc.html",
+    "Client.dc.html",
+    "Settings.dc.html"
+  ],
+  "notes": {
+    "intro": {
+      "x": -520,
+      "y": 0,
+      "w": 420,
+      "text": "Recruiting CRM design (draft for approval).\n\nWritten spec: docs/design/ in the crm-poc repo (data model, pipelines, flows, screens).\nBacklog: docs/backlog/ and GitHub issues #5 to #16.\n\nSample data on every artboard is fictional.",
+      "fill": "orange",
+      "size": "m"
+    }
+  },
+  "designSystems": []
+}

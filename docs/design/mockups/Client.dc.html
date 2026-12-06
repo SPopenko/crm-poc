@@ -1,0 +1,338 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Client page</title>
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet>
+        <link
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap"
+          rel="stylesheet"
+        />
+        <style>
+          body {
+            margin: 0;
+            background: #fafafa;
+          }
+          a {
+            color: #18181b;
+            text-decoration: none;
+          }
+          a:hover {
+            color: #0f766e;
+          }
+        </style>
+      </helmet>
+      <div
+        style="
+          font-family: Inter, system-ui, sans-serif;
+          color: #18181b;
+          font-size: 14px;
+          background: #fafafa;
+          min-height: 960px;
+        "
+      >
+        <header
+          style="
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 28px;
+            padding: 0 24px;
+            min-height: 56px;
+            background: #ffffff;
+            border-bottom: 1px solid #e4e4e7;
+          "
+        >
+          <div style="font-weight: 700; font-size: 16px">Northwind Talent</div>
+          <nav style="display: flex; flex-wrap: wrap; gap: 4px">
+            <a
+              href="Main.dc.html"
+              style="padding: 18px 12px 16px; color: #52525b"
+              >Dashboard</a
+            >
+            <a
+              href="JobBoard.dc.html"
+              style="padding: 18px 12px 16px; color: #52525b"
+              >Jobs</a
+            >
+            <a
+              href="Candidates.dc.html"
+              style="padding: 18px 12px 16px; color: #52525b"
+              >Candidates</a
+            >
+            <a
+              href="Client.dc.html"
+              style="
+                padding: 18px 12px 16px;
+                font-weight: 600;
+                border-bottom: 2px solid #18181b;
+              "
+              >Clients</a
+            >
+            <a
+              href="Client.dc.html"
+              style="padding: 18px 12px 16px; color: #52525b"
+              >Submissions</a
+            >
+          </nav>
+        </header>
+        <main style="max-width: 1280px; margin: 0 auto; padding: 24px">
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 20px;
+              align-items: stretch;
+            "
+          >
+            <section
+              style="
+                flex: 2 1 520px;
+                background: #fff;
+                border: 1px solid #e4e4e7;
+                border-radius: 12px;
+                padding: 20px;
+                display: flex;
+                gap: 16px;
+                align-items: flex-start;
+              "
+            >
+              <span
+                style="
+                  width: 52px;
+                  height: 52px;
+                  border-radius: 10px;
+                  background: #0f766e;
+                  color: #fff;
+                  font-weight: 700;
+                  display: flex;
+                  align-items: center;
+                  justify-content: center;
+                "
+                >LS</span
+              >
+              <div>
+                <h1 style="margin: 0; font-size: 24px">Lumora Software</h1>
+                <div style="color: #52525b; margin-top: 2px">
+                  Information Technology · 10–49 employees · London, UK
+                </div>
+                <div style="color: #52525b; margin-top: 2px">
+                  lumora-software.example · +44 7700 900314 · Recruiter: Jane
+                  Doe
+                </div>
+              </div>
+            </section>
+            <section
+              style="
+                flex: 1 1 320px;
+                background: #f0fdfa;
+                border: 1px solid #99f6e4;
+                border-radius: 12px;
+                padding: 18px 20px;
+              "
+            >
+              <div style="display: flex; justify-content: space-between">
+                <h2 style="margin: 0; font-size: 15px; color: #115e59">
+                  Commercial terms
+                </h2>
+                <a href="Client.dc.html" style="color: #0f766e">Edit</a>
+              </div>
+              <div style="font-size: 26px; font-weight: 700; margin-top: 6px">
+                18%
+                <span style="font-size: 15px; font-weight: 500; color: #3f3f46"
+                  >contingency fee</span
+                >
+              </div>
+              <div
+                style="
+                  display: flex;
+                  flex-wrap: wrap;
+                  gap: 6px;
+                  margin-top: 8px;
+                "
+              >
+                <span
+                  style="background: #fff; border-radius: 6px; padding: 2px 8px"
+                  >Exclusive</span
+                ><span
+                  style="background: #fff; border-radius: 6px; padding: 2px 8px"
+                  >90-day guarantee</span
+                ><span
+                  style="background: #fff; border-radius: 6px; padding: 2px 8px"
+                  >2 placements, $43,380 in fees</span
+                >
+              </div>
+            </section>
+          </div>
+
+          <div
+            style="
+              display: flex;
+              gap: 4px;
+              margin: 20px 0 12px;
+              border-bottom: 1px solid #e4e4e7;
+              flex-wrap: wrap;
+            "
+          >
+            <span style="padding: 8px 12px; color: #52525b">Jobs (3)</span>
+            <span style="padding: 8px 12px; color: #52525b"
+              >Hiring managers (2)</span
+            >
+            <span
+              style="
+                padding: 8px 12px;
+                font-weight: 600;
+                border-bottom: 2px solid #18181b;
+              "
+              >Submissions (11)</span
+            >
+            <span style="padding: 8px 12px; color: #52525b"
+              >Placements (2)</span
+            >
+            <span style="padding: 8px 12px; color: #52525b">Activity</span>
+          </div>
+
+          <div
+            style="
+              display: flex;
+              flex-wrap: wrap;
+              gap: 8px;
+              margin-bottom: 10px;
+              align-items: center;
+            "
+          >
+            <span
+              style="
+                border: 1px solid #18181b;
+                background: #f4f4f5;
+                border-radius: 16px;
+                padding: 3px 10px;
+                font-size: 13px;
+              "
+              >All time</span
+            >
+            <span
+              style="
+                border: 1px solid #e4e4e7;
+                border-radius: 16px;
+                padding: 3px 10px;
+                font-size: 13px;
+              "
+              >This month</span
+            >
+            <span
+              style="
+                border: 1px solid #e4e4e7;
+                border-radius: 16px;
+                padding: 3px 10px;
+                font-size: 13px;
+              "
+              >Last 90 days</span
+            >
+            <span style="margin-left: auto; color: #52525b; font-size: 13px"
+              >11 submissions · 6 interviewed · 2 placed (18% conversion)</span
+            >
+          </div>
+          <div
+            style="
+              overflow-x: auto;
+              background: #fff;
+              border: 1px solid #e4e4e7;
+              border-radius: 12px;
+            "
+          >
+            <table
+              style="width: 100%; border-collapse: collapse; min-width: 760px"
+            >
+              <thead>
+                <tr style="text-align: left; color: #52525b; font-size: 12px">
+                  <th style="padding: 10px 16px; font-weight: 600">
+                    Submitted on
+                  </th>
+                  <th style="padding: 10px 16px; font-weight: 600">
+                    Candidate
+                  </th>
+                  <th style="padding: 10px 16px; font-weight: 600">Job</th>
+                  <th style="padding: 10px 16px; font-weight: 600">
+                    Submitted by
+                  </th>
+                  <th style="padding: 10px 16px; font-weight: 600">
+                    Current stage
+                  </th>
+                  <th
+                    style="
+                      padding: 10px 16px;
+                      font-weight: 600;
+                      text-align: right;
+                    "
+                  >
+                    Days since
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <sc-for list="{{subs}}" as="s" hint-placeholder-count="8">
+                  <tr style="border-top: 1px solid #f4f4f5">
+                    <td style="padding: 10px 16px; white-space: nowrap">
+                      {{s.date}}
+                    </td>
+                    <td style="padding: 10px 16px">
+                      <a href="Candidate.dc.html" style="font-weight: 500"
+                        >{{s.name}}</a
+                      >
+                    </td>
+                    <td style="padding: 10px 16px">{{s.job}}</td>
+                    <td style="padding: 10px 16px">{{s.by}}</td>
+                    <td style="padding: 10px 16px">
+                      <span
+                        style="background: {{s.bg}}; color: {{s.fg}}; border-radius: 6px; padding: 2px 8px; font-size: 12px; font-weight: 500"
+                        >{{s.stage}}</span
+                      >
+                    </td>
+                    <td style="padding: 10px 16px; text-align: right">
+                      {{s.days}}
+                    </td>
+                  </tr>
+                </sc-for>
+              </tbody>
+            </table>
+          </div>
+          <p style="color: #71717a; font-size: 12px; margin-top: 10px">
+            Rows are created automatically the first time a candidate enters a
+            stage of kind Submitted. The global Submissions page shows the same
+            table across all clients, with client and recruiter filters and CSV
+            export.
+          </p>
+        </main>
+      </div>
+    </x-dc>
+    <script
+      type="text/x-dc"
+      data-dc-script
+      data-props='{"$preview":{"width":1440,"height":960}}'
+    >
+      class Component extends DCLogic {
+        renderVals() {
+          const c = { 'Submitted to client': ['#dbeafe', '#1e40af'], 'Client interview': ['#fef3c7', '#92400e'], Offer: ['#ccfbf1', '#115e59'], Placed: ['#dcfce7', '#166534'], Rejected: ['#fee2e2', '#991b1b'] };
+          const s = (date, name, job, by, stage, days) => ({ date, name, job, by, stage, days, bg: c[stage][0], fg: c[stage][1] });
+          return {
+            subs: [
+              s('Dec 3, 2026', 'Aisha Khan', 'Senior Frontend Engineer (React)', 'Jane Doe', 'Submitted to client', 3),
+              s('Nov 27, 2026', 'Eloise Dare', 'Senior Frontend Engineer (React)', 'Jane Doe', 'Submitted to client', 9),
+              s('Nov 24, 2026', 'Linda Reinger', 'Senior Frontend Engineer (React)', 'Jane Doe', 'Submitted to client', 12),
+              s('Nov 22, 2026', 'Matthew Rippin', 'Senior Frontend Engineer (React)', 'Jane Doe', 'Client interview', 14),
+              s('Nov 20, 2026', 'Emma Carter', 'Senior Frontend Engineer (React)', 'Olivia Hartley', 'Client interview', 16),
+              s('Nov 15, 2026', 'Troy Langosh', 'Senior Frontend Engineer (React)', 'Jane Doe', 'Offer', 21),
+              s('Nov 2, 2026', 'Ricky Rice', 'Senior Frontend Engineer (React)', 'Daniel Okafor', 'Placed', 34),
+              s('Oct 18, 2026', 'Brenda Lehner', 'QA Automation Engineer', 'Olivia Hartley', 'Rejected', 49)
+            ]
+          };
+        }
+      }
+    </script>
+  </body>
+</html>

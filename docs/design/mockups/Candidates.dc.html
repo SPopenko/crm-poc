@@ -1,0 +1,374 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Candidate search</title>
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet>
+        <link
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap"
+          rel="stylesheet"
+        />
+        <style>
+          body {
+            margin: 0;
+            background: #fafafa;
+          }
+          a {
+            color: #18181b;
+            text-decoration: none;
+          }
+          a:hover {
+            color: #0f766e;
+          }
+        </style>
+      </helmet>
+      <div
+        style="
+          font-family: Inter, system-ui, sans-serif;
+          color: #18181b;
+          font-size: 14px;
+          background: #fafafa;
+          min-height: 1000px;
+        "
+      >
+        <header
+          style="
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 28px;
+            padding: 0 24px;
+            min-height: 56px;
+            background: #ffffff;
+            border-bottom: 1px solid #e4e4e7;
+          "
+        >
+          <div style="font-weight: 700; font-size: 16px">Northwind Talent</div>
+          <nav style="display: flex; flex-wrap: wrap; gap: 4px">
+            <a
+              href="Main.dc.html"
+              style="padding: 18px 12px 16px; color: #52525b"
+              >Dashboard</a
+            >
+            <a
+              href="JobBoard.dc.html"
+              style="padding: 18px 12px 16px; color: #52525b"
+              >Jobs</a
+            >
+            <a
+              href="Candidates.dc.html"
+              style="
+                padding: 18px 12px 16px;
+                font-weight: 600;
+                border-bottom: 2px solid #18181b;
+              "
+              >Candidates</a
+            >
+            <a
+              href="Client.dc.html"
+              style="padding: 18px 12px 16px; color: #52525b"
+              >Clients</a
+            >
+            <a
+              href="Client.dc.html"
+              style="padding: 18px 12px 16px; color: #52525b"
+              >Submissions</a
+            >
+          </nav>
+        </header>
+        <main
+          style="
+            max-width: 1320px;
+            margin: 0 auto;
+            padding: 24px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: flex-start;
+          "
+        >
+          <aside
+            aria-label="Filters"
+            style="
+              flex: 1 1 230px;
+              max-width: 260px;
+              display: flex;
+              flex-direction: column;
+              gap: 16px;
+            "
+          >
+            <sc-for list="{{filters}}" as="f" hint-placeholder-count="6">
+              <div>
+                <div
+                  style="
+                    font-size: 12px;
+                    font-weight: 600;
+                    color: #71717a;
+                    margin-bottom: 6px;
+                  "
+                >
+                  {{f.head}}
+                </div>
+                <div style="display: flex; flex-wrap: wrap; gap: 6px">
+                  <sc-for list="{{f.items}}" as="i" hint-placeholder-count="4"
+                    ><span
+                      style="border: 1px solid {{i.b}}; background: {{i.bg}}; border-radius: 16px; padding: 3px 10px; font-size: 13px"
+                      >{{i.label}}</span
+                    ></sc-for
+                  >
+                </div>
+              </div>
+            </sc-for>
+          </aside>
+          <div style="flex: 999 1 640px; min-width: 0">
+            <div
+              style="
+                display: flex;
+                flex-wrap: wrap;
+                gap: 10px;
+                align-items: center;
+              "
+            >
+              <label
+                style="
+                  flex: 1 1 320px;
+                  display: flex;
+                  align-items: center;
+                  gap: 8px;
+                  background: #fff;
+                  border: 1px solid #d4d4d8;
+                  border-radius: 10px;
+                  padding: 10px 12px;
+                "
+                ><svg
+                  width="16"
+                  height="16"
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="#52525b"
+                  stroke-width="2"
+                  aria-hidden="true"
+                >
+                  <circle cx="11" cy="11" r="7"></circle>
+                  <path d="m20 20-3.5-3.5"></path></svg
+                ><input
+                  aria-label="Search candidates"
+                  value="react london"
+                  style="
+                    border: 0;
+                    outline: 0;
+                    font: inherit;
+                    font-size: 16px;
+                    flex: 1;
+                  "
+              /></label>
+              <span style="color: #52525b">Sort: last activity ▾</span>
+              <button
+                style="
+                  font: inherit;
+                  border: 1px solid #e4e4e7;
+                  background: #fff;
+                  border-radius: 8px;
+                  padding: 8px 12px;
+                "
+              >
+                Import CSV
+              </button>
+              <button
+                style="
+                  font: inherit;
+                  border: 0;
+                  background: #18181b;
+                  color: #fff;
+                  border-radius: 8px;
+                  padding: 9px 14px;
+                  font-weight: 600;
+                "
+              >
+                Create candidate
+              </button>
+            </div>
+            <p style="color: #52525b; margin: 10px 0">
+              Searches names, titles, companies, skills, locations, resume text
+              and notes. 14 candidates match, 2 filters on.
+            </p>
+            <div
+              style="
+                display: flex;
+                align-items: center;
+                gap: 12px;
+                background: #18181b;
+                color: #fff;
+                border-radius: 10px;
+                padding: 10px 14px;
+                margin-bottom: 10px;
+              "
+            >
+              <b>3 selected</b>
+              <button
+                style="
+                  font: inherit;
+                  border: 0;
+                  background: #fff;
+                  color: #18181b;
+                  border-radius: 6px;
+                  padding: 6px 12px;
+                  font-weight: 600;
+                "
+              >
+                Add to job
+              </button>
+              <span>Tag</span><span>Export</span
+              ><span style="margin-left: auto; color: #d4d4d8">Clear</span>
+            </div>
+            <section
+              style="
+                background: #fff;
+                border: 1px solid #e4e4e7;
+                border-radius: 12px;
+              "
+            >
+              <sc-for list="{{rows}}" as="r" hint-placeholder-count="7">
+                <div
+                  style="display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 12px 16px; border-bottom: 1px solid #f4f4f5; background: {{r.bg}}"
+                >
+                  <input
+                    type="checkbox"
+                    aria-label="Select"
+                    checked="{{r.sel}}"
+                  />
+                  <span
+                    style="
+                      width: 34px;
+                      height: 34px;
+                      border-radius: 50%;
+                      background: #e0f2fe;
+                      color: #075985;
+                      font-weight: 600;
+                      font-size: 12px;
+                      display: flex;
+                      align-items: center;
+                      justify-content: center;
+                    "
+                    >{{r.ini}}</span
+                  >
+                  <div style="flex: 1 1 280px; min-width: 0">
+                    <div>
+                      <a href="Candidate.dc.html" style="font-weight: 600"
+                        >{{r.name}}</a
+                      >
+                      <span
+                        style="
+                          font-size: 12px;
+                          color: #52525b;
+                          margin-left: 6px;
+                        "
+                        >{{r.status}}</span
+                      >
+                    </div>
+                    <div style="color: #52525b; font-size: 13px">
+                      {{r.line}}
+                    </div>
+                    <sc-if
+                      value="{{r.snippet}}"
+                      hint-placeholder-val="{{false}}"
+                      ><div
+                        style="font-size: 12px; color: #3f3f46; margin-top: 3px"
+                      >
+                        Note: “{{r.snippet}}”
+                      </div></sc-if
+                    >
+                  </div>
+                  <div
+                    style="
+                      flex: 1 1 220px;
+                      display: flex;
+                      flex-wrap: wrap;
+                      gap: 4px;
+                    "
+                  >
+                    <sc-for
+                      list="{{r.skills}}"
+                      as="s"
+                      hint-placeholder-count="3"
+                      ><span
+                        style="
+                          background: #f4f4f5;
+                          border-radius: 6px;
+                          padding: 1px 7px;
+                          font-size: 12px;
+                        "
+                        >{{s}}</span
+                      ></sc-for
+                    >
+                  </div>
+                  <div
+                    style="
+                      width: 130px;
+                      text-align: right;
+                      font-size: 12px;
+                      color: #52525b;
+                    "
+                  >
+                    {{r.apps}}<br />{{r.last}}
+                  </div>
+                </div>
+              </sc-for>
+            </section>
+            <div
+              style="
+                margin-top: 14px;
+                background: #fffbeb;
+                border: 1px solid #fde68a;
+                border-radius: 10px;
+                padding: 12px 14px;
+                font-size: 13px;
+              "
+            >
+              <b>Duplicate check on create:</b> “Possible duplicate: Ricky Rice
+              (ricky.rice@example.com), same email. Open profile or continue
+              anyway.” Matches on email, phone digits, LinkedIn URL or full
+              name.
+            </div>
+          </div>
+        </main>
+      </div>
+    </x-dc>
+    <script
+      type="text/x-dc"
+      data-dc-script
+      data-props='{"$preview":{"width":1440,"height":1000}}'
+    >
+      class Component extends DCLogic {
+        renderVals() {
+          const on = (label) => ({ label, b: '#18181b', bg: '#f4f4f5' });
+          const off = (label) => ({ label, b: '#e4e4e7', bg: '#ffffff' });
+          const row = (ini, name, status, line, skills, apps, last, sel, snippet) => ({ ini, name, status, line, skills, apps, last, sel: !!sel, snippet: snippet || '', bg: sel ? '#f0fdfa' : '#ffffff' });
+          return {
+            filters: [
+              { head: 'Skills', items: [on('React'), off('TypeScript'), off('Node.js'), off('AWS'), off('GraphQL'), off('More skills…')] },
+              { head: 'Location', items: [on('London'), off('Remote'), off('Manchester')] },
+              { head: 'Availability', items: [off('Available now'), off('Within 30 days'), off('Within 90 days')] },
+              { head: 'Candidate status', items: [off('New'), off('Actively looking'), off('Open to offers'), off('Not looking'), off('Placed')] },
+              { head: 'Source', items: [off('LinkedIn'), off('Referral'), off('Job board'), off('Event')] },
+              { head: 'Pipelines', items: [off('In a pipeline'), off('Not in any pipeline')] },
+              { head: 'Tags', items: [off('silver-medalist'), off('top-talent'), off('needs-visa')] }
+            ],
+            rows: [
+              row('EC', 'Emma Carter', 'Actively looking', 'Senior React Developer at Fintrail · London, UK', ['React', 'TypeScript', 'Next.js'], '2 active applications', 'Active 2d ago', true),
+              row('AK', 'Aisha Khan', 'Open to offers', 'Frontend Lead at Brightwave · London, UK', ['React', 'Design systems', 'Testing'], '1 active application', 'Active 4d ago', true),
+              row('JO', 'James Okafor', 'Actively looking', 'React Native Developer at Pocketly · London, UK', ['React', 'React Native', 'Redux'], 'Not in a pipeline', 'Active 6d ago', true),
+              row('SM', 'Sofia Marin', 'Not looking', 'Staff Engineer at Kraken Labs · London, UK', ['React', 'Rust', 'WebGL'], 'Not in a pipeline', 'Active 1mo ago', false, 'happy at Kraken, open to React lead roles in London in Q2'),
+              row('DZ', 'Darin Zulauf', 'New', 'React Developer · Manchester (relocating to London)', ['React', 'Vue'], '1 active application', 'Active 16d ago'),
+              row('PN', 'Priya Natarajan', 'Open to offers', 'Senior Frontend Engineer at Ledgerfin · London, UK', ['React', 'TypeScript', 'GraphQL'], 'Silver medalist, Lumora', 'Active 2mo ago')
+            ]
+          };
+        }
+      }
+    </script>
+  </body>
+</html>

@@ -1,0 +1,610 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Job pipeline</title>
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet>
+        <link
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap"
+          rel="stylesheet"
+        />
+        <style>
+          body {
+            margin: 0;
+            background: #fafafa;
+          }
+          a {
+            color: #18181b;
+            text-decoration: none;
+          }
+          a:hover {
+            color: #0f766e;
+          }
+        </style>
+      </helmet>
+      <div
+        style="
+          position: relative;
+          font-family: Inter, system-ui, sans-serif;
+          color: #18181b;
+          font-size: 14px;
+          background: #fafafa;
+          min-height: 1040px;
+          overflow: hidden;
+        "
+      >
+        <header
+          style="
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 28px;
+            padding: 0 24px;
+            min-height: 56px;
+            background: #ffffff;
+            border-bottom: 1px solid #e4e4e7;
+          "
+        >
+          <div style="font-weight: 700; font-size: 16px">Northwind Talent</div>
+          <nav style="display: flex; flex-wrap: wrap; gap: 4px; flex: 1 1 auto">
+            <a
+              href="Main.dc.html"
+              style="padding: 18px 12px 16px; color: #52525b"
+              >Dashboard</a
+            >
+            <a
+              href="JobBoard.dc.html"
+              style="
+                padding: 18px 12px 16px;
+                font-weight: 600;
+                border-bottom: 2px solid #18181b;
+              "
+              >Jobs</a
+            >
+            <a
+              href="Candidates.dc.html"
+              style="padding: 18px 12px 16px; color: #52525b"
+              >Candidates</a
+            >
+            <a
+              href="Client.dc.html"
+              style="padding: 18px 12px 16px; color: #52525b"
+              >Clients</a
+            >
+            <a
+              href="Client.dc.html"
+              style="padding: 18px 12px 16px; color: #52525b"
+              >Submissions</a
+            >
+          </nav>
+        </header>
+
+        <div style="padding: 24px 24px 0; max-width: 1440px">
+          <section
+            style="
+              background: #ffffff;
+              border: 1px solid #e4e4e7;
+              border-radius: 12px;
+              padding: 18px 20px;
+            "
+          >
+            <div
+              style="
+                display: flex;
+                flex-wrap: wrap;
+                justify-content: space-between;
+                gap: 12px;
+                align-items: flex-start;
+              "
+            >
+              <div>
+                <h1 style="margin: 0; font-size: 24px; font-weight: 700">
+                  Senior Frontend Engineer (React)
+                </h1>
+                <div style="margin-top: 4px; color: #52525b">
+                  <a
+                    href="Client.dc.html"
+                    style="color: #0f766e; font-weight: 500"
+                    >Lumora Software</a
+                  >
+                  · Tech – permanent · pipeline Agency – tech
+                </div>
+              </div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap">
+                <button
+                  style="
+                    font: inherit;
+                    border: 1px solid #bbf7d0;
+                    background: #f0fdf4;
+                    color: #166534;
+                    border-radius: 8px;
+                    padding: 7px 12px;
+                    font-weight: 600;
+                  "
+                >
+                  Open ▾
+                </button>
+                <button
+                  style="
+                    font: inherit;
+                    border: 1px solid #e4e4e7;
+                    background: #ffffff;
+                    border-radius: 8px;
+                    padding: 7px 12px;
+                  "
+                >
+                  Edit
+                </button>
+                <button
+                  style="
+                    font: inherit;
+                    border: 0;
+                    background: #18181b;
+                    color: #ffffff;
+                    border-radius: 8px;
+                    padding: 8px 14px;
+                    font-weight: 600;
+                  "
+                >
+                  Add candidates
+                </button>
+              </div>
+            </div>
+            <div
+              style="
+                display: flex;
+                flex-wrap: wrap;
+                gap: 8px 22px;
+                margin-top: 14px;
+                color: #3f3f46;
+                font-size: 13px;
+              "
+            >
+              <span>London, UK · Hybrid</span><span>Permanent</span
+              ><span>$105K – $130K</span><span>18% fee (client terms)</span
+              ><span>1 of 2 openings filled</span
+              ><span>Hiring manager: Trevor Kohler</span
+              ><span>Recruiter: Jane Doe</span><span>45 days open</span>
+            </div>
+          </section>
+          <div
+            style="
+              display: flex;
+              gap: 4px;
+              margin: 16px 0 12px;
+              border-bottom: 1px solid #e4e4e7;
+            "
+          >
+            <span
+              style="
+                padding: 8px 12px;
+                font-weight: 600;
+                border-bottom: 2px solid #18181b;
+              "
+              >Pipeline</span
+            >
+            <span style="padding: 8px 12px; color: #52525b">Details</span>
+            <span style="padding: 8px 12px; color: #52525b">Activity</span>
+            <span
+              style="
+                margin-left: auto;
+                padding: 6px 0;
+                color: #52525b;
+                font-size: 13px;
+              "
+              >Filter cards… · Show rejected (3)</span
+            >
+          </div>
+
+          <div
+            style="
+              display: flex;
+              gap: 12px;
+              overflow-x: auto;
+              padding-bottom: 24px;
+            "
+          >
+            <sc-for list="{{columns}}" as="c" hint-placeholder-count="7">
+              <div
+                style="
+                  flex: 0 0 196px;
+                  background: #f4f4f5;
+                  border-radius: 10px;
+                  padding: 10px;
+                  min-height: 560px;
+                "
+              >
+                <div
+                  style="
+                    display: flex;
+                    align-items: center;
+                    justify-content: space-between;
+                    margin-bottom: 4px;
+                  "
+                >
+                  <span style="font-weight: 600; font-size: 13px"
+                    >{{c.name}}</span
+                  >
+                  <span
+                    style="
+                      font-size: 12px;
+                      color: #52525b;
+                      background: #ffffff;
+                      border-radius: 10px;
+                      padding: 0 7px;
+                    "
+                    >{{c.count}}</span
+                  >
+                </div>
+                <div
+                  style="font-size: 11px; color: {{c.kindFg}}; margin-bottom: 8px"
+                >
+                  {{c.kind}}
+                </div>
+                <sc-for list="{{c.cards}}" as="k" hint-placeholder-count="2">
+                  <a
+                    href="JobBoard.dc.html"
+                    style="display: block; background: #ffffff; border: 1px solid {{k.border}}; border-radius: 8px; padding: 10px; margin-bottom: 8px; box-shadow: 0 1px 2px rgba(0,0,0,.04)"
+                  >
+                    <div style="display: flex; gap: 8px; align-items: center">
+                      <span
+                        style="
+                          width: 26px;
+                          height: 26px;
+                          border-radius: 50%;
+                          background: #e0f2fe;
+                          color: #075985;
+                          font-size: 11px;
+                          font-weight: 600;
+                          display: flex;
+                          align-items: center;
+                          justify-content: center;
+                          flex: none;
+                        "
+                        >{{k.ini}}</span
+                      >
+                      <span style="font-weight: 600; font-size: 13px"
+                        >{{k.name}}</span
+                      >
+                    </div>
+                    <div
+                      style="color: #52525b; font-size: 12px; margin-top: 6px"
+                    >
+                      {{k.title}}
+                    </div>
+                    <div
+                      style="
+                        display: flex;
+                        justify-content: space-between;
+                        color: #71717a;
+                        font-size: 12px;
+                        margin-top: 2px;
+                      "
+                    >
+                      <span>{{k.loc}}</span
+                      ><span style="color: {{k.ageFg}}; font-weight: 600"
+                        >{{k.age}}</span
+                      >
+                    </div>
+                    <sc-if value="{{k.chip}}" hint-placeholder-val="{{false}}"
+                      ><div
+                        style="
+                          margin-top: 6px;
+                          font-size: 11px;
+                          background: #fef3c7;
+                          color: #92400e;
+                          border-radius: 4px;
+                          padding: 1px 6px;
+                          display: inline-block;
+                        "
+                      >
+                        {{k.chip}}
+                      </div></sc-if
+                    >
+                  </a>
+                </sc-for>
+              </div>
+            </sc-for>
+            <div
+              style="
+                flex: 0 0 44px;
+                background: #fef2f2;
+                border-radius: 10px;
+                writing-mode: vertical-rl;
+                display: flex;
+                align-items: center;
+                justify-content: flex-start;
+                padding: 12px 0;
+                color: #991b1b;
+                font-weight: 600;
+                font-size: 13px;
+              "
+            >
+              Rejected · 3
+            </div>
+          </div>
+        </div>
+
+        <div
+          style="
+            position: absolute;
+            inset: 56px 0 0 0;
+            background: rgba(24, 24, 27, 0.28);
+          "
+        ></div>
+        <aside
+          aria-label="Application"
+          style="
+            position: absolute;
+            top: 56px;
+            right: 0;
+            bottom: 0;
+            width: 500px;
+            max-width: 100%;
+            background: #ffffff;
+            border-left: 1px solid #e4e4e7;
+            padding: 22px 24px;
+            overflow: auto;
+            box-shadow: -8px 0 24px rgba(0, 0, 0, 0.08);
+          "
+        >
+          <div style="display: flex; gap: 12px; align-items: flex-start">
+            <span
+              style="
+                width: 44px;
+                height: 44px;
+                border-radius: 50%;
+                background: #e0e7ff;
+                color: #3730a3;
+                font-weight: 600;
+                display: flex;
+                align-items: center;
+                justify-content: center;
+              "
+              >MR</span
+            >
+            <div style="flex: 1">
+              <a
+                href="Candidate.dc.html"
+                style="font-size: 18px; font-weight: 700"
+                >Matthew Rippin</a
+              >
+              <div style="color: #52525b; font-size: 13px">
+                React Developer at Quanterra · San Francisco, CA
+              </div>
+              <div style="color: #52525b; font-size: 13px">
+                Senior Frontend Engineer (React) at Lumora Software
+              </div>
+            </div>
+            <button
+              aria-label="Close"
+              style="
+                font: inherit;
+                border: 0;
+                background: none;
+                font-size: 20px;
+                color: #52525b;
+              "
+            >
+              ×
+            </button>
+          </div>
+          <div style="display: flex; gap: 8px; margin-top: 14px">
+            <button
+              style="
+                font: inherit;
+                border: 1px solid #e4e4e7;
+                background: #fff;
+                border-radius: 8px;
+                padding: 6px 12px;
+              "
+            >
+              Call
+            </button>
+            <button
+              style="
+                font: inherit;
+                border: 1px solid #e4e4e7;
+                background: #fff;
+                border-radius: 8px;
+                padding: 6px 12px;
+              "
+            >
+              Email
+            </button>
+            <button
+              style="
+                font: inherit;
+                border: 1px solid #e4e4e7;
+                background: #fff;
+                border-radius: 8px;
+                padding: 6px 12px;
+              "
+            >
+              WhatsApp
+            </button>
+          </div>
+          <div
+            style="
+              display: flex;
+              align-items: center;
+              gap: 12px;
+              margin-top: 18px;
+            "
+          >
+            <label
+              style="
+                display: flex;
+                flex-direction: column;
+                gap: 4px;
+                font-size: 12px;
+                color: #52525b;
+              "
+              >Stage<select
+                style="
+                  font: inherit;
+                  font-size: 15px;
+                  color: #18181b;
+                  border: 1px solid #d4d4d8;
+                  border-radius: 8px;
+                  padding: 8px 10px;
+                  width: 220px;
+                "
+              >
+                <option>Client interview</option>
+              </select></label
+            >
+            <span style="color: #52525b; margin-top: 18px"
+              >In this stage for 7 days</span
+            >
+          </div>
+          <div style="margin-top: 10px; color: #1e40af; font-size: 13px">
+            Submitted to Lumora by Jane Doe on Nov 22, 2026
+          </div>
+
+          <h3
+            style="
+              font-size: 15px;
+              margin: 22px 0 8px;
+              display: flex;
+              justify-content: space-between;
+            "
+          >
+            Interviews
+            <button
+              style="
+                font: inherit;
+                font-size: 13px;
+                border: 1px solid #e4e4e7;
+                background: #fff;
+                border-radius: 8px;
+                padding: 5px 10px;
+              "
+            >
+              Schedule interview
+            </button>
+          </h3>
+          <div
+            style="
+              border: 1px solid #e4e4e7;
+              border-radius: 8px;
+              padding: 10px 12px;
+              margin-bottom: 8px;
+            "
+          >
+            <div style="font-weight: 600">
+              Wed, Dec 9 · 12:00 PM · On site, 60 min
+            </div>
+            <div style="color: #52525b; font-size: 13px">
+              Trevor Kohler (VP Engineering), Priya Nair · Lumora HQ, London
+            </div>
+            <div style="font-size: 12px; color: #92400e; margin-top: 4px">
+              Scheduled
+            </div>
+          </div>
+          <div
+            style="
+              border: 1px solid #e4e4e7;
+              border-radius: 8px;
+              padding: 10px 12px;
+            "
+          >
+            <div style="font-weight: 600">
+              Nov 30 · Video, 45 min
+              <span style="color: #15803d; font-weight: 500"
+                >· Advance · 4/5</span
+              >
+            </div>
+            <div style="color: #52525b; font-size: 13px">
+              “Strong on React performance, wants a system design round.”
+            </div>
+          </div>
+
+          <h3 style="font-size: 15px; margin: 22px 0 8px">Stage history</h3>
+          <sc-for list="{{history}}" as="h" hint-placeholder-count="4">
+            <div style="display: flex; gap: 10px; padding: 5px 0">
+              <span
+                style="width: 9px; height: 9px; border-radius: 50%; background: {{h.dot}}; margin-top: 6px; flex: none"
+              ></span>
+              <div>
+                <div style="font-weight: 500">{{h.stage}}</div>
+                <div style="font-size: 12px; color: #52525b">{{h.meta}}</div>
+              </div>
+            </div>
+          </sc-for>
+
+          <h3 style="font-size: 15px; margin: 22px 0 8px">
+            Notes about this application
+          </h3>
+          <div
+            style="
+              border: 1px solid #d4d4d8;
+              border-radius: 8px;
+              padding: 10px;
+              color: #71717a;
+            "
+          >
+            Add a note… <span style="float: right">Call · Email · Meeting</span>
+          </div>
+          <div style="font-size: 13px; margin-top: 10px">
+            <b>Call</b> logged by Jane · Nov 30<br />Debriefed Matthew after the
+            video interview, keen on the role, notice period 4 weeks.
+          </div>
+          <div
+            style="
+              border-top: 1px solid #e4e4e7;
+              margin-top: 20px;
+              padding-top: 14px;
+            "
+          >
+            <button
+              style="
+                font: inherit;
+                border: 0;
+                background: none;
+                color: #b91c1c;
+                padding: 0;
+              "
+            >
+              Remove from pipeline
+            </button>
+          </div>
+        </aside>
+      </div>
+    </x-dc>
+    <script
+      type="text/x-dc"
+      data-dc-script
+      data-props='{"$preview":{"width":1440,"height":1040}}'
+    >
+      class Component extends DCLogic {
+        renderVals() {
+          const k = (ini, name, title, loc, age, over, chip) => ({ ini, name, title, loc, age, chip: chip || '', ageFg: over ? '#b45309' : '#71717a', border: over ? '#fcd34d' : '#e4e4e7' });
+          const kinds = { active: ['Active', '#71717a'], submitted: ['Submitted · logs a submission', '#1e40af'], interview: ['Interview · offers to schedule', '#92400e'], offer: ['Offer · asks salary and start', '#115e59'], placed: ['Placed · fee and guarantee', '#15803d'] };
+          const col = (name, kind, cards) => ({ name, count: cards.length, kind: kinds[kind][0], kindFg: kinds[kind][1], cards });
+          return {
+            columns: [
+              col('Sourced', 'active', [k('DZ', 'Darin Zulauf', 'React Developer', 'Manchester', '16d'), k('YH', 'Yolanda Hermann', 'Junior React Dev', 'Manchester', '24d'), k('BL', 'Brenda Lehner', 'Senior React Dev', 'Remote', '31d')]),
+              col('Screening', 'active', [k('LP', 'Laurie Predovic', 'Senior React Dev', 'Remote', '1d'), k('BB', 'Brian Boehm', 'Senior React Dev', 'Boston', '11d')]),
+              col('Tech test', 'active', [k('AK', 'Aisha Khan', 'Frontend Lead', 'London', '9d', true)]),
+              col('Submitted to client', 'submitted', [k('ED', 'Eloise Dare', 'React Developer', 'Remote', '8d'), k('LR', 'Linda Reinger', 'React Developer', 'Remote', '12d')]),
+              col('Client interview', 'interview', [k('EC', 'Emma Carter', 'Senior React Dev', 'London', '3d', false, 'Interview Dec 12'), k('MR', 'Matthew Rippin', 'React Developer', 'San Francisco', '7d', false, 'Interview Dec 9')]),
+              col('Offer', 'offer', [k('TL', 'Troy Langosh', 'React Developer', 'Toronto', '2d', false, 'Offer $124K')]),
+              col('Placed', 'placed', [k('RR', 'Ricky Rice', 'Backend Engineer', 'Chicago', '13d')])
+            ],
+            history: [
+              { stage: 'Sourced', meta: 'Nov 13, 2026 · Jane Doe', dot: '#d4d4d8' },
+              { stage: 'Screening', meta: 'Nov 19, 2026 · Jane Doe', dot: '#d4d4d8' },
+              { stage: 'Submitted to client', meta: 'Nov 22, 2026 · Jane Doe', dot: '#d4d4d8' },
+              { stage: 'Client interview', meta: 'Nov 28, 2026 · Jane Doe · current', dot: '#18181b' }
+            ]
+          };
+        }
+      }
+    </script>
+  </body>
+</html>
