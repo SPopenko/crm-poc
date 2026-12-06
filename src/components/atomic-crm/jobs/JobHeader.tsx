@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Pencil, UserPlus } from "lucide-react";
+import { Pencil } from "lucide-react";
 import { useGetOne, useRecordContext, useTranslate } from "ra-core";
 import { Link } from "react-router";
 import { Badge } from "@/components/ui/badge";
@@ -8,7 +8,6 @@ import { Card, CardContent } from "@/components/ui/card";
 
 import { useConfigurationContext } from "../root/ConfigurationContext";
 import type { JobSummary, Pipeline } from "../types";
-import { AddCandidatesDialog } from "./AddCandidatesDialog";
 import { JobEditSheet } from "./JobEditSheet";
 import { formatSalaryRange, getFilledLabelArgs } from "./jobModel";
 import { JobStatusMenu } from "./JobStatusMenu";
@@ -18,7 +17,6 @@ export const JobHeader = () => {
   const translate = useTranslate();
   const job = useRecordContext<JobSummary>();
   const [editOpen, setEditOpen] = useState(false);
-  const [addOpen, setAddOpen] = useState(false);
   if (!job) return null;
   return (
     <Card>
@@ -50,22 +48,11 @@ export const JobHeader = () => {
               <Pencil className="h-4 w-4" />
               {translate("ra.action.edit")}
             </Button>
-            <Button size="sm" onClick={() => setAddOpen(true)}>
-              <UserPlus className="h-4 w-4" />
-              {translate("resources.jobs.add_candidates.title", {
-                _: "Add candidates",
-              })}
-            </Button>
           </div>
         </div>
         <JobFacts job={job} />
       </CardContent>
       <JobEditSheet job={job} open={editOpen} onOpenChange={setEditOpen} />
-      <AddCandidatesDialog
-        jobId={job.id}
-        open={addOpen}
-        onClose={() => setAddOpen(false)}
-      />
     </Card>
   );
 };

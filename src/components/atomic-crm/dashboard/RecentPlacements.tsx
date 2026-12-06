@@ -53,6 +53,11 @@ export const RecentPlacements = () => {
         _: "Recent placements (last 90 days)",
       })}
       className="p-0 gap-0"
+      action={
+        <Link to="/placements" className="text-sm text-primary hover:underline">
+          {translate("crm.dashboard.view_all", { _: "View all" })}
+        </Link>
+      }
     >
       {isPending ? null : !placements.length ? (
         <p className="p-4 text-sm text-muted-foreground">

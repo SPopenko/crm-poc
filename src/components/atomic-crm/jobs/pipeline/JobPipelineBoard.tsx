@@ -224,12 +224,7 @@ export const JobPipelineBoard = ({
           </Label>
         </div>
         <div className="ml-auto">
-          <AddCandidatesButton
-            jobId={job.id}
-            existingContactIds={(applications ?? []).map(
-              (item) => item.contact_id,
-            )}
-          />
+          <AddCandidatesButton jobId={job.id} />
         </div>
       </div>
       {applications?.length === 0 ? (
