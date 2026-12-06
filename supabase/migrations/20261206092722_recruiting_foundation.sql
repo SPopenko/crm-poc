@@ -1339,6 +1339,30 @@ GRANT SELECT ON "public"."contacts" TO "anon";
 -- AUTHZ_UPDATE: Granting privileges could allow unauthorized access to data.
 GRANT UPDATE ON "public"."contacts" TO "anon";
 
+-- Rebuild contacts.fts with the candidate fields (08_search.sql). A generated
+-- column expression can't be altered, so it is dropped and re-added with its
+-- index, as in 20261102084227_global_search_rank_name_matches.sql.
+alter table public.contacts drop column fts;
+
+alter table public.contacts add column fts tsvector generated always as (
+    setweight(public.search_document(first_name, last_name), 'A')
+    || public.search_document(
+        variadic array[
+            title,
+            background,
+            jsonb_path_query_array(email_jsonb, '$[*]."email"')::text,
+            jsonb_path_query_array(phone_jsonb, '$[*]."number"')::text,
+            current_company,
+            location,
+            resume_text
+        ] || skills
+    )
+) stored;
+
+create index contacts_fts_idx on public.contacts using gin (fts);
+
+alter table public.contacts alter column fts set statistics 10000;
+
 CREATE VIEW "public"."activity_log" WITH (security_invoker=on) AS
  SELECT ('company.'::text || c.id) || '.created'::text AS id,
     'company.created'::text AS type,

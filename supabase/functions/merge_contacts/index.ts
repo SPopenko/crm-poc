@@ -120,13 +120,24 @@ async function mergeContacts(
         .execute();
 
       // 4. Move applications to the winner, skipping jobs the winner is already in
-      const winnerJobIds = (
+      const winnerApplications = await trx
+        .selectFrom("applications")
+        .select(["id", "job_id"])
+        .where("contact_id", "=", winnerId)
+        .execute();
+      const winnerJobIds = winnerApplications.map(
+        (application) => application.job_id,
+      );
+      // A placement on a skipped application moves to the winner's application
+      // in that job, else it would be cascade-deleted with the loser
+      for (const application of winnerApplications) {
         await trx
-          .selectFrom("applications")
-          .select("job_id")
-          .where("contact_id", "=", winnerId)
-          .execute()
-      ).map((application) => application.job_id);
+          .updateTable("placements")
+          .set({ application_id: application.id })
+          .where("contact_id", "=", loserId)
+          .where("job_id", "=", application.job_id)
+          .execute();
+      }
       let applicationsToMove = trx
         .updateTable("applications")
         .set({ contact_id: winnerId })

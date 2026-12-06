@@ -380,3 +380,57 @@ describe("closeJobAsFilled", () => {
     );
   });
 });
+
+describe("mergeContacts", () => {
+  it("keeps the loser's placement and hiring manager links, and drops their duplicate application", async () => {
+    const dataProvider = setup({
+      jobs: [
+        {
+          id: 1,
+          title: "Backend engineer",
+          company_id: 1,
+          pipeline_id: 1,
+          status: "open",
+          openings: 1,
+          fee_percent: null,
+          sales_id: 7,
+          hiring_manager_id: 2,
+        },
+      ],
+      applications: [
+        { id: 1, job_id: 1, contact_id: 1, stage_id: SOURCED, index: 0 },
+        { id: 2, job_id: 1, contact_id: 2, stage_id: PLACED, index: 0 },
+      ],
+      placements: [
+        {
+          id: 1,
+          application_id: 2,
+          job_id: 1,
+          contact_id: 2,
+          company_id: 1,
+          salary: 90000,
+          start_date: "2027-01-04",
+        },
+      ],
+    });
+
+    await dataProvider.mergeContacts(2, 1);
+
+    const { data: placement } = await dataProvider.getOne<Placement>(
+      "placements",
+      { id: 1 },
+    );
+    expect(placement).toMatchObject({ contact_id: 1, application_id: 1 });
+    const { data: job } = await dataProvider.getOne<Job>("jobs", { id: 1 });
+    expect(job.hiring_manager_id).toBe(1);
+    const { data: applications } = await dataProvider.getList<Application>(
+      "applications",
+      {
+        pagination: { page: 1, perPage: 10 },
+        sort: { field: "id", order: "ASC" },
+        filter: {},
+      },
+    );
+    expect(applications.map((application) => application.id)).toEqual([1]);
+  });
+});
