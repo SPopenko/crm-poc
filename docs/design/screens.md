@@ -1,6 +1,6 @@
 # Screens
 
-Visual mock-ups of the main screens are on the design canvas (link in the PR).
+Visual mock-ups of the main screens: [mockups/](mockups/README.md).
 This file is the written spec each feature track implements. Layout follows the
 existing app: top navigation bar, content max-width ~1280px, shadcn components,
 side sheets for quick create/edit.

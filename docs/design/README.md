@@ -12,7 +12,7 @@ that the implementation threads in [`docs/backlog/`](../backlog/README.md) build
 | [pipelines.md](pipelines.md) | Configurable pipelines per job type: stage kinds, editing rules, migration of jobs |
 | [flows.md](flows.md) | Business flows: stage transitions, submissions, interviews, offers, placements, job filled, duplicates |
 | [screens.md](screens.md) | Every screen and dialog: layout, fields, actions, empty states |
-| Visual mock-ups | Design canvas (claude.ai artifact, linked from the PR) |
+| [mockups/](mockups/README.md) | Visual mock-ups (sources of the design canvas https://claude.ai/artifact/Pqbvj1PDnfQGgAdFzapUC2) |
 
 ## Scope (the nine features asked for)
 

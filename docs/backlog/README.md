@@ -6,20 +6,20 @@ of truth; issues mirror them.
 
 ## Epics
 
-| ID | Epic | Wave | Hard depends on | Soft (integrates with) | Size |
-|---|---|---|---|---|---|
-| [E00](E00-foundation.md) | Foundation: schema, data layer, app shell, contracts | 0 | — | — | L |
-| [E01](E01-settings-building-blocks.md) | Settings: building blocks | 1 | E00 | E02 | S |
-| [E02](E02-pipelines-per-job-type.md) | Pipelines per job type (Settings UI) | 1 | E00 | E01, E05 | M |
-| [E03](E03-clients-terms-submissions.md) | Clients, terms and submissions | 1 | E00 | E04 | M |
-| [E04](E04-jobs.md) | Jobs: list, form, job page | 1 | E00 | E05, E06 | M |
-| [E05](E05-kanban-pipeline.md) | Kanban pipeline for every job | 1 | E00 | E04, E06 | M |
-| [E06](E06-application-story.md) | The full story of each application | 1 | E00 | E05, E08 | M |
-| [E07](E07-offers-placements-fees.md) | Offers, placements and fees | 2 | E00, E06 | E05, E10 | M |
-| [E08](E08-candidate-profile.md) | Candidate profiles with quick actions | 1 | E00 | E06 | M |
-| [E09](E09-candidate-search.md) | Search your candidate database | 1 | E00 | E08 | M |
-| [E10](E10-recruiter-dashboard.md) | A dashboard for recruiters | 1 | E00 | E07 | S |
-| [E11](E11-integration-demo-e2e.md) | Integration: demo data, end-to-end flow, deploy | 3 | all | — | S |
+| ID | Issue | Epic | Wave | Hard depends on | Soft (integrates with) | Size |
+|---|---|---|---|---|---|---|
+| [E00](E00-foundation.md) | [#5](https://github.com/SPopenko/crm-poc/issues/5) | Foundation: schema, data layer, app shell, contracts | 0 | — | — | L |
+| [E01](E01-settings-building-blocks.md) | [#6](https://github.com/SPopenko/crm-poc/issues/6) | Settings: building blocks | 1 | E00 | E02 | S |
+| [E02](E02-pipelines-per-job-type.md) | [#7](https://github.com/SPopenko/crm-poc/issues/7) | Pipelines per job type (Settings UI) | 1 | E00 | E01, E05 | M |
+| [E03](E03-clients-terms-submissions.md) | [#8](https://github.com/SPopenko/crm-poc/issues/8) | Clients, terms and submissions | 1 | E00 | E04 | M |
+| [E04](E04-jobs.md) | [#9](https://github.com/SPopenko/crm-poc/issues/9) | Jobs: list, form, job page | 1 | E00 | E05, E06 | M |
+| [E05](E05-kanban-pipeline.md) | [#10](https://github.com/SPopenko/crm-poc/issues/10) | Kanban pipeline for every job | 1 | E00 | E04, E06 | M |
+| [E06](E06-application-story.md) | [#11](https://github.com/SPopenko/crm-poc/issues/11) | The full story of each application | 1 | E00 | E05, E08 | M |
+| [E07](E07-offers-placements-fees.md) | [#12](https://github.com/SPopenko/crm-poc/issues/12) | Offers, placements and fees | 2 | E00, E06 | E05, E10 | M |
+| [E08](E08-candidate-profile.md) | [#13](https://github.com/SPopenko/crm-poc/issues/13) | Candidate profiles with quick actions | 1 | E00 | E06 | M |
+| [E09](E09-candidate-search.md) | [#14](https://github.com/SPopenko/crm-poc/issues/14) | Search your candidate database | 1 | E00 | E08 | M |
+| [E10](E10-recruiter-dashboard.md) | [#15](https://github.com/SPopenko/crm-poc/issues/15) | A dashboard for recruiters | 1 | E00 | E07 | S |
+| [E11](E11-integration-demo-e2e.md) | [#16](https://github.com/SPopenko/crm-poc/issues/16) | Integration: demo data, end-to-end flow, deploy | 3 | all | — | S |
 
 **Hard** = cannot start before it is merged. **Soft** = runs in parallel, meets
 the other track at a stub that E00 creates (see Contracts); whoever merges second

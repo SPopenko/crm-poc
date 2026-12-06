@@ -1,0 +1,498 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Candidate profile</title>
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet>
+        <link
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap"
+          rel="stylesheet"
+        />
+        <style>
+          body {
+            margin: 0;
+            background: #fafafa;
+          }
+          a {
+            color: #18181b;
+            text-decoration: none;
+          }
+          a:hover {
+            color: #0f766e;
+          }
+        </style>
+      </helmet>
+      <div
+        style="
+          font-family: Inter, system-ui, sans-serif;
+          color: #18181b;
+          font-size: 14px;
+          background: #fafafa;
+          min-height: 1120px;
+        "
+      >
+        <header
+          style="
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 28px;
+            padding: 0 24px;
+            min-height: 56px;
+            background: #ffffff;
+            border-bottom: 1px solid #e4e4e7;
+          "
+        >
+          <div style="font-weight: 700; font-size: 16px">Northwind Talent</div>
+          <nav style="display: flex; flex-wrap: wrap; gap: 4px">
+            <a
+              href="Main.dc.html"
+              style="padding: 18px 12px 16px; color: #52525b"
+              >Dashboard</a
+            >
+            <a
+              href="JobBoard.dc.html"
+              style="padding: 18px 12px 16px; color: #52525b"
+              >Jobs</a
+            >
+            <a
+              href="Candidates.dc.html"
+              style="
+                padding: 18px 12px 16px;
+                font-weight: 600;
+                border-bottom: 2px solid #18181b;
+              "
+              >Candidates</a
+            >
+            <a
+              href="Client.dc.html"
+              style="padding: 18px 12px 16px; color: #52525b"
+              >Clients</a
+            >
+            <a
+              href="Client.dc.html"
+              style="padding: 18px 12px 16px; color: #52525b"
+              >Submissions</a
+            >
+          </nav>
+        </header>
+        <main
+          style="
+            max-width: 1280px;
+            margin: 0 auto;
+            padding: 24px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            align-items: flex-start;
+          "
+        >
+          <div
+            style="
+              flex: 999 1 600px;
+              min-width: 0;
+              display: flex;
+              flex-direction: column;
+              gap: 16px;
+            "
+          >
+            <section
+              style="
+                background: #fff;
+                border: 1px solid #e4e4e7;
+                border-radius: 12px;
+                padding: 20px;
+              "
+            >
+              <div
+                style="
+                  display: flex;
+                  gap: 16px;
+                  align-items: flex-start;
+                  flex-wrap: wrap;
+                "
+              >
+                <span
+                  style="
+                    width: 56px;
+                    height: 56px;
+                    border-radius: 50%;
+                    background: #fee2e2;
+                    color: #991b1b;
+                    font-weight: 700;
+                    font-size: 18px;
+                    display: flex;
+                    align-items: center;
+                    justify-content: center;
+                  "
+                  >RR</span
+                >
+                <div style="flex: 1 1 300px">
+                  <div
+                    style="
+                      display: flex;
+                      gap: 10px;
+                      align-items: center;
+                      flex-wrap: wrap;
+                    "
+                  >
+                    <h1 style="margin: 0; font-size: 24px">Ricky Rice</h1>
+                    <span style="color: #71717a">He/Him</span
+                    ><span
+                      style="
+                        background: #dcfce7;
+                        color: #166534;
+                        border-radius: 6px;
+                        padding: 1px 8px;
+                        font-size: 12px;
+                        font-weight: 600;
+                      "
+                      >Placed</span
+                    >
+                  </div>
+                  <div style="color: #3f3f46; margin-top: 2px">
+                    Backend Engineer (Node.js) at Tindra Cloud · Chicago, IL
+                  </div>
+                  <div
+                    style="
+                      display: flex;
+                      flex-wrap: wrap;
+                      gap: 6px;
+                      margin-top: 10px;
+                    "
+                  >
+                    <span
+                      style="
+                        border: 1px solid #e4e4e7;
+                        border-radius: 6px;
+                        padding: 2px 8px;
+                      "
+                      >Expects $117,000</span
+                    >
+                    <span
+                      style="
+                        border: 1px solid #bbf7d0;
+                        background: #f0fdf4;
+                        color: #166534;
+                        border-radius: 6px;
+                        padding: 2px 8px;
+                      "
+                      >Available now</span
+                    >
+                    <sc-for list="{{skills}}" as="s" hint-placeholder-count="5"
+                      ><span
+                        style="
+                          background: #f4f4f5;
+                          border-radius: 6px;
+                          padding: 2px 8px;
+                        "
+                        >{{s}}</span
+                      ></sc-for
+                    >
+                  </div>
+                </div>
+              </div>
+              <div
+                style="
+                  display: flex;
+                  flex-wrap: wrap;
+                  gap: 8px;
+                  margin-top: 16px;
+                "
+              >
+                <sc-for list="{{actions}}" as="a" hint-placeholder-count="4"
+                  ><button
+                    style="
+                      font: inherit;
+                      border: 1px solid #e4e4e7;
+                      background: #fff;
+                      border-radius: 8px;
+                      padding: 8px 14px;
+                      min-height: 40px;
+                    "
+                  >
+                    {{a}}
+                  </button></sc-for
+                >
+                <button
+                  style="
+                    font: inherit;
+                    border: 0;
+                    background: #18181b;
+                    color: #fff;
+                    border-radius: 8px;
+                    padding: 8px 14px;
+                    font-weight: 600;
+                  "
+                >
+                  Log activity
+                </button>
+              </div>
+              <p style="margin: 10px 0 0; color: #71717a; font-size: 12px">
+                Each quick action opens the app (tel:, wa.me, mailto:, LinkedIn)
+                and the note composer with that type selected.
+              </p>
+            </section>
+
+            <section
+              style="
+                background: #fff;
+                border: 1px solid #e4e4e7;
+                border-radius: 12px;
+              "
+            >
+              <div
+                style="
+                  display: flex;
+                  justify-content: space-between;
+                  align-items: center;
+                  padding: 14px 18px;
+                  border-bottom: 1px solid #f4f4f5;
+                "
+              >
+                <h2 style="margin: 0; font-size: 16px">Applications (3)</h2>
+                <button
+                  style="
+                    font: inherit;
+                    border: 1px solid #e4e4e7;
+                    background: #fff;
+                    border-radius: 8px;
+                    padding: 6px 12px;
+                  "
+                >
+                  Add to job
+                </button>
+              </div>
+              <sc-for list="{{apps}}" as="p" hint-placeholder-count="3">
+                <div
+                  style="
+                    display: flex;
+                    flex-wrap: wrap;
+                    gap: 12px;
+                    align-items: center;
+                    padding: 12px 18px;
+                    border-bottom: 1px solid #f4f4f5;
+                  "
+                >
+                  <div style="flex: 1 1 240px">
+                    <a href="JobBoard.dc.html" style="font-weight: 600"
+                      >{{p.job}}</a
+                    >
+                    <div style="color: #52525b; font-size: 13px">
+                      {{p.client}} · {{p.meta}}
+                    </div>
+                  </div>
+                  <select
+                    style="
+                      font: inherit;
+                      font-size: 14px;
+                      border: 1px solid #d4d4d8;
+                      border-radius: 8px;
+                      padding: 6px 8px;
+                      width: 190px;
+                    "
+                  >
+                    <option>{{p.stage}}</option>
+                  </select>
+                  <a
+                    href="JobBoard.dc.html"
+                    style="color: #0f766e; font-size: 13px"
+                    >Open</a
+                  >
+                </div>
+              </sc-for>
+            </section>
+
+            <section
+              style="
+                background: #fff;
+                border: 1px solid #e4e4e7;
+                border-radius: 12px;
+                padding: 16px 18px;
+              "
+            >
+              <h2 style="margin: 0 0 10px; font-size: 16px">Activity</h2>
+              <div
+                style="
+                  display: flex;
+                  flex-wrap: wrap;
+                  gap: 6px;
+                  margin-bottom: 8px;
+                "
+              >
+                <sc-for list="{{types}}" as="t" hint-placeholder-count="6"
+                  ><span
+                    style="border: 1px solid {{t.b}}; background: {{t.bg}}; border-radius: 16px; padding: 3px 10px; font-size: 13px"
+                    >{{t.name}}</span
+                  ></sc-for
+                >
+              </div>
+              <div
+                style="
+                  border: 1px solid #d4d4d8;
+                  border-radius: 8px;
+                  padding: 10px;
+                  color: #71717a;
+                  min-height: 52px;
+                "
+              >
+                Called Ricky about…
+              </div>
+              <div
+                style="
+                  display: flex;
+                  flex-wrap: wrap;
+                  gap: 10px;
+                  margin-top: 8px;
+                  color: #52525b;
+                  font-size: 13px;
+                "
+              >
+                <span>Related job: Senior Frontend Engineer ▾</span
+                ><span>Candidate status: Placed ▾</span><span>Attach files</span
+                ><button
+                  style="
+                    margin-left: auto;
+                    font: inherit;
+                    border: 0;
+                    background: #18181b;
+                    color: #fff;
+                    border-radius: 8px;
+                    padding: 6px 12px;
+                  "
+                >
+                  Add note
+                </button>
+              </div>
+              <sc-for list="{{notes}}" as="n" hint-placeholder-count="3">
+                <div style="padding: 12px 0; border-bottom: 1px solid #f4f4f5">
+                  <div style="font-size: 13px; color: #52525b">
+                    <b style="color: #18181b">{{n.type}}</b> logged by {{n.by}}
+                    · {{n.date}} · Re: {{n.job}}
+                  </div>
+                  <div style="margin-top: 3px">{{n.text}}</div>
+                </div>
+              </sc-for>
+            </section>
+          </div>
+
+          <aside
+            style="
+              flex: 1 1 300px;
+              min-width: 0;
+              background: #fff;
+              border: 1px solid #e4e4e7;
+              border-radius: 12px;
+              padding: 18px;
+              display: flex;
+              flex-direction: column;
+              gap: 16px;
+            "
+          >
+            <button
+              style="
+                font: inherit;
+                border: 1px solid #e4e4e7;
+                background: #fff;
+                border-radius: 8px;
+                padding: 8px 12px;
+                align-self: flex-start;
+              "
+            >
+              Edit candidate
+            </button>
+            <sc-for list="{{aside}}" as="g" hint-placeholder-count="5">
+              <div>
+                <div
+                  style="
+                    font-size: 12px;
+                    font-weight: 600;
+                    color: #71717a;
+                    margin-bottom: 4px;
+                  "
+                >
+                  {{g.head}}
+                </div>
+                <div style="white-space: pre-line; line-height: 1.5">
+                  {{g.body}}
+                </div>
+              </div>
+            </sc-for>
+            <div style="display: flex; flex-wrap: wrap; gap: 6px">
+              <span
+                style="
+                  background: #fef3c7;
+                  border-radius: 6px;
+                  padding: 2px 8px;
+                  font-size: 12px;
+                "
+                >silver-medalist</span
+              ><span
+                style="
+                  background: #e0f2fe;
+                  border-radius: 6px;
+                  padding: 2px 8px;
+                  font-size: 12px;
+                "
+                >open-to-relocate</span
+              >
+            </div>
+            <div
+              style="
+                display: flex;
+                flex-direction: column;
+                gap: 6px;
+                color: #0f766e;
+              "
+            >
+              <a href="Candidate.dc.html" style="color: #0f766e"
+                >Export to vCard</a
+              ><a href="Candidates.dc.html" style="color: #0f766e"
+                >Merge with a duplicate</a
+              >
+            </div>
+          </aside>
+        </main>
+      </div>
+    </x-dc>
+    <script
+      type="text/x-dc"
+      data-dc-script
+      data-props='{"$preview":{"width":1440,"height":1120}}'
+    >
+      class Component extends DCLogic {
+        renderVals() {
+          return {
+            skills: ['Node.js', 'AWS', 'Docker', 'GraphQL', 'Microservices'],
+            actions: ['Call', 'WhatsApp', 'Email', 'LinkedIn'],
+            apps: [
+              { job: 'Senior Frontend Engineer (React)', client: 'Lumora Software', meta: 'placed 13 days ago · starts Jan 11', stage: 'Placed' },
+              { job: 'Junior Backend Engineer (Node.js)', client: 'Quanterra Analytics', meta: 'in this stage for 87 days', stage: 'Sourced' },
+              { job: 'Platform Engineer', client: 'Cobaltix Cloud', meta: 'rejected Oct 2 · Withdrew', stage: 'Rejected' }
+            ],
+            types: [
+              { name: 'Note', b: '#e4e4e7', bg: '#fff' }, { name: 'Call', b: '#18181b', bg: '#f4f4f5' }, { name: 'WhatsApp', b: '#e4e4e7', bg: '#fff' },
+              { name: 'Email', b: '#e4e4e7', bg: '#fff' }, { name: 'Meeting', b: '#e4e4e7', bg: '#fff' }, { name: 'LinkedIn', b: '#e4e4e7', bg: '#fff' }
+            ],
+            notes: [
+              { type: 'Call', by: 'you', date: 'Nov 23', job: 'Senior Frontend Engineer', text: 'Ricky accepted the Lumora offer. Start date confirmed, sent the onboarding checklist.' },
+              { type: 'Meeting', by: 'Olivia Hartley', date: 'Nov 18', job: 'Senior Frontend Engineer', text: 'Went through the offer, main question was the hybrid schedule.' },
+              { type: 'WhatsApp', by: 'Olivia Hartley', date: 'Sep 10', job: 'Junior Backend Engineer', text: 'Confirmed interest, call booked for Thursday.' }
+            ],
+            aside: [
+              { head: 'Contact details', body: 'ricky.rice@example.com\n+1 (646) 555-0177 · Home\nlinkedin.com/in/rickyrice' },
+              { head: 'Resume', body: 'Ricky_Rice_CV_2026.pdf · View text' },
+              { head: 'Consent', body: 'Legitimate interest · Feb 3, 2026\nSource: Job board' },
+              { head: 'Background', body: 'Backend engineer, 4 years. Would move for a significant step up.' },
+              { head: 'Record', body: 'Added Feb 3, 2026 · last activity Nov 23\nRecruiter: Daniel Okafor' }
+            ]
+          };
+        }
+      }
+    </script>
+  </body>
+</html>

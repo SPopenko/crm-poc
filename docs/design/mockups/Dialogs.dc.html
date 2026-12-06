@@ -1,0 +1,669 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <title>Stage dialogs</title>
+    <script src="./support.js"></script>
+  </head>
+  <body>
+    <x-dc>
+      <helmet>
+        <link
+          href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&amp;display=swap"
+          rel="stylesheet"
+        />
+        <style>
+          body {
+            margin: 0;
+          }
+          a {
+            color: #0f766e;
+          }
+          a:hover {
+            color: #115e59;
+          }
+        </style>
+      </helmet>
+      <div
+        style="
+          width: 1440px;
+          height: 960px;
+          box-sizing: border-box;
+          padding: 32px 40px;
+          background: #e4e4e7;
+          font-family: Inter, system-ui, sans-serif;
+          color: #18181b;
+          font-size: 13px;
+        "
+      >
+        <h1 style="margin: 0 0 4px; font-size: 24px">
+          What each stage kind asks for
+        </h1>
+        <p style="margin: 0 0 18px; color: #3f3f46">
+          Dialogs open from the board, the application panel and the candidate
+          profile. Cancel puts the card back where it was.
+        </p>
+        <div
+          style="
+            display: grid;
+            grid-template-columns: repeat(3, minmax(0, 1fr));
+            gap: 20px;
+          "
+        >
+          <section
+            style="
+              background: #fff;
+              border-radius: 12px;
+              padding: 18px 20px;
+              box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            "
+          >
+            <div style="font-size: 11px; font-weight: 600; color: #991b1b">
+              Kind: rejected · required
+            </div>
+            <h2 style="font-size: 17px; margin: 4px 0 12px">
+              Reject Brian Boehm for Senior Frontend Engineer
+            </h2>
+            <label style="display: block; color: #52525b"
+              >Reason *<select
+                style="
+                  display: block;
+                  width: 100%;
+                  margin-top: 4px;
+                  font: inherit;
+                  font-size: 15px;
+                  padding: 8px;
+                  border: 1px solid #d4d4d8;
+                  border-radius: 8px;
+                  color: #18181b;
+                "
+              >
+                <option>Salary expectations</option>
+              </select></label
+            >
+            <label style="display: block; color: #52525b; margin-top: 10px"
+              >Note (optional)<textarea
+                style="
+                  display: block;
+                  width: 100%;
+                  box-sizing: border-box;
+                  margin-top: 4px;
+                  font: inherit;
+                  padding: 8px;
+                  border: 1px solid #d4d4d8;
+                  border-radius: 8px;
+                  height: 64px;
+                "
+              >
+Asking 150K, budget tops at 130K. Keep warm for the Lead role.</textarea>
+            </label>
+            <div
+              style="
+                display: flex;
+                justify-content: flex-end;
+                gap: 8px;
+                margin-top: 14px;
+              "
+            >
+              <button
+                style="
+                  font: inherit;
+                  border: 1px solid #e4e4e7;
+                  background: #fff;
+                  border-radius: 8px;
+                  padding: 8px 14px;
+                "
+              >
+                Cancel</button
+              ><button
+                style="
+                  font: inherit;
+                  border: 0;
+                  background: #b91c1c;
+                  color: #fff;
+                  border-radius: 8px;
+                  padding: 8px 14px;
+                  font-weight: 600;
+                "
+              >
+                Reject
+              </button>
+            </div>
+          </section>
+
+          <section
+            style="
+              background: #fff;
+              border-radius: 12px;
+              padding: 18px 20px;
+              box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            "
+          >
+            <div style="font-size: 11px; font-weight: 600; color: #92400e">
+              Kind: interview · skippable
+            </div>
+            <h2 style="font-size: 17px; margin: 4px 0 12px">
+              Schedule interview with Lumora
+            </h2>
+            <div
+              style="
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+              "
+            >
+              <label style="color: #52525b"
+                >Date *<input
+                  value="Dec 9, 2026"
+                  style="
+                    display: block;
+                    width: 100%;
+                    box-sizing: border-box;
+                    margin-top: 4px;
+                    font: inherit;
+                    font-size: 15px;
+                    padding: 7px;
+                    border: 1px solid #d4d4d8;
+                    border-radius: 8px;
+                  "
+              /></label>
+              <label style="color: #52525b"
+                >Time *<input
+                  value="12:00 PM · 60 min"
+                  style="
+                    display: block;
+                    width: 100%;
+                    box-sizing: border-box;
+                    margin-top: 4px;
+                    font: inherit;
+                    font-size: 15px;
+                    padding: 7px;
+                    border: 1px solid #d4d4d8;
+                    border-radius: 8px;
+                  "
+              /></label>
+              <label style="color: #52525b"
+                >Format<input
+                  value="On site"
+                  style="
+                    display: block;
+                    width: 100%;
+                    box-sizing: border-box;
+                    margin-top: 4px;
+                    font: inherit;
+                    font-size: 15px;
+                    padding: 7px;
+                    border: 1px solid #d4d4d8;
+                    border-radius: 8px;
+                  "
+              /></label>
+              <label style="color: #52525b"
+                >Location or link<input
+                  value="Lumora HQ, London"
+                  style="
+                    display: block;
+                    width: 100%;
+                    box-sizing: border-box;
+                    margin-top: 4px;
+                    font: inherit;
+                    font-size: 15px;
+                    padding: 7px;
+                    border: 1px solid #d4d4d8;
+                    border-radius: 8px;
+                  "
+              /></label>
+            </div>
+            <label style="display: block; color: #52525b; margin-top: 10px"
+              >Interviewers<input
+                value="Trevor Kohler, Priya Nair"
+                style="
+                  display: block;
+                  width: 100%;
+                  box-sizing: border-box;
+                  margin-top: 4px;
+                  font: inherit;
+                  font-size: 15px;
+                  padding: 7px;
+                  border: 1px solid #d4d4d8;
+                  border-radius: 8px;
+                "
+            /></label>
+            <div
+              style="
+                display: flex;
+                justify-content: flex-end;
+                gap: 8px;
+                margin-top: 14px;
+              "
+            >
+              <button
+                style="
+                  font: inherit;
+                  border: 1px solid #e4e4e7;
+                  background: #fff;
+                  border-radius: 8px;
+                  padding: 8px 14px;
+                "
+              >
+                Skip</button
+              ><button
+                style="
+                  font: inherit;
+                  border: 0;
+                  background: #18181b;
+                  color: #fff;
+                  border-radius: 8px;
+                  padding: 8px 14px;
+                  font-weight: 600;
+                "
+              >
+                Schedule
+              </button>
+            </div>
+          </section>
+
+          <section
+            style="
+              background: #fff;
+              border-radius: 12px;
+              padding: 18px 20px;
+              box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            "
+          >
+            <div style="font-size: 11px; font-weight: 600; color: #115e59">
+              Kind: offer · skippable
+            </div>
+            <h2 style="font-size: 17px; margin: 4px 0 12px">
+              Offer for Troy Langosh
+            </h2>
+            <div
+              style="
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+              "
+            >
+              <label style="color: #52525b"
+                >Annual salary *<input
+                  value="$124,000"
+                  style="
+                    display: block;
+                    width: 100%;
+                    box-sizing: border-box;
+                    margin-top: 4px;
+                    font: inherit;
+                    font-size: 15px;
+                    padding: 7px;
+                    border: 1px solid #d4d4d8;
+                    border-radius: 8px;
+                  "
+              /></label>
+              <label style="color: #52525b"
+                >Start date<input
+                  value="Jan 11, 2027"
+                  style="
+                    display: block;
+                    width: 100%;
+                    box-sizing: border-box;
+                    margin-top: 4px;
+                    font: inherit;
+                    font-size: 15px;
+                    padding: 7px;
+                    border: 1px solid #d4d4d8;
+                    border-radius: 8px;
+                  "
+              /></label>
+            </div>
+            <label style="display: block; color: #52525b; margin-top: 10px"
+              >Status<select
+                style="
+                  display: block;
+                  width: 100%;
+                  margin-top: 4px;
+                  font: inherit;
+                  font-size: 15px;
+                  padding: 7px;
+                  border: 1px solid #d4d4d8;
+                  border-radius: 8px;
+                  color: #18181b;
+                "
+              >
+                <option>Extended</option>
+              </select></label
+            >
+            <p style="margin: 10px 0 0; color: #52525b">
+              Prefilled from the candidate's expected salary. Accepted offers
+              lead to the placement dialog.
+            </p>
+            <div
+              style="
+                display: flex;
+                justify-content: flex-end;
+                gap: 8px;
+                margin-top: 14px;
+              "
+            >
+              <button
+                style="
+                  font: inherit;
+                  border: 1px solid #e4e4e7;
+                  background: #fff;
+                  border-radius: 8px;
+                  padding: 8px 14px;
+                "
+              >
+                Skip</button
+              ><button
+                style="
+                  font: inherit;
+                  border: 0;
+                  background: #18181b;
+                  color: #fff;
+                  border-radius: 8px;
+                  padding: 8px 14px;
+                  font-weight: 600;
+                "
+              >
+                Save offer
+              </button>
+            </div>
+          </section>
+
+          <section
+            style="
+              background: #fff;
+              border-radius: 12px;
+              padding: 18px 20px;
+              box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+              outline: 2px solid #15803d;
+            "
+          >
+            <div style="font-size: 11px; font-weight: 600; color: #15803d">
+              Kind: placed · required
+            </div>
+            <h2 style="font-size: 17px; margin: 4px 0 12px">
+              Place Troy Langosh
+            </h2>
+            <div
+              style="
+                display: grid;
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 10px;
+              "
+            >
+              <label style="color: #52525b"
+                >Salary *<input
+                  value="$124,000"
+                  style="
+                    display: block;
+                    width: 100%;
+                    box-sizing: border-box;
+                    margin-top: 4px;
+                    font: inherit;
+                    font-size: 15px;
+                    padding: 7px;
+                    border: 1px solid #d4d4d8;
+                    border-radius: 8px;
+                  "
+              /></label>
+              <label style="color: #52525b"
+                >Start date *<input
+                  value="Jan 11, 2027"
+                  style="
+                    display: block;
+                    width: 100%;
+                    box-sizing: border-box;
+                    margin-top: 4px;
+                    font: inherit;
+                    font-size: 15px;
+                    padding: 7px;
+                    border: 1px solid #d4d4d8;
+                    border-radius: 8px;
+                  "
+              /></label>
+              <label style="color: #52525b"
+                >Fee %<input
+                  value="18"
+                  style="
+                    display: block;
+                    width: 100%;
+                    box-sizing: border-box;
+                    margin-top: 4px;
+                    font: inherit;
+                    font-size: 15px;
+                    padding: 7px;
+                    border: 1px solid #d4d4d8;
+                    border-radius: 8px;
+                  "
+              /></label>
+              <label style="color: #52525b"
+                >Guarantee ends<input
+                  value="Apr 11, 2027"
+                  style="
+                    display: block;
+                    width: 100%;
+                    box-sizing: border-box;
+                    margin-top: 4px;
+                    font: inherit;
+                    font-size: 15px;
+                    padding: 7px;
+                    border: 1px solid #d4d4d8;
+                    border-radius: 8px;
+                  "
+              /></label>
+            </div>
+            <div
+              style="
+                display: flex;
+                justify-content: space-between;
+                align-items: baseline;
+                background: #f0fdf4;
+                border-radius: 8px;
+                padding: 10px 12px;
+                margin-top: 12px;
+              "
+            >
+              <span style="color: #166534"
+                >Fee from client terms (18%, contingency)</span
+              ><b style="font-size: 20px">$22,320</b>
+            </div>
+            <p style="margin: 6px 0 0; color: #52525b; font-size: 12px">
+              Fee % = job, else client, else settings default. Guarantee = start
+              + 90 days.
+            </p>
+            <div
+              style="
+                display: flex;
+                justify-content: flex-end;
+                gap: 8px;
+                margin-top: 10px;
+              "
+            >
+              <button
+                style="
+                  font: inherit;
+                  border: 1px solid #e4e4e7;
+                  background: #fff;
+                  border-radius: 8px;
+                  padding: 8px 14px;
+                "
+              >
+                Cancel</button
+              ><button
+                style="
+                  font: inherit;
+                  border: 0;
+                  background: #15803d;
+                  color: #fff;
+                  border-radius: 8px;
+                  padding: 8px 14px;
+                  font-weight: 600;
+                "
+              >
+                Confirm placement
+              </button>
+            </div>
+          </section>
+
+          <section
+            style="
+              background: #fff;
+              border-radius: 12px;
+              padding: 18px 20px;
+              box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            "
+          >
+            <div style="font-size: 11px; font-weight: 600; color: #3f3f46">
+              After the last opening is filled
+            </div>
+            <h2 style="font-size: 17px; margin: 4px 0 12px">
+              Both openings are filled
+            </h2>
+            <p style="margin: 0; font-size: 14px; line-height: 1.5">
+              Mark <b>Senior Frontend Engineer (React)</b> as filled and reject
+              the <b>9 other active candidates</b> with the reason
+              <b>Position filled</b>?
+            </p>
+            <div
+              style="
+                display: flex;
+                flex-direction: column;
+                gap: 8px;
+                margin-top: 16px;
+              "
+            >
+              <button
+                style="
+                  font: inherit;
+                  border: 0;
+                  background: #18181b;
+                  color: #fff;
+                  border-radius: 8px;
+                  padding: 9px 14px;
+                  font-weight: 600;
+                "
+              >
+                Mark filled and reject others
+              </button>
+              <button
+                style="
+                  font: inherit;
+                  border: 1px solid #e4e4e7;
+                  background: #fff;
+                  border-radius: 8px;
+                  padding: 9px 14px;
+                "
+              >
+                Mark filled only
+              </button>
+              <button
+                style="
+                  font: inherit;
+                  border: 0;
+                  background: none;
+                  color: #52525b;
+                  padding: 6px;
+                "
+              >
+                Not now
+              </button>
+            </div>
+          </section>
+
+          <section
+            style="
+              background: #fff;
+              border-radius: 12px;
+              padding: 18px 20px;
+              box-shadow: 0 8px 24px rgba(0, 0, 0, 0.08);
+            "
+          >
+            <div style="font-size: 11px; font-weight: 600; color: #3f3f46">
+              Changing a job's pipeline
+            </div>
+            <h2 style="font-size: 17px; margin: 4px 0 12px">
+              Map stages to Executive search
+            </h2>
+            <sc-for list="{{maps}}" as="m" hint-placeholder-count="4">
+              <div
+                style="
+                  display: flex;
+                  align-items: center;
+                  gap: 10px;
+                  padding: 5px 0;
+                "
+              >
+                <span style="flex: 1"
+                  >{{m.from}}
+                  <span style="color: #71717a">({{m.n}})</span></span
+                ><span aria-hidden="true">→</span>
+                <select
+                  style="
+                    flex: 1;
+                    font: inherit;
+                    font-size: 14px;
+                    padding: 6px;
+                    border: 1px solid #d4d4d8;
+                    border-radius: 8px;
+                  "
+                >
+                  <option>{{m.to}}</option>
+                </select>
+              </div>
+            </sc-for>
+            <div
+              style="
+                display: flex;
+                justify-content: flex-end;
+                gap: 8px;
+                margin-top: 12px;
+              "
+            >
+              <button
+                style="
+                  font: inherit;
+                  border: 1px solid #e4e4e7;
+                  background: #fff;
+                  border-radius: 8px;
+                  padding: 8px 14px;
+                "
+              >
+                Cancel</button
+              ><button
+                style="
+                  font: inherit;
+                  border: 0;
+                  background: #18181b;
+                  color: #fff;
+                  border-radius: 8px;
+                  padding: 8px 14px;
+                  font-weight: 600;
+                "
+              >
+                Move 12 applications
+              </button>
+            </div>
+          </section>
+        </div>
+      </div>
+    </x-dc>
+    <script
+      type="text/x-dc"
+      data-dc-script
+      data-props='{"$preview":{"width":1440,"height":960}}'
+    >
+      class Component extends DCLogic {
+        renderVals() {
+          return {
+            maps: [
+              { from: 'Sourced', n: 3, to: 'Research' },
+              { from: 'Screening', n: 4, to: 'Longlist' },
+              { from: 'Submitted to client', n: 3, to: 'Shortlist' },
+              { from: 'Client interview', n: 2, to: 'First interview' }
+            ]
+          };
+        }
+      }
+    </script>
+  </body>
+</html>
