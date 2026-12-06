@@ -23,7 +23,6 @@ const REASON_LABELS: Record<DuplicateReason, string> = {
 };
 
 const MAX_SHOWN = 5;
-const STALE_TIME_MS = 60_000;
 
 /**
  * Inline warning in the candidate create form: lists the existing records
@@ -55,7 +54,7 @@ export const DuplicateCandidatesWarning = () => {
     queryKey: ["contacts", "duplicateCandidates"],
     queryFn: () => fetchDuplicateCandidates(dataProvider),
     enabled: hasKeys,
-    staleTime: STALE_TIME_MS,
+    staleTime: 0,
   });
   const emailKey = JSON.stringify(email_jsonb);
   const phoneKey = JSON.stringify(phone_jsonb);

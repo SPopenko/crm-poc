@@ -33,6 +33,7 @@ import { AccountManagerFilter } from "../sales/AccountManagerInput";
 import { CANDIDATE_SEARCH_FILTER } from "../providers/commons/candidateSearch";
 import type { Contact, Tag as TagRecord } from "../types";
 import {
+  AVAILABILITY_FILTER,
   AVAILABILITY_WINDOWS,
   PIPELINE_FILTERS,
   SKILLS_FILTER,
@@ -246,6 +247,9 @@ const SkillsFilter = () => {
   );
 };
 
+// A saved filter keeps the date it was set on: name the window it still matches
+const availabilityLabel = (date: string) => `Available by ${date}`;
+
 export const ContactListFilterSummary = () => {
   const { candidateStatuses, candidateSources } = useConfigurationContext();
   const { identity } = useGetIdentity();
@@ -284,14 +288,13 @@ export const ContactListFilterSummary = () => {
           value={{ "location@ilike": filterValues["location@ilike"] }}
         />
       ) : null}
-      {AVAILABILITY_WINDOWS.map(({ days, label }) => (
+      {filterValues[AVAILABILITY_FILTER] ? (
         <ActiveFilterButton
-          key={days}
           className={className}
-          label={label}
-          value={availabilityFilter(days)}
+          label={availabilityLabel(String(filterValues[AVAILABILITY_FILTER]))}
+          value={{ [AVAILABILITY_FILTER]: filterValues[AVAILABILITY_FILTER] }}
         />
-      ))}
+      ) : null}
       {candidateStatuses.map((status) => (
         <ActiveFilterButton
           key={status.value}
