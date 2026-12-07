@@ -21,116 +21,11 @@ permissions:
     actions: read
 
 jobs:
-    deploy-doc:
-        name: 🚀 Deploy (doc)
-        runs-on: ubuntu-latest
-        timeout-minutes: 5
-        if: ${{ github.repository == 'marmelab/atomic-crm' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }}
-
-        steps:
-            - name: 📥 Checkout repo
-              uses: actions/checkout@v7
-              with:
-                  ref: ${{ github.event.workflow_run.head_sha }}
-                  # Keep the job token out of .git/config, where any install
-                  # script or build plugin could read it.
-                  persist-credentials: false
-
-            - name: ⚙️ Setup node
-              uses: actions/setup-node@v7
-              with:
-                  node-version: 24
-                  cache: npm
-
-            - name: 📥 Download deps
-              run: make doc-install
-
-            - name: 🔨 Build Registry
-              run: make registry-build
-
-            - name: 🔨 Build Documentation
-              run: make doc-build
-
-            # Configured after the builds on purpose: dependency install and
-            # bundling must never run with a token in reach.
-            - name: ⚙️ Setup git
-              env:
-                  ORIGIN_REMOTE: https://git:${{ secrets.GITHUB_TOKEN }}@github.com/${{ github.repository }}
-              run: |
-                  git remote set-url origin "$ORIGIN_REMOTE"
-                  git config --global user.email support+actions@github.com
-                  git config --global user.name github-actions-bot
-
-            - name: 📡 Deploy Registry
-              run: make registry-deploy
-
-            - name: 📡 Deploy Documentation
-              run: make doc-deploy
-
-    deploy-demo:
-        name: 🚀 Deploy (demo)
-        runs-on: ubuntu-latest
-        timeout-minutes: 10
-        if: ${{ github.repository == 'marmelab/atomic-crm' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }}
-
-        # Public runtime-config values only, on top of .env.demo. The deploy
-        # token is scoped to the steps that push, below.
-        env:
-            VITE_INBOUND_EMAIL: ${{ vars.VITE_INBOUND_EMAIL }}
-            VITE_ATTACHMENTS_BUCKET: ${{ vars.VITE_ATTACHMENTS_BUCKET || 'attachments' }}
-
-        steps:
-            - name: 📥 Checkout repo
-              uses: actions/checkout@v7
-              with:
-                  ref: ${{ github.event.workflow_run.head_sha }}
-                  persist-credentials: false
-
-            - name: ⚙️ Setup node
-              uses: actions/setup-node@v7
-              with:
-                  node-version: 24
-                  cache: npm
-
-            - name: 📥 Download deps
-              run: npm ci
-
-            - name: 📥 Download demo build
-              uses: actions/download-artifact@v8
-              with:
-                  name: demo-dist
-                  path: dist
-                  run-id: ${{ github.event.workflow_run.id }}
-                  github-token: ${{ github.token }}
-
-            # The variables above take precedence over .env.demo.
-            - name: ⚙️ Configure app
-              run: node --env-file=.env.demo scripts/renderRuntimeConfig.ts dist/config.js
-
-            - name: ⚙️ Setup git
-              env:
-                  DEMO_REMOTE: https://git:${{ secrets.DEPLOY_TOKEN || secrets.GITHUB_TOKEN }}@github.com/${{ vars.DEMO_DEPLOY_REPOSITORY }}
-                  DEMO_DEPLOY_REPOSITORY: ${{ vars.DEMO_DEPLOY_REPOSITORY }}
-              run: |
-                  echo "Deploying to pages to $DEMO_DEPLOY_REPOSITORY"
-                  git remote set-url origin "$DEMO_REMOTE"
-                  git remote add production "$DEMO_REMOTE"
-                  git config --global user.email support+actions@github.com
-                  git config --global user.name github-actions-bot
-
-            - name: 📡 Deploy GitHub pages
-              run: npx gh-pages --remote production -d dist -b ${{ vars.DEPLOY_BRANCH || 'gh-pages' }}
-              env:
-                  GITHUB_TOKEN: ${{ secrets.DEPLOY_TOKEN || secrets.GITHUB_TOKEN }}
-
     deploy-supabase:
         name: 🚀 Deploy (supabase)
         runs-on: ubuntu-latest
         timeout-minutes: 10
-        # Prod deploys are switched off until every epic of the backlog is done
-        # and tested locally: set the repository variable AUTO_DEPLOY to 'true',
-        # then re-run the latest Check run on main to deploy it.
-        if: ${{ vars.AUTO_DEPLOY == 'true' && github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }}
+        if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.event == 'push' }}
 
         # SUPABASE_PROJECT_ID, SUPABASE_URL and SB_PUBLISHABLE_KEY are public
         # values: they may be set as repository variables instead of secrets.
