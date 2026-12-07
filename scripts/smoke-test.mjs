@@ -7,7 +7,10 @@
 //
 // On a fresh instance it creates the first (administrator) user with these
 // credentials; otherwise it signs in with them. It then creates, reads,
-// updates and deletes a contact. Screenshots go to SMOKE_OUTPUT_DIR.
+// updates and deletes a contact, then opens every recruiting page (jobs,
+// candidates, clients, submissions, placements, settings) and fails if one of
+// them triggers an API error, which is how a frontend deployed ahead of its
+// database migration shows up. Screenshots go to SMOKE_OUTPUT_DIR.
 import { mkdir } from "node:fs/promises";
 import { chromium } from "playwright";
 
@@ -35,6 +38,20 @@ page.setDefaultTimeout(TIMEOUT_MS);
 const consoleErrors = [];
 page.on("console", (msg) => {
   if (msg.type() === "error") consoleErrors.push(msg.text());
+});
+
+// Failed Supabase calls (REST views and tables, edge functions) seen by the page.
+const apiFailures = [];
+page.on("response", (response) => {
+  const url = response.url();
+  if (
+    response.status() >= 400 &&
+    (url.includes("/rest/v1/") || url.includes("/functions/v1/"))
+  ) {
+    apiFailures.push(
+      `${response.status()} ${response.request().method()} ${url}`,
+    );
+  }
 });
 
 const step = async (name, fn) => {
@@ -118,6 +135,29 @@ try {
     }
   });
   await page.screenshot({ path: `${OUTPUT_DIR}/3-after-delete.png` });
+
+  await step("open the recruiting pages", async () => {
+    // A recruiter's main screens: each must load without an API error, even
+    // on an instance with no data yet.
+    const pages = [
+      ["jobs", "Jobs"],
+      ["contacts", "Candidates"],
+      ["companies", "Clients"],
+      ["submissions", "Submissions"],
+      ["placements", "Placements"],
+      ["settings", "Settings"],
+    ];
+    for (const [route, name] of pages) {
+      apiFailures.length = 0;
+      await page.goto(`${baseUrl}#/${route}`);
+      await page.waitForLoadState("networkidle");
+      await page.getByRole("link", { name: "Dashboard" }).waitFor();
+      if (apiFailures.length) {
+        throw new Error(`${name} page: ${apiFailures.join(", ")}`);
+      }
+      await page.screenshot({ path: `${OUTPUT_DIR}/page-${route}.png` });
+    }
+  });
 
   console.log(`Smoke test passed on ${baseUrl}`);
   if (consoleErrors.length) {
