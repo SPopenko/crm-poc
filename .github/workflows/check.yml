@@ -4,7 +4,13 @@ on:
         branches:
             - main
             - '1.*'
+        paths-ignore:
+            - '**.md'
+            - 'doc/**'
     pull_request:
+        paths-ignore:
+            - '**.md'
+            - 'doc/**'
         types:
             - opened
             - reopened
@@ -93,6 +99,8 @@ jobs:
               run: CI=1 npm run test:unit:app -- --run
             - name: 🔎 Unit Tests on Supabase functions
               run: CI=1 npm run test:unit:functions -- --run
+            - name: 🔎 Unit Tests on scripts
+              run: CI=1 npm run test:unit:scripts -- --run
 
     e2e-test:
       timeout-minutes: 10
