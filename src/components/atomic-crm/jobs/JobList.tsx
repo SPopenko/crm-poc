@@ -1,7 +1,12 @@
 import { useState } from "react";
 import { Plus } from "lucide-react";
 import type { TranslateFunction } from "ra-core";
-import { useGetIdentity, useListContext, useTranslate } from "ra-core";
+import {
+  useGetIdentity,
+  useListContext,
+  useLocaleState,
+  useTranslate,
+} from "ra-core";
 import { AutocompleteInput } from "@/components/admin/autocomplete-input";
 import { DataTable } from "@/components/admin/data-table";
 import { List } from "@/components/admin/list";
@@ -134,6 +139,7 @@ const JobStatusTabs = () => {
 };
 
 const JobTable = () => {
+  const [locale] = useLocaleState();
   const { workplaces } = useConfigurationContext();
   return (
     <DataTable<JobSummary>
@@ -190,7 +196,9 @@ const JobTable = () => {
         source="opened_at"
         label="resources.jobs.fields.opened_at"
         render={(job) =>
-          job.opened_at ? new Date(job.opened_at).toLocaleDateString() : null
+          job.opened_at
+            ? new Date(job.opened_at).toLocaleDateString(locale)
+            : null
         }
       />
     </DataTable>

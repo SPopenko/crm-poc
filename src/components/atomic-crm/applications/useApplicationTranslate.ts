@@ -32,6 +32,7 @@ export const applicationPanelMessages = {
   date: "Date",
   time: "Time",
   duration: "Duration (minutes)",
+  minutes_short: "%{count} min",
   format: "Format",
   location: "Location or link",
   interviewers: "Interviewers",

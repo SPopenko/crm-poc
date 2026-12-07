@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { maxValue, minValue, number, required } from "ra-core";
+import { maxValue, minValue, number, required, useLocaleState } from "ra-core";
 import { Separator } from "@/components/ui/separator";
 import { AutocompleteInput } from "@/components/admin/autocomplete-input";
 import { NumberInput } from "@/components/admin/number-input";
@@ -8,13 +8,8 @@ import { LabeledValuesInput } from "./LabeledValuesInput";
 import { ResetTabButton } from "./ResetTabButton";
 import { SettingsSection, SettingsSubheading } from "./SettingsSection";
 
-const getCurrencyChoices = () => {
-  const displayNames = new Intl.DisplayNames(
-    typeof navigator !== "undefined"
-      ? (navigator.languages as string[])
-      : ["en"],
-    { type: "currency" },
-  );
+const getCurrencyChoices = (locale: string) => {
+  const displayNames = new Intl.DisplayNames([locale], { type: "currency" });
   return Intl.supportedValuesOf("currency").map((code) => ({
     id: code,
     name: `${code} – ${displayNames.of(code)}`,
@@ -38,7 +33,8 @@ const validateGuaranteeDays = [
 
 /** Owned by E01 (settings building blocks) */
 export const ClientsPlacementsTab = () => {
-  const currencyChoices = useMemo(() => getCurrencyChoices(), []);
+  const [locale] = useLocaleState();
+  const currencyChoices = useMemo(() => getCurrencyChoices(locale), [locale]);
   return (
     <SettingsSection
       title="crm.settings.sections.clients_placements"
