@@ -1,5 +1,9 @@
 @AGENTS.md
 
+# Visual proof for issue-driven work
+
+When implementing a GitHub issue that changes the UI, finish with screenshot proof posted on the issue and a PR that starts with `Closes #N`. Full steps: `.claude/rules/visual-proof.md` (helper: `scripts/publish-screenshots.mjs`).
+
 # Agent Workflow
 
 Code-change requests can run through the **agent harness**: subagents (planner, developer, quality-reviewer, merger, documentator) implementing the change via a deterministic foreground pipeline in git worktrees. **Opt-in, off by default;** otherwise the main thread implements the change itself.
