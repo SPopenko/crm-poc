@@ -5,7 +5,6 @@ import {
   AdminAccountManagerFilter,
   DesktopEmpty,
   DesktopSuccess,
-  DesktopLoading,
   DesktopError,
   BulkTagButton,
   NonAdminAccountManagerFilter,
@@ -38,17 +37,6 @@ describe("ContactList", () => {
     await expect
       .element(screen.getByRole("heading", { name: "No contacts found" }))
       .not.toBeInTheDocument();
-  });
-
-  /**
-   * The desktop version doesn't show a skeleton yet
-   */
-  it.skip("renders a skeleton while loading", async () => {
-    const screen = await render(<DesktopLoading />);
-
-    await expect
-      .poll(() => screen.container.querySelector('[data-slot="skeleton"]'))
-      .not.toBeNull();
   });
 
   it("renders an error notification when loading contacts fails", async () => {

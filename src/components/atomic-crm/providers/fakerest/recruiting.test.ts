@@ -381,6 +381,199 @@ describe("closeJobAsFilled", () => {
   });
 });
 
+describe("replacePipelineStage", () => {
+  it("moves every candidate of the stage to the target stage, logs it and deletes the stage", async () => {
+    // Arrange: Ann is in Sourced, Bob in Submitted
+    const dataProvider = setup();
+
+    // Act: delete "Submitted", sending its candidates to "Sourced"
+    const result = await dataProvider.replacePipelineStage({
+      stageId: SUBMITTED,
+      targetStageId: SOURCED,
+    });
+
+    // Assert
+    expect(result).toEqual({ movedCount: 1 });
+    expect((await getApplication(dataProvider, 2)).stage_id).toBe(SOURCED);
+    expect((await getApplication(dataProvider, 1)).stage_id).toBe(SOURCED);
+    const history = await getHistory(dataProvider);
+    expect(history).toHaveLength(1);
+    expect(history[0]).toMatchObject({
+      application_id: 2,
+      from_stage_id: SUBMITTED,
+      to_stage_id: SOURCED,
+    });
+    await expect(
+      dataProvider.getOne("pipeline_stages", { id: SUBMITTED }),
+    ).rejects.toThrow();
+  });
+
+  it("keeps the rejection reason of candidates moved into a rejected stage", async () => {
+    const dataProvider = setup({
+      applications: [
+        {
+          id: 1,
+          job_id: 1,
+          contact_id: 1,
+          stage_id: SUBMITTED,
+          index: 0,
+          rejection_reason: "not-qualified",
+        },
+        { id: 2, job_id: 1, contact_id: 2, stage_id: SUBMITTED, index: 1 },
+      ],
+    });
+
+    await dataProvider.replacePipelineStage({
+      stageId: SUBMITTED,
+      targetStageId: REJECTED,
+    });
+
+    expect((await getApplication(dataProvider, 1)).rejection_reason).toBe(
+      "not-qualified",
+    );
+    expect((await getApplication(dataProvider, 2)).rejection_reason).toBe(
+      "other",
+    );
+  });
+
+  it("refuses a target stage of another pipeline and changes nothing", async () => {
+    const dataProvider = setup({
+      pipelines: [
+        { id: 1, name: "Agency", is_default: true },
+        { id: 2, name: "In-house", is_default: false },
+      ],
+      pipeline_stages: [
+        ...buildDb().pipeline_stages,
+        {
+          id: 11,
+          pipeline_id: 2,
+          name: "Applied",
+          kind: "active",
+          position: 0,
+        },
+      ],
+    });
+
+    await expect(
+      dataProvider.replacePipelineStage({
+        stageId: SUBMITTED,
+        targetStageId: 11,
+      }),
+    ).rejects.toThrow("same pipeline");
+
+    expect((await getApplication(dataProvider, 2)).stage_id).toBe(SUBMITTED);
+    expect(await getHistory(dataProvider)).toHaveLength(0);
+    await expect(
+      dataProvider.getOne("pipeline_stages", { id: SUBMITTED }),
+    ).resolves.toBeTruthy();
+  });
+});
+
+describe("switchJobPipeline", () => {
+  const APPLIED = 11;
+  const HIRED = 12;
+  const DECLINED = 13;
+  const inHousePipeline = () => ({
+    pipelines: [
+      { id: 1, name: "Agency", is_default: true },
+      { id: 2, name: "In-house", is_default: false },
+    ],
+    pipeline_stages: [
+      ...(buildDb().pipeline_stages as unknown as object[]),
+      {
+        id: APPLIED,
+        pipeline_id: 2,
+        name: "Applied",
+        kind: "active",
+        position: 0,
+      },
+      { id: HIRED, pipeline_id: 2, name: "Hired", kind: "placed", position: 1 },
+      {
+        id: DECLINED,
+        pipeline_id: 2,
+        name: "Declined",
+        kind: "rejected",
+        position: 2,
+      },
+    ],
+  });
+
+  it("moves every application to its mapped stage and points the job to the new pipeline", async () => {
+    // Arrange: Ann in Sourced, Bob in Submitted
+    const dataProvider = setup(inHousePipeline());
+
+    // Act
+    const job = await dataProvider.switchJobPipeline({
+      jobId: 1,
+      pipelineId: 2,
+      stageMapping: { [SOURCED]: APPLIED, [SUBMITTED]: APPLIED },
+    });
+
+    // Assert
+    expect(job.pipeline_id).toBe(2);
+    expect((await getApplication(dataProvider, 1)).stage_id).toBe(APPLIED);
+    expect((await getApplication(dataProvider, 2)).stage_id).toBe(APPLIED);
+    const history = await getHistory(dataProvider);
+    expect(
+      history.map(({ application_id, to_stage_name }) => [
+        application_id,
+        to_stage_name,
+      ]),
+    ).toEqual([
+      [1, "Applied"],
+      [2, "Applied"],
+    ]);
+  });
+
+  it("gives a mapped rejected stage a reason, keeping the one already recorded", async () => {
+    const dataProvider = setup({
+      ...inHousePipeline(),
+      applications: [
+        {
+          id: 1,
+          job_id: 1,
+          contact_id: 1,
+          stage_id: REJECTED,
+          index: 0,
+          rejection_reason: "salary",
+        },
+        { id: 2, job_id: 1, contact_id: 2, stage_id: SOURCED, index: 0 },
+      ],
+    });
+
+    await dataProvider.switchJobPipeline({
+      jobId: 1,
+      pipelineId: 2,
+      stageMapping: { [REJECTED]: DECLINED, [SOURCED]: DECLINED },
+    });
+
+    expect((await getApplication(dataProvider, 1)).rejection_reason).toBe(
+      "salary",
+    );
+    expect((await getApplication(dataProvider, 2)).rejection_reason).toBe(
+      "other",
+    );
+  });
+
+  it("refuses to switch while a stage in use has no mapping, without moving anyone", async () => {
+    const dataProvider = setup(inHousePipeline());
+
+    await expect(
+      dataProvider.switchJobPipeline({
+        jobId: 1,
+        pipelineId: 2,
+        stageMapping: { [SOURCED]: APPLIED },
+      }),
+    ).rejects.toThrow("No stage of the new pipeline is mapped");
+
+    expect((await getApplication(dataProvider, 1)).stage_id).toBe(SOURCED);
+    expect((await getApplication(dataProvider, 2)).stage_id).toBe(SUBMITTED);
+    expect(await getHistory(dataProvider)).toHaveLength(0);
+    const { data: job } = await dataProvider.getOne<Job>("jobs", { id: 1 });
+    expect(job.pipeline_id).toBe(1);
+  });
+});
+
 describe("mergeContacts", () => {
   it("keeps the loser's placement and hiring manager links, and drops their duplicate application", async () => {
     const dataProvider = setup({
