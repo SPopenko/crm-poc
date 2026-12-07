@@ -2,8 +2,6 @@
 
 A recruiting CRM and applicant tracking system (ATS) for staffing agencies and in-house talent teams. It is built on the open-source [Atomic CRM](https://marmelab.com/atomic-crm) template (React, shadcn-admin-kit, Supabase) and turns its contacts, companies and notes into a recruiter's daily tool: jobs, candidate pipelines, clients, submissions and placements.
 
-**Live demo:** <https://spopenko.github.io/crm-poc/> (hosted on GitHub Pages, backed by a Supabase project seeded with demo data). Ask the project owner for a recruiter login.
-
 This is a proof of concept. It focuses on business behaviour; security hardening and performance tuning are out of scope.
 
 ## What it does
