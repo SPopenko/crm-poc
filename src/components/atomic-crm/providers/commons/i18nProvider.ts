@@ -6,6 +6,12 @@ import { raSupabaseEnglishMessages } from "ra-supabase-language-english";
 import { raSupabaseFrenchMessages } from "ra-supabase-language-french";
 import { englishCrmMessages } from "./englishCrmMessages";
 import { frenchCrmMessages } from "./frenchCrmMessages";
+import {
+  raUkrainianExtraMessages,
+  raUkrainianMessages,
+} from "./raUkrainianMessages";
+import { ukrainianCrmMessages } from "./ukrainianCrmMessages";
+import { ukrainianRecruitingMessages } from "./ukrainianRecruitingMessages";
 
 const raSupabaseEnglishMessagesOverride = {
   "ra-supabase": {
@@ -42,6 +48,42 @@ const raSupabaseFrenchMessagesOverride = {
   },
 };
 
+const raSupabaseUkrainianMessages = {
+  "ra-supabase": {
+    auth: {
+      email: "Електронна пошта",
+      confirm_password: "Підтвердіть пароль",
+      sign_in_with: "Увійти через %{provider}",
+      forgot_password: "Забули пароль?",
+      reset_password: "Скинути пароль",
+      password_reset:
+        "Перегляньте пошту: ми надіслали лист із посиланням для скидання пароля.",
+      missing_tokens: "Відсутні токени доступу та оновлення",
+      back_to_login: "Назад до входу",
+    },
+    reset_password: {
+      forgot_password: "Забули пароль?",
+      forgot_password_details:
+        "Введіть адресу електронної пошти, і ми надішлемо інструкції.",
+    },
+    set_password: {
+      new_password: "Придумайте пароль",
+    },
+    validation: {
+      password_mismatch: "Паролі не збігаються",
+    },
+    oauth: {
+      authorize: "Надати доступ застосунку",
+      authorize_details: "Цей застосунок запитує доступ до вашого акаунта.",
+      access_scope:
+        "Він зможе читати й змінювати ваші дані з тими самими правами, що й ваш акаунт.",
+      approved: "Доступ надано",
+      close_tab: "Тепер цю вкладку можна закрити.",
+      no_request: "Запит на авторизацію не знайдено",
+    },
+  },
+};
+
 const englishCatalog = mergeTranslations(
   englishMessages,
   raSupabaseEnglishMessages,
@@ -57,7 +99,16 @@ const frenchCatalog = mergeTranslations(
   frenchCrmMessages,
 );
 
-export const getInitialLocale = (): "en" | "fr" => {
+const ukrainianCatalog = mergeTranslations(
+  englishCatalog,
+  raUkrainianMessages,
+  raUkrainianExtraMessages,
+  raSupabaseUkrainianMessages,
+  ukrainianCrmMessages,
+  ukrainianRecruitingMessages,
+);
+
+export const getInitialLocale = (): "en" | "fr" | "uk" => {
   if (typeof navigator === "undefined") {
     return "en";
   }
@@ -65,6 +116,9 @@ export const getInitialLocale = (): "en" | "fr" => {
   const browserLocale = navigator.languages?.[0] ?? navigator.language;
   if (browserLocale?.toLowerCase().startsWith("fr")) {
     return "fr";
+  }
+  if (browserLocale?.toLowerCase().startsWith("uk")) {
+    return "uk";
   }
 
   return "en";
@@ -75,12 +129,16 @@ export const i18nProvider = polyglotI18nProvider(
     if (locale === "fr") {
       return frenchCatalog;
     }
+    if (locale === "uk") {
+      return ukrainianCatalog;
+    }
     return englishCatalog;
   },
   getInitialLocale(),
   [
     { locale: "en", name: "English" },
     { locale: "fr", name: "Français" },
+    { locale: "uk", name: "Українська" },
   ],
   { allowMissing: true },
 );

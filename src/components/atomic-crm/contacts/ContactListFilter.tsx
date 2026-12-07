@@ -74,11 +74,17 @@ export const ContactListFilter = () => {
             }
       }
     >
-      <FilterCategory label="Skills" icon={<Code />}>
+      <FilterCategory
+        label={translate("crm.candidates.filters.skills", { _: "Skills" })}
+        icon={<Code />}
+      >
         <SkillsFilter />
       </FilterCategory>
 
-      <FilterCategory label="Location" icon={<MapPin />}>
+      <FilterCategory
+        label={translate("crm.candidates.filters.location", { _: "Location" })}
+        icon={<MapPin />}
+      >
         <FilterLiveForm>
           <SearchInput
             source="location@ilike"
@@ -89,12 +95,19 @@ export const ContactListFilter = () => {
         </FilterLiveForm>
       </FilterCategory>
 
-      <FilterCategory label="Availability" icon={<CalendarClock />}>
-        {AVAILABILITY_WINDOWS.map(({ days, label }) => (
+      <FilterCategory
+        label={translate("crm.candidates.filters.availability", {
+          _: "Availability",
+        })}
+        icon={<CalendarClock />}
+      >
+        {AVAILABILITY_WINDOWS.map(({ days, key, label }) => (
           <ToggleFilterButton
             key={days}
             className={buttonClassName}
-            label={label}
+            label={translate(`crm.candidates.filters.availability_${key}`, {
+              _: label,
+            })}
             value={availabilityFilter(days)}
             size={size}
           />
@@ -120,7 +133,10 @@ export const ContactListFilter = () => {
         ))}
       </FilterCategory>
 
-      <FilterCategory label="Source" icon={<Megaphone />}>
+      <FilterCategory
+        label={translate("crm.candidates.filters.source", { _: "Source" })}
+        icon={<Megaphone />}
+      >
         {candidateSources.map((source) => (
           <ToggleFilterButton
             key={source.value}
@@ -248,7 +264,6 @@ const SkillsFilter = () => {
 };
 
 // A saved filter keeps the date it was set on: name the window it still matches
-const availabilityLabel = (date: string) => `Available by ${date}`;
 
 export const ContactListFilterSummary = () => {
   const { candidateStatuses, candidateSources } = useConfigurationContext();
@@ -257,6 +272,7 @@ export const ContactListFilterSummary = () => {
     pagination: { page: 1, perPage: 10 },
     sort: { field: "name", order: "ASC" },
   });
+  const translate = useTranslate();
   const { filterValues, setFilters } = useListContext();
   const hasFilters = !!Object.entries(filterValues || {}).filter(
     ([key]) => key !== CANDIDATE_SEARCH_FILTER && key !== "q",
@@ -291,7 +307,10 @@ export const ContactListFilterSummary = () => {
       {filterValues[AVAILABILITY_FILTER] ? (
         <ActiveFilterButton
           className={className}
-          label={availabilityLabel(String(filterValues[AVAILABILITY_FILTER]))}
+          label={translate("crm.candidates.filters.available_by", {
+            date: String(filterValues[AVAILABILITY_FILTER]),
+            _: `Available by ${String(filterValues[AVAILABILITY_FILTER])}`,
+          })}
           value={{ [AVAILABILITY_FILTER]: filterValues[AVAILABILITY_FILTER] }}
         />
       ) : null}

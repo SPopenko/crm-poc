@@ -1,4 +1,4 @@
-import { useRecordContext, useTranslate } from "ra-core";
+import { useLocaleState, useRecordContext, useTranslate } from "ra-core";
 import { Pencil } from "lucide-react";
 import { Link } from "react-router";
 import { buttonVariants } from "@/components/ui/button";
@@ -11,13 +11,14 @@ import { formatClientTerms } from "./clientTerms";
 /** "18% · Contingency · Exclusive · 90-day guarantee" with an Edit link */
 export const ClientTermsCard = () => {
   const translate = useTranslate();
+  const [locale] = useLocaleState();
   const configuration = useConfigurationContext();
   const company = useRecordContext<Company>();
   if (!company) return null;
 
   const retainer =
     company.fee_type === "retained" && company.retainer_amount
-      ? company.retainer_amount.toLocaleString(undefined, {
+      ? company.retainer_amount.toLocaleString(locale, {
           style: "currency",
           currency: configuration.currency,
           maximumFractionDigits: 0,

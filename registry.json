@@ -412,7 +412,19 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/providers/commons/ukrainianRecruitingMessages.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/providers/commons/ukrainianCrmMessages.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/providers/commons/recruiting.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/providers/commons/raUkrainianMessages.ts",
           "type": "registry:component"
         },
         {

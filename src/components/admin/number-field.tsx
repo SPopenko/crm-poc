@@ -1,6 +1,6 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
 import type { HTMLAttributes } from "react";
-import { useFieldValue, useTranslate } from "ra-core";
+import { useFieldValue, useLocaleState, useTranslate } from "ra-core";
 import type { FieldProps } from "@/lib/field.type";
 
 /**
@@ -40,6 +40,7 @@ export const NumberField = <
 }: NumberFieldProps<RecordType>) => {
   let value = useFieldValue({ defaultValue, source, record });
   const translate = useTranslate();
+  const [appLocale] = useLocaleState();
 
   if (value == null) {
     if (!empty) {
@@ -60,7 +61,7 @@ export const NumberField = <
   return (
     <span {...rest}>
       {hasNumberFormat && typeof value === "number"
-        ? value.toLocaleString(locales, options)
+        ? value.toLocaleString(locales ?? appLocale, options)
         : value}
     </span>
   );

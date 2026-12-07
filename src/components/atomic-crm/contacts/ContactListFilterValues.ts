@@ -16,9 +16,9 @@ export const PIPELINE_FILTERS = {
 } as const;
 
 export const AVAILABILITY_WINDOWS = [
-  { days: 0, label: "Now" },
-  { days: 30, label: "Within 30 days" },
-  { days: 90, label: "Within 90 days" },
+  { days: 0, key: "now", label: "Now" },
+  { days: 30, key: "30_days", label: "Within 30 days" },
+  { days: 90, key: "90_days", label: "Within 90 days" },
 ] as const;
 
 /** Postgres array literal, every value quoted: {"React","Node.js"} */

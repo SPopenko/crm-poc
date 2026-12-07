@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { useGetList, useRefresh } from "ra-core";
+import { useGetList, useLocaleState, useRefresh } from "ra-core";
 import { CalendarPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
@@ -42,6 +42,7 @@ export const ApplicationInterviews = ({
   now?: Date;
 }) => {
   const t = useApplicationTranslate();
+  const [locale] = useLocaleState();
   const refresh = useRefresh();
   const { requestMove, dialog: moveDialog } = useStageMove();
   const [isScheduling, setIsScheduling] = useState(false);
@@ -99,13 +100,13 @@ export const ApplicationInterviews = ({
             return (
               <li
                 key={interview.id}
-                aria-label={`${t("interviews")} ${scheduledAt.toLocaleString()}`}
+                aria-label={`${t("interviews")} ${scheduledAt.toLocaleString(locale)}`}
                 className="space-y-1 rounded-md border p-2"
               >
                 <div className="flex items-center justify-between gap-2">
                   <div>
                     <div className="font-medium">
-                      {scheduledAt.toLocaleString(undefined, {
+                      {scheduledAt.toLocaleString(locale, {
                         dateStyle: "medium",
                         timeStyle: "short",
                       })}
@@ -113,7 +114,9 @@ export const ApplicationInterviews = ({
                     <div className="text-xs text-muted-foreground">
                       {[
                         t(`format_${interview.format}`),
-                        `${interview.duration_minutes} min`,
+                        t("minutes_short", {
+                          count: interview.duration_minutes,
+                        }),
                         interview.location,
                         interview.interviewers,
                       ]

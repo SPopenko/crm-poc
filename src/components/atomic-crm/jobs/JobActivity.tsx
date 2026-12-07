@@ -1,5 +1,10 @@
 import { useMemo } from "react";
-import { useGetList, useRecordContext, useTranslate } from "ra-core";
+import {
+  useGetList,
+  useLocaleState,
+  useRecordContext,
+  useTranslate,
+} from "ra-core";
 import { Card, CardContent } from "@/components/ui/card";
 
 import type {
@@ -24,6 +29,7 @@ type ActivityItem = {
  */
 export const JobActivity = () => {
   const translate = useTranslate();
+  const [locale] = useLocaleState();
   const job = useRecordContext<JobSummary>();
   const { data: applications } = useGetList<ApplicationSummary>(
     "applications_summary",
@@ -103,7 +109,7 @@ export const JobActivity = () => {
                   className="w-28 shrink-0 text-muted-foreground"
                   dateTime={item.date}
                 >
-                  {new Date(item.date).toLocaleDateString()}
+                  {new Date(item.date).toLocaleDateString(locale)}
                 </time>
                 <span>
                   <span className="font-medium">{item.candidate}</span>{" "}
