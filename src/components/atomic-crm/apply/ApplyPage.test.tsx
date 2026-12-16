@@ -21,7 +21,7 @@ const data = (): Partial<Db> =>
   ({
     companies: [buildCompany({ id: 1, name: "Unit North" })],
     jobs: [job({}), job({ id: 2, title: "Closed one", status: "filled" })],
-  }) as Partial<Db>;
+  }) as unknown as Partial<Db>;
 
 const open = (query: string) =>
   render(
