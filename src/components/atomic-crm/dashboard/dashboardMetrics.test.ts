@@ -5,9 +5,8 @@ import {
   applicationPath,
   computePipelineHealth,
   groupByLocalDay,
-  placementsInWindow,
+  recommendationsInWindow,
   stageChips,
-  totalFees,
 } from "./dashboardMetrics";
 
 // Local dates: the dashboard reasons in the user's time zone
@@ -45,34 +44,43 @@ const application = (
     ...overrides,
   }) as ApplicationSummary;
 
-describe("placementsInWindow and totalFees", () => {
-  it("keeps placements of the last 90 days and sums their fees", () => {
+describe("recommendationsInWindow", () => {
+  it("keeps recommended applications of the last 90 days, newest first", () => {
     // Arrange
-    const placements = [
-      { id: 1, placed_at: local(8).toISOString(), fee_amount: 12000 },
+    const applications = [
+      application({
+        id: 1,
+        stage_kind: "recommended",
+        stage_entered_at: local(8).toISOString(),
+      }),
       // 90 days before 9 Dec is 10 Sep: from local midnight it counts
-      {
+      application({
         id: 2,
-        placed_at: new Date(2026, 8, 10, 0, 30).toISOString(),
-        fee_amount: 8000,
-      },
-      {
+        stage_kind: "recommended",
+        stage_entered_at: new Date(2026, 8, 10, 0, 30).toISOString(),
+      }),
+      application({
         id: 3,
-        placed_at: new Date(2026, 8, 9, 23, 0).toISOString(),
-        fee_amount: 50000,
-      },
+        stage_kind: "recommended",
+        stage_entered_at: new Date(2026, 8, 9, 23, 0).toISOString(),
+      }),
+      application({
+        id: 4,
+        stage_kind: "in_progress",
+        stage_entered_at: local(8).toISOString(),
+      }),
+      application({
+        id: 5,
+        stage_kind: "recommended",
+        stage_entered_at: local(5).toISOString(),
+      }),
     ];
 
     // Act
-    const inWindow = placementsInWindow(placements, NOW);
+    const inWindow = recommendationsInWindow(applications, NOW);
 
     // Assert
-    expect(inWindow.map((placement) => placement.id)).toEqual([1, 2]);
-    expect(totalFees(inWindow)).toBe(20000);
-  });
-
-  it("returns a zero total when there is no placement", () => {
-    expect(totalFees([])).toBe(0);
+    expect(inWindow.map((row) => row.id)).toEqual([1, 5, 2]);
   });
 });
 
@@ -101,28 +109,21 @@ describe("groupByLocalDay", () => {
 });
 
 describe("computePipelineHealth", () => {
-  it("counts active applications, this week's submissions and interviews, offers and cards over SLA", () => {
+  it("counts active applications, this week's submissions, interviews and letters, and cards stuck over 7 days", () => {
     // Arrange
-    const stages = [
-      stage({ id: 1, sla_days: null }),
-      stage({ id: 2, sla_days: 7 }),
-      stage({ id: 3, kind: "offer" }),
-      stage({ id: 4, kind: "placed" }),
-    ];
     const applications = [
-      application({ id: 1, stage_id: 1, days_in_stage: 30 }),
-      application({ id: 2, stage_id: 2, days_in_stage: 8 }),
-      application({ id: 3, stage_id: 2, days_in_stage: 7 }),
+      application({ id: 1, stage_kind: "in_progress", days_in_stage: 30 }),
+      application({ id: 2, stage_kind: "in_progress", days_in_stage: 8 }),
+      application({ id: 3, stage_kind: "in_progress", days_in_stage: 7 }),
       application({
         id: 4,
-        stage_id: 3,
-        stage_kind: "offer",
+        stage_kind: "in_progress",
         submitted_at: local(7).toISOString(), // Monday of this week
       }),
       application({
         id: 5,
-        stage_id: 4,
-        stage_kind: "placed",
+        stage_kind: "recommended",
+        days_in_stage: 40,
         submitted_at: local(6).toISOString(), // last Sunday
       }),
     ];
@@ -141,12 +142,13 @@ describe("computePipelineHealth", () => {
         status: "scheduled" as const,
       },
     ];
+    const letterDates = [local(8).toISOString(), local(5).toISOString()];
 
     // Act
     const health = computePipelineHealth({
       applications,
       interviews,
-      stages,
+      letterDates,
       now: NOW,
     });
 
@@ -154,8 +156,8 @@ describe("computePipelineHealth", () => {
     expect(health.activeCount).toBe(4);
     expect(health.submissionsThisWeek).toBe(1);
     expect(health.interviewsThisWeek).toBe(2);
-    expect(health.offersOut).toBe(1);
-    expect(health.overSla.map((row) => row.id)).toEqual([2]);
+    expect(health.lettersThisWeek).toBe(1);
+    expect(health.stuck.map((row) => row.id)).toEqual([1, 2]);
   });
 });
 
