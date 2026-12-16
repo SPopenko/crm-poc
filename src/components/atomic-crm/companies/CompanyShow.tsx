@@ -141,7 +141,7 @@ const UnitTabs = () => {
             </p>
           }
         >
-          <SubmissionsTable hideClient />
+          <SubmissionsTable hideUnit />
         </ReferenceManyField>
       </TabsContent>
       <TabsContent value="activity" className="pt-2">
