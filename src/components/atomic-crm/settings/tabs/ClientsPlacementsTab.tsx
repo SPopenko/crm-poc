@@ -45,6 +45,7 @@ export const ClientsPlacementsTab = () => {
             "guaranteeDays",
             "currency",
             "companySectors",
+            "unitTypes",
           ]}
         />
       }
@@ -75,6 +76,9 @@ export const ClientsPlacementsTab = () => {
       <Separator />
       <SettingsSubheading title="crm.settings.clients.industries" />
       <LabeledValuesInput source="companySectors" />
+      <Separator />
+      <SettingsSubheading title="crm.settings.clients.unit_types" />
+      <LabeledValuesInput source="unitTypes" />
     </SettingsSection>
   );
 };

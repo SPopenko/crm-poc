@@ -99,7 +99,7 @@ const CompanyContactInputs = () => {
 
 const CompanyContextInputs = () => {
   const translate = useTranslate();
-  const { companySectors } = useConfigurationContext();
+  const { companySectors, unitTypes } = useConfigurationContext();
   const translatedSizes = sizes.map((size) => ({
     ...size,
     name: getTranslatedCompanySizeLabel(size, translate),
@@ -111,6 +111,19 @@ const CompanyContextInputs = () => {
           _: "Context",
         })}
       </h6>
+      <SelectInput
+        source="unit_type"
+        label={translate("units.fields.unit_type", { _: "Unit type" })}
+        choices={unitTypes}
+        optionText="label"
+        optionValue="value"
+        helperText={false}
+      />
+      <TextInput
+        source="region"
+        label={translate("units.fields.region", { _: "Region" })}
+        helperText={false}
+      />
       <SelectInput
         source="sector"
         label={translate("resources.companies.fields.industry", {
