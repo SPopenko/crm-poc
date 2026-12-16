@@ -964,6 +964,10 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/contacts/countries.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/contacts/contactModel.ts",
           "type": "registry:component"
         },

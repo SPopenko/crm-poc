@@ -1,5 +1,6 @@
 import {
   CalendarClock,
+  Flag,
   CircleX,
   Code,
   KanbanSquare,
@@ -35,6 +36,7 @@ import type { Contact, Tag as TagRecord } from "../types";
 import {
   AVAILABILITY_FILTER,
   AVAILABILITY_WINDOWS,
+  CITIZENSHIP_FILTERS,
   PIPELINE_FILTERS,
   SKILLS_FILTER,
   availabilityFilter,
@@ -69,7 +71,7 @@ export const ContactListFilter = () => {
           : {
               source: CANDIDATE_SEARCH_FILTER,
               placeholder: translate("crm.candidates.search", {
-                _: "Search candidates, resumes, notes...",
+                _: "Search name, ID, skills, resumes, notes...",
               }),
             }
       }
@@ -93,6 +95,25 @@ export const ContactListFilter = () => {
             })}
           />
         </FilterLiveForm>
+      </FilterCategory>
+
+      <FilterCategory
+        label={translate("crm.candidates.filters.citizenship", {
+          _: "Citizenship",
+        })}
+        icon={<Flag />}
+      >
+        {(["ukrainian", "foreign"] as const).map((key) => (
+          <ToggleFilterButton
+            key={key}
+            className={buttonClassName}
+            label={translate(`crm.candidates.filters.citizenship_${key}`, {
+              _: key === "ukrainian" ? "Ukrainian" : "Foreign",
+            })}
+            value={CITIZENSHIP_FILTERS[key]}
+            size={size}
+          />
+        ))}
       </FilterCategory>
 
       <FilterCategory
@@ -314,6 +335,16 @@ export const ContactListFilterSummary = () => {
           value={{ [AVAILABILITY_FILTER]: filterValues[AVAILABILITY_FILTER] }}
         />
       ) : null}
+      {(["ukrainian", "foreign"] as const).map((key) => (
+        <ActiveFilterButton
+          key={key}
+          className={className}
+          label={translate(`crm.candidates.filters.citizenship_${key}`, {
+            _: key === "ukrainian" ? "Ukrainian" : "Foreign",
+          })}
+          value={CITIZENSHIP_FILTERS[key]}
+        />
+      ))}
       {candidateStatuses.map((status) => (
         <ActiveFilterButton
           key={status.value}

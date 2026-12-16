@@ -31,6 +31,7 @@ export const ContactCreateSheet = ({
       resource="contacts"
       title={translate("resources.contacts.action.new")}
       defaultValues={{
+        contact_type: "candidate",
         sales_id: identity?.id,
         email_jsonb: defaultEmailJsonb,
         phone_jsonb: defaultPhoneJsonb,

@@ -15,6 +15,12 @@ export const PIPELINE_FILTERS = {
   out: { "active_applications@eq": 0 },
 } as const;
 
+/** Ukrainian citizens, or everyone else (a missing citizenship counts as neither) */
+export const CITIZENSHIP_FILTERS = {
+  ukrainian: { citizenship: "UA" },
+  foreign: { "citizenship@neq": "UA" },
+} as const;
+
 export const AVAILABILITY_WINDOWS = [
   { days: 0, key: "now", label: "Now" },
   { days: 30, key: "30_days", label: "Within 30 days" },

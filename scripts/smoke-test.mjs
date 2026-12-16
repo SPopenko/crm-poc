@@ -104,6 +104,9 @@ try {
     await page.waitForLoadState("networkidle");
     await page.getByLabel("First name").fill(firstName);
     await page.getByLabel("Last name").fill("Test");
+    await page.getByLabel("Date of birth").fill("1990-05-01");
+    await page.getByLabel("Citizenship").click();
+    await page.getByRole("option", { name: "Ukraine" }).click();
     await page.getByRole("button", { name: "Save" }).first().click();
     await page.getByText(`${firstName} Test`).first().waitFor();
   });
@@ -129,7 +132,7 @@ try {
     const confirm = page.getByRole("button", { name: "Confirm" });
     if (await confirm.isVisible().catch(() => false)) await confirm.click();
     await page.goto(`${baseUrl}#/contacts`);
-    await page.getByRole("link", { name: "Create contact" }).waitFor();
+    await page.getByRole("link", { name: "Create candidate" }).waitFor();
     if (await page.getByText(firstName).count()) {
       throw new Error(`${firstName} is still listed after deletion`);
     }

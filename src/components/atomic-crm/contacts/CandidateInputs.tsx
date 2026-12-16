@@ -1,7 +1,6 @@
-import { useTranslate } from "ra-core";
+import { required, useLocaleState, useTranslate } from "ra-core";
 import { DateInput } from "@/components/admin/date-input";
 import { FileInput } from "@/components/admin/file-input";
-import { NumberInput } from "@/components/admin/number-input";
 import { RadioButtonGroupInput } from "@/components/admin/radio-button-group-input";
 import { SelectInput } from "@/components/admin/select-input";
 import { TextArrayInput } from "@/components/admin/text-array-input";
@@ -9,43 +8,14 @@ import { TextInput } from "@/components/admin/text-input";
 
 import { AttachmentField } from "../notes/AttachmentField";
 import { useConfigurationContext } from "../root/ConfigurationContext";
-import { consentLegalBases } from "./candidateFields";
+import { consentLegalBases, documentTypes } from "./candidateFields";
+import { getCountryChoices } from "./countries";
+import { contactGender, translateContactGenderLabel } from "./contactModel";
 
 /**
  * Candidate-specific sections of the contact form (E08): profile, resume and
  * consent. Labels default to resources.contacts.fields.<source>, humanized.
  */
-
-const contactTypes = [
-  {
-    id: "candidate",
-    name: "resources.contacts.contact_types.candidate",
-    defaultLabel: "Candidate",
-  },
-  {
-    id: "client_contact",
-    name: "resources.contacts.contact_types.client_contact",
-    defaultLabel: "Hiring manager",
-  },
-];
-
-export const ContactTypeInput = () => {
-  const translate = useTranslate();
-  return (
-    <RadioButtonGroupInput
-      source="contact_type"
-      label={false}
-      row
-      choices={contactTypes}
-      optionText={(choice) =>
-        translate(choice.name, { _: choice.defaultLabel })
-      }
-      translateChoice={false}
-      defaultValue="candidate"
-      helperText={false}
-    />
-  );
-};
 
 const SectionTitle = ({
   i18nKey,
@@ -62,36 +32,87 @@ const SectionTitle = ({
   );
 };
 
-export const CandidateProfileInputs = () => {
-  const { candidateSources } = useConfigurationContext();
+/** Identity: pronouns, names, date of birth and citizenship (the ID format follows it) */
+export const CandidateIdentityInputs = () => {
+  const translate = useTranslate();
+  const [locale = "en"] = useLocaleState();
   return (
     <div className="flex flex-col gap-4">
       <SectionTitle
-        i18nKey="resources.contacts.field_categories.profile"
-        label="Profile"
+        i18nKey="resources.contacts.field_categories.identity"
+        label="Identity"
       />
-      <TextInput source="title" helperText={false} />
-      <TextInput source="current_company" helperText={false} />
-      <TextInput source="location" helperText={false} />
-      <TextArrayInput
-        source="skills"
+      <RadioButtonGroupInput
+        label={false}
+        row
+        source="gender"
+        choices={contactGender}
         helperText={false}
-        placeholder="React, Python, Sales..."
+        optionText={(choice) => translateContactGenderLabel(choice, translate)}
+        translateChoice={false}
+        optionValue="value"
+        defaultValue={contactGender[0].value}
+      />
+      <TextInput source="first_name" validate={required()} helperText={false} />
+      <TextInput source="last_name" validate={required()} helperText={false} />
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <DateInput
+          source="date_of_birth"
+          validate={required()}
+          helperText={false}
+        />
+        <SelectInput
+          source="citizenship"
+          choices={getCountryChoices(locale)}
+          translateChoice={false}
+          validate={required()}
+          parse={emptyToNull}
+          helperText={false}
+        />
+      </div>
+    </div>
+  );
+};
+
+export const CandidateProfileInputs = () => (
+  <div className="flex flex-col gap-4">
+    <SectionTitle
+      i18nKey="resources.contacts.field_categories.profile"
+      label="Profile"
+    />
+    <TextInput source="civilian_job" helperText={false} />
+    <TextInput source="current_company" helperText={false} />
+    <TextInput source="city" helperText={false} />
+    <TextArrayInput
+      source="skills"
+      helperText={false}
+      placeholder="Electronics, First aid..."
+    />
+    <DateInput source="available_from" helperText={false} />
+  </div>
+);
+
+export const CandidateDocumentInputs = () => {
+  const translate = useTranslate();
+  return (
+    <div className="flex flex-col gap-4">
+      <SectionTitle
+        i18nKey="resources.contacts.field_categories.documents"
+        label="Documents"
       />
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
-        <DateInput source="available_from" helperText={false} />
-        <NumberInput source="expected_salary" min={0} helperText={false} />
+        <SelectInput
+          source="document_type"
+          choices={documentTypes.map((type) => ({
+            id: type.id,
+            name: translate(type.name, { _: type.defaultLabel }),
+          }))}
+          translateChoice={false}
+          parse={emptyToNull}
+          helperText={false}
+        />
+        <TextInput source="document_number" helperText={false} />
       </div>
-      <SelectInput
-        source="source"
-        choices={candidateSources.map((source) => ({
-          id: source.value,
-          name: source.label,
-        }))}
-        translateChoice={false}
-        parse={emptyToNull}
-        helperText={false}
-      />
     </div>
   );
 };
@@ -111,6 +132,7 @@ export const CandidateResumeInputs = () => (
 
 export const CandidateConsentInputs = () => {
   const translate = useTranslate();
+  const { candidateSources } = useConfigurationContext();
   return (
     <div className="flex flex-col gap-4">
       <SectionTitle
@@ -127,7 +149,19 @@ export const CandidateConsentInputs = () => {
         parse={emptyToNull}
         helperText={false}
       />
-      <DateInput source="consent_date" helperText={false} />
+      <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
+        <SelectInput
+          source="source"
+          choices={candidateSources.map((source) => ({
+            id: source.value,
+            name: source.label,
+          }))}
+          translateChoice={false}
+          parse={emptyToNull}
+          helperText={false}
+        />
+        <DateInput source="consent_date" helperText={false} />
+      </div>
     </div>
   );
 };
