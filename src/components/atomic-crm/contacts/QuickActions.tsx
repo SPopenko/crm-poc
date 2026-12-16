@@ -1,11 +1,5 @@
 import { useRecordContext, useTranslate } from "ra-core";
-import {
-  Linkedin,
-  Mail,
-  MessageCircle,
-  NotebookPen,
-  Phone,
-} from "lucide-react";
+import { Mail, MessageCircle, NotebookPen, Phone } from "lucide-react";
 import type { LucideIcon } from "lucide-react";
 import { Button, buttonVariants } from "@/components/ui/button";
 import {
@@ -36,16 +30,10 @@ const QUICK_ACTIONS: QuickActionDefinition[] = [
     missing: "No phone number",
   },
   { type: "email", label: "Email", icon: Mail, missing: "No email address" },
-  {
-    type: "linkedin",
-    label: "LinkedIn",
-    icon: Linkedin,
-    missing: "No LinkedIn profile",
-  },
 ];
 
 /**
- * Call / WhatsApp / Email / LinkedIn (flows.md §10): each opens its link and
+ * Call / WhatsApp / Email / Log activity: each opens its link and
  * the note composer prefilled with that note type, so logging is one click
  * away. Disabled with a tooltip when the data is missing.
  */

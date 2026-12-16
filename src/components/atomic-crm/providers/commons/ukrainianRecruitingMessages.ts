@@ -161,6 +161,14 @@ const recruitingMessages: Record<string, string> = {
   "resources.contacts.profile.add_to_job_title":
     "Додати кандидата %{name} до вакансії",
   "resources.contacts.profile.added_to_job": "Додано до вакансії «%{job}»",
+  "resources.contacts.profile.age":
+    "%{smart_count} рік |||| %{smart_count} роки |||| %{smart_count} років",
+  "resources.contacts.profile.born": "Дата народження: %{date}",
+  "resources.contacts.profile.citizen_of": "громадянство: %{country}",
+  "resources.contacts.profile.documents": "Документи",
+  "resources.contacts.profile.identity_document_missing":
+    "Документ, що посвідчує особу: відсутній",
+  "resources.contacts.profile.resume_missing": "Резюме: відсутнє",
   "resources.contacts.profile.applications": "Заявки (%{count})",
   "resources.contacts.profile.availability_unknown": "Доступність невідома",
   "resources.contacts.profile.available_from": "Доступний з %{date}",

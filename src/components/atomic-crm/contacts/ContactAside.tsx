@@ -14,7 +14,7 @@ import { AsideSection } from "../misc/AsideSection";
 import type { Contact } from "../types";
 import { ContactMergeButton } from "./ContactMergeButton";
 import { ExportVCardButton } from "./ExportVCardButton";
-import { CandidateResume } from "./CandidateResume";
+import { CandidateDocuments } from "./CandidateDocuments";
 import { CandidateConsent } from "./CandidateConsent";
 import { isClientContact } from "./candidateProfile";
 
@@ -47,11 +47,11 @@ export const ContactAside = ({ link = "edit" }: { link?: "edit" | "show" }) => {
       {!isClientContact(record) && (
         <>
           <AsideSection
-            title={translate("resources.contacts.profile.resume", {
-              _: "Resume",
+            title={translate("resources.contacts.profile.documents", {
+              _: "Documents",
             })}
           >
-            <CandidateResume />
+            <CandidateDocuments />
           </AsideSection>
           <AsideSection
             title={translate("resources.contacts.profile.consent", {

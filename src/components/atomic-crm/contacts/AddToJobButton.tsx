@@ -36,7 +36,7 @@ export const AddToJobButton = ({
       <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
         <Plus />
         {translate("resources.contacts.profile.add_to_job", {
-          _: "Add to job",
+          _: "Add to vacancy",
         })}
       </Button>
       {open && (
@@ -106,7 +106,7 @@ const AddToJobDialog = ({
         <DialogHeader>
           <DialogTitle>
             {translate("resources.contacts.profile.add_to_job_title", {
-              _: "Add %{name} to a job",
+              _: "Add %{name} to a vacancy",
               name: `${contact.first_name} ${contact.last_name}`,
             })}
           </DialogTitle>
@@ -114,13 +114,13 @@ const AddToJobDialog = ({
         {!isPending && choices.length === 0 ? (
           <p className="text-sm text-muted-foreground">
             {translate("resources.contacts.profile.no_open_jobs", {
-              _: "No other open job.",
+              _: "No other open vacancy.",
             })}
           </p>
         ) : (
           <select
             aria-label={translate("resources.contacts.profile.job", {
-              _: "Job",
+              _: "Vacancy",
             })}
             className="w-full rounded-md border bg-background px-2 py-2 text-sm"
             value={jobId}
@@ -128,7 +128,7 @@ const AddToJobDialog = ({
           >
             <option value="">
               {translate("resources.contacts.profile.pick_job", {
-                _: "Pick an open job…",
+                _: "Pick an open vacancy…",
               })}
             </option>
             {choices.map((job) => (
@@ -146,7 +146,7 @@ const AddToJobDialog = ({
           </Button>
           <Button disabled={!jobId || isSaving} onClick={handleAdd}>
             {translate("resources.contacts.profile.add_to_job", {
-              _: "Add to job",
+              _: "Add to vacancy",
             })}
           </Button>
         </DialogFooter>

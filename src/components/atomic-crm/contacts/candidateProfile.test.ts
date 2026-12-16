@@ -2,6 +2,7 @@ import {
   buildMailtoUrl,
   buildTelUrl,
   buildWhatsAppUrl,
+  getAge,
   getAvailability,
   getQuickActionUrls,
 } from "./candidateProfile";
@@ -76,5 +77,20 @@ describe("quick action links", () => {
         linkedin_url: null,
       }),
     ).toEqual({ call: null, whatsapp: null, email: null, linkedin: null });
+  });
+});
+
+describe("getAge", () => {
+  const today = new Date(2026, 11, 16);
+
+  it("counts whole years, before and after the birthday", () => {
+    expect(getAge("1994-12-16", today)).toBe(32);
+    expect(getAge("1994-12-17", today)).toBe(31);
+  });
+
+  it("is null for a missing or invalid date", () => {
+    expect(getAge(null, today)).toBeNull();
+    expect(getAge("not a date", today)).toBeNull();
+    expect(getAge("2030-01-01", today)).toBeNull();
   });
 });
