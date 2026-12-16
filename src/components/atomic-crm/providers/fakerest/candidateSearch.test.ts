@@ -2,6 +2,7 @@ import type { GetListParams } from "ra-core";
 import { describe, expect, it } from "vitest";
 
 import {
+  CITIZENSHIP_FILTERS,
   PIPELINE_FILTERS,
   availabilityFilter,
   toSkillsFilterValue,
@@ -28,7 +29,10 @@ const candidate = (overrides: Partial<Contact>) => ({
 const buildDb = () =>
   ({
     configuration: [{ id: 1, config: {} }],
-    sales: [{ id: 7, first_name: "Rita", last_name: "Recruiter" }],
+    sales: [
+      { id: 7, first_name: "Rita", last_name: "Recruiter" },
+      { id: 8, first_name: "Sam", last_name: "Sourcer" },
+    ],
     pipelines: [{ id: 1, name: "Agency", is_default: true }],
     pipeline_stages: [
       {
@@ -58,6 +62,9 @@ const buildDb = () =>
         skills: ["React", "TypeScript"],
         source: "linkedin",
         available_from: "2026-12-01",
+        citizenship: "UA",
+        candidate_code: "UA-104552-c",
+        sales_id: 7,
         resume_text: "Built a kubernetes operator for payments",
       }),
       candidate({
@@ -68,12 +75,16 @@ const buildDb = () =>
         skills: ["React", "Node.js"],
         source: "referral",
         available_from: "2027-01-20",
+        citizenship: "PL",
+        candidate_code: "FN-000318-L",
       }),
       candidate({
         id: 3,
         first_name: "Chloe",
         last_name: "Chen",
         location: "London, UK",
+        citizenship: "UA",
+        candidate_code: "UA-104201-c",
         skills: ["Python"],
         source: "linkedin",
         available_from: "2027-02-25",
@@ -83,6 +94,8 @@ const buildDb = () =>
         first_name: "Dan",
         last_name: "Doe",
         location: "Manchester, UK",
+        citizenship: "UA",
+        candidate_code: "UA-104417-c",
         skills: ["Go"],
       }),
       {
@@ -135,6 +148,8 @@ const buildDb = () =>
     ],
     tasks: [],
     tags: [],
+    audit_log: [],
+    candidate_id_aliases: [],
   }) as unknown as Db;
 
 const setup = () =>
@@ -228,6 +243,32 @@ describe("candidates list filters", () => {
     expect(ids(results)).toEqual([1, 3, 4]);
   });
 
+  it("splits candidates into Ukrainian and foreign citizens", async () => {
+    const dataProvider = setup();
+
+    const ukrainian = await listCandidates(
+      dataProvider,
+      CITIZENSHIP_FILTERS.ukrainian,
+    );
+    const foreign = await listCandidates(
+      dataProvider,
+      CITIZENSHIP_FILTERS.foreign,
+    );
+
+    expect(ids(ukrainian)).toEqual([1, 3, 4]);
+    expect(ids(foreign)).toEqual([2]);
+  });
+
+  it("finds a candidate by the full or partial ID typed in the search box", async () => {
+    const dataProvider = setup();
+
+    const full = await listCandidates(dataProvider, { search: "FN-000318-L" });
+    const partial = await listCandidates(dataProvider, { search: "ua-1045" });
+
+    expect(ids(full)).toEqual([2]);
+    expect(ids(partial)).toEqual([1]);
+  });
+
   it("narrows by availability window", async () => {
     const dataProvider = setup();
 
@@ -312,5 +353,43 @@ describe("merging duplicate candidates", () => {
       id: 1,
     });
     expect(survivor.skills).toEqual(["React", "TypeScript", "Python"]);
+  });
+});
+
+describe("candidate edits", () => {
+  it("logs each changed field, and a recruiter change as an assignment", async () => {
+    const dataProvider = setup();
+    const { data: previousData } = await dataProvider.getOne<Contact>(
+      "contacts",
+      { id: 1 },
+    );
+
+    await dataProvider.update("contacts", {
+      id: 1,
+      data: { ...previousData, last_name: "Adamson", sales_id: 8 },
+      previousData,
+    });
+
+    const { data: log } = await dataProvider.getList("audit_log", {
+      filter: {},
+      pagination: { page: 1, perPage: 50 },
+      sort: { field: "id", order: "ASC" },
+    });
+    expect(
+      log.map(({ field, action, old_value, new_value }) => ({
+        field,
+        action,
+        old_value,
+        new_value,
+      })),
+    ).toEqual([
+      {
+        field: "last_name",
+        action: "update",
+        old_value: "Adams",
+        new_value: "Adamson",
+      },
+      { field: "sales_id", action: "assign", old_value: 7, new_value: 8 },
+    ]);
   });
 });

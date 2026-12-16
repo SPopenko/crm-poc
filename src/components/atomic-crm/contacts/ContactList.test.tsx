@@ -7,6 +7,7 @@ import {
   DesktopSuccess,
   DesktopError,
   BulkTagButton,
+  CitizenshipFilter,
   NonAdminAccountManagerFilter,
 } from "./ContactList.stories";
 import {
@@ -166,6 +167,39 @@ describe("ContactList", () => {
     await expect
       .element(screen.getByLabelText("Resource"))
       .not.toBeInTheDocument();
+  });
+
+  describe("candidate rows and citizenship filter", () => {
+    beforeAll(() => {
+      page.viewport(1600, 900);
+    });
+
+    it("shows the ID, civilian job and city of each candidate with their availability", async () => {
+      const screen = await render(<CitizenshipFilter />);
+
+      await expect
+        .element(screen.getByText("UA-104552-c · Electrician · Kyiv"))
+        .toBeVisible();
+      await expect
+        .element(screen.getByText("FN-000318-L · Paramedic · Porto"))
+        .toBeVisible();
+      await expect.element(screen.getByText("Available now")).toBeVisible();
+    });
+
+    it("keeps only foreign citizens when Foreign is picked, and everyone again when it is unpicked", async () => {
+      const screen = await render(<CitizenshipFilter />);
+
+      await screen.getByRole("button", { name: "Foreign" }).click();
+
+      await expect.element(screen.getByText("João Silva")).toBeVisible();
+      await expect
+        .element(screen.getByText("Oleh Kravets"))
+        .not.toBeInTheDocument();
+
+      await screen.getByRole("button", { name: "Foreign" }).click();
+
+      await expect.element(screen.getByText("Oleh Kravets")).toBeVisible();
+    });
   });
 
   describe("account manager filter", () => {

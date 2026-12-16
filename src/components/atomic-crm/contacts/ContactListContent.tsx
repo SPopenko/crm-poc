@@ -1,3 +1,4 @@
+import { format } from "date-fns";
 import { difference, union } from "lodash";
 import {
   type Identifier,
@@ -149,7 +150,8 @@ const ContactItemContent = ({
             />
           )}
         </div>
-        <div className="text-right ml-4 shrink-0 text-sm text-muted-foreground flex flex-col gap-1">
+        <div className="text-right ml-4 shrink-0 text-sm text-muted-foreground flex flex-col items-end gap-1">
+          <AvailabilityBadge availableFrom={contact.available_from} />
           {contact.active_applications ? (
             <span>
               {translate("crm.candidates.active_applications", {
@@ -171,17 +173,35 @@ const ContactItemContent = ({
   );
 };
 
+const AvailabilityBadge = ({
+  availableFrom,
+}: {
+  availableFrom?: string | null;
+}) => {
+  const translate = useTranslate();
+  if (!availableFrom) return null;
+  const isNow = availableFrom <= format(new Date(), "yyyy-MM-dd");
+  return (
+    <Badge variant={isNow ? "default" : "secondary"} className="font-normal">
+      {isNow
+        ? translate("crm.candidates.available_now", { _: "Available now" })
+        : translate("crm.candidates.available_from", {
+            date: availableFrom,
+            _: `Available from ${availableFrom}`,
+          })}
+    </Badge>
+  );
+};
+
 const MAX_SKILL_CHIPS = 4;
 
-/** "Title at Company · Location" */
+/** "ID · civilian job · city", falling back to the v1 title and location */
 export const CandidateHeadline = ({ contact }: { contact: Contact }) => {
-  const translate = useTranslate();
-  const company = contact.current_company;
-  const position =
-    contact.title && company
-      ? `${translate("resources.contacts.position_at", { title: contact.title })} ${company}`
-      : (contact.title ?? company);
-  const parts = [position, contact.location].filter(Boolean);
+  const parts = [
+    contact.candidate_code,
+    contact.civilian_job ?? contact.title,
+    contact.city ?? contact.location,
+  ].filter(Boolean);
   if (!parts.length) return null;
   return (
     <div className="text-sm text-muted-foreground truncate">

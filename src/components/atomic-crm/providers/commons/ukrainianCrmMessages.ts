@@ -92,11 +92,12 @@ export const ukrainianCrmMessages = {
         background: "Додаткова інформація (біографія, де познайомились тощо)",
         has_newsletter: "Підписаний на розсилку",
         sales_id: "Менеджер акаунта",
+        recruiter: "Рекрутер",
       },
       action: {
         add: "Додати контакт",
         add_first: "Додайте свій перший контакт",
-        create: "Створити контакт",
+        create: "Створити кандидата",
         edit: "Редагувати контакт",
         export_vcard: "Експортувати у vCard",
         new: "Новий контакт",

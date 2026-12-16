@@ -10,7 +10,6 @@ import type { FocusEvent, ClipboardEventHandler } from "react";
 import { useFormContext, useWatch } from "react-hook-form";
 import { Separator } from "@/components/ui/separator";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { BooleanInput } from "@/components/admin/boolean-input";
 import { ReferenceInput } from "@/components/admin/reference-input";
 import { TextInput } from "@/components/admin/text-input";
 import { RadioButtonGroupInput } from "@/components/admin/radio-button-group-input";
@@ -24,9 +23,10 @@ import type { Sale, Contact } from "../types";
 import { Avatar } from "./Avatar";
 import {
   CandidateConsentInputs,
+  CandidateDocumentInputs,
+  CandidateIdentityInputs,
   CandidateProfileInputs,
   CandidateResumeInputs,
-  ContactTypeInput,
 } from "./CandidateInputs";
 import { AutocompleteCompanyInput } from "../companies/AutocompleteCompanyInput.tsx";
 import {
@@ -47,11 +47,17 @@ export const ContactInputs = () => {
       </div>
       <div className="flex gap-10 md:gap-6 flex-col md:flex-row">
         <div className="flex flex-col gap-10 flex-1">
-          <ContactIdentityInputs />
           {isHiringManager ? (
-            <ContactPositionInputs />
+            <>
+              <ContactIdentityInputs />
+              <ContactPositionInputs />
+            </>
           ) : (
-            <CandidateProfileInputs />
+            <>
+              <CandidateIdentityInputs />
+              <CandidateProfileInputs />
+              <CandidateResumeInputs />
+            </>
           )}
         </div>
         {isMobile ? null : (
@@ -61,7 +67,7 @@ export const ContactInputs = () => {
           <ContactPersonalInformationInputs />
           {!isHiringManager && (
             <>
-              <CandidateResumeInputs />
+              <CandidateDocumentInputs />
               <CandidateConsentInputs />
             </>
           )}
@@ -79,7 +85,6 @@ const ContactIdentityInputs = () => {
       <h6 className="text-lg font-semibold">
         {translate("resources.contacts.field_categories.identity")}
       </h6>
-      <ContactTypeInput />
       <RadioButtonGroupInput
         label={false}
         row
@@ -114,6 +119,8 @@ const ContactPositionInputs = () => {
 
 const ContactPersonalInformationInputs = () => {
   const translate = useTranslate();
+  const isHiringManager =
+    useWatch({ name: "contact_type" }) === "client_contact";
   const { getValues, setValue } = useFormContext();
   const personalInfoTypes = [
     {
@@ -214,11 +221,13 @@ const ContactPersonalInformationInputs = () => {
           />
         </SimpleFormIterator>
       </ArrayInput>
-      <TextInput
-        source="linkedin_url"
-        helperText={false}
-        validate={isLinkedinUrl}
-      />
+      {isHiringManager && (
+        <TextInput
+          source="linkedin_url"
+          helperText={false}
+          validate={isLinkedinUrl}
+        />
+      )}
     </div>
   );
 };
@@ -231,7 +240,6 @@ const ContactMiscInputs = () => {
         {translate("resources.contacts.field_categories.misc")}
       </h6>
       <TextInput source="background" multiline helperText={false} />
-      <BooleanInput source="has_newsletter" helperText={false} />
       <ReferenceInput
         reference="sales"
         source="sales_id"
@@ -241,6 +249,7 @@ const ContactMiscInputs = () => {
         }}
       >
         <SelectInput
+          label="resources.contacts.fields.recruiter"
           helperText={false}
           optionText={saleOptionRenderer}
           validate={required()}

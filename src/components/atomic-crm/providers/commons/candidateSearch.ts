@@ -70,6 +70,31 @@ export const getCandidateSearchMatches = (
   return { ids: [...ids.values()], noteSnippets };
 };
 
+/** A candidate ID or a fragment of one: no spaces, e.g. "UA-1045" or "000318" */
+const looksLikeCandidateCode = (query: string) =>
+  /^[a-z0-9-]{3,}$/i.test(query);
+
+const findCandidatesByCode = async (
+  dataProvider: DataProvider,
+  query: string,
+): Promise<Identifier[]> => {
+  const code = query.trim();
+  if (!looksLikeCandidateCode(code)) return [];
+  const { data } = await dataProvider.getList("contacts", {
+    filter: { "candidate_code@ilike": code },
+    pagination: { page: 1, perPage: CANDIDATE_SEARCH_MAX_RESULTS },
+    sort: { field: "id", order: "ASC" },
+  });
+  // FakeRest also matches records that have no ID: keep the real matches
+  return data
+    .filter((record) =>
+      String(record.candidate_code ?? "")
+        .toLowerCase()
+        .includes(code.toLowerCase()),
+    )
+    .map((record) => record.id);
+};
+
 /**
  * Adds the candidates full-text search to `getList("contacts")`: the
  * `search` filter is resolved with `globalSearch` (the same Postgres search
@@ -96,6 +121,11 @@ export const withCandidateSearch = <T extends DataProvider>(
       CANDIDATE_SEARCH_MAX_RESULTS,
     );
     const { ids, noteSnippets } = getCandidateSearchMatches(results, query);
+    // The permanent ID (UA-104552-c) is not part of the full-text index
+    const codeMatches = await findCandidatesByCode(dataProvider, query);
+    for (const id of codeMatches) {
+      if (!ids.some((known) => String(known) === String(id))) ids.push(id);
+    }
     const response = await dataProvider.getList(resource, {
       ...params,
       filter: {
