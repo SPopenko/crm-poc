@@ -56,10 +56,10 @@ test("recruiter searches the talent pool and adds candidates to a job", async ({
   await expect(page.getByText("Ada Lovelace")).toBeVisible();
 
   // full-text search narrows the list
-  await page.getByPlaceholder(/Search candidates/).fill("hopper");
+  await page.getByPlaceholder(/Search name, ID/).fill("hopper");
   await expect(page.getByText("Ada Lovelace")).toBeHidden();
   await expect(page.getByText("Grace Hopper")).toBeVisible();
-  await page.getByPlaceholder(/Search candidates/).clear();
+  await page.getByPlaceholder(/Search name, ID/).clear();
   await expect(page.getByText("Ada Lovelace")).toBeVisible();
 
   // select everyone and add them to the job
