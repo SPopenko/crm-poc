@@ -1,4 +1,4 @@
-import { useGetOne, useTranslate } from "ra-core";
+import { useGetOne, useTranslate, type RaRecord } from "ra-core";
 import { Link } from "react-router";
 import { DataTable } from "@/components/admin/data-table";
 import { DateField } from "@/components/admin/date-field";
@@ -103,11 +103,9 @@ export const SubmissionsTable = ({
 /** The application side panel for `?application=id`, wherever the log is shown */
 const SubmissionPanel = () => {
   const [openId, setOpenId] = useOpenApplicationParam();
-  const { data: application } = useGetOne<{ job_id: Submission["job_id"] }>(
-    "applications_summary",
-    { id: openId! },
-    { enabled: openId != null },
-  );
+  const { data: application } = useGetOne<
+    RaRecord & { job_id: Submission["job_id"] }
+  >("applications_summary", { id: openId! }, { enabled: openId != null });
   const { data: job } = useGetOne<Job>(
     "jobs",
     { id: application?.job_id ?? "" },

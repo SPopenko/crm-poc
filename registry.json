@@ -756,6 +756,10 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/jobs/useVacancyPermissions.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/jobs/useStagesByPipeline.ts",
           "type": "registry:component"
         },
@@ -765,6 +769,18 @@
         },
         {
           "path": "src/components/atomic-crm/jobs/index.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/jobs/duplicateVacancy.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/jobs/closeVacancy.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/jobs/VacancyCloseDialog.tsx",
           "type": "registry:component"
         },
         {
@@ -805,10 +821,6 @@
         },
         {
           "path": "src/components/atomic-crm/jobs/JobCreateSheet.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/jobs/JobActivity.tsx",
           "type": "registry:component"
         },
         {
