@@ -261,7 +261,10 @@ export const AutocompleteInput = (
               <ClearInputButton className="right-8" onClick={handleReset} />
             )}
           </div>
-          <PopoverContent className="w-full max-w-(--anchor-width) p-0">
+          <PopoverContent
+            align="start"
+            className="w-max min-w-(--anchor-width) max-w-[min(24rem,90vw)] p-0"
+          >
             {/* We handle the filtering ourselves */}
             <Command shouldFilter={!isFromReference}>
               <CommandInput
