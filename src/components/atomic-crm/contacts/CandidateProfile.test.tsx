@@ -342,7 +342,7 @@ describe("Candidate profile", () => {
     const screen = await renderProfile({ contacts: [candidate()] });
 
     await expect
-      .element(screen.getByRole("button", { name: /Export/ }))
+      .element(screen.getByRole("button", { name: "Export candidate" }))
       .toBeVisible();
     await expect
       .element(screen.getByRole("button", { name: /Merge with/ }))

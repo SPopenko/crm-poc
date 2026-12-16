@@ -1008,6 +1008,10 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/contacts/contactsExporter.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/contacts/contactModel.ts",
           "type": "registry:component"
         },
@@ -1041,6 +1045,10 @@
         },
         {
           "path": "src/components/atomic-crm/contacts/ExportVCardButton.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/contacts/ExportCandidateButton.tsx",
           "type": "registry:component"
         },
         {
