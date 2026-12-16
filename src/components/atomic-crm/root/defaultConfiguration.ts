@@ -38,12 +38,12 @@ export const defaultCandidateStatuses = [
 export const PLACED_CANDIDATE_STATUS = "placed";
 
 export const defaultCandidateSources = [
-  { value: "linkedin", label: "LinkedIn" },
+  { value: "public-form", label: "Public form" },
+  { value: "unit-website", label: "Unit website" },
   { value: "referral", label: "Referral" },
-  { value: "job-board", label: "Job board" },
-  { value: "company-website", label: "Company website" },
-  { value: "event", label: "Event" },
-  { value: "existing-database", label: "Existing database" },
+  { value: "phone-call", label: "Phone call" },
+  { value: "recruitment-event", label: "Recruitment event" },
+  { value: "csv-import", label: "CSV import" },
   { value: "other", label: "Other" },
 ];
 
@@ -51,13 +51,13 @@ export const defaultCandidateSources = [
 export const POSITION_FILLED_REASON = "position-filled";
 
 export const defaultRejectionReasons = [
-  { value: "not-qualified", label: "Not qualified" },
-  { value: "salary-expectations", label: "Salary expectations" },
-  { value: "rejected-by-client", label: "Rejected by client" },
-  { value: "withdrew", label: "Withdrew" },
-  { value: "no-response", label: "No response" },
+  { value: "failed-tests", label: "Did not pass the tests" },
+  { value: "not-qualified", label: "Requirements not met" },
+  { value: "documents-invalid", label: "Documents missing or invalid" },
+  { value: "not-recommended", label: "Not recommended after interview" },
+  { value: "withdrew", label: "Candidate withdrew" },
+  { value: "no-response", label: "No answer after 3 attempts" },
   { value: POSITION_FILLED_REASON, label: "Vacancy filled" },
-  { value: "job-cancelled", label: "Vacancy cancelled" },
   { value: "other", label: "Other" },
 ];
 

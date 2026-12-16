@@ -6,64 +6,69 @@ import {
   useNotify,
   useTranslate,
 } from "ra-core";
-import { useMemo } from "react";
+import { useCallback, useMemo, useRef, useState, type MouseEvent } from "react";
 import { useFormContext } from "react-hook-form";
-import { useSearchParams } from "react-router";
 import { Button } from "@/components/ui/button";
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import {
   useConfigurationContext,
   useConfigurationUpdater,
   type ConfigurationContextValue,
 } from "../root/ConfigurationContext";
-import { ActivityTab } from "./tabs/ActivityTab";
-import { BrandingTab } from "./tabs/BrandingTab";
-import { CandidatesTab } from "./tabs/CandidatesTab";
-import { ClientsPlacementsTab } from "./tabs/ClientsPlacementsTab";
-import { JobTypesTab } from "./tabs/JobTypesTab";
+import type { StageEditorHandle } from "../pipelines/StageSettingsEditor";
+import { CandidatesSection } from "./sections/CandidatesSection";
+import { LetterSection } from "./sections/LetterSection";
+import { PipelineSection } from "./sections/PipelineSection";
+import { TagsSection } from "./sections/TagsSection";
+import { TasksSection } from "./sections/TasksSection";
+import { UnitsVacanciesSection } from "./sections/UnitsVacanciesSection";
+import { StageEditorContext } from "./stageEditorContext";
 import { normalizeLabeledValues } from "./tabs/labeledValues";
-import { PipelinesTab } from "./tabs/PipelinesTab";
-import { TagsTab } from "./tabs/TagsTab";
+import { ResetTabButton } from "./tabs/ResetTabButton";
 
 /**
- * Settings tabs. Each tab is its own file under ./tabs, owned by one feature
- * epic (docs/backlog/README.md): E01 Branding, Candidates, Activity,
- * Clients & placements and Tags; E02 Pipelines and Job types.
+ * Settings is one page: a side menu scrolls to its sections (v1.1 design,
+ * Settings). The shared lists live in the configuration; the pipeline stages
+ * live in their own tables and are saved by the same Save button.
  */
-const TABS = [
+const SECTIONS = [
   {
-    id: "branding",
-    label: "crm.settings.sections.branding",
-    component: BrandingTab,
-  },
-  {
-    id: "pipelines",
-    label: "resources.pipelines.name",
-    component: PipelinesTab,
-  },
-  {
-    id: "job-types",
-    label: "resources.job_types.name",
-    component: JobTypesTab,
+    id: "pipeline",
+    label: "crm.settings.sections.pipeline",
+    component: PipelineSection,
   },
   {
     id: "candidates",
     label: "crm.settings.sections.candidates",
-    component: CandidatesTab,
+    component: CandidatesSection,
   },
   {
-    id: "activity",
-    label: "crm.settings.sections.activity",
-    component: ActivityTab,
+    id: "units-vacancies",
+    label: "crm.settings.sections.units_vacancies",
+    component: UnitsVacanciesSection,
   },
   {
-    id: "clients-placements",
-    label: "crm.settings.sections.clients_placements",
-    component: ClientsPlacementsTab,
+    id: "tasks",
+    label: "crm.settings.sections.tasks",
+    component: TasksSection,
   },
-  { id: "tags", label: "resources.tags.name", component: TagsTab },
+  { id: "tags", label: "resources.tags.name", component: TagsSection },
+  {
+    id: "letter",
+    label: "crm.settings.sections.letter",
+    component: LetterSection,
+  },
 ];
+
+/** Configuration lists edited on this page, restored by "Reset to defaults" */
+const RESET_KEYS = [
+  "rejectionReasons",
+  "candidateStatuses",
+  "candidateSources",
+  "unitTypes",
+  "closureReasons",
+  "taskTypes",
+] as const;
 
 const LABELED_VALUE_KEYS = [
   "companySectors",
@@ -80,6 +85,7 @@ const LABELED_VALUE_KEYS = [
 
 const transformFormValues = (data: Record<string, any>) => ({
   config: {
+    // Branding and the v1 fee settings have no input here: keep what is stored
     title: data.title,
     lightModeLogo: data.lightModeLogo,
     darkModeLogo: data.darkModeLogo,
@@ -152,65 +158,96 @@ const SettingsFormFields = () => {
     reset,
     formState: { isDirty, isSubmitting },
   } = useFormContext();
-  // The active tab lives in the URL, so a reload or a link keeps it
-  const [searchParams, setSearchParams] = useSearchParams();
-  const tab = TABS.some(({ id }) => id === searchParams.get("tab"))
-    ? searchParams.get("tab")!
-    : TABS[0].id;
-  const setTab = (id: string) =>
-    setSearchParams(
-      (params) => {
-        const next = new URLSearchParams(params);
-        next.set("tab", id);
-        return next;
-      },
-      { replace: true },
-    );
+  const stageEditor = useRef<StageEditorHandle | null>(null);
+  const [areStagesDirty, setAreStagesDirty] = useState(false);
+  const registerStageEditor = useCallback(
+    (handle: StageEditorHandle | null) => {
+      stageEditor.current = handle;
+      setAreStagesDirty(handle?.isDirty ?? false);
+    },
+    [],
+  );
+
+  const onSave = (event: MouseEvent) => {
+    const editor = stageEditor.current;
+    if (!editor?.isDirty) return;
+    if (editor.hasErrors) {
+      // Show the stage errors and keep every edit unsaved
+      event.preventDefault();
+      void editor.save();
+      return;
+    }
+    void editor.save();
+  };
 
   return (
-    <div className="mt-4 pb-20">
-      <h1 className="text-2xl font-semibold mb-4">
-        {translate("crm.settings.title")}
-      </h1>
-      <Tabs value={tab} onValueChange={(value) => setTab(String(value))}>
-        <TabsList className="flex-wrap h-auto">
-          {TABS.map(({ id, label }) => (
-            <TabsTrigger key={id} value={id}>
-              {translate(label, { smart_count: 2 })}
-            </TabsTrigger>
-          ))}
-        </TabsList>
-        {TABS.map(({ id, component: Component }) => (
-          <TabsContent key={id} value={id} keepMounted className="max-w-3xl">
-            <Component />
-          </TabsContent>
-        ))}
-      </Tabs>
-
-      {/* Sticky save button */}
-      <div className="fixed bottom-0 left-0 right-0 border-t bg-background p-4">
-        <div className="max-w-screen-xl mx-auto flex gap-8 px-4">
-          <div className="flex-1 min-w-0 max-w-3xl flex justify-end">
-            <div className="flex gap-2">
-              <Button
-                type="button"
-                variant="outline"
-                disabled={!isDirty || isSubmitting}
-                onClick={() => reset()}
+    <StageEditorContext.Provider value={registerStageEditor}>
+      <div className="mt-4 pb-20">
+        <h1 className="text-2xl font-semibold mb-4">
+          {translate("crm.settings.title")}
+        </h1>
+        <div className="flex items-start gap-8">
+          <nav
+            aria-label={translate("crm.settings.title")}
+            className="sticky top-4 hidden w-48 shrink-0 flex-col gap-1 md:flex"
+          >
+            {SECTIONS.map(({ id, label }) => (
+              <a
+                key={id}
+                href={`#settings-${id}`}
+                onClick={(event) => {
+                  // The app routes with the hash, so scroll instead of navigating
+                  event.preventDefault();
+                  document
+                    .getElementById(`settings-${id}`)
+                    ?.scrollIntoView({ behavior: "smooth", block: "start" });
+                }}
+                className="rounded-md px-2 py-1 text-sm hover:bg-accent"
               >
-                <Undo2 className="h-4 w-4 mr-1" />
-                {translate("ra.action.cancel")}
-              </Button>
-              <Button type="submit" disabled={isSubmitting}>
-                <Save className="h-4 w-4 mr-1" />
-                {isSubmitting
-                  ? translate("crm.settings.saving")
-                  : translate("ra.action.save")}
-              </Button>
-            </div>
+                {translate(label, { smart_count: 2 })}
+              </a>
+            ))}
+          </nav>
+          <div className="min-w-0 max-w-3xl flex-1 space-y-4">
+            {SECTIONS.map(({ id, label, component: Component }) => (
+              <section
+                key={id}
+                id={`settings-${id}`}
+                aria-label={translate(label, { smart_count: 2 })}
+                className="scroll-mt-4"
+              >
+                <Component />
+              </section>
+            ))}
+          </div>
+        </div>
+
+        {/* Sticky save bar */}
+        <div className="fixed bottom-0 left-0 right-0 border-t bg-background p-4">
+          <div className="max-w-screen-xl mx-auto flex items-center gap-2 px-4">
+            <ResetTabButton keys={[...RESET_KEYS]} />
+            <div className="flex-1" />
+            <Button
+              type="button"
+              variant="outline"
+              disabled={(!isDirty && !areStagesDirty) || isSubmitting}
+              onClick={() => {
+                reset();
+                stageEditor.current?.reset();
+              }}
+            >
+              <Undo2 className="h-4 w-4 mr-1" />
+              {translate("ra.action.cancel")}
+            </Button>
+            <Button type="submit" disabled={isSubmitting} onClick={onSave}>
+              <Save className="h-4 w-4 mr-1" />
+              {isSubmitting
+                ? translate("crm.settings.saving")
+                : translate("ra.action.save")}
+            </Button>
           </div>
         </div>
       </div>
-    </div>
+    </StageEditorContext.Provider>
   );
 };
