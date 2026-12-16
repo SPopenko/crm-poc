@@ -77,6 +77,18 @@ describe("i18nProvider", () => {
     ).toBe("Призначити співбесіду");
   });
 
+  it("translates the sign-in and password reset screens in ukrainian", async () => {
+    await i18nProvider.changeLocale("uk");
+
+    expect(i18nProvider.translate("ra.auth.sign_in")).toBe("Ввійти");
+    expect(i18nProvider.translate("ra-supabase.auth.forgot_password")).toBe(
+      "Забули пароль?",
+    );
+    expect(
+      i18nProvider.translate("ra-supabase.reset_password.forgot_password"),
+    ).toBe("Забули пароль?");
+  });
+
   it("picks the right ukrainian plural form for each count", async () => {
     await i18nProvider.changeLocale("uk");
     const countLabel = (count: number) =>

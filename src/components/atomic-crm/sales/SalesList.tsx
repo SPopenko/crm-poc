@@ -32,10 +32,7 @@ const OptionsField = (_props: { label?: string | boolean }) => {
         </Badge>
       )}
       {record.disabled && (
-        <Badge
-          variant="outline"
-          className="border-orange-300 dark:border-orange-700"
-        >
+        <Badge variant="outline" className="text-muted-foreground">
           {translate("resources.sales.fields.disabled")}
         </Badge>
       )}

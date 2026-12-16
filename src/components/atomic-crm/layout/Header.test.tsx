@@ -41,6 +41,9 @@ describe("Header", () => {
     await expect
       .element(screen.getByRole("menuitem", { name: "Import from JSON" }))
       .toBeVisible();
+    await expect
+      .element(screen.getByRole("menuitem", { name: "Logout" }))
+      .toBeVisible();
   });
 
   it("hides Users, Settings and Import from JSON from recruiters", async () => {
