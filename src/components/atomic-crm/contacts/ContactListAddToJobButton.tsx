@@ -49,7 +49,7 @@ export const ContactListAddToJobButton = () => {
   const { data: jobs = [], isPending: isPendingJobs } = useGetList<JobSummary>(
     "jobs_summary",
     {
-      filter: { status: "open" },
+      filter: { status: "active" },
       pagination: { page: 1, perPage: MAX_JOBS },
       sort: { field: "opened_at", order: "DESC" },
     },

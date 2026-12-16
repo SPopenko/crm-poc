@@ -1,3 +1,4 @@
+import { isDeclinedKind } from "../pipelines/stageKinds";
 import { useState } from "react";
 import { useGetList, useLocaleState, useRefresh } from "ra-core";
 import { CalendarPlus } from "lucide-react";
@@ -63,8 +64,8 @@ export const ApplicationInterviews = ({
       const next = findNextStage(stages, application.stage_id);
       if (next) setAdvanceTo(next);
     } else if (interview.outcome === "reject") {
-      const rejected = stages.find((stage) => stage.kind === "rejected");
-      if (rejected && application.stage_kind !== "rejected") {
+      const rejected = stages.find((stage) => isDeclinedKind(stage.kind));
+      if (rejected && !isDeclinedKind(application.stage_kind)) {
         void requestMove({ application, toStage: rejected });
       }
     }

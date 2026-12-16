@@ -81,7 +81,7 @@ export const JobList = () => {
     <List
       resource="jobs_summary"
       sort={{ field: "opened_at", order: "DESC" }}
-      filterDefaultValues={{ status: "open" }}
+      filterDefaultValues={{ status: "active" }}
       perPage={25}
       filters={getJobFilters(translate)}
       actions={<JobListActions />}

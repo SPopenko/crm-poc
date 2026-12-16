@@ -18,13 +18,43 @@ import type { StageKind } from "../types";
  */
 
 export const STAGE_KINDS: StageKind[] = [
+  "in_progress",
+  "interview",
+  "recommended",
+  "declined",
   "active",
   "submitted",
-  "interview",
   "offer",
   "placed",
   "rejected",
 ];
+
+/**
+ * v1.1 kinds are in_progress, interview, recommended and declined. The v1
+ * kinds below stay valid until story #86 removes them, so compare kinds with
+ * these helpers and never with a literal.
+ */
+export const isInProgressKind = (kind: StageKind | undefined): boolean =>
+  kind === "in_progress" || kind === "active" || kind === "submitted";
+export const isRecommendedKind = (kind: StageKind | undefined): boolean =>
+  kind === "recommended" || kind === "placed";
+export const isDeclinedKind = (kind: StageKind | undefined): boolean =>
+  kind === "declined" || kind === "rejected";
+/** A candidate left the funnel: recommended or declined */
+export const isClosedKind = (kind: StageKind | undefined): boolean =>
+  isRecommendedKind(kind) || isDeclinedKind(kind);
+
+/**
+ * Applied (the first stage), Recommended and Declined cannot be renamed away
+ * or removed in Settings (D10); the other stages are free.
+ */
+export const isFixedStage = (
+  stage: { kind: StageKind; position: number },
+  stages: Array<{ kind: StageKind; position: number }>,
+): boolean =>
+  isRecommendedKind(stage.kind) ||
+  isDeclinedKind(stage.kind) ||
+  stage.position === Math.min(...stages.map((other) => other.position));
 
 export interface StageKindDefinition {
   kind: StageKind;
@@ -36,6 +66,24 @@ export interface StageKindDefinition {
 }
 
 export const STAGE_KIND_DEFINITIONS: Record<StageKind, StageKindDefinition> = {
+  in_progress: {
+    kind: "in_progress",
+    label: "crm.stage_kinds.in_progress",
+    icon: CircleDot,
+    collapsedOnBoard: false,
+  },
+  recommended: {
+    kind: "recommended",
+    label: "crm.stage_kinds.recommended",
+    icon: Trophy,
+    collapsedOnBoard: false,
+  },
+  declined: {
+    kind: "declined",
+    label: "crm.stage_kinds.declined",
+    icon: Ban,
+    collapsedOnBoard: true,
+  },
   active: {
     kind: "active",
     label: "crm.stage_kinds.active",
@@ -91,8 +139,12 @@ export interface StageEntryBehaviour {
  */
 export const onEnterStage = (kind: StageKind): StageEntryBehaviour => {
   switch (kind) {
+    case "declined":
     case "rejected":
       return { dialog: "reject", skippable: false };
+    case "recommended":
+      // The Recommend dialog and the letter arrive with story #69
+      return { dialog: null, skippable: true };
     case "placed":
       return { dialog: "placement", skippable: false };
     case "offer":
@@ -100,6 +152,7 @@ export const onEnterStage = (kind: StageKind): StageEntryBehaviour => {
     case "interview":
       return { dialog: "interview", skippable: true };
     case "submitted":
+    case "in_progress":
     case "active":
       return { dialog: null, skippable: true };
   }
@@ -113,7 +166,7 @@ export const sortStagesForBoard = <
 ): T[] =>
   [...stages].sort(
     (a, b) =>
-      Number(a.kind === "rejected") - Number(b.kind === "rejected") ||
+      Number(isDeclinedKind(a.kind)) - Number(isDeclinedKind(b.kind)) ||
       a.position - b.position,
   );
 
@@ -123,7 +176,7 @@ export const getEntryStage = <T extends { kind: StageKind; position: number }>(
 ): T | undefined =>
   [...stages]
     .sort((a, b) => a.position - b.position)
-    .find((stage) => stage.kind === "active");
+    .find((stage) => isInProgressKind(stage.kind));
 
 export interface PipelineValidationError {
   /** i18n key */
@@ -140,17 +193,17 @@ export const validatePipelineStages = (
   const errors: PipelineValidationError[] = [];
   const count = (kind: StageKind) =>
     stages.filter((stage) => stage.kind === kind).length;
-  if (count("placed") !== 1) {
+  if (count("placed") + count("recommended") !== 1) {
     errors.push({ message: "crm.pipelines.validation.one_placed" });
   }
-  if (count("rejected") !== 1) {
+  if (count("rejected") + count("declined") !== 1) {
     errors.push({ message: "crm.pipelines.validation.one_rejected" });
   }
-  if (count("active") < 1) {
+  if (stages.filter((stage) => isInProgressKind(stage.kind)).length < 1) {
     errors.push({ message: "crm.pipelines.validation.one_active" });
   }
   const first = [...stages].sort((a, b) => a.position - b.position)[0];
-  if (first && first.kind !== "active") {
+  if (first && !isInProgressKind(first.kind)) {
     errors.push({ message: "crm.pipelines.validation.first_active" });
   }
   return errors;

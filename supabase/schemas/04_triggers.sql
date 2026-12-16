@@ -88,3 +88,21 @@ create or replace trigger on_auth_user_created
 create or replace trigger on_auth_user_updated
     after update on auth.users
     for each row execute function public.handle_update_user();
+
+-- Issue the permanent candidate ID on insert and keep it unchanged afterwards
+create or replace trigger "05_candidate_code"
+    before insert or update on public.contacts
+    for each row execute function public.handle_candidate_code();
+
+-- Append-only audit log: field-level changes of candidates and vacancies
+create or replace trigger audit_contacts_changes
+    after update on public.contacts
+    for each row execute function public.handle_audit_log('contact');
+
+create or replace trigger audit_jobs_changes
+    after update on public.jobs
+    for each row execute function public.handle_audit_log('job');
+
+create or replace trigger audit_log_no_update_or_delete
+    before update or delete on public.audit_log
+    for each row execute function public.handle_audit_log_immutable();

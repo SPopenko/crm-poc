@@ -9,8 +9,8 @@ import type { Db } from "./types";
 type StageSeed = [name: string, kind: StageKind, slaDays?: number];
 
 /**
- * The seeded pipelines and job types of docs/design/pipelines.md, identical to
- * the ones the recruiting_foundation migration inserts in Supabase.
+ * The single v1.1 pipeline, identical to the one the v11_foundation migration
+ * inserts in Supabase. Job types stay until story #86 and all use it.
  */
 export const PIPELINE_SEEDS: Array<{
   name: string;
@@ -19,49 +19,17 @@ export const PIPELINE_SEEDS: Array<{
   stages: StageSeed[];
 }> = [
   {
-    name: "Agency – tech",
-    description:
-      "Agency recruiting for tech roles, with a client submission step",
+    name: "Recruitment pipeline",
+    description: "The single pipeline of every vacancy",
     is_default: true,
     stages: [
-      ["Sourced", "active"],
-      ["Screening", "active"],
-      ["Tech test", "active", 7],
-      ["Submitted to client", "submitted"],
-      ["Client interview", "interview"],
-      ["Offer", "offer"],
-      ["Placed", "placed"],
-      ["Rejected", "rejected"],
-    ],
-  },
-  {
-    name: "Executive search",
-    description:
-      "Retained search: research, longlist, shortlist, two interview rounds, references",
-    is_default: false,
-    stages: [
-      ["Research", "active"],
-      ["Longlist", "active"],
-      ["Shortlist", "submitted"],
-      ["First interview", "interview"],
-      ["Final interview", "interview"],
-      ["References", "active"],
-      ["Offer", "offer"],
-      ["Placed", "placed"],
-      ["Rejected", "rejected"],
-    ],
-  },
-  {
-    name: "In-house hiring",
-    description: "Direct hiring without a client submission step",
-    is_default: false,
-    stages: [
-      ["Applied", "active"],
-      ["Phone screen", "active", 3],
-      ["Onsite", "interview"],
-      ["Offer", "offer"],
-      ["Hired", "placed"],
-      ["Rejected", "rejected"],
+      ["Applied", "in_progress"],
+      ["Screening call", "in_progress"],
+      ["Documents check", "in_progress"],
+      ["Tests", "in_progress"],
+      ["Interview", "interview"],
+      ["Recommended", "recommended"],
+      ["Declined", "declined"],
     ],
   },
 ];
@@ -73,22 +41,22 @@ export const JOB_TYPE_SEEDS: Array<{
 }> = [
   {
     name: "Tech – permanent",
-    pipeline: "Agency – tech",
+    pipeline: "Recruitment pipeline",
     default_employment_type: "permanent",
   },
   {
     name: "Contract / interim",
-    pipeline: "Agency – tech",
+    pipeline: "Recruitment pipeline",
     default_employment_type: "contract",
   },
   {
     name: "Executive search",
-    pipeline: "Executive search",
+    pipeline: "Recruitment pipeline",
     default_employment_type: "permanent",
   },
   {
     name: "In-house role",
-    pipeline: "In-house hiring",
+    pipeline: "Recruitment pipeline",
     default_employment_type: "permanent",
   },
 ];

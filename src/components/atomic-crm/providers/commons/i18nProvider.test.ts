@@ -84,8 +84,8 @@ describe("i18nProvider", () => {
 
     expect(i18nProvider.translate("crm.language")).toBe("Мова");
     expect(i18nProvider.translate("ra.action.save")).toBe("Зберегти");
-    expect(i18nProvider.translate("resources.jobs.statuses.open")).toBe(
-      "Відкрита",
+    expect(i18nProvider.translate("resources.jobs.statuses.active")).toBe(
+      "Активна",
     );
     expect(i18nProvider.translate("crm.board.add_candidates")).toBe(
       "Додати кандидатів",

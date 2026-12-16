@@ -216,8 +216,7 @@ export const frenchCrmMessages = {
         active_count: "Candidats actifs",
       },
       statuses: {
-        open: "Ouvert",
-        on_hold: "En pause",
+        active: "Actif",
         filled: "Pourvu",
         cancelled: "Annulé",
       },

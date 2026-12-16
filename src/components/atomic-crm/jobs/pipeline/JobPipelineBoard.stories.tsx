@@ -37,7 +37,7 @@ const job: Job = {
   company_id: 1,
   job_type_id: 1,
   pipeline_id: 1,
-  status: "open",
+  status: "active",
   workplace: "hybrid",
   employment_type: "permanent",
   openings: 1,

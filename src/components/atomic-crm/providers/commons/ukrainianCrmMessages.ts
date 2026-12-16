@@ -218,8 +218,7 @@ export const ukrainianCrmMessages = {
         active_count: "Активні кандидати",
       },
       statuses: {
-        open: "Відкрита",
-        on_hold: "Призупинена",
+        active: "Активна",
         filled: "Заповнена",
         cancelled: "Скасована",
       },

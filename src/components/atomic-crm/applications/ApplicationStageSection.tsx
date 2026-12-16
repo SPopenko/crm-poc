@@ -1,3 +1,4 @@
+import { isDeclinedKind } from "../pipelines/stageKinds";
 import { useState } from "react";
 import {
   useDataProvider,
@@ -43,7 +44,7 @@ export const ApplicationStageSection = ({
   const notify = useNotify();
   const refresh = useRefresh();
   const [isReopening, setIsReopening] = useState(false);
-  const isRejected = application.stage_kind === "rejected";
+  const isRejected = isDeclinedKind(application.stage_kind);
   const { data: submitter } = useGetOne<Sale>(
     "sales",
     { id: application.submitted_by! },

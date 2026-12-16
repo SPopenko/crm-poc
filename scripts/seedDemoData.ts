@@ -15,6 +15,7 @@
  *   with a random password. When the project has no user yet, the generated
  *   administrator is created with SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD.
  *   When it already has users, the first administrator stands in for it.
+ * - Candidate IDs are not copied: the database issues them on insert.
  * - It refuses to run on a project that already has jobs, so it never
  *   duplicates data. Pass --force to seed anyway.
  */
@@ -297,18 +298,33 @@ const main = async () => {
       ...row,
       company_id: remap(companyIds, row.company_id, "company"),
       sales_id: sale(row.sales_id),
+      // The database trigger issues the candidate ID, so the sequences advance.
+      candidate_code: undefined,
       tags: ((row.tags as unknown[]) ?? []).map((id) =>
         remap(tagIds, id, "tag"),
       ),
     }),
   );
   const contact = (id: unknown) => remap(contactIds, id, "contact");
+  const contactPointIds = await insert(
+    "unit_contact_points",
+    db.unit_contact_points as unknown as Row[],
+    (row) => ({
+      ...row,
+      company_id: remap(companyIds, row.company_id, "company"),
+    }),
+  );
   const jobIds = await insert("jobs", db.jobs as unknown as Row[], (row) => ({
     ...row,
     company_id: remap(companyIds, row.company_id, "company"),
     job_type_id: remap(jobTypeIds, row.job_type_id, "job type"),
     pipeline_id: remap(pipelineIds, row.pipeline_id, "pipeline"),
     hiring_manager_id: contact(row.hiring_manager_id),
+    decision_maker_id: remap(
+      contactPointIds,
+      row.decision_maker_id,
+      "contact point",
+    ),
     sales_id: sale(row.sales_id),
   }));
   const applicationIds = await insert(

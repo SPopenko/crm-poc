@@ -42,7 +42,7 @@ const data = {
       description: "sourdough supply",
       id: 1,
       title: "Sourdough baker",
-      status: "open",
+      status: "active",
     },
   ],
   tasks: [
@@ -88,7 +88,7 @@ const zeroIdData = {
       created_at: "2025-01-05T10:00:00.000Z",
       id: 0,
       title: "Job zero for sourdough",
-      status: "open",
+      status: "active",
     },
   ],
 } as any;

@@ -299,7 +299,7 @@ export const PipelineStageEditor = ({
             {
               key: newDraftKey(),
               name: "",
-              kind: "active",
+              kind: "in_progress",
               color: DEFAULT_STAGE_COLOR,
               sla_days: null,
             },

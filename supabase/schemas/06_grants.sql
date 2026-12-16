@@ -146,6 +146,19 @@ grant all on table public.placements to anon;
 grant all on table public.placements to authenticated;
 grant all on table public.placements to service_role;
 
+grant all on table public.unit_contact_points to anon;
+grant all on table public.unit_contact_points to authenticated;
+grant all on table public.unit_contact_points to service_role;
+
+grant all on table public.candidate_id_aliases to anon;
+grant all on table public.candidate_id_aliases to authenticated;
+grant all on table public.candidate_id_aliases to service_role;
+
+revoke all on table public.audit_log from anon;
+revoke all on table public.audit_log from authenticated;
+grant select on table public.audit_log to authenticated;
+grant select, insert on table public.audit_log to service_role;
+
 grant all on table public.jobs_summary to anon;
 grant all on table public.jobs_summary to authenticated;
 grant all on table public.jobs_summary to service_role;
@@ -170,7 +183,55 @@ grant all on table public.init_state to anon;
 grant all on table public.init_state to authenticated;
 grant all on table public.init_state to service_role;
 
+grant all on function public.current_sales_id() to anon;
+grant all on function public.current_sales_id() to authenticated;
+grant all on function public.current_sales_id() to service_role;
+
+grant all on function public.candidate_check_char(text, bigint) to anon;
+grant all on function public.candidate_check_char(text, bigint) to authenticated;
+grant all on function public.candidate_check_char(text, bigint) to service_role;
+
+grant all on function public.issue_candidate_code(text) to anon;
+grant all on function public.issue_candidate_code(text) to authenticated;
+grant all on function public.issue_candidate_code(text) to service_role;
+
+grant all on function public.handle_candidate_code() to anon;
+grant all on function public.handle_candidate_code() to authenticated;
+grant all on function public.handle_candidate_code() to service_role;
+
+grant all on function public.handle_audit_log() to anon;
+grant all on function public.handle_audit_log() to authenticated;
+grant all on function public.handle_audit_log() to service_role;
+
+grant all on function public.handle_audit_log_immutable() to anon;
+grant all on function public.handle_audit_log_immutable() to authenticated;
+grant all on function public.handle_audit_log_immutable() to service_role;
+
+grant all on function public.can_work_vacancy(bigint) to anon;
+grant all on function public.can_work_vacancy(bigint) to authenticated;
+grant all on function public.can_work_vacancy(bigint) to service_role;
+
+grant all on function public.can_work_application(bigint) to anon;
+grant all on function public.can_work_application(bigint) to authenticated;
+grant all on function public.can_work_application(bigint) to service_role;
+
 -- Sequence grants
+grant all on sequence public.unit_contact_points_id_seq to anon;
+grant all on sequence public.unit_contact_points_id_seq to authenticated;
+grant all on sequence public.unit_contact_points_id_seq to service_role;
+
+grant all on sequence public.audit_log_id_seq to anon;
+grant all on sequence public.audit_log_id_seq to authenticated;
+grant all on sequence public.audit_log_id_seq to service_role;
+
+grant all on sequence public.candidate_ua_seq to anon;
+grant all on sequence public.candidate_ua_seq to authenticated;
+grant all on sequence public.candidate_ua_seq to service_role;
+
+grant all on sequence public.candidate_fn_seq to anon;
+grant all on sequence public.candidate_fn_seq to authenticated;
+grant all on sequence public.candidate_fn_seq to service_role;
+
 grant all on sequence public.companies_id_seq to anon;
 grant all on sequence public.companies_id_seq to authenticated;
 grant all on sequence public.companies_id_seq to service_role;

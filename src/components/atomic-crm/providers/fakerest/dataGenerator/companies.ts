@@ -8,6 +8,7 @@ import {
   random,
 } from "faker/locale/en_US";
 
+import { UNIT_REGIONS, UNIT_TYPES } from "./catalog";
 import { randomDate } from "./utils";
 import { defaultCompanySectors } from "../../../root/defaultConfiguration";
 import type { Company, RAFile } from "../../../types";
@@ -17,7 +18,7 @@ const sizes = [1, 10, 50, 250, 500];
 
 const regex = /\W+/;
 
-/** Clients of the agency, with their commercial terms */
+/** Units (v1 clients): fee terms stay until story #86 removes them */
 export const generateCompanies = (db: Db, size = 24): Required<Company>[] => {
   return Array.from(Array(size).keys()).map((id) => {
     const name = company.companyName();
@@ -60,6 +61,10 @@ export const generateCompanies = (db: Db, size = 24): Required<Company>[] => {
         : null,
       exclusive: isRetained || datatype.number(3) === 0,
       guarantee_days: random.arrayElement([null, null, 60, 90, 180]),
+      unit_type: random.arrayElement(UNIT_TYPES),
+      region: random.arrayElement(UNIT_REGIONS),
+      notes: lorem.sentence(),
+      nb_contact_points: 0,
     };
   });
 };

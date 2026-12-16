@@ -27,7 +27,12 @@ const now = new Date();
 const today = startOfDay(now);
 const iso = (date: Date) => date.toISOString();
 
-const job = (id: number, title: string, salesId: number, status = "open") => ({
+const job = (
+  id: number,
+  title: string,
+  salesId: number,
+  status = "active",
+) => ({
   id,
   title,
   company_id: 1,

@@ -1,3 +1,4 @@
+import { isDeclinedKind } from "../pipelines/stageKinds";
 import { useGetList, useGetMany } from "ra-core";
 
 import { useConfigurationContext } from "../root/ConfigurationContext";
@@ -61,8 +62,8 @@ export const ApplicationHistory = ({
             );
             const isCurrentRejection =
               index === ordered.length - 1 &&
-              stage?.kind === "rejected" &&
-              application.stage_kind === "rejected" &&
+              isDeclinedKind(stage?.kind) &&
+              isDeclinedKind(application.stage_kind) &&
               application.rejection_reason;
             const sale = sales?.find(
               (item) => String(item.id) === String(change.sales_id),

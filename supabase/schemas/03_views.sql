@@ -64,8 +64,12 @@ select
     c.retainer_amount,
     c.exclusive,
     c.guarantee_days,
+    c.unit_type,
+    c.region,
+    c.notes,
     count(distinct co.id) as nb_contacts,
-    count(distinct j.id) filter (where j.status = 'open') as nb_open_jobs
+    count(distinct j.id) filter (where j.status = 'active') as nb_open_jobs,
+    (select count(*) from public.unit_contact_points cp where cp.company_id = c.id) as nb_contact_points
 from public.companies c
     left join public.contacts co on c.id = co.company_id
     left join public.jobs j on c.id = j.company_id
@@ -101,6 +105,14 @@ select
     co.consent_date,
     co.resume,
     co.pronouns,
+    co.date_of_birth,
+    co.citizenship,
+    co.civilian_job,
+    co.city,
+    co.document_type,
+    co.document_number,
+    co.consent_source,
+    co.candidate_code,
     (jsonb_path_query_array(co.email_jsonb, '$[*]."email"'))::text as email_fts,
     (jsonb_path_query_array(co.phone_jsonb, '$[*]."number"'))::text as phone_fts,
     c.name as company_name,
@@ -109,7 +121,7 @@ select
         select count(*)
         from public.applications a
             join public.pipeline_stages ps on ps.id = a.stage_id
-        where a.contact_id = co.id and ps.kind not in ('placed', 'rejected')
+        where a.contact_id = co.id and ps.kind not in ('placed', 'rejected', 'recommended', 'declined')
     ) as active_applications
 from public.contacts co
     left join public.tasks t on co.id = t.contact_id
@@ -123,13 +135,14 @@ select
     jt.name as job_type_name,
     nullif(concat_ws(' ', s.first_name, s.last_name), '') as recruiter_name,
     nullif(concat_ws(' ', hm.first_name, hm.last_name), '') as hiring_manager_name,
+    dm.name as decision_maker_name,
     coalesce((
         select jsonb_object_agg(counts.stage_id, counts.n)
         from (
             select a.stage_id, count(*) as n
             from public.applications a
                 join public.pipeline_stages ps on ps.id = a.stage_id
-            where a.job_id = j.id and ps.kind <> 'rejected'
+            where a.job_id = j.id and ps.kind not in ('rejected', 'declined')
             group by a.stage_id
         ) counts
     ), '{}'::jsonb) as stage_counts,
@@ -137,13 +150,13 @@ select
         select count(*)
         from public.applications a
             join public.pipeline_stages ps on ps.id = a.stage_id
-        where a.job_id = j.id and ps.kind not in ('placed', 'rejected')
+        where a.job_id = j.id and ps.kind not in ('placed', 'rejected', 'recommended', 'declined')
     ) as active_count,
     (
         select count(*)
         from public.applications a
             join public.pipeline_stages ps on ps.id = a.stage_id
-        where a.job_id = j.id and ps.kind = 'placed'
+        where a.job_id = j.id and ps.kind in ('placed', 'recommended')
     ) as placed_count,
     (coalesce(j.closed_at, current_date) - j.opened_at) as days_open,
     coalesce(j.fee_percent, c.fee_percent) as effective_fee_percent
@@ -151,7 +164,8 @@ from public.jobs j
     left join public.companies c on c.id = j.company_id
     left join public.job_types jt on jt.id = j.job_type_id
     left join public.sales s on s.id = j.sales_id
-    left join public.contacts hm on hm.id = j.hiring_manager_id;
+    left join public.contacts hm on hm.id = j.hiring_manager_id
+    left join public.unit_contact_points dm on dm.id = j.decision_maker_id;
 
 create or replace view public.applications_summary with (security_invoker = on) as
 select

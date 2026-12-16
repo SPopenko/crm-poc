@@ -212,8 +212,7 @@ export const englishCrmMessages = {
         active_count: "Active candidates",
       },
       statuses: {
-        open: "Open",
-        on_hold: "On hold",
+        active: "Active",
         filled: "Filled",
         cancelled: "Cancelled",
       },

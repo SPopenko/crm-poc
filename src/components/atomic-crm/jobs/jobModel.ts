@@ -1,3 +1,4 @@
+import { isDeclinedKind } from "../pipelines/stageKinds";
 import type { Identifier } from "ra-core";
 
 import type {
@@ -15,12 +16,7 @@ export const CLOSING_STATUSES: ReadonlyArray<
   Extract<JobStatus, "filled" | "cancelled">
 > = ["filled", "cancelled"];
 
-export const JOB_STATUSES: JobStatus[] = [
-  "open",
-  "on_hold",
-  "filled",
-  "cancelled",
-];
+export const JOB_STATUSES: JobStatus[] = ["active", "filled", "cancelled"];
 
 export const isClosingStatus = (
   status: JobStatus,
@@ -47,7 +43,7 @@ export const getNewJobDefaults = (
   salesId: Identifier | undefined,
   companyId?: Identifier,
 ): Partial<Job> => ({
-  status: "open",
+  status: "active",
   workplace: "hybrid",
   employment_type: "permanent",
   openings: 1,
@@ -89,7 +85,7 @@ export const getMiniBarSegments = (
   stageCounts: Record<string, number> | null | undefined,
 ): MiniBarSegment[] =>
   stages
-    .filter((stage) => stage.kind !== "rejected")
+    .filter((stage) => !isDeclinedKind(stage.kind))
     .sort((a, b) => a.position - b.position)
     .map((stage) => ({
       stageId: stage.id,

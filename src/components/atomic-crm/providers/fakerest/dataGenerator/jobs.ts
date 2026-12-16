@@ -1,16 +1,18 @@
 import { datatype, lorem, random } from "faker/locale/en_US";
 
 import type { Job, JobStatus } from "../../../types";
-import { JOB_TITLES, LOCATIONS } from "./catalog";
+import {
+  JOB_TITLES,
+  LOCATIONS,
+  POSITION_CODES,
+  WHO_CAN_APPLY,
+} from "./catalog";
 import type { Db } from "./types";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const STATUSES: JobStatus[] = [
-  ...Array<JobStatus>(20).fill("open"),
-  "on_hold",
-  "on_hold",
-  "on_hold",
+  ...Array<JobStatus>(20).fill("active"),
   "filled",
   "filled",
   "cancelled",
@@ -35,6 +37,12 @@ export const generateJobs = (db: Db): Job[] =>
       Date.now() - datatype.number({ min: 10, max: 150 }) * DAY_MS,
     );
     const createdAt = new Date(openedAt.getTime() - DAY_MS).toISOString();
+    const contactPoints = db.unit_contact_points.filter(
+      (point) => point.company_id === company.id,
+    );
+    // the last two active vacancies are unassigned: a recruiter can take them
+    const isUnassigned =
+      status === "active" && index >= STATUSES.length - 8 && index % 4 === 0;
     return {
       id: index + 1,
       title,
@@ -55,7 +63,19 @@ export const generateJobs = (db: Db): Job[] =>
       openings: index % 7 === 0 ? 2 : 1,
       skills,
       description: lorem.paragraphs(2),
-      sales_id: random.arrayElement(db.sales).id,
+      sales_id: isUnassigned ? null : random.arrayElement(db.sales).id,
+      position_code: random.arrayElement(POSITION_CODES),
+      who_can_apply: random.arrayElement(WHO_CAN_APPLY),
+      decision_maker_id: contactPoints.length
+        ? random.arrayElement(contactPoints).id
+        : null,
+      closure_reason:
+        status === "filled"
+          ? "Position filled"
+          : status === "cancelled"
+            ? "No longer needed"
+            : null,
+      is_public: status === "active" && datatype.number(2) > 0,
       opened_at: toDateString(openedAt),
       closed_at: null,
       created_at: createdAt,

@@ -1,3 +1,4 @@
+import { isDeclinedKind } from "../../pipelines/stageKinds";
 import { useEffect, useMemo, useState } from "react";
 import { DragDropContext, type OnDragEndResponder } from "@hello-pangea/dnd";
 import type { Identifier } from "ra-core";
@@ -140,7 +141,7 @@ export const JobPipelineBoard = ({
 
   const columns = buildBoardColumns(stages, cardsByStage);
   const rejectedTotal =
-    columns.find((column) => column.stage.kind === "rejected")?.cards.length ??
+    columns.find((column) => isDeclinedKind(column.stage.kind))?.cards.length ??
     0;
   const isFiltering = query.trim() !== "";
   const isDragDisabled = isFiltering || isMobile;
@@ -237,7 +238,7 @@ export const JobPipelineBoard = ({
       <DragDropContext onDragEnd={onDragEnd}>
         <div className="flex gap-3 overflow-x-auto pb-2">
           {columns.map(({ stage, cards }) => {
-            if (stage.kind === "rejected" && !showRejected) {
+            if (isDeclinedKind(stage.kind) && !showRejected) {
               return (
                 <CollapsedColumn
                   key={stage.id}
@@ -265,7 +266,7 @@ export const JobPipelineBoard = ({
                 pipelineId={job.pipeline_id}
                 onOpen={openApplication}
                 onCollapse={
-                  stage.kind === "rejected"
+                  isDeclinedKind(stage.kind)
                     ? () => setShowRejected(false)
                     : undefined
                 }

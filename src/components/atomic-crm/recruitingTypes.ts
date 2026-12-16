@@ -5,10 +5,24 @@ import type { Identifier, RaRecord } from "ra-core";
  * which stays the single import path; feature epics append to this file.
  */
 
+/**
+ * v1.1 kinds are in_progress, interview, recommended and declined. The v1 kinds
+ * (active, submitted, offer, placed, rejected) stay valid until story #86 removes
+ * the v1 leftovers; use the helpers of pipelines/stageKinds.ts instead of
+ * comparing kinds directly.
+ */
 export type StageKind =
-  "active" | "submitted" | "interview" | "offer" | "placed" | "rejected";
+  | "in_progress"
+  | "interview"
+  | "recommended"
+  | "declined"
+  | "active"
+  | "submitted"
+  | "offer"
+  | "placed"
+  | "rejected";
 
-export type JobStatus = "open" | "on_hold" | "filled" | "cancelled";
+export type JobStatus = "active" | "filled" | "cancelled";
 export type Workplace = "on_site" | "hybrid" | "remote";
 export type EmploymentType = "permanent" | "contract" | "temporary";
 export type InterviewFormat = "phone" | "video" | "on_site";
@@ -62,14 +76,54 @@ export type Job = {
   openings: number;
   skills: string[];
   description?: string | null;
+  /** The working recruiter; null until a recruiter takes the vacancy */
   sales_id?: Identifier | null;
+  position_code?: string | null;
+  who_can_apply?: string | null;
+  /** A unit contact point who interviews and decides */
+  decision_maker_id?: Identifier | null;
+  closure_reason?: string | null;
+  is_public?: boolean;
   opened_at: string;
   closed_at?: string | null;
   created_at?: string;
 } & Pick<RaRecord, "id">;
 
+/** A person at a unit: unit_contact_points */
+export type UnitContactPoint = {
+  company_id: Identifier;
+  name: string;
+  role?: string | null;
+  phone?: string | null;
+  email?: string | null;
+  created_at?: string;
+} & Pick<RaRecord, "id">;
+
+export type AuditEntity = "contact" | "job" | "application";
+export type AuditAction = "update" | "merge" | "assign";
+
+/** Append-only change history of candidates and vacancies (audit_log) */
+export type AuditLogEntry = {
+  entity: AuditEntity;
+  entity_id: Identifier;
+  action: AuditAction;
+  field?: string | null;
+  old_value?: unknown;
+  new_value?: unknown;
+  sales_id?: Identifier | null;
+  created_at: string;
+} & Pick<RaRecord, "id">;
+
+/** A merged-away candidate ID that still resolves to the kept record */
+export type CandidateIdAlias = {
+  alias_code: string;
+  contact_id: Identifier;
+  created_at?: string;
+} & Pick<RaRecord, "id">;
+
 /** A row of the jobs_summary view */
 export type JobSummary = Job & {
+  decision_maker_name?: string | null;
   company_name?: string | null;
   job_type_name?: string | null;
   recruiter_name?: string | null;

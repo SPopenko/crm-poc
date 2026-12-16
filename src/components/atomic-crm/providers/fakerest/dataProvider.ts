@@ -38,6 +38,7 @@ import type { Db } from "./dataGenerator/types";
 import { withSupabaseFilterAdapter } from "./internal/supabaseAdapter";
 import { withRecruitingViews } from "./views";
 import { withCandidateSearch } from "../commons/candidateSearch";
+import { createFoundationRules } from "./foundationRules";
 
 const TASK_MARKED_AS_DONE = "TASK_MARKED_AS_DONE";
 const TASK_MARKED_AS_UNDONE = "TASK_MARKED_AS_UNDONE";
@@ -160,6 +161,9 @@ const RECRUITING_COLLECTIONS = [
   "interviews",
   "offers",
   "placements",
+  "unit_contact_points",
+  "audit_log",
+  "candidate_id_aliases",
 ] as const;
 
 const withRecruitingCollections = (db: Db): Db => ({
@@ -201,8 +205,14 @@ export const createDataProvider = ({
     });
   };
 
+  const foundationRules = createFoundationRules({
+    dataProvider: withSupabaseFilterAdapter(baseDataProvider),
+    getCurrentSalesId: async () => (await getIdentity())?.id,
+  });
+
   const recruitingMethods = createRecruitingMethods({
     dataProvider: withSupabaseFilterAdapter(baseDataProvider),
+    assertCanWorkVacancy: foundationRules.assertCanWorkVacancy,
     getConfiguration: async () => {
       const { data } = await baseDataProvider.getOne("configuration", {
         id: 1,
@@ -341,7 +351,12 @@ export const createDataProvider = ({
       );
     },
     mergeContacts: async (sourceId: Identifier, targetId: Identifier) => {
-      return mergeContacts(sourceId, targetId, baseDataProvider);
+      return mergeContacts(
+        sourceId,
+        targetId,
+        baseDataProvider,
+        (await getIdentity())?.id,
+      );
     },
     getConfiguration: async (): Promise<ConfigurationContextValue> => {
       const { data } = await baseDataProvider.getOne("configuration", {
@@ -673,6 +688,7 @@ export const createDataProvider = ({
         resource: "contact_notes",
         beforeSave: async (params) => preserveAttachmentMimeType(params),
       } satisfies ResourceCallbacks<ContactNote>,
+      ...foundationRules.callbacks,
     ],
   ) as CrmDataProvider;
 

@@ -92,6 +92,13 @@ function mergeContactData(winner: Contact, loser: Contact) {
         : null,
     resume_text: winner.resume_text ?? loser.resume_text,
     pronouns: winner.pronouns ?? loser.pronouns,
+    date_of_birth: winner.date_of_birth ?? loser.date_of_birth,
+    citizenship: winner.citizenship ?? loser.citizenship,
+    civilian_job: winner.civilian_job ?? loser.civilian_job,
+    city: winner.city ?? loser.city,
+    document_type: winner.document_type ?? loser.document_type,
+    document_number: winner.document_number ?? loser.document_number,
+    consent_source: winner.consent_source ?? loser.consent_source,
   };
 }
 
@@ -102,8 +109,9 @@ async function mergeContacts(
 ) {
   try {
     return await db.transaction().execute(async (trx) => {
-      // Enable RLS by switching to authenticated role and setting user context
-      await trx.executeQuery(CompiledQuery.raw("SET LOCAL ROLE authenticated"));
+      // A merge moves applications of vacancies owned by other recruiters, which
+      // the RLS policies forbid, so it runs with the function's own privileges;
+      // the user context only tells the audit log who merged
       await trx.executeQuery(
         CompiledQuery.raw(
           `SELECT set_config('request.jwt.claim.sub', '${userId}', true)`,
@@ -188,7 +196,40 @@ async function mergeContacts(
         .where("id", "=", winnerId)
         .execute();
 
-      // 6. Delete loser contact
+      // 6. The loser's permanent ID stays as an alias that resolves to the winner
+      await trx
+        .updateTable("candidate_id_aliases")
+        .set({ contact_id: winnerId })
+        .where("contact_id", "=", loserId)
+        .execute();
+      if (loser.candidate_code) {
+        await trx
+          .insertInto("candidate_id_aliases")
+          .values({ alias_code: loser.candidate_code, contact_id: winnerId })
+          .onConflict((conflict) =>
+            conflict.column("alias_code").doUpdateSet({ contact_id: winnerId }),
+          )
+          .execute();
+      }
+
+      // 7. Log the merge in the append-only audit log
+      const actor = await trx.executeQuery<{ id: number | null }>(
+        CompiledQuery.raw("select public.current_sales_id() as id"),
+      );
+      await trx
+        .insertInto("audit_log")
+        .values({
+          entity: "contact",
+          entity_id: winnerId,
+          action: "merge",
+          field: "merged_contact",
+          old_value: JSON.stringify(loser.candidate_code),
+          new_value: JSON.stringify(winner.candidate_code),
+          sales_id: actor.rows[0]?.id ?? null,
+        })
+        .execute();
+
+      // 8. Delete loser contact
       await trx.deleteFrom("contacts").where("id", "=", loserId).execute();
 
       return { success: true, winnerId };

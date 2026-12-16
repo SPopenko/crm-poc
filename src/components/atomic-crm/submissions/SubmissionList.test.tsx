@@ -52,7 +52,7 @@ const buildData = (): Partial<Db> =>
         company_id: 1,
         job_type_id: 1,
         pipeline_id: 1,
-        status: "open",
+        status: "active",
         openings: 1,
         skills: [],
         opened_at: daysAgo(200),

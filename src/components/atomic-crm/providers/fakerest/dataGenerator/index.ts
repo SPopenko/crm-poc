@@ -7,6 +7,7 @@ import { generatePipelines } from "./pipelines";
 import { generateSales } from "./sales";
 import { generateTags } from "./tags";
 import { generateTasks } from "./tasks";
+import { generateUnitContactPoints } from "./unitContactPoints";
 import type { Db } from "./types";
 
 export default (): Db => {
@@ -16,6 +17,7 @@ export default (): Db => {
   Object.assign(db, generatePipelines(db));
   db.companies = generateCompanies(db);
   db.contacts = generateContacts(db);
+  db.unit_contact_points = generateUnitContactPoints(db);
   db.jobs = generateJobs(db);
   const { applications, changes, interviews, offers, placements } =
     generateApplications(db);
@@ -26,6 +28,8 @@ export default (): Db => {
   db.placements = placements;
   db.contact_notes = generateContactNotes(db);
   db.tasks = generateTasks(db);
+  db.audit_log = [];
+  db.candidate_id_aliases = [];
   db.configuration = [
     {
       id: 1,

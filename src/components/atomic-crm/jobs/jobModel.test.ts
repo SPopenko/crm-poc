@@ -82,6 +82,6 @@ describe("job facts", () => {
   it("only filled and cancelled close a job", () => {
     expect(isClosingStatus("filled")).toBe(true);
     expect(isClosingStatus("cancelled")).toBe(true);
-    expect(isClosingStatus("on_hold")).toBe(false);
+    expect(isClosingStatus("active")).toBe(false);
   });
 });

@@ -1,8 +1,11 @@
+import {
+  isDeclinedKind,
+  isRecommendedKind,
+} from "../../../pipelines/stageKinds";
 import { datatype, random } from "faker/locale/en_US";
 
 import {
   defaultRejectionReasons,
-  PLACED_CANDIDATE_STATUS,
   POSITION_FILLED_REASON,
 } from "../../../root/defaultConfiguration";
 import type {
@@ -14,14 +17,11 @@ import type {
   PipelineStage,
   Placement,
 } from "../../../types";
-import { computeFeeAmount } from "../../commons/recruiting";
-import { INTERVIEWERS, OFFER_NOTES } from "./catalog";
+import { INTERVIEWERS } from "./catalog";
 import type { Db } from "./types";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const HOUR_MS = 60 * 60 * 1000;
-const DEFAULT_FEE_PERCENT = 20;
-const DEFAULT_GUARANTEE_DAYS = 90;
 
 const toDateString = (date: Date) => date.toISOString().slice(0, 10);
 
@@ -83,14 +83,16 @@ export const generateApplications = (db: Db) => {
   const now = Date.now();
 
   for (const job of db.jobs) {
+    // an unassigned vacancy has no recruiter yet, so nobody works candidates on it
+    if (job.sales_id == null) continue;
     const stages = db.pipeline_stages
       .filter((stage) => stage.pipeline_id === job.pipeline_id)
       .sort((a, b) => a.position - b.position);
-    const rejectedStage = stages.find((stage) => stage.kind === "rejected")!;
-    const placedStage = stages.find((stage) => stage.kind === "placed")!;
+    const rejectedStage = stages.find((stage) => isDeclinedKind(stage.kind))!;
+    const placedStage = stages.find((stage) => isRecommendedKind(stage.kind))!;
     // the stages a card moves through before being placed
     const progressStages = stages.filter(
-      (stage) => stage.kind !== "rejected" && stage.kind !== "placed",
+      (stage) => !isDeclinedKind(stage.kind) && !isRecommendedKind(stage.kind),
     );
     const jobCandidates = random.arrayElements(
       candidates,
@@ -99,7 +101,7 @@ export const generateApplications = (db: Db) => {
     const placementsWanted =
       job.status === "filled"
         ? job.openings
-        : job.status === "open" && datatype.number(2) === 0
+        : job.status === "active" && datatype.number(2) === 0
           ? 1
           : 0;
 
@@ -155,8 +157,9 @@ export const generateApplications = (db: Db) => {
 
       const applicationId = counters.application++;
       const currentStage = path[path.length - 1];
+      // a submission starts at the interview stage (D20)
       const submittedIndex = path.findIndex(
-        (stage) => stage.kind === "submitted",
+        (stage) => stage.kind === "interview",
       );
       const salesId = job.sales_id ?? 0;
       applications.push({
@@ -220,7 +223,7 @@ export const generateApplications = (db: Db) => {
           interviewers: random.arrayElement(INTERVIEWERS),
           status: completed ? "completed" : "scheduled",
           outcome: completed
-            ? leftTo(index) === "rejected"
+            ? isDeclinedKind(leftTo(index))
               ? "reject"
               : isCurrent(index)
                 ? "hold"
@@ -232,112 +235,10 @@ export const generateApplications = (db: Db) => {
           created_at: new Date(enteredAt).toISOString(),
         });
       });
-
-      let acceptedOfferId: number | null = null;
-      let offerSalary: number | null = null;
-      let offerStartDate: string | null = null;
-      path.forEach((stage, index) => {
-        if (stage.kind !== "offer") return;
-        const salary =
-          candidate.expected_salary ??
-          job.salary_max ??
-          job.salary_min ??
-          60000;
-        const status =
-          leftTo(index) === "placed"
-            ? "accepted"
-            : leftTo(index) === "rejected"
-              ? "declined"
-              : "extended";
-        const startDate = toDateString(
-          new Date(
-            stepTimes[index] + datatype.number({ min: 20, max: 45 }) * DAY_MS,
-          ),
-        );
-        if (status === "accepted" && datatype.boolean()) {
-          // A first, lower offer that was revised: several offers per application
-          offers.push({
-            id: counters.offer++,
-            application_id: applicationId,
-            salary: Math.round((salary * 0.92) / 500) * 500,
-            start_date: startDate,
-            status: "withdrawn",
-            extended_at: toDateString(new Date(stepTimes[index] - 3 * DAY_MS)),
-            responded_at: toDateString(new Date(stepTimes[index])),
-            notes: "Revised after negotiation",
-            sales_id: salesId,
-            created_at: new Date(stepTimes[index] - 3 * DAY_MS).toISOString(),
-          });
-        }
-        const offerId = counters.offer++;
-        offers.push({
-          id: offerId,
-          application_id: applicationId,
-          salary,
-          start_date: startDate,
-          status,
-          extended_at: toDateString(new Date(stepTimes[index])),
-          responded_at:
-            status === "extended"
-              ? null
-              : toDateString(new Date(stepTimes[index + 1])),
-          notes: random.arrayElement(OFFER_NOTES),
-          sales_id: salesId,
-          created_at: new Date(stepTimes[index]).toISOString(),
-        });
-        if (status === "accepted") {
-          acceptedOfferId = offerId;
-          offerSalary = salary;
-          offerStartDate = startDate;
-        }
-      });
-
-      if (outcome.type === "placed") {
-        const company = db.companies.find((item) => item.id === job.company_id);
-        const placedAt = new Date(stepTimes[path.length - 1]);
-        const salary =
-          offerSalary ?? candidate.expected_salary ?? job.salary_max ?? 60000;
-        const startDate =
-          offerStartDate ??
-          toDateString(new Date(placedAt.getTime() + 30 * DAY_MS));
-        const feePercent = Number(
-          job.fee_percent ?? company?.fee_percent ?? DEFAULT_FEE_PERCENT,
-        );
-        const guaranteeDays = company?.guarantee_days ?? DEFAULT_GUARANTEE_DAYS;
-        placements.push({
-          id: counters.placement++,
-          application_id: applicationId,
-          job_id: job.id,
-          contact_id: candidate.id,
-          company_id: job.company_id,
-          offer_id: acceptedOfferId,
-          salary,
-          start_date: startDate,
-          fee_percent: feePercent,
-          fee_amount: computeFeeAmount(salary, feePercent),
-          guarantee_end_date: toDateString(
-            new Date(new Date(startDate).getTime() + guaranteeDays * DAY_MS),
-          ),
-          placed_at: toDateString(placedAt),
-          invoice_status: random.arrayElement([
-            "not_invoiced",
-            "invoiced",
-            "paid",
-          ]),
-          sales_id: salesId,
-          created_at: placedAt.toISOString(),
-        });
-        candidate.status = PLACED_CANDIDATE_STATUS;
-      }
     });
 
     if (job.status === "filled" || job.status === "cancelled") {
-      const jobPlacements = placements.filter((item) => item.job_id === job.id);
-      (job as Job).closed_at =
-        jobPlacements
-          .map((item) => item.placed_at)
-          .sort()
-          .at(-1) ?? toDateString(new Date(now - 5 * DAY_MS));
+      (job as Job).closed_at = toDateString(new Date(now - 5 * DAY_MS));
     }
   }
 
