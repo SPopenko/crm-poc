@@ -89,6 +89,7 @@ export const frenchCrmMessages = {
         background: "Informations de contexte",
         has_newsletter: "Abonné à la newsletter",
         sales_id: "Responsable de compte",
+        recruiter: "Recruteur",
       },
       action: {
         add: "Ajouter un contact",

@@ -92,6 +92,7 @@ export const ukrainianCrmMessages = {
         background: "Додаткова інформація (біографія, де познайомились тощо)",
         has_newsletter: "Підписаний на розсилку",
         sales_id: "Менеджер акаунта",
+        recruiter: "Рекрутер",
       },
       action: {
         add: "Додати контакт",
