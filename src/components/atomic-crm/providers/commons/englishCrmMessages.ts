@@ -93,6 +93,7 @@ export const englishCrmMessages = {
         add_first: "Add your first contact",
         create: "Create candidate",
         edit: "Edit contact",
+        export_candidate: "Export candidate",
         export_vcard: "Export to vCard",
         new: "New Contact",
         show: "Show contact",
@@ -621,6 +622,7 @@ export const englishCrmMessages = {
       complete:
         "Import complete. Imported %{importCount} records, with %{errorCount} errors",
       csv_file: "CSV File",
+      row: "Row",
       error:
         "Failed to import this file, please make sure you provided a valid CSV file.",
       in_progress: "Import in progress…",

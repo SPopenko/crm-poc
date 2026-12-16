@@ -99,6 +99,7 @@ export const ukrainianCrmMessages = {
         add_first: "Додайте свій перший контакт",
         create: "Створити кандидата",
         edit: "Редагувати контакт",
+        export_candidate: "Експортувати кандидата",
         export_vcard: "Експортувати у vCard",
         new: "Новий контакт",
         show: "Переглянути контакт",
@@ -632,6 +633,7 @@ export const ukrainianCrmMessages = {
       complete:
         "Імпорт завершено. Імпортовано записів: %{importCount}, помилок: %{errorCount}",
       csv_file: "Файл CSV",
+      row: "Рядок",
       error:
         "Не вдалося імпортувати цей файл. Переконайтеся, що це коректний файл CSV.",
       in_progress: "Триває імпорт…",

@@ -13,6 +13,7 @@ import { ContactBackgroundInfo } from "./ContactBackgroundInfo";
 import { AsideSection } from "../misc/AsideSection";
 import type { Contact } from "../types";
 import { ContactMergeButton } from "./ContactMergeButton";
+import { ExportCandidateButton } from "./ExportCandidateButton";
 import { ExportVCardButton } from "./ExportVCardButton";
 import { CandidateDocuments } from "./CandidateDocuments";
 import { CandidateConsent } from "./CandidateConsent";
@@ -99,6 +100,7 @@ export const ContactAside = ({
       {(showActions || link !== "edit") && (
         <div className="mt-6 pt-6 border-t hidden sm:flex flex-col gap-2 items-start">
           <ExportVCardButton />
+          <ExportCandidateButton />
           <ContactMergeButton />
         </div>
       )}
