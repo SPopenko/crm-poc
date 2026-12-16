@@ -2,21 +2,15 @@ import type { Identifier } from "ra-core";
 
 import type { Interview, InterviewFormat } from "../../types";
 
-export const INTERVIEW_FORMATS: InterviewFormat[] = [
-  "video",
-  "phone",
-  "on_site",
-];
+const DEFAULT_FORMAT: InterviewFormat = "video";
 const DEFAULT_DURATION_MINUTES = 60;
 const DEFAULT_HOUR = "10:00";
 
 export interface InterviewFormValues {
   date: string;
   time: string;
-  duration: string;
-  format: InterviewFormat;
-  location: string;
-  interviewers: string;
+  /** Name of the unit contact point the interview is with (may be empty) */
+  contactPoint: string;
   notes: string;
 }
 
@@ -33,10 +27,7 @@ export const defaultInterviewValues = (
   return {
     date: toLocalDate(tomorrow),
     time: DEFAULT_HOUR,
-    duration: String(DEFAULT_DURATION_MINUTES),
-    format: "video",
-    location: "",
-    interviewers: "",
+    contactPoint: "",
     notes: "",
   };
 };
@@ -60,10 +51,10 @@ export const toInterviewData = (
   application_id: applicationId,
   stage_id: stageId,
   scheduled_at: new Date(`${values.date}T${values.time}`).toISOString(),
-  duration_minutes: Number(values.duration) || DEFAULT_DURATION_MINUTES,
-  format: values.format,
-  location: values.location.trim() || null,
-  interviewers: values.interviewers.trim() || null,
+  duration_minutes: DEFAULT_DURATION_MINUTES,
+  format: DEFAULT_FORMAT,
+  location: null,
+  interviewers: values.contactPoint.trim() || null,
   status: "scheduled",
   sales_id: salesId ?? null,
 });

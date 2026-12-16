@@ -87,6 +87,9 @@ const renderPanel = (data: {
         applications: [data.application ?? buildApplication()],
         application_stage_changes: data.changes ?? [],
         interviews: data.interviews ?? [],
+        unit_contact_points: [
+          { id: 1, company_id: 1, name: "Grace Hopper", role: "Commander" },
+        ],
       }}
     >
       <ApplicationSheet applicationId={9} job={job} onClose={() => {}} />
@@ -193,12 +196,14 @@ describe("ApplicationSheet", () => {
 
     await screen.getByRole("button", { name: "Schedule interview" }).click();
     const dialog = screen.getByRole("dialog");
-    await dialog.getByLabelText("Interviewers").fill("Grace Hopper");
+    await dialog
+      .getByLabelText("With (unit contact point)")
+      .selectOptions("Grace Hopper");
     await dialog.getByRole("button", { name: "Schedule" }).click();
 
     const interviews = screen.getByRole("region", { name: "Interviews" });
     await expect
-      .element(interviews.getByText("Grace Hopper", { exact: false }))
+      .element(interviews.getByText("With Grace Hopper"))
       .toBeVisible();
     await expect.element(interviews.getByText("Scheduled")).toBeVisible();
   });

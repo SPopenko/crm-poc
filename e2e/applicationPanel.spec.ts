@@ -83,14 +83,14 @@ test.describe("application panel", () => {
     ).toBeVisible();
 
     await page.getByRole("button", { name: "Schedule interview" }).click();
-    await page.getByLabel("Interviewers").fill("Grace Hopper");
+    await page.getByLabel("Notes").fill("Bring the signed form");
     await page
       .getByRole("dialog")
       .last()
       .getByRole("button", { name: "Schedule" })
       .click();
 
-    await expect(page.getByText("Grace Hopper")).toBeVisible();
+    await expect(page.getByText("Scheduled", { exact: true })).toBeVisible();
 
     await page.goBack();
     await expect(page).not.toHaveURL(/application=/);

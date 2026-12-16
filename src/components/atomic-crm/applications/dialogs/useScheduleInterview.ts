@@ -1,6 +1,6 @@
 import { useCallback } from "react";
 import type { Identifier } from "ra-core";
-import { useDataProvider, useGetIdentity } from "ra-core";
+import { useDataProvider, useGetIdentity, useTranslate } from "ra-core";
 
 import type { Interview } from "../../types";
 import { toInterviewData, type InterviewFormValues } from "./interviewForm";
@@ -12,6 +12,7 @@ import { toInterviewData, type InterviewFormValues } from "./interviewForm";
 export const useScheduleInterview = () => {
   const dataProvider = useDataProvider();
   const { identity } = useGetIdentity();
+  const translate = useTranslate();
   return useCallback(
     async (
       values: InterviewFormValues,
@@ -33,6 +34,25 @@ export const useScheduleInterview = () => {
           salesId: identity?.id,
         }),
       });
+      // the interview also shows up as a task for the recruiter, due at the
+      // interview time, next to the CRM's own interview calendar
+      await dataProvider.create("tasks", {
+        data: {
+          contact_id: application.contact_id,
+          application_id: application.id,
+          type: "interview",
+          text: values.contactPoint.trim()
+            ? translate("crm.application_panel.interview_task_with", {
+                _: "Interview with %{name}",
+                name: values.contactPoint.trim(),
+              })
+            : translate("crm.application_panel.interview_task", {
+                _: "Interview",
+              }),
+          due_date: data.scheduled_at,
+          sales_id: identity?.id ?? null,
+        },
+      });
       if (saveNotes && values.notes.trim()) {
         await dataProvider.create("contact_notes", {
           data: {
@@ -47,6 +67,6 @@ export const useScheduleInterview = () => {
       }
       return data;
     },
-    [dataProvider, identity?.id],
+    [dataProvider, identity?.id, translate],
   );
 };
