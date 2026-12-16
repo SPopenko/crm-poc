@@ -207,6 +207,33 @@ describe("SettingsPage", () => {
     expect(screen.getByRole("dialog").query()).toBeNull();
   });
 
+  it("renames a tag from Settings through the Edit dialog", async () => {
+    // Arrange
+    const { screen } = await renderSettings({
+      tags: [{ id: 1, name: "fpv", color: "#bcd4e6" }],
+    });
+    await screen.getByRole("button", { name: "Edit" }).click();
+
+    // Act
+    const dialog = screen.getByRole("dialog", { name: "Edit tag" });
+    await dialog.getByLabelText("Tag name").fill("drone-pilot");
+    await dialog.getByRole("button", { name: "Save" }).click();
+
+    // Assert
+    await expect.element(screen.getByText("drone-pilot")).toBeVisible();
+    expect(screen.getByText("fpv").query()).toBeNull();
+  });
+
+  it("offers no fee, currency or guarantee settings", async () => {
+    // Arrange
+    const { screen } = await renderSettings();
+
+    // Assert
+    expect(screen.getByLabelText(/Default fee/).query()).toBeNull();
+    expect(screen.getByText("Currency").query()).toBeNull();
+    expect(screen.getByLabelText(/Guarantee/).query()).toBeNull();
+  });
+
   it("Cancel reverts unsaved edits", async () => {
     // Arrange
     const { screen } = await renderSettings();
