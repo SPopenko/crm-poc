@@ -30,7 +30,7 @@ test.describe("duplicate candidates", () => {
       .eq("id", duplicate.id)
       .single();
     const mergedAwayCode = duplicateRow!.candidate_code as string;
-    expect(mergedAwayCode).toMatch(/^(UA|FN)-\d{6}-[A-Z]$/);
+    expect(mergedAwayCode).toMatch(/^(UA-\d{6}-\d|FN-\d{6}-[A-Z])$/);
 
     await page.goto("/");
     await page.getByLabel("Email").fill("rita@agency.test");

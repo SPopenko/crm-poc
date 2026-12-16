@@ -54,7 +54,7 @@ test.describe("recruiting flow", () => {
       .fill("AB123456");
     await page.getByRole("checkbox").check();
     await page.getByRole("button", { name: "Submit" }).click();
-    await expect(page.getByText(/^UA-\d{6}-[A-Z]$/)).toBeVisible();
+    await expect(page.getByText(/^UA-\d{6}-\d$/)).toBeVisible();
 
     const { data: application } = await adminSupabase
       .from("applications")
