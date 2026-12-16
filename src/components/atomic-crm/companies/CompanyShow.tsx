@@ -17,19 +17,12 @@ import { MobileBackButton } from "../misc/MobileBackButton";
 import { useConfigurationContext } from "../root/ConfigurationContext";
 import { SubmissionsTable } from "../submissions/SubmissionsTable";
 import type { Company } from "../types";
-import {
-  AdditionalInfo,
-  AddressInfo,
-  CompanyAside,
-  CompanyInfo,
-  ContextInfo,
-} from "./CompanyAside";
+import { CompanyAside, UnitDetails } from "./CompanyAside";
 import { CompanyAvatar } from "./CompanyAvatar";
-import { CompanyContactsMobile } from "./CompanyContactsMobile";
-import { ClientTermsCard } from "./ClientTermsCard";
-import { CompanyHiringManagersTab } from "./CompanyHiringManagersTab";
-import { CompanyJobsTab } from "./CompanyJobsTab";
-import { CompanyPlacementsTab } from "./CompanyPlacementsTab";
+import { CompanyJobsTab, NewJobButton } from "./CompanyJobsTab";
+import { UnitContactPointsTab } from "./UnitContactPointsTab";
+import { UnitQuarterPanel } from "./UnitQuarterPanel";
+import { EditButton } from "@/components/admin/edit-button";
 
 export const CompanyShow = (props: ShowBaseProps = {}) => {
   const isMobile = useIsMobile();
@@ -68,14 +61,9 @@ const CompanyShowContentMobile = () => {
             </div>
           </div>
         </div>
-        <div className="mb-4">
-          <ClientTermsCard />
-        </div>
-        <CompanyInfo record={record} />
-        <CompanyContactsMobile record={record} />
-        <AddressInfo record={record} />
-        <ContextInfo record={record} />
-        <AdditionalInfo record={record} />
+        <UnitDetails record={record} />
+        <UnitQuarterPanel record={record} />
+        <UnitTabs />
       </MobileContent>
     </>
   );
@@ -83,9 +71,8 @@ const CompanyShowContentMobile = () => {
 
 const COMPANY_TABS = [
   "jobs",
-  "hiring-managers",
+  "contact-points",
   "submissions",
-  "placements",
   "activity",
 ] as const;
 
@@ -93,10 +80,10 @@ type CompanyTab = (typeof COMPANY_TABS)[number];
 
 const DEFAULT_TAB: CompanyTab = "jobs";
 
-const CompanyShowContent = () => {
+/** Vacancies, contact points, submissions and activity of the unit */
+const UnitTabs = () => {
   const translate = useTranslate();
-  const { record, isPending } = useShowContext<Company>();
-  const { companySectors } = useConfigurationContext();
+  const { record } = useShowContext<Company>();
   const navigate = useNavigate();
 
   // The tab lives in the URL so that it survives a reload
@@ -114,18 +101,77 @@ const CompanyShowContent = () => {
     );
   };
 
-  if (isPending || !record) return null;
+  if (!record) return null;
 
-  const industry = companySectors.find((s) => s.value === record.sector)?.label;
   const tabLabels: Record<CompanyTab, string> = {
-    jobs: translate("resources.companies.tabs.jobs", { _: "Jobs" }),
-    "hiring-managers": translate("resources.companies.tabs.hiring_managers", {
-      _: "Hiring managers",
+    jobs: translate("units.tabs.vacancies", { _: "Vacancies" }),
+    "contact-points": translate("units.tabs.contact_points", {
+      _: "Contact points",
     }),
     submissions: translate("resources.submissions.name", { smart_count: 2 }),
-    placements: translate("resources.placements.name", { smart_count: 2 }),
     activity: translate("crm.common.activity"),
   };
+
+  return (
+    <Tabs value={currentTab} onValueChange={handleTabChange}>
+      <TabsList className="grid w-full grid-cols-4">
+        {COMPANY_TABS.map((tab) => (
+          <TabsTrigger key={tab} value={tab}>
+            {tabLabels[tab]}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+      <TabsContent value="jobs" className="pt-2">
+        <CompanyJobsTab />
+      </TabsContent>
+      <TabsContent value="contact-points" className="pt-2">
+        <UnitContactPointsTab />
+      </TabsContent>
+      <TabsContent value="submissions" className="pt-2">
+        <ReferenceManyField
+          reference="submissions"
+          target="company_id"
+          sort={{ field: "submitted_at", order: "DESC" }}
+          perPage={100}
+          empty={
+            <p className="text-sm text-muted-foreground py-4">
+              {translate("units.empty_submissions", {
+                _: "No candidate submitted to this unit yet.",
+              })}
+            </p>
+          }
+        >
+          <SubmissionsTable hideClient />
+        </ReferenceManyField>
+      </TabsContent>
+      <TabsContent value="activity" className="pt-2">
+        <ActivityLog companyId={record.id} context="company" />
+      </TabsContent>
+    </Tabs>
+  );
+};
+
+const CompanyShowContent = () => {
+  const { record, isPending } = useShowContext<Company>();
+  const { unitTypes } = useConfigurationContext();
+  const translate = useTranslate();
+
+  if (isPending || !record) return null;
+
+  const unitType =
+    unitTypes.find((type) => type.value === record.unit_type)?.label ??
+    record.unit_type;
+  const subtitle = [
+    unitType,
+    record.region
+      ? translate("units.region_suffix", {
+          region: record.region,
+          _: "%{region} region",
+        })
+      : null,
+  ]
+    .filter(Boolean)
+    .join(" · ");
 
   return (
     <div className="mt-2 flex pb-2 gap-8">
@@ -136,50 +182,14 @@ const CompanyShowContent = () => {
               <CompanyAvatar />
               <div className="flex-1">
                 <h5 className="text-xl font-semibold">{record.name}</h5>
-                {industry ? (
-                  <p className="text-sm text-muted-foreground">{industry}</p>
+                {subtitle ? (
+                  <p className="text-sm text-muted-foreground">{subtitle}</p>
                 ) : null}
               </div>
+              <EditButton label={translate("units.edit", { _: "Edit" })} />
+              <NewJobButton />
             </div>
-            <ClientTermsCard />
-            <Tabs value={currentTab} onValueChange={handleTabChange}>
-              <TabsList className="grid w-full grid-cols-5">
-                {COMPANY_TABS.map((tab) => (
-                  <TabsTrigger key={tab} value={tab}>
-                    {tabLabels[tab]}
-                  </TabsTrigger>
-                ))}
-              </TabsList>
-              <TabsContent value="jobs" className="pt-2">
-                <CompanyJobsTab />
-              </TabsContent>
-              <TabsContent value="hiring-managers" className="pt-2">
-                <CompanyHiringManagersTab />
-              </TabsContent>
-              <TabsContent value="submissions" className="pt-2">
-                <ReferenceManyField
-                  reference="submissions"
-                  target="company_id"
-                  sort={{ field: "submitted_at", order: "DESC" }}
-                  perPage={100}
-                  empty={
-                    <p className="text-sm text-muted-foreground py-4">
-                      {translate("resources.companies.empty_submissions", {
-                        _: "No candidate submitted to this client yet.",
-                      })}
-                    </p>
-                  }
-                >
-                  <SubmissionsTable hideClient />
-                </ReferenceManyField>
-              </TabsContent>
-              <TabsContent value="placements" className="pt-2">
-                <CompanyPlacementsTab />
-              </TabsContent>
-              <TabsContent value="activity" className="pt-2">
-                <ActivityLog companyId={record.id} context="company" />
-              </TabsContent>
-            </Tabs>
+            <UnitTabs />
           </CardContent>
         </Card>
       </div>
