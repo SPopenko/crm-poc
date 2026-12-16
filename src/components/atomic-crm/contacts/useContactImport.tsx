@@ -2,7 +2,7 @@ import { useDataProvider, useGetIdentity } from "ra-core";
 import { useCallback, useMemo } from "react";
 
 import type { Tag } from "../types";
-import { createEachRow } from "../dataImport/createEachRow";
+import { createEachRowDetailed } from "../dataImport/createEachRow";
 import { fetchRecordsWithCache } from "../dataImport/fetchRecordsWithCache";
 import { useCompanyResolver } from "../dataImport/useCompanyResolver";
 import { toEnum, toInteger, toIsoDate, toText } from "../dataImport/parseCell";
@@ -40,6 +40,13 @@ export type ContactImportSchema = {
   available_from?: string;
   source?: string;
   pronouns?: string;
+  date_of_birth?: string;
+  citizenship?: string;
+  civilian_job?: string;
+  city?: string;
+  document_type?: string;
+  document_number?: string;
+  consent_source?: string;
 };
 
 const CONTACT_TYPES = ["candidate", "client_contact"] as const;
@@ -95,7 +102,7 @@ export function useContactImport() {
         ]),
       ]);
 
-      const created = await createEachRow(
+      const { created, errors } = await createEachRowDetailed(
         batch.map(
           (
             {
@@ -125,9 +132,26 @@ export function useContactImport() {
               available_from,
               source,
               pronouns,
+              date_of_birth,
+              citizenship,
+              civilian_job,
+              city,
+              document_type,
+              document_number,
+              consent_source,
             },
             index,
           ) => {
+            if (!toText(first_name) || !toText(last_name)) {
+              return Promise.reject(
+                new Error("First name and last name are required"),
+              );
+            }
+            if (date_of_birth && !toIsoDate(date_of_birth)) {
+              return Promise.reject(
+                new Error(`Invalid date of birth "${date_of_birth}"`),
+              );
+            }
             const email_jsonb = [
               { email: email_work, type: "Work" },
               { email: email_home, type: "Home" },
@@ -178,12 +202,19 @@ export function useContactImport() {
                 available_from: toIsoDate(available_from)?.slice(0, 10),
                 source: toText(source),
                 pronouns: toText(pronouns),
+                date_of_birth: toIsoDate(date_of_birth)?.slice(0, 10),
+                citizenship: toText(citizenship),
+                civilian_job: toText(civilian_job),
+                city: toText(city),
+                document_type: toText(document_type),
+                document_number: toText(document_number),
+                consent_source: toText(consent_source) ?? "CSV import",
               },
             });
           },
         ),
       );
-      return { created, duplicates };
+      return { created, duplicates, errors };
     },
     [
       dataProvider,
@@ -199,6 +230,7 @@ export function useContactImport() {
 }
 
 const toDuplicateProbe = (row: ContactImportSchema): DuplicateProbe => ({
+  document_number: toText(row.document_number) ?? undefined,
   phone_jsonb: [row.phone_work, row.phone_home, row.phone_other]
     .filter(Boolean)
     .map((number) => ({ number: String(number), type: "Other" as const })),

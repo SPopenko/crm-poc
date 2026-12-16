@@ -16,6 +16,8 @@ export type ImportState =
       errorCount: number;
       // Rows imported but flagged as possible duplicates of existing records
       duplicateCount?: number;
+      // Refused rows with the reason; row is the line number in the file
+      rowErrors?: { row: number; message: string }[];
 
       // The remaining time in milliseconds
       remainingTime: number | null;
@@ -38,7 +40,14 @@ type usePapaParseProps<T> = {
   processBatch(batch: T[]): Promise<BatchResult>;
 };
 
-export type BatchResult = number | { created: number; duplicates: number };
+export type BatchResult =
+  | number
+  | {
+      created: number;
+      duplicates: number;
+      // Refused rows, by index within the batch
+      errors?: { index: number; message: string }[];
+    };
 
 export function usePapaParse<T>({
   batchSize = 10,
@@ -98,6 +107,14 @@ export function usePapaParse<T>({
                 typeof result === "number" ? result : result.created;
               const duplicates =
                 typeof result === "number" ? 0 : result.duplicates;
+              // +2: the header is line 1, rows start at line 2
+              const rowErrors =
+                typeof result === "number"
+                  ? []
+                  : (result.errors ?? []).map(({ index, message }) => ({
+                      row: i + index + 2,
+                      message,
+                    }));
               totalTime += Date.now() - start;
 
               const meanTime = totalTime / (i + batch.length);
@@ -111,6 +128,7 @@ export function usePapaParse<T>({
                     importCount,
                     errorCount,
                     duplicateCount: (previous.duplicateCount ?? 0) + duplicates,
+                    rowErrors: [...(previous.rowErrors ?? []), ...rowErrors],
                     remainingTime:
                       meanTime *
                       (results.data.length - importCount - errorCount),

@@ -18,6 +18,8 @@ import type { ImportableResource, ImportRow } from "./types";
 import type { ImportableResourceName } from "./useImportableResources";
 import { useImportableResources } from "./useImportableResources";
 
+const MAX_ROW_ERRORS_SHOWN = 5;
+
 type DataImportContextValue = {
   resources: ImportableResource[];
   isImporting: boolean;
@@ -87,6 +89,19 @@ export const DataImportProvider = ({ children }: { children: ReactNode }) => {
         }),
         { type: "warning", multiLine: true },
       );
+    }
+    if (importer.state === "complete" && importer.rowErrors?.length) {
+      const shown = importer.rowErrors
+        .slice(0, MAX_ROW_ERRORS_SHOWN)
+        .map(
+          ({ row, message }) =>
+            `${translate("crm.data_import.row", { _: "Row" })} ${row}: ${message}`,
+        );
+      const more = importer.rowErrors.length - shown.length;
+      notify([...shown, ...(more > 0 ? [`+${more}`] : [])].join("\n"), {
+        type: "warning",
+        multiLine: true,
+      });
     }
     if (importer.state === "error") {
       notify("crm.data_import.error", { type: "error" });
