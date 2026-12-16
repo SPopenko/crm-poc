@@ -37,15 +37,15 @@ export const toDraftStages = (stages: PipelineStage[]): DraftStage[] =>
       sla_days: stage.sla_days ?? null,
     }));
 
-/** Stages a new pipeline starts with: a valid pipeline the admin then edits */
+/** Stages the recruitment pipeline starts with: a valid pipeline the admin then edits */
 export const newPipelineStages = (): DraftStage[] =>
   (
     [
-      ["Applied", "active", "#64748b"],
+      ["Applied", "in_progress", "#64748b"],
+      ["Screening", "in_progress", "#0ea5e9"],
       ["Interview", "interview", "#8b5cf6"],
-      ["Offer", "offer", "#f59e0b"],
-      ["Placed", "placed", "#16a34a"],
-      ["Rejected", "rejected", "#dc2626"],
+      ["Recommended", "recommended", "#16a34a"],
+      ["Declined", "declined", "#dc2626"],
     ] as const
   ).map(([name, kind, color]) => ({
     key: newDraftKey(),

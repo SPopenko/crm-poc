@@ -4,6 +4,8 @@ import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
 import { buildContact, StoryWrapper } from "@/test/StoryWrapper";
 
+import { generatePipelines } from "../providers/fakerest/dataGenerator/pipelines";
+import type { Db } from "../providers/fakerest/dataGenerator/types";
 import type { ConfigurationContextValue } from "../root/ConfigurationContext";
 import { SettingsPage } from "./SettingsPage";
 
@@ -14,18 +16,18 @@ const renderSettings = async (data: Record<string, unknown> = {}) => {
     return null;
   };
   const screen = await render(
-    <StoryWrapper data={data}>
+    <StoryWrapper data={{ ...generatePipelines({} as Db), ...data }}>
       <SettingsPage />
       <DataProviderListener />
     </StoryWrapper>,
   );
   // Wait for the stored configuration to load into the form
-  await expect.poll(() => findInput("Recruiting CRM")).toBeTruthy();
+  await expect.poll(() => findInput("Did not pass the tests")).toBeTruthy();
   const getStoredConfig = async () => {
     const { data } = await dataProvider!.getOne("configuration", { id: 1 });
     return data.config as ConfigurationContextValue;
   };
-  return { screen, getStoredConfig };
+  return { screen, getStoredConfig, getProvider: () => dataProvider! };
 };
 
 type Screen = Awaited<ReturnType<typeof renderSettings>>["screen"];
@@ -41,50 +43,76 @@ const getInput = async (value: string) => {
   return findInput(value)!;
 };
 
-const visibleTextInputs = () =>
-  [...document.querySelectorAll<HTMLInputElement>("input")].filter(
-    (input) => input.type === "text" && input.checkVisibility(),
-  );
-
-const openTab = async (screen: Screen, name: string) => {
-  await screen.getByRole("tab", { name }).click();
-  await expect
-    .element(screen.getByRole("tab", { name }))
-    .toHaveAttribute("aria-selected", "true");
-};
+const section = (screen: Screen, name: string) =>
+  screen.getByRole("region", { name });
 
 const save = async (screen: Screen) => {
   await screen.getByRole("button", { name: /^save$/i }).click();
 };
 
 describe("SettingsPage", () => {
-  it("renames a rejection reason and keeps its stored value", async () => {
+  it("shows one page with a side menu and every section", async () => {
+    // Arrange
+    const { screen } = await renderSettings();
+
+    // Assert
+    for (const name of [
+      "Pipeline",
+      "Candidates",
+      "Units & vacancies",
+      "Tasks",
+      "Tags",
+      "Recommendation letter",
+    ]) {
+      await expect.element(section(screen, name)).toBeInTheDocument();
+      await expect
+        .element(screen.getByRole("link", { name, exact: true }))
+        .toBeInTheDocument();
+    }
+    expect(screen.getByRole("tab").query()).toBeNull();
+    expect(findInput("Recruiting CRM")).toBeUndefined();
+  });
+
+  it("renames a decline reason and keeps its stored value", async () => {
     // Arrange
     const { screen, getStoredConfig } = await renderSettings();
-    await openTab(screen, "Candidates");
 
     // Act
-    await userEvent.fill(await getInput("Not qualified"), "Skills mismatch");
+    await userEvent.fill(
+      await getInput("Did not pass the tests"),
+      "Failed the assessment",
+    );
     await save(screen);
 
     // Assert
     await expect
       .poll(async () => (await getStoredConfig()).rejectionReasons?.[0])
-      .toEqual({ value: "not-qualified", label: "Skills mismatch" });
+      .toEqual({ value: "failed-tests", label: "Failed the assessment" });
   });
 
   it("adds a source with a slug value and reorders it to the top", async () => {
     // Arrange
     const { screen, getStoredConfig } = await renderSettings();
-    await openTab(screen, "Candidates");
-    // Wait until the whole tab is rendered before counting its inputs
-    await getInput("Created by mistake");
-    const before = visibleTextInputs();
+    const candidates = section(screen, "Candidates");
+    await getInput("Public form");
+    await expect
+      .element(candidates.getByRole("button", { name: "Add" }).nth(1))
+      .toBeVisible();
+    const sourcesBefore = findInput("Public form")!
+      .closest("ul")!
+      .querySelectorAll("li").length;
 
-    // Act: the second list of the tab is the sources
-    await screen.getByRole("button", { name: "Add" }).nth(1).click();
-    await expect.poll(() => visibleTextInputs().length).toBe(before.length + 1);
-    const added = visibleTextInputs().find((input) => !before.includes(input))!;
+    // Act: the second list of the section is the sources
+    await candidates.getByRole("button", { name: "Add" }).nth(1).click();
+    await expect
+      .poll(
+        () =>
+          findInput("Public form")!.closest("ul")!.querySelectorAll("li")
+            .length,
+      )
+      .toBe(sourcesBefore + 1);
+    const items = [...findInput("Public form")!.closest("ul")!.children];
+    const added = items.at(-1)!.querySelector("input")!;
     await userEvent.fill(added, "Hackathon");
     const moveUp = added
       .closest("li")!
@@ -103,7 +131,6 @@ describe("SettingsPage", () => {
   it("refuses to save a duplicate label", async () => {
     // Arrange
     const { screen, getStoredConfig } = await renderSettings();
-    await openTab(screen, "Activity");
 
     // Act
     await userEvent.fill(await getInput("Send letter"), "call");
@@ -116,21 +143,25 @@ describe("SettingsPage", () => {
     expect((await getStoredConfig()).taskTypes).toBeUndefined();
   });
 
-  it("locks Vacancy filled: it can be renamed but has no delete button", async () => {
+  it("locks Vacancy filled and the Interview task type: they can be renamed but not deleted", async () => {
     // Arrange
     const { screen } = await renderSettings();
 
-    // Act
-    await openTab(screen, "Candidates");
-
     // Assert
     await expect
-      .element(screen.getByRole("button", { name: "Delete Not qualified" }))
+      .element(
+        screen.getByRole("button", {
+          name: "Delete Did not pass the tests",
+        }),
+      )
       .toBeVisible();
     expect(
       screen.getByRole("button", { name: "Delete Vacancy filled" }).query(),
     ).toBeNull();
-    expect((await getInput("Vacancy filled")).disabled).toBe(false);
+    expect(
+      screen.getByRole("button", { name: "Delete Interview" }).query(),
+    ).toBeNull();
+    expect((await getInput("Interview")).disabled).toBe(false);
   });
 
   it("warns before deleting a source still used by candidates", async () => {
@@ -141,7 +172,6 @@ describe("SettingsPage", () => {
         buildContact({ id: 2, source: "referral" }),
       ],
     });
-    await openTab(screen, "Candidates");
 
     // Act
     await screen.getByRole("button", { name: "Delete Referral" }).click();
@@ -167,57 +197,19 @@ describe("SettingsPage", () => {
   it("deletes an unused value without asking", async () => {
     // Arrange
     const { screen } = await renderSettings();
-    await openTab(screen, "Candidates");
-    await getInput("Event");
+    await getInput("CSV import");
 
     // Act
-    await screen.getByRole("button", { name: "Delete Event" }).click();
+    await screen.getByRole("button", { name: "Delete CSV import" }).click();
 
     // Assert
-    await expect.poll(() => findInput("Event")).toBeUndefined();
+    await expect.poll(() => findInput("CSV import")).toBeUndefined();
     expect(screen.getByRole("dialog").query()).toBeNull();
-  });
-
-  it("refuses an invalid fee % or fractional guarantee days", async () => {
-    // Arrange
-    const { screen, getStoredConfig } = await renderSettings();
-    await openTab(screen, "Clients & placements");
-
-    // Act
-    await screen.getByLabelText(/Default fee %/).fill("120");
-    await screen.getByLabelText(/Guarantee period/).fill("45.5");
-    await save(screen);
-
-    // Assert
-    await expect
-      .element(screen.getByText("Enter a whole number of days"))
-      .toBeVisible();
-    expect((await getStoredConfig()).defaultFeePercent).toBeUndefined();
-  });
-
-  it("persists the default fee % and guarantee days", async () => {
-    // Arrange
-    const { screen, getStoredConfig } = await renderSettings();
-    await openTab(screen, "Clients & placements");
-
-    // Act
-    await screen.getByLabelText(/Default fee %/).fill("25");
-    await screen.getByLabelText(/Guarantee period/).fill("60");
-    await save(screen);
-
-    // Assert
-    await expect
-      .poll(async () => {
-        const config = await getStoredConfig();
-        return [config.defaultFeePercent, config.guaranteeDays];
-      })
-      .toEqual([25, 60]);
   });
 
   it("Cancel reverts unsaved edits", async () => {
     // Arrange
     const { screen } = await renderSettings();
-    await openTab(screen, "Activity");
     await userEvent.fill(await getInput("Send letter"), "Wrap-up");
 
     // Act
@@ -228,10 +220,9 @@ describe("SettingsPage", () => {
     expect(findInput("Wrap-up")).toBeUndefined();
   });
 
-  it("resets a tab to defaults after confirmation", async () => {
+  it("resets the lists to defaults after confirmation", async () => {
     // Arrange
     const { screen } = await renderSettings();
-    await openTab(screen, "Activity");
     await getInput("Check documents");
     await screen
       .getByRole("button", { name: "Delete Check documents" })
@@ -244,5 +235,78 @@ describe("SettingsPage", () => {
 
     // Assert
     await getInput("Check documents");
+  });
+
+  describe("pipeline stages", () => {
+    const stageNames = (screen: Screen) =>
+      [
+        ...section(screen, "Pipeline")
+          .element()
+          .querySelectorAll<HTMLInputElement>(
+            'ol input[aria-label^="Name of stage"]',
+          ),
+      ].map((input) => input.value);
+
+    it("keeps Applied, Recommended and Declined fixed", async () => {
+      // Arrange
+      const { screen } = await renderSettings();
+      await getInput("Applied");
+
+      // Assert: the first stage and the two closing stages cannot be deleted
+      expect(stageNames(screen).at(0)).toBe("Applied");
+      for (const name of ["Applied", "Recommended", "Declined"]) {
+        await expect
+          .element(screen.getByRole("button", { name: `Delete ${name}` }))
+          .toBeDisabled();
+      }
+    });
+
+    it("adds a stage before Recommended and saves it with the page Save", async () => {
+      // Arrange
+      const { screen, getProvider } = await renderSettings();
+      await screen.getByRole("button", { name: "Add stage" }).click();
+      const nameInputs = () =>
+        document.querySelectorAll<HTMLInputElement>(
+          'ol input[aria-label^="Name of stage"]',
+        );
+      await userEvent.fill(
+        nameInputs()[stageNames(screen).indexOf("")],
+        "Medical check",
+      );
+      expect(stageNames(screen).at(-3)).toBe("Medical check");
+
+      // Act
+      await save(screen);
+
+      // Assert
+      await expect
+        .poll(async () => {
+          const { data } = await getProvider().getList("pipeline_stages", {
+            filter: {},
+            pagination: { page: 1, perPage: 100 },
+            sort: { field: "position", order: "ASC" },
+          });
+          return data
+            .filter((stage) => stage.pipeline_id === 1)
+            .map((stage) => stage.name);
+        })
+        .toContain("Medical check");
+    });
+
+    it("refuses to save a stage without a name", async () => {
+      // Arrange
+      const { screen, getStoredConfig } = await renderSettings();
+      await screen.getByRole("button", { name: "Add stage" }).click();
+      await userEvent.fill(await getInput("Did not pass the tests"), "Edited");
+
+      // Act
+      await save(screen);
+
+      // Assert
+      await expect
+        .element(screen.getByText("Every stage needs a name."))
+        .toBeVisible();
+      expect((await getStoredConfig()).rejectionReasons).toBeUndefined();
+    });
   });
 });
