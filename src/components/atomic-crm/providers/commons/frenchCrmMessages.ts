@@ -260,6 +260,8 @@ export const frenchCrmMessages = {
         any_job_type: "Tous les types de poste",
       },
       facts: {
+        position_code: "Poste %{code}",
+        openings_filled: "%{filled} sur %{openings} postes pourvus",
         label: "Informations du poste",
         filled: "%{filled} sur %{openings} pourvu(s)",
         days_open:
@@ -267,6 +269,8 @@ export const frenchCrmMessages = {
         days_open_label: "Ancienneté",
       },
       details: {
+        public_note:
+          "Affiché sur le formulaire public et dans l'API en lecture seule tant que le poste est actif.",
         no_description: "Pas encore de description",
         terms: "Conditions",
         fee_type: "Type d'honoraires",
@@ -292,12 +296,27 @@ export const frenchCrmMessages = {
           "Ajouter %{smart_count} candidat |||| Ajouter %{smart_count} candidats",
       },
       close: {
-        title: "Marquer le poste comme %{status}",
+        title: "Passer « %{title} » à %{status}",
         description:
-          "%{smart_count} candidat est encore dans le pipeline. |||| %{smart_count} candidats sont encore dans le pipeline.",
-        reject_others: 'Les rejeter avec le motif "%{reason}"',
-        confirm: "Marquer %{status}",
-        done: "Poste marqué %{status}, %{smart_count} candidat rejeté |||| Poste marqué %{status}, %{smart_count} candidats rejetés",
+          "Choisissez un motif (Paramètres). Un poste qui n'est plus actif ne peut pas être rouvert.",
+        reason: "Motif de clôture",
+        still_in_funnel:
+          "%{smart_count} candidat est encore dans l'entonnoir |||| %{smart_count} candidats sont encore dans l'entonnoir",
+        decline_rest: "Les refuser avec le motif « %{reason} »",
+        unchecked_help:
+          "Décoché : ils restent à leur étape et vous pouvez les ajouter à un autre poste depuis Candidats.",
+        confirm: "Passer à %{status}",
+        done: "Poste passé à %{status}, %{smart_count} candidat refusé |||| Poste passé à %{status}, %{smart_count} candidats refusés",
+      },
+      take: "Prendre ce poste",
+      release: "Libérer",
+      duplicate: "Dupliquer comme nouveau",
+      duplicated: "Poste « %{title} » créé, actif, avec les mêmes détails",
+      read_only: {
+        unassigned:
+          "Non assigné : le pipeline est en lecture seule tant qu'un recruteur ne prend pas ce poste.",
+        other_recruiter:
+          "Le pipeline est en lecture seule : seul le recruteur de ce poste (ou un administrateur) déplace ses candidats.",
       },
       pipeline_switch: {
         title: "Changer de pipeline",
@@ -640,6 +659,7 @@ export const frenchCrmMessages = {
       candidates: {
         statuses: "Statuts des candidats",
         sources: "Sources des candidats",
+        closure_reasons: "Motifs de clôture des postes",
       },
       activity: {
         note_types: "Types de note",

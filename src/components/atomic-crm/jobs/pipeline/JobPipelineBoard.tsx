@@ -23,7 +23,6 @@ import type {
   Offer,
   PipelineStage,
 } from "../../types";
-import { AddCandidatesButton } from "./AddCandidatesButton";
 import {
   buildBoardColumns,
   groupCardsByStage,
@@ -223,9 +222,6 @@ export const JobPipelineBoard = ({
               _: `Show rejected (${rejectedTotal})`,
             })}
           </Label>
-        </div>
-        <div className="ml-auto">
-          <AddCandidatesButton jobId={job.id} />
         </div>
       </div>
       {applications?.length === 0 ? (

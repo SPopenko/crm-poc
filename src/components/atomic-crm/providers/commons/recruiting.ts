@@ -426,14 +426,25 @@ export const createRecruitingMethods = ({
     rejectOthers = true,
     rejectionReason = POSITION_FILLED_REASON,
     status = "filled",
+    closureReason,
   }: CloseJobAsFilledParams): Promise<CloseJobAsFilledResult> => {
     const [{ data: job }, salesId] = await Promise.all([
       dataProvider.getOne<Job>("jobs", { id: jobId }),
       getCurrentSalesId(),
     ]);
+    // A vacancy that is Filled or Cancelled is never reopened or closed twice
+    if (job.status !== "active") {
+      throw new Error("Only an active vacancy can be closed");
+    }
     const { data: updatedJob } = await dataProvider.update<Job>("jobs", {
       id: jobId,
-      data: { status, closed_at: job.closed_at ?? toDateString(now()) },
+      data: {
+        status,
+        closed_at: job.closed_at ?? toDateString(now()),
+        ...(closureReason !== undefined
+          ? { closure_reason: closureReason }
+          : {}),
+      },
       previousData: job,
     });
     if (!rejectOthers) {

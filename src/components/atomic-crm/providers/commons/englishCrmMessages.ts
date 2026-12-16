@@ -256,12 +256,16 @@ export const englishCrmMessages = {
         any_job_type: "Any job type",
       },
       facts: {
+        position_code: "Position %{code}",
+        openings_filled: "%{filled} of %{openings} openings filled",
         label: "Job facts",
         filled: "%{filled} of %{openings} filled",
         days_open: "%{smart_count} day open |||| %{smart_count} days open",
         days_open_label: "Days open",
       },
       details: {
+        public_note:
+          "Shown on the public form and in the read-only API while the vacancy is Active.",
         no_description: "No description yet",
         terms: "Terms",
         fee_type: "Fee type",
@@ -287,12 +291,28 @@ export const englishCrmMessages = {
           "Add %{smart_count} candidate |||| Add %{smart_count} candidates",
       },
       close: {
-        title: "Mark job as %{status}",
+        title: 'Set "%{title}" to %{status}',
         description:
-          "%{smart_count} candidate is still in the pipeline. |||| %{smart_count} candidates are still in the pipeline.",
-        reject_others: 'Reject them with reason "%{reason}"',
-        confirm: "Mark %{status}",
-        done: "Job marked %{status}, %{smart_count} candidate rejected |||| Job marked %{status}, %{smart_count} candidates rejected",
+          "Pick a reason (Settings). A vacancy that is no longer Active cannot be reopened.",
+        reason: "Closure reason",
+        still_in_funnel:
+          "%{smart_count} candidate is still in the funnel |||| %{smart_count} candidates are still in the funnel",
+        decline_rest: 'Decline them with reason "%{reason}"',
+        unchecked_help:
+          "Unchecked: they stay in their stage and you can add them to another vacancy from Candidates.",
+        confirm: "Set %{status}",
+        done: "Vacancy set to %{status}, %{smart_count} candidate declined |||| Vacancy set to %{status}, %{smart_count} candidates declined",
+      },
+      take: "Take this vacancy",
+      release: "Release",
+      duplicate: "Duplicate as new",
+      duplicated:
+        'Created "%{title}" as a new Active vacancy with the same details',
+      read_only: {
+        unassigned:
+          "Unassigned: the pipeline is read-only until a recruiter takes this vacancy. The one who takes it moves its candidates.",
+        other_recruiter:
+          "The pipeline is read-only: only the recruiter who works this vacancy (or an administrator) moves its candidates.",
       },
       pipeline_switch: {
         title: "Change pipeline",
@@ -630,6 +650,7 @@ export const englishCrmMessages = {
       candidates: {
         statuses: "Candidate statuses",
         sources: "Candidate sources",
+        closure_reasons: "Vacancy closure reasons",
       },
       activity: {
         note_types: "Note types",

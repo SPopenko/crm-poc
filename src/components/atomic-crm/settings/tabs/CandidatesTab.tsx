@@ -10,7 +10,12 @@ export const CandidatesTab = () => (
     title="crm.settings.sections.candidates"
     actions={
       <ResetTabButton
-        keys={["candidateStatuses", "candidateSources", "rejectionReasons"]}
+        keys={[
+          "candidateStatuses",
+          "candidateSources",
+          "rejectionReasons",
+          "closureReasons",
+        ]}
       />
     }
   >
@@ -22,5 +27,8 @@ export const CandidatesTab = () => (
     <Separator />
     <SettingsSubheading title="crm.settings.clients.rejection_reasons" />
     <LabeledValuesInput source="rejectionReasons" />
+    <Separator />
+    <SettingsSubheading title="crm.settings.candidates.closure_reasons" />
+    <LabeledValuesInput source="closureReasons" />
   </SettingsSection>
 );
