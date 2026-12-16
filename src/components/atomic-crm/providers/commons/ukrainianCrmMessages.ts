@@ -663,7 +663,8 @@ export const ukrainianCrmMessages = {
     },
     search: {
       title: "Пошук",
-      placeholder: "Пошук кандидатів, клієнтів, вакансій, завдань і нотаток…",
+      placeholder:
+        "Пошук кандидатів, вакансій, підрозділів, завдань і нотаток…",
       hint: "Введіть щонайменше %{min} символи для пошуку",
       recent_contacts: "Нещодавно переглянуті",
       empty: "Нічого не знайдено",
@@ -671,10 +672,10 @@ export const ukrainianCrmMessages = {
       untitled_result: "(без назви)",
       show_more: "Показати більше",
       groups: {
-        contacts: "Контакти",
-        companies: "Компанії",
+        contacts: "Кандидати",
+        companies: "Підрозділи",
         tasks: "Завдання",
-        contact_notes: "Нотатки до контактів",
+        contact_notes: "Нотатки до кандидатів",
         jobs: "Вакансії",
       },
     },

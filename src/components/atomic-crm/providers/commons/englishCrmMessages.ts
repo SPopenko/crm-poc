@@ -652,7 +652,7 @@ export const englishCrmMessages = {
     },
     search: {
       title: "Search",
-      placeholder: "Search candidates, clients, jobs, tasks and notes...",
+      placeholder: "Search candidates, vacancies, units, tasks and notes...",
       hint: "Type at least %{min} characters to search",
       recent_contacts: "Recently viewed",
       empty: "No result found",
@@ -660,11 +660,11 @@ export const englishCrmMessages = {
       untitled_result: "(no title)",
       show_more: "Show more",
       groups: {
-        contacts: "Contacts",
-        companies: "Companies",
+        contacts: "Candidates",
+        companies: "Units",
         tasks: "Tasks",
-        contact_notes: "Contact notes",
-        jobs: "Jobs",
+        contact_notes: "Candidate notes",
+        jobs: "Vacancies",
       },
     },
     image_editor: {

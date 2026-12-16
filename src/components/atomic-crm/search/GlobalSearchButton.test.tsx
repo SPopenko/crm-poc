@@ -15,7 +15,7 @@ import {
 } from "../contacts/useRecentContacts";
 import { GlobalSearchDialog } from "./GlobalSearchButton";
 
-const PLACEHOLDER = "Search candidates, clients, jobs, tasks and notes...";
+const PLACEHOLDER = "Search candidates, vacancies, units, tasks and notes...";
 
 const data = {
   companies: [
@@ -143,7 +143,7 @@ describe("GlobalSearchDialog", () => {
     await expect
       .element(
         screen
-          .getByRole("group", { name: "Companies" })
+          .getByRole("group", { name: "Units" })
           .getByText("Boulangerie Martin"),
       )
       .toBeVisible();
@@ -157,7 +157,7 @@ describe("GlobalSearchDialog", () => {
     await expect
       .element(
         screen
-          .getByRole("group", { name: "Companies" })
+          .getByRole("group", { name: "Units" })
           .getByText(/Boulangerie Martin/),
       )
       .toBeVisible();
@@ -176,7 +176,7 @@ describe("GlobalSearchDialog", () => {
 
     await screen.getByPlaceholder(PLACEHOLDER).fill("sourdough");
 
-    await expect.element(screen.getByText("Contact notes")).toBeVisible();
+    await expect.element(screen.getByText("Candidate notes")).toBeVisible();
     await expect
       .element(screen.getByText("Called about the sourdough contract"))
       .toBeVisible();
@@ -190,7 +190,7 @@ describe("GlobalSearchDialog", () => {
     await expect
       .element(
         screen
-          .getByRole("group", { name: "Contact notes" })
+          .getByRole("group", { name: "Candidate notes" })
           .getByText("Ada Lovelace"),
       )
       .toBeVisible();
@@ -205,12 +205,12 @@ describe("GlobalSearchDialog", () => {
     await expect
       .element(
         screen
-          .getByRole("group", { name: "Companies" })
+          .getByRole("group", { name: "Units" })
           .getByText(/Boulangerie Martin/),
       )
       .toBeVisible();
     await expect
-      .element(screen.getByRole("group", { name: "Contacts" }))
+      .element(screen.getByRole("group", { name: "Candidates" }))
       .not.toBeInTheDocument();
   });
 
@@ -226,13 +226,13 @@ describe("GlobalSearchDialog", () => {
     await expect
       .element(
         screen
-          .getByRole("group", { name: "Contact notes" })
+          .getByRole("group", { name: "Candidate notes" })
           .getByText("Ada Lovelace"),
       )
       .toBeVisible();
     await expect
       .element(
-        screen.getByRole("group", { name: "Jobs" }).getByText("Zero Corp"),
+        screen.getByRole("group", { name: "Vacancies" }).getByText("Zero Corp"),
       )
       .toBeVisible();
   });
@@ -245,7 +245,7 @@ describe("GlobalSearchDialog", () => {
     await expect
       .element(
         screen
-          .getByRole("group", { name: "Jobs" })
+          .getByRole("group", { name: "Vacancies" })
           .getByText("Boulangerie Martin"),
       )
       .toBeVisible();
@@ -271,7 +271,7 @@ describe("GlobalSearchDialog", () => {
     await screen.getByPlaceholder(PLACEHOLDER).fill("supply");
 
     const match = screen
-      .getByRole("group", { name: "Jobs" })
+      .getByRole("group", { name: "Vacancies" })
       .getByText("supply", { exact: true });
     await expect.element(match).toBeVisible();
     expect(match.element().tagName).toBe("MARK");
@@ -283,7 +283,7 @@ describe("GlobalSearchDialog", () => {
     await screen.getByPlaceholder(PLACEHOLDER).fill("boul");
 
     const match = screen
-      .getByRole("group", { name: "Companies" })
+      .getByRole("group", { name: "Units" })
       .getByText("Boul", { exact: true });
     await expect.element(match).toBeVisible();
     expect(match.element().tagName).toBe("MARK");
@@ -295,7 +295,7 @@ describe("GlobalSearchDialog", () => {
 
     await screen.getByPlaceholder(PLACEHOLDER).fill("Boulangerie");
     await expect
-      .element(screen.getByRole("group", { name: "Companies" }))
+      .element(screen.getByRole("group", { name: "Units" }))
       .toBeVisible();
     const searchedAt = Date.now();
     // any later cache change saves a snapshot that includes the results
@@ -389,13 +389,13 @@ describe("GlobalSearchDialog with many results in a group", () => {
 
     await screen.getByPlaceholder(PLACEHOLDER).fill("bakery");
 
-    const companies = screen.getByRole("group", { name: "Companies" });
+    const companies = screen.getByRole("group", { name: "Units" });
     await expect.element(companies.getByText("Show more")).toBeVisible();
     expect(companies.getByRole("option").elements()).toHaveLength(4);
     await expect
       .element(
         screen
-          .getByRole("group", { name: "Contact notes" })
+          .getByRole("group", { name: "Candidate notes" })
           .getByText("Visited the bakery"),
       )
       .toBeVisible();
@@ -405,7 +405,7 @@ describe("GlobalSearchDialog with many results in a group", () => {
     const screen = await render(<Dialog data={manyCompanies} />);
 
     await screen.getByPlaceholder(PLACEHOLDER).fill("bakery");
-    const companies = screen.getByRole("group", { name: "Companies" });
+    const companies = screen.getByRole("group", { name: "Units" });
     await companies.getByText("Show more").click();
 
     await expect.element(companies.getByText("Bakery 1")).toBeVisible();
@@ -503,7 +503,7 @@ describe("GlobalSearchDialog recently viewed contacts", () => {
     await screen.getByPlaceholder(PLACEHOLDER).fill("Ada");
 
     await expect
-      .element(screen.getByRole("group", { name: "Contacts" }))
+      .element(screen.getByRole("group", { name: "Candidates" }))
       .toBeVisible();
     await expect
       .element(screen.getByRole("group", RECENT_GROUP))
