@@ -161,6 +161,12 @@ const recruitingMessages: Record<string, string> = {
   "resources.contacts.profile.add_to_job_title":
     "Додати кандидата %{name} до вакансії",
   "resources.contacts.profile.added_to_job": "Додано до вакансії «%{job}»",
+  "resources.contacts.timeline.stage_moved": "Переведено на етап «%{stage}»",
+  "resources.contacts.timeline.interview_scheduled": "Співбесіду заплановано",
+  "resources.contacts.timeline.interview_completed": "Співбесіду проведено",
+  "resources.contacts.timeline.interview_cancelled": "Співбесіду скасовано",
+  "resources.contacts.timeline.interview_no_show":
+    "Кандидат не з’явився на співбесіду",
   "resources.contacts.profile.age":
     "%{smart_count} рік |||| %{smart_count} роки |||| %{smart_count} років",
   "resources.contacts.profile.born": "Дата народження: %{date}",

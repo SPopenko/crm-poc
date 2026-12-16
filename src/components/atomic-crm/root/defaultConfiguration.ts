@@ -72,12 +72,13 @@ export const defaultNoteTypes = [
 ];
 
 export const defaultTaskTypes = [
+  { value: "none", label: "None" },
   { value: "call", label: "Call" },
   { value: "email", label: "Email" },
+  { value: "interview", label: "Interview" },
   { value: "follow-up", label: "Follow-up" },
-  { value: "reference-check", label: "Reference check" },
-  { value: "tech-test", label: "Tech test" },
-  { value: "debrief", label: "Debrief" },
+  { value: "check-documents", label: "Check documents" },
+  { value: "send-letter", label: "Send letter" },
 ];
 
 export const defaultWorkplaces = [
