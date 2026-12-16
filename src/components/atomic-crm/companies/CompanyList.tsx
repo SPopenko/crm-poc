@@ -1,6 +1,11 @@
-import { useGetIdentity, useListContext, useTranslate } from "ra-core";
+import {
+  useCreatePath,
+  useGetIdentity,
+  useListContext,
+  useTranslate,
+} from "ra-core";
+import { Link } from "react-router";
 import { CreateButton } from "@/components/admin/create-button";
-import { DataTable } from "@/components/admin/data-table";
 import { ExportButton } from "@/components/admin/export-button";
 import { List } from "@/components/admin/list";
 import { ListPagination } from "@/components/admin/list-pagination";
@@ -10,11 +15,9 @@ import { DataImportButton } from "../dataImport/DataImportButton";
 import { TopToolbar } from "../layout/TopToolbar";
 import { useConfigurationContext } from "../root/ConfigurationContext";
 import type { Company } from "../types";
-import { formatClientTerms } from "./clientTerms";
 import { CompanyAvatar } from "./CompanyAvatar";
 import { CompanyEmpty } from "./CompanyEmpty";
 import { CompanyListFilter } from "./CompanyListFilter";
-import { RecruiterName } from "./RecruiterName";
 
 export const CompanyList = () => {
   const { identity } = useGetIdentity();
@@ -43,58 +46,71 @@ const CompanyListLayout = () => {
     <div className="w-full flex flex-row gap-8">
       <CompanyListFilter />
       <div className="flex flex-col flex-1 gap-4 min-w-0">
-        <CompanyTable />
+        <CompanyCards />
       </div>
     </div>
   );
 };
 
-/** Clients as a table: name, industry, open jobs, terms, recruiter */
-const CompanyTable = () => {
-  const translate = useTranslate();
-  const configuration = useConfigurationContext();
-  const sectorLabel = (sector: string) =>
-    configuration.companySectors.find((s) => s.value === sector)?.label ??
-    sector;
-
+/** Units as a card grid: name, type and region, open vacancies, recruiters */
+const CompanyCards = () => {
+  const { data } = useListContext<Company>();
   return (
-    <DataTable<Company> rowClick="show" bulkActionButtons={false}>
-      <DataTable.Col<Company>
-        source="name"
-        label={translate("resources.companies.fields.name", { _: "Name" })}
-        render={(record) => (
-          <span className="flex items-center gap-2 font-medium">
-            <CompanyAvatar record={record} width={20} height={20} />
-            {record.name}
-          </span>
-        )}
-      />
-      <DataTable.Col<Company>
-        source="sector"
-        label={translate("resources.companies.fields.industry", {
-          _: "Industry",
-        })}
-        render={(record) => sectorLabel(record.sector)}
-      />
-      <DataTable.NumberCol
-        source="nb_open_jobs"
-        label={translate("resources.companies.fields.nb_open_jobs", {
-          _: "Open jobs",
-        })}
-      />
-      <DataTable.Col<Company>
-        source="fee_percent"
-        label={translate("resources.companies.fields.terms", { _: "Terms" })}
-        render={(record) => formatClientTerms(record, configuration, translate)}
-      />
-      <DataTable.Col<Company>
-        source="sales_id"
-        label={translate("resources.companies.fields.recruiter", {
-          _: "Recruiter",
-        })}
-        render={(record) => <RecruiterName id={record.sales_id} />}
-      />
-    </DataTable>
+    <ul
+      aria-label="Units"
+      className="grid gap-3 grid-cols-[repeat(auto-fill,minmax(200px,1fr))]"
+    >
+      {data?.map((record) => (
+        <li key={record.id}>
+          <CompanyCard record={record} />
+        </li>
+      ))}
+    </ul>
+  );
+};
+
+const CompanyCard = ({ record }: { record: Company }) => {
+  const translate = useTranslate();
+  const createPath = useCreatePath();
+  const { unitTypes } = useConfigurationContext();
+  const unitType =
+    unitTypes.find((type) => type.value === record.unit_type)?.label ??
+    record.unit_type;
+  const openJobs = record.nb_open_jobs ?? 0;
+  const recruiters = record.open_recruiter_ids?.length ?? 0;
+  return (
+    <Link
+      to={createPath({ resource: "companies", type: "show", id: record.id })}
+      className="flex h-full min-h-44 flex-col items-center rounded-xl border bg-card p-4 text-center text-card-foreground hover:bg-muted/50"
+    >
+      <CompanyAvatar record={record} />
+      <span className="mt-3 font-semibold">{record.name}</span>
+      <span className="text-sm text-muted-foreground">
+        {[unitType, record.region].filter(Boolean).join(" · ")}
+      </span>
+      <span className="mt-auto flex w-full justify-between gap-2 pt-4 text-sm">
+        <span className={openJobs ? "font-medium" : "text-muted-foreground"}>
+          {openJobs
+            ? translate("units.open_vacancies", {
+                smart_count: openJobs,
+                _: "%{smart_count} open vacancy |||| %{smart_count} open vacancies",
+              })
+            : translate("units.no_open_vacancies", {
+                _: "No open vacancies",
+              })}
+        </span>
+        <span className="text-muted-foreground">
+          {recruiters
+            ? translate("units.recruiters", {
+                smart_count: recruiters,
+                _: "%{smart_count} recruiter |||| %{smart_count} recruiters",
+              })
+            : openJobs
+              ? translate("units.unassigned", { _: "Unassigned" })
+              : null}
+        </span>
+      </span>
+    </Link>
   );
 };
 
@@ -105,11 +121,7 @@ const CompanyListActions = () => {
       <SortButton fields={["name", "created_at", "nb_open_jobs"]} />
       <DataImportButton resource="companies" />
       <ExportButton />
-      <CreateButton
-        label={translate("resources.companies.action.new_client", {
-          _: "New client",
-        })}
-      />
+      <CreateButton label={translate("units.new_unit", { _: "New unit" })} />
     </TopToolbar>
   );
 };
