@@ -68,6 +68,7 @@ export const defaultNoteTypes = [
   { value: "email", label: "Email" },
   { value: "meeting", label: "Meeting" },
   { value: "linkedin", label: "LinkedIn" },
+  { value: "test", label: "Test result" },
 ];
 
 export const defaultTaskTypes = [

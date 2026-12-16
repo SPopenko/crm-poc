@@ -4,7 +4,7 @@ import {
   useRecordContext,
   useTranslate,
 } from "ra-core";
-import { CalendarCheck, CalendarClock, MapPin, Wallet } from "lucide-react";
+import { CalendarCheck, CalendarClock, MapPin } from "lucide-react";
 import type { ReactNode } from "react";
 import { ReferenceField } from "@/components/admin/reference-field";
 import { TextField } from "@/components/admin/text-field";
@@ -15,11 +15,7 @@ import { formatLocalizedDate } from "../misc/RelativeDate";
 import { useConfigurationContext } from "../root/ConfigurationContext";
 import type { Contact } from "../types";
 import { Avatar } from "./Avatar";
-import {
-  formatMoney,
-  getAvailability,
-  isClientContact,
-} from "./candidateProfile";
+import { getAge, getAvailability, isClientContact } from "./candidateProfile";
 import { contactGender, translateContactGenderLabel } from "./contactModel";
 
 /**
@@ -43,19 +39,28 @@ export const CandidateHeader = () => {
           <h5 className="text-xl font-semibold">
             <RecordRepresentation />
           </h5>
+          {!isHiringManager && record.candidate_code && (
+            <span className="font-mono text-sm text-muted-foreground">
+              {record.candidate_code}
+            </span>
+          )}
           {pronouns && (
             <span className="text-sm text-muted-foreground">
               ({translateContactGenderLabel(pronouns, translate)})
             </span>
           )}
         </div>
-        <div className="inline-flex flex-wrap gap-x-1 text-sm text-muted-foreground">
-          <PositionLine record={record} />
-        </div>
-        {record.location && (
+        {isHiringManager ? (
+          <div className="inline-flex flex-wrap gap-x-1 text-sm text-muted-foreground">
+            <PositionLine record={record} />
+          </div>
+        ) : (
+          <CandidateSummaryLine record={record} />
+        )}
+        {(isHiringManager ? record.location : record.city) && (
           <div className="flex items-center gap-1 text-sm text-muted-foreground">
             <MapPin className="size-3.5" />
-            {record.location}
+            {isHiringManager ? record.location : record.city}
           </div>
         )}
         {!isHiringManager && <CandidateChips record={record} />}
@@ -73,6 +78,31 @@ export const CandidateHeader = () => {
         </div>
       )}
     </div>
+  );
+};
+
+/** "Civilian job · citizen of X · 32 years": the parts that are known */
+const CandidateSummaryLine = ({ record }: { record: Contact }) => {
+  const translate = useTranslate();
+  const age = getAge(record.date_of_birth);
+  const parts = [
+    record.civilian_job,
+    record.citizenship
+      ? translate("resources.contacts.profile.citizen_of", {
+          _: "citizen of %{country}",
+          country: record.citizenship,
+        })
+      : null,
+    age != null
+      ? translate("resources.contacts.profile.age", {
+          _: "%{smart_count} year |||| %{smart_count} years",
+          smart_count: age,
+        })
+      : null,
+  ].filter(Boolean);
+  if (parts.length === 0) return null;
+  return (
+    <div className="text-sm text-muted-foreground">{parts.join(" · ")}</div>
   );
 };
 
@@ -106,7 +136,7 @@ export const PositionLine = ({ record }: { record: Contact }) => {
 const CandidateChips = ({ record }: { record: Contact }) => {
   const translate = useTranslate();
   const [locale = "en"] = useLocaleState();
-  const { currency, candidateStatuses } = useConfigurationContext();
+  const { candidateStatuses } = useConfigurationContext();
   const availability = getAvailability(record.available_from);
   const status = candidateStatuses.find(
     (candidateStatus) => candidateStatus.value === record.status,
@@ -122,14 +152,6 @@ const CandidateChips = ({ record }: { record: Contact }) => {
           />
           {status.label}
         </Badge>
-      )}
-      {record.expected_salary != null && (
-        <Chip icon={<Wallet />}>
-          {translate("resources.contacts.profile.expects", {
-            _: "Expects %{amount}",
-            amount: formatMoney(record.expected_salary, currency, locale),
-          })}
-        </Chip>
       )}
       <Chip
         icon={

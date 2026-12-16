@@ -53,6 +53,13 @@ const candidate = (overrides: Partial<Contact> = {}) =>
     title: "Frontend developer",
     current_company: "Globex",
     location: "Leeds, UK",
+    city: "Leeds",
+    civilian_job: "Warehouse operator",
+    citizenship: "Colombia",
+    date_of_birth: "1990-03-12",
+    candidate_code: "FN-000213-K",
+    document_type: "Passport",
+    document_number: "AB123456",
     skills: ["React", "TypeScript"],
     expected_salary: 85000,
     available_from: "2020-01-01",
@@ -84,16 +91,35 @@ describe("Candidate profile", () => {
     vi.restoreAllMocks();
   });
 
-  it("shows the profile chips: salary, availability, skills and position", async () => {
+  it("shows the candidate ID, civilian job, citizenship, age, city, availability and skills", async () => {
+    vi.useFakeTimers({ toFake: ["Date"], now: new Date(2026, 11, 16) });
     const screen = await renderProfile({ contacts: [candidate()] });
 
+    await expect.element(screen.getByText("FN-000213-K")).toBeVisible();
     await expect
-      .element(screen.getByText("Frontend developer at Globex"))
+      .element(
+        screen.getByText("Warehouse operator · citizen of Colombia · 36 years"),
+      )
       .toBeVisible();
-    await expect.element(screen.getByText("Leeds, UK")).toBeVisible();
-    await expect.element(screen.getByText(/Expects .*85,000/)).toBeVisible();
+    await expect
+      .element(screen.getByText("Leeds", { exact: true }))
+      .toBeVisible();
     await expect.element(screen.getByText("Available now")).toBeVisible();
     await expect.element(screen.getByText("TypeScript")).toBeVisible();
+    expect(screen.getByText(/Expects/).query()).toBeNull();
+    expect(screen.getByRole("link", { name: "LinkedIn" }).query()).toBeNull();
+    vi.useRealTimers();
+  });
+
+  it("flags the documents that are missing", async () => {
+    const screen = await renderProfile({
+      contacts: [candidate({ document_type: null, document_number: null })],
+    });
+
+    await expect
+      .element(screen.getByText("Identity document: missing"))
+      .toBeVisible();
+    await expect.element(screen.getByText("Resume: missing")).toBeVisible();
   });
 
   it("shows availability unknown when no date is set", async () => {
@@ -229,16 +255,16 @@ describe("Candidate profile", () => {
       ],
     });
 
-    await screen.getByRole("button", { name: "Add to job" }).click();
+    await screen.getByRole("button", { name: "Add to vacancy" }).click();
     await expect
       .element(screen.getByRole("option", { name: /Closed role/ }))
       .not.toBeInTheDocument();
     await screen
-      .getByRole("combobox", { name: "Job" })
+      .getByRole("combobox", { name: "Vacancy" })
       .selectOptions("Senior React Engineer · Initech");
     await screen
       .getByRole("dialog")
-      .getByRole("button", { name: "Add to job" })
+      .getByRole("button", { name: "Add to vacancy" })
       .click();
 
     await expect.element(screen.getByText("Applications (1)")).toBeVisible();
@@ -248,6 +274,30 @@ describe("Candidate profile", () => {
       sort: { field: "id", order: "ASC" },
     });
     expect(applications).toMatchObject([{ job_id: 1, stage_id: SOURCED }]);
+  });
+
+  it("lists the identity document and the resume under Documents", async () => {
+    const screen = await renderProfile({
+      contacts: [
+        candidate({
+          resume: { src: "https://example.com/cv.pdf", title: "cv.pdf" },
+        }),
+      ],
+    });
+
+    await expect.element(screen.getByText("Passport AB123456")).toBeVisible();
+    expect(screen.getByText("Resume: missing").query()).toBeNull();
+  });
+
+  it("offers export and merge on the record", async () => {
+    const screen = await renderProfile({ contacts: [candidate()] });
+
+    await expect
+      .element(screen.getByRole("button", { name: /Export/ }))
+      .toBeVisible();
+    await expect
+      .element(screen.getByRole("button", { name: /Merge with/ }))
+      .toBeVisible();
   });
 
   it("shows resume and consent in the aside", async () => {
