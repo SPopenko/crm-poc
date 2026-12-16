@@ -137,7 +137,7 @@ test.describe("recruiting flow", () => {
     await page.goto("/#/");
     await expect(page.getByText("Recent recommendations")).toBeVisible();
     await expect(
-      page.getByRole("link", { name: /Olena Shevchenko Systems technician/ }),
+      page.getByRole("link", { name: /^Olena Shevchenko Systems technician/ }),
     ).toBeVisible();
   });
 });

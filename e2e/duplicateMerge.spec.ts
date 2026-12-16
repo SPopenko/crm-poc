@@ -43,7 +43,12 @@ test.describe("duplicate candidates", () => {
     const dialog = page.getByRole("dialog");
     await dialog.getByRole("combobox").click();
     await page.keyboard.type("Ada Lovelace");
-    await page.getByRole("option", { name: /Ada Lovelace(?!-King)/ }).click();
+    // The option list re-renders while the search results arrive: retry the click
+    await expect(async () => {
+      await page
+        .getByRole("option", { name: /Ada Lovelace(?!-King)/ })
+        .click({ timeout: 1000 });
+    }).toPass();
     await expect(dialog.getByText(/stays as an alias/)).toContainText(
       mergedAwayCode,
     );
