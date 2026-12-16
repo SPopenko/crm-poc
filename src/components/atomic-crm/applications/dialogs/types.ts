@@ -1,3 +1,4 @@
+import type { Identifier } from "ra-core";
 import type { Application, PipelineStage } from "../../types";
 
 /** What a stage dialog hands back when the user confirms it */
@@ -22,6 +23,7 @@ export interface StageDialogProps {
     first_name?: string | null;
     last_name?: string | null;
     job_title?: string | null;
+    company_id?: Identifier | null;
   };
   toStage: PipelineStage;
   /** Whether the dialog may be skipped (offer, interview) */

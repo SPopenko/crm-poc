@@ -317,6 +317,11 @@ const applicationPanel: Record<keyof typeof applicationPanelMessages, string> =
     no_interviews: "Співбесід ще немає.",
     schedule_interview: "Призначити співбесіду",
     schedule: "Призначити",
+    schedule_title: "Призначити співбесіду: %{name}",
+    schedule_body:
+      "Кандидат переходить на етап «Співбесіда». Призначте співбесіду зараз або пропустіть і зробіть це пізніше.",
+    contact_point: "З ким (контактна особа підрозділу)",
+    with_contact_point: "З ким: %{name}",
     skip: "Пропустити",
     log_outcome: "Записати результат",
     log_outcome_title: "Результат співбесіди: %{name}",

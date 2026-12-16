@@ -26,6 +26,11 @@ export const applicationPanelMessages = {
   no_interviews: "No interviews yet.",
   schedule_interview: "Schedule interview",
   schedule: "Schedule",
+  schedule_title: "Schedule an interview with %{name}",
+  schedule_body:
+    "The candidate moves to Interview. Schedule the interview now, or skip and do it later.",
+  contact_point: "With (unit contact point)",
+  with_contact_point: "With %{name}",
   skip: "Skip",
   log_outcome: "Log outcome",
   log_outcome_title: "Interview outcome for %{name}",

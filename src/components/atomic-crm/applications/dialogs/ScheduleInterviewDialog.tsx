@@ -48,7 +48,7 @@ export const ScheduleInterviewDialog = ({
 
   return (
     <StageDialogFrame
-      title={`${t("schedule_interview")}: ${candidateName(application)}`}
+      title={t("schedule_title", { name: candidateName(application) })}
       description={application.job_title}
       skippable={false}
       onSkip={onClose}
@@ -57,7 +57,11 @@ export const ScheduleInterviewDialog = ({
       confirmDisabled={!isInterviewFormValid(values) || isSaving}
       onConfirm={handleConfirm}
     >
-      <InterviewFields values={values} onChange={setValues} />
+      <InterviewFields
+        values={values}
+        onChange={setValues}
+        companyId={application.company_id}
+      />
     </StageDialogFrame>
   );
 };

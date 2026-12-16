@@ -113,16 +113,11 @@ export const ApplicationInterviews = ({
                       })}
                     </div>
                     <div className="text-xs text-muted-foreground">
-                      {[
-                        t(`format_${interview.format}`),
-                        t("minutes_short", {
-                          count: interview.duration_minutes,
-                        }),
-                        interview.location,
-                        interview.interviewers,
-                      ]
-                        .filter(Boolean)
-                        .join(" · ")}
+                      {interview.interviewers
+                        ? t("with_contact_point", {
+                            name: interview.interviewers,
+                          })
+                        : null}
                     </div>
                   </div>
                   <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs">
