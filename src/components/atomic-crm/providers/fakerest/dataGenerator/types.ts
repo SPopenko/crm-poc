@@ -8,11 +8,8 @@ import type {
   ContactNote,
   Interview,
   Job,
-  JobType,
-  Offer,
   Pipeline,
   PipelineStage,
-  Placement,
   RecommendationLetter,
   Sale,
   Tag,
@@ -33,13 +30,10 @@ export interface Db {
   tasks: Task[];
   pipelines: Pipeline[];
   pipeline_stages: PipelineStage[];
-  job_types: JobType[];
   jobs: Job[];
   applications: Application[];
   application_stage_changes: ApplicationStageChange[];
   interviews: Interview[];
-  offers: Offer[];
-  placements: Placement[];
   recommendation_letters: RecommendationLetter[];
   configuration: Array<{ id: number; config: ConfigurationContextValue }>;
 }

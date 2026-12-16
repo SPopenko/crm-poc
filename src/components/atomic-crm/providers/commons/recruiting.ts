@@ -5,42 +5,29 @@ import {
 } from "../../pipelines/stageKinds";
 import type { DataProvider, Identifier, RaRecord } from "ra-core";
 
-import type { ConfigurationContextValue } from "../../root/ConfigurationContext";
-import {
-  defaultFeePercent,
-  defaultGuaranteeDays,
-  PLACED_CANDIDATE_STATUS,
-  POSITION_FILLED_REASON,
-} from "../../root/defaultConfiguration";
+import { POSITION_FILLED_REASON } from "../../root/defaultConfiguration";
 import type {
   AddCandidatesToJobParams,
   AddCandidatesToJobResult,
   Application,
   CloseJobAsFilledParams,
   CloseJobAsFilledResult,
-  Company,
   Contact,
   Job,
   MoveApplicationParams,
-  Offer,
   PipelineStage,
-  Placement,
-  PlaceApplicationParams,
-  PlaceApplicationResult,
   ReplacePipelineStageParams,
-  SwitchJobPipelineParams,
 } from "../../types";
 
 /**
  * The recruiting business rules of docs/design/flows.md, written once against
  * the standard dataProvider CRUD methods so that the Supabase and FakeRest
  * providers behave identically. Each provider passes its base dataProvider (no
- * lifecycle callbacks needed), a way to read the configuration and the id of
+ * lifecycle callbacks needed) and the id of
  * the signed-in user.
  */
 export interface RecruitingDependencies {
   dataProvider: DataProvider;
-  getConfiguration: () => Promise<Partial<ConfigurationContextValue>>;
   getCurrentSalesId: () => Promise<Identifier | undefined>;
   /**
    * Throws when the signed-in user may not work the vacancy (story #52).
@@ -69,43 +56,8 @@ const getAll = async <T extends RaRecord>(
 
 const toDateString = (date: Date): string => date.toISOString().slice(0, 10);
 
-/** start + days, as a YYYY-MM-DD date; null when the start date is missing */
-export const addDays = (startDate: string, days: number): string => {
-  const date = new Date(`${startDate}T00:00:00Z`);
-  date.setUTCDate(date.getUTCDate() + days);
-  return toDateString(date);
-};
-
-/** job.fee_percent ?? client.fee_percent ?? settings.defaultFeePercent */
-export const getEffectiveFeePercent = (
-  job: Pick<Job, "fee_percent">,
-  company: Pick<Company, "fee_percent"> | undefined,
-  configuration: Partial<ConfigurationContextValue>,
-): number =>
-  Number(
-    job.fee_percent ??
-      company?.fee_percent ??
-      configuration.defaultFeePercent ??
-      defaultFeePercent,
-  );
-
-/** client.guarantee_days ?? settings.guaranteeDays */
-export const getEffectiveGuaranteeDays = (
-  company: Pick<Company, "guarantee_days"> | undefined,
-  configuration: Partial<ConfigurationContextValue>,
-): number =>
-  Number(
-    company?.guarantee_days ??
-      configuration.guaranteeDays ??
-      defaultGuaranteeDays,
-  );
-
-export const computeFeeAmount = (salary: number, feePercent: number): number =>
-  Math.round((salary * feePercent) / 100);
-
 export const createRecruitingMethods = ({
   dataProvider,
-  getConfiguration,
   getCurrentSalesId,
   assertCanWorkVacancy,
   now = () => new Date(),
@@ -187,11 +139,8 @@ export const createRecruitingMethods = ({
       stage_entered_at: changedAt,
       index: options.index ?? 0,
     };
-    // a submission starts at the interview stage (D20); v1 pipelines also had a submitted kind
-    if (
-      (toStage.kind === "submitted" || toStage.kind === "interview") &&
-      !application.submitted_at
-    ) {
+    // a submission starts at the interview stage (D20)
+    if (toStage.kind === "interview" && !application.submitted_at) {
       data.submitted_at = changedAt;
       data.submitted_by = options.salesId ?? null;
     }
@@ -311,116 +260,6 @@ export const createRecruitingMethods = ({
     return { added, skippedContactIds };
   };
 
-  const placeApplication = async ({
-    applicationId,
-    salary,
-    startDate,
-    feePercent,
-    feeAmount,
-    guaranteeEndDate,
-    offerId,
-    salesId: creditedSalesId,
-  }: PlaceApplicationParams): Promise<PlaceApplicationResult> => {
-    if (!startDate) {
-      throw new Error("A start date is required to place a candidate");
-    }
-    const [{ data: application }, configuration, salesId] = await Promise.all([
-      dataProvider.getOne<Application>("applications", { id: applicationId }),
-      getConfiguration(),
-      getCurrentSalesId(),
-    ]);
-    const { data: job } = await dataProvider.getOne<Job>("jobs", {
-      id: application.job_id,
-    });
-    const { data: company } = await dataProvider.getOne<Company>("companies", {
-      id: job.company_id,
-    });
-    const placedStage = (await getPipelineStages(job.pipeline_id)).find(
-      (stage) => isRecommendedKind(stage.kind),
-    );
-    if (!placedStage) {
-      throw new Error("This pipeline has no placed stage");
-    }
-    const effectiveFeePercent =
-      feePercent ?? getEffectiveFeePercent(job, company, configuration);
-    const guaranteeDays = getEffectiveGuaranteeDays(company, configuration);
-
-    const { data: placement } = await dataProvider.create<Placement>(
-      "placements",
-      {
-        data: {
-          application_id: application.id,
-          job_id: job.id,
-          contact_id: application.contact_id,
-          company_id: job.company_id,
-          offer_id: offerId ?? null,
-          salary,
-          start_date: startDate,
-          fee_percent: effectiveFeePercent,
-          fee_amount:
-            feeAmount ?? computeFeeAmount(salary, effectiveFeePercent),
-          guarantee_end_date:
-            guaranteeEndDate === undefined
-              ? addDays(startDate, guaranteeDays)
-              : guaranteeEndDate,
-          placed_at: toDateString(now()),
-          invoice_status: "not_invoiced",
-          sales_id: creditedSalesId ?? job.sales_id ?? salesId ?? null,
-          created_at: now().toISOString(),
-        },
-      },
-    );
-
-    const updatedApplication = await writeMove(application, placedStage, {
-      salesId,
-    });
-
-    const { data: contact } = await dataProvider.getOne<Contact>("contacts", {
-      id: application.contact_id,
-    });
-    await dataProvider.update<Contact>("contacts", {
-      id: contact.id,
-      data: { status: PLACED_CANDIDATE_STATUS },
-      previousData: contact,
-    });
-
-    if (offerId != null) {
-      const { data: offer } = await dataProvider.getOne<Offer>("offers", {
-        id: offerId,
-      });
-      if (offer.status !== "accepted") {
-        await dataProvider.update<Offer>("offers", {
-          id: offerId,
-          data: {
-            status: "accepted",
-            responded_at: offer.responded_at ?? toDateString(now()),
-          },
-          previousData: offer,
-        });
-      }
-    }
-
-    const applications = await getAll<Application>(
-      dataProvider,
-      "applications",
-      { job_id: job.id },
-    );
-    const placedStageIds = new Set(
-      (await getPipelineStages(job.pipeline_id))
-        .filter((stage) => isRecommendedKind(stage.kind))
-        .map((stage) => String(stage.id)),
-    );
-    const placedCount = applications.filter((item) =>
-      placedStageIds.has(String(item.stage_id)),
-    ).length;
-
-    return {
-      placement,
-      application: updatedApplication,
-      jobFilled: placedCount >= job.openings,
-    };
-  };
-
   const closeJobAsFilled = async ({
     jobId,
     rejectOthers = true,
@@ -505,61 +344,11 @@ export const createRecruitingMethods = ({
     return { movedCount: applications.length };
   };
 
-  const switchJobPipeline = async ({
-    jobId,
-    pipelineId,
-    stageMapping,
-  }: SwitchJobPipelineParams): Promise<Job> => {
-    const [{ data: job }, salesId, newStages] = await Promise.all([
-      dataProvider.getOne<Job>("jobs", { id: jobId }),
-      getCurrentSalesId(),
-      getPipelineStages(pipelineId),
-    ]);
-    const newStagesById = new Map(
-      newStages.map((stage) => [String(stage.id), stage]),
-    );
-    const applications = await getAll<Application>(
-      dataProvider,
-      "applications",
-      { job_id: jobId },
-    );
-    for (const application of applications) {
-      const target = newStagesById.get(
-        String(stageMapping[String(application.stage_id)]),
-      );
-      if (!target) {
-        throw new Error(
-          `No stage of the new pipeline is mapped for stage ${application.stage_id}`,
-        );
-      }
-    }
-    for (const application of applications) {
-      const target = newStagesById.get(
-        String(stageMapping[String(application.stage_id)]),
-      )!;
-      await writeMove(application, target, {
-        salesId,
-        index: application.index,
-        rejectionReason: isDeclinedKind(target.kind)
-          ? (application.rejection_reason ?? "other")
-          : undefined,
-      });
-    }
-    const { data: updatedJob } = await dataProvider.update<Job>("jobs", {
-      id: jobId,
-      data: { pipeline_id: pipelineId },
-      previousData: job,
-    });
-    return updatedJob;
-  };
-
   return {
     moveApplication,
     addCandidatesToJob,
-    placeApplication,
     closeJobAsFilled,
     replacePipelineStage,
-    switchJobPipeline,
   };
 };
 

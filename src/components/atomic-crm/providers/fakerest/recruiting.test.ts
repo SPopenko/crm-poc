@@ -3,10 +3,8 @@ import { describe, expect, it } from "vitest";
 import type {
   Application,
   ApplicationStageChange,
-  Contact,
   ContactNote,
   Job,
-  Placement,
 } from "../../types";
 import type { Db } from "./dataGenerator/types";
 import { createDataProvider } from "./dataProvider";
@@ -26,33 +24,32 @@ const buildDb = (overrides: Record<string, unknown> = {}) =>
         id: SOURCED,
         pipeline_id: 1,
         name: "Sourced",
-        kind: "active",
+        kind: "in_progress",
         position: 0,
       },
       {
         id: SUBMITTED,
         pipeline_id: 1,
         name: "Submitted",
-        kind: "submitted",
+        kind: "interview",
         position: 1,
       },
       {
         id: PLACED,
         pipeline_id: 1,
         name: "Placed",
-        kind: "placed",
+        kind: "recommended",
         position: 2,
       },
       {
         id: REJECTED,
         pipeline_id: 1,
         name: "Rejected",
-        kind: "rejected",
+        kind: "declined",
         position: 3,
       },
     ],
-    job_types: [],
-    companies: [{ id: 1, name: "Acme", fee_percent: 25, guarantee_days: 60 }],
+    companies: [{ id: 1, name: "Acme" }],
     contacts: [
       {
         id: 1,
@@ -72,7 +69,6 @@ const buildDb = (overrides: Record<string, unknown> = {}) =>
         pipeline_id: 1,
         status: "active",
         openings: 1,
-        fee_percent: null,
         sales_id: 7,
       },
     ],
@@ -82,8 +78,6 @@ const buildDb = (overrides: Record<string, unknown> = {}) =>
     ],
     application_stage_changes: [],
     interviews: [],
-    offers: [],
-    placements: [],
     contact_notes: [],
     tasks: [],
     tags: [],
@@ -192,7 +186,7 @@ describe("moveApplication", () => {
     await dataProvider.moveApplication({
       applicationId: 1,
       toStageId: SUBMITTED,
-      note: { text: "Sent CV to the hiring manager", type: "email" },
+      note: { text: "Sent CV to the unit", type: "email" },
     });
 
     const { data: notes } = await dataProvider.getList<ContactNote>(
@@ -207,7 +201,7 @@ describe("moveApplication", () => {
     expect(notes[0]).toMatchObject({
       contact_id: 1,
       application_id: 1,
-      text: "Sent CV to the hiring manager",
+      text: "Sent CV to the unit",
       type: "email",
     });
   });
@@ -229,121 +223,6 @@ describe("addCandidatesToJob", () => {
     expect(history).toEqual([
       expect.objectContaining({ from_stage_id: null, to_stage_id: SOURCED }),
     ]);
-  });
-});
-
-describe("placeApplication", () => {
-  const getPlacements = async (dataProvider: ReturnType<typeof setup>) =>
-    (
-      await dataProvider.getList<Placement>("placements", {
-        pagination: { page: 1, perPage: 10 },
-        sort: { field: "id", order: "ASC" },
-        filter: {},
-      })
-    ).data;
-
-  it("uses the client's fee and guarantee when the job has none", async () => {
-    const dataProvider = setup();
-
-    const result = await dataProvider.placeApplication({
-      applicationId: 2,
-      salary: 100000,
-      startDate: "2027-01-04",
-    });
-
-    expect(result.placement).toMatchObject({
-      fee_percent: 25,
-      fee_amount: 25000,
-      guarantee_end_date: "2027-03-05",
-      sales_id: 7,
-    });
-    expect(await getPlacements(dataProvider)).toHaveLength(1);
-  });
-
-  it("falls back to the default fee and guarantee from settings", async () => {
-    const dataProvider = setup({
-      companies: [
-        { id: 1, name: "Acme", fee_percent: null, guarantee_days: null },
-      ],
-    });
-
-    const { placement } = await dataProvider.placeApplication({
-      applicationId: 2,
-      salary: 80000,
-      startDate: "2027-01-01",
-    });
-
-    expect(placement.fee_percent).toBe(20);
-    expect(placement.fee_amount).toBe(16000);
-    expect(placement.guarantee_end_date).toBe("2027-04-01");
-  });
-
-  it("prefers the job's own fee over the client's", async () => {
-    const dataProvider = setup({
-      jobs: [
-        {
-          id: 1,
-          title: "Backend engineer",
-          company_id: 1,
-          pipeline_id: 1,
-          status: "active",
-          openings: 1,
-          fee_percent: 18,
-          sales_id: 7,
-        },
-      ],
-    });
-
-    const { placement } = await dataProvider.placeApplication({
-      applicationId: 2,
-      salary: 50000,
-      startDate: "2027-01-01",
-    });
-
-    expect(placement.fee_percent).toBe(18);
-    expect(placement.fee_amount).toBe(9000);
-  });
-
-  it("moves the card to Placed, marks the candidate placed and reports a filled job", async () => {
-    const dataProvider = setup();
-
-    const result = await dataProvider.placeApplication({
-      applicationId: 2,
-      salary: 100000,
-      startDate: "2027-01-04",
-    });
-
-    expect(result.jobFilled).toBe(true);
-    expect((await getApplication(dataProvider, 2)).stage_id).toBe(PLACED);
-    const { data: contact } = await dataProvider.getOne<Contact>("contacts", {
-      id: 2,
-    });
-    expect(contact.status).toBe("placed");
-  });
-
-  it("does not report the job as filled while openings remain", async () => {
-    const dataProvider = setup({
-      jobs: [
-        {
-          id: 1,
-          title: "Backend engineer",
-          company_id: 1,
-          pipeline_id: 1,
-          status: "active",
-          openings: 2,
-          fee_percent: null,
-          sales_id: 7,
-        },
-      ],
-    });
-
-    const result = await dataProvider.placeApplication({
-      applicationId: 2,
-      salary: 100000,
-      startDate: "2027-01-04",
-    });
-
-    expect(result.jobFilled).toBe(false);
   });
 });
 
@@ -497,7 +376,7 @@ describe("replacePipelineStage", () => {
           id: 11,
           pipeline_id: 2,
           name: "Applied",
-          kind: "active",
+          kind: "in_progress",
           position: 0,
         },
       ],
@@ -518,113 +397,8 @@ describe("replacePipelineStage", () => {
   });
 });
 
-describe("switchJobPipeline", () => {
-  const APPLIED = 11;
-  const HIRED = 12;
-  const DECLINED = 13;
-  const inHousePipeline = () => ({
-    pipelines: [
-      { id: 1, name: "Agency", is_default: true },
-      { id: 2, name: "In-house", is_default: false },
-    ],
-    pipeline_stages: [
-      ...(buildDb().pipeline_stages as unknown as object[]),
-      {
-        id: APPLIED,
-        pipeline_id: 2,
-        name: "Applied",
-        kind: "active",
-        position: 0,
-      },
-      { id: HIRED, pipeline_id: 2, name: "Hired", kind: "placed", position: 1 },
-      {
-        id: DECLINED,
-        pipeline_id: 2,
-        name: "Declined",
-        kind: "rejected",
-        position: 2,
-      },
-    ],
-  });
-
-  it("moves every application to its mapped stage and points the job to the new pipeline", async () => {
-    // Arrange: Ann in Sourced, Bob in Submitted
-    const dataProvider = setup(inHousePipeline());
-
-    // Act
-    const job = await dataProvider.switchJobPipeline({
-      jobId: 1,
-      pipelineId: 2,
-      stageMapping: { [SOURCED]: APPLIED, [SUBMITTED]: APPLIED },
-    });
-
-    // Assert
-    expect(job.pipeline_id).toBe(2);
-    expect((await getApplication(dataProvider, 1)).stage_id).toBe(APPLIED);
-    expect((await getApplication(dataProvider, 2)).stage_id).toBe(APPLIED);
-    const history = await getHistory(dataProvider);
-    expect(
-      history.map(({ application_id, to_stage_name }) => [
-        application_id,
-        to_stage_name,
-      ]),
-    ).toEqual([
-      [1, "Applied"],
-      [2, "Applied"],
-    ]);
-  });
-
-  it("gives a mapped rejected stage a reason, keeping the one already recorded", async () => {
-    const dataProvider = setup({
-      ...inHousePipeline(),
-      applications: [
-        {
-          id: 1,
-          job_id: 1,
-          contact_id: 1,
-          stage_id: REJECTED,
-          index: 0,
-          rejection_reason: "salary",
-        },
-        { id: 2, job_id: 1, contact_id: 2, stage_id: SOURCED, index: 0 },
-      ],
-    });
-
-    await dataProvider.switchJobPipeline({
-      jobId: 1,
-      pipelineId: 2,
-      stageMapping: { [REJECTED]: DECLINED, [SOURCED]: DECLINED },
-    });
-
-    expect((await getApplication(dataProvider, 1)).rejection_reason).toBe(
-      "salary",
-    );
-    expect((await getApplication(dataProvider, 2)).rejection_reason).toBe(
-      "other",
-    );
-  });
-
-  it("refuses to switch while a stage in use has no mapping, without moving anyone", async () => {
-    const dataProvider = setup(inHousePipeline());
-
-    await expect(
-      dataProvider.switchJobPipeline({
-        jobId: 1,
-        pipelineId: 2,
-        stageMapping: { [SOURCED]: APPLIED },
-      }),
-    ).rejects.toThrow("No stage of the new pipeline is mapped");
-
-    expect((await getApplication(dataProvider, 1)).stage_id).toBe(SOURCED);
-    expect((await getApplication(dataProvider, 2)).stage_id).toBe(SUBMITTED);
-    expect(await getHistory(dataProvider)).toHaveLength(0);
-    const { data: job } = await dataProvider.getOne<Job>("jobs", { id: 1 });
-    expect(job.pipeline_id).toBe(1);
-  });
-});
-
 describe("mergeContacts", () => {
-  it("keeps the loser's placement and hiring manager links, and drops their duplicate application", async () => {
+  it("drops the loser's duplicate application and keeps the winner's", async () => {
     const dataProvider = setup({
       jobs: [
         {
@@ -634,37 +408,17 @@ describe("mergeContacts", () => {
           pipeline_id: 1,
           status: "active",
           openings: 1,
-          fee_percent: null,
           sales_id: 7,
-          hiring_manager_id: 2,
         },
       ],
       applications: [
         { id: 1, job_id: 1, contact_id: 1, stage_id: SOURCED, index: 0 },
         { id: 2, job_id: 1, contact_id: 2, stage_id: PLACED, index: 0 },
       ],
-      placements: [
-        {
-          id: 1,
-          application_id: 2,
-          job_id: 1,
-          contact_id: 2,
-          company_id: 1,
-          salary: 90000,
-          start_date: "2027-01-04",
-        },
-      ],
     });
 
     await dataProvider.mergeContacts(2, 1);
 
-    const { data: placement } = await dataProvider.getOne<Placement>(
-      "placements",
-      { id: 1 },
-    );
-    expect(placement).toMatchObject({ contact_id: 1, application_id: 1 });
-    const { data: job } = await dataProvider.getOne<Job>("jobs", { id: 1 });
-    expect(job.hiring_manager_id).toBe(1);
     const { data: applications } = await dataProvider.getList<Application>(
       "applications",
       {

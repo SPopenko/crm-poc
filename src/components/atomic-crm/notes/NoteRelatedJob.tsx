@@ -3,7 +3,7 @@ import { Link } from "react-router";
 
 import type { ApplicationSummary } from "../types";
 
-/** "Re: Job title · Client" for a note linked to an application */
+/** "Re: Vacancy title · Unit" for a note linked to an application */
 export const NoteRelatedJob = ({
   applicationId,
 }: {

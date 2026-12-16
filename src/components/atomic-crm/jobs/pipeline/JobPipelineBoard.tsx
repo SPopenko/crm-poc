@@ -19,7 +19,6 @@ import type {
   ApplicationSummary,
   Contact,
   JobSummary,
-  Offer,
   PipelineStage,
 } from "../../types";
 import {
@@ -31,9 +30,6 @@ import {
 } from "./boardColumns";
 import { CollapsedColumn, PipelineColumn } from "./PipelineColumn";
 import { usePersistColumnOrder } from "./usePersistColumnOrder";
-
-/** Offers whose salary the card shows in an offer stage (latest wins) */
-const LIVE_OFFER_STATUSES = new Set(["draft", "extended", "accepted"]);
 
 /**
  * The job's pipeline board (E05): one column per stage of the job's pipeline,
@@ -89,18 +85,6 @@ export const JobPipelineBoard = ({
     },
     { enabled: job != null },
   );
-  const applicationIds = (applications ?? []).map((item) => item.id);
-  const { data: offers } = useGetList<Offer>(
-    "offers",
-    {
-      filter: { "application_id@in": `(${applicationIds.join(",")})` },
-      pagination: { page: 1, perPage: 500 },
-      sort: { field: "created_at", order: "ASC" },
-    },
-    {
-      enabled: applications?.some((item) => item.stage_kind === "offer"),
-    },
-  );
   const { data: contacts } = useGetMany<Contact>(
     "contacts",
     { ids: (applications ?? []).map((item) => item.contact_id) },
@@ -118,15 +102,6 @@ export const JobPipelineBoard = ({
   );
   const cardsByStage = optimistic ?? serverCards;
 
-  const offerSalaries = useMemo(
-    () =>
-      Object.fromEntries(
-        (offers ?? [])
-          .filter((offer) => LIVE_OFFER_STATUSES.has(offer.status))
-          .map((offer) => [String(offer.application_id), offer.salary]),
-      ),
-    [offers],
-  );
   const skillsByContact = useMemo(
     () =>
       Object.fromEntries(
@@ -242,7 +217,6 @@ export const JobPipelineBoard = ({
                     skillsByContact[String(card.contact_id)],
                   ),
                 )}
-                offerSalaries={offerSalaries}
                 isDragDisabled={isDragDisabled}
                 showStageSelect={isMobile && canWork}
                 pipelineId={job.pipeline_id}

@@ -13,9 +13,7 @@ import type {
   ApplicationStageChange,
   Interview,
   Job,
-  Offer,
   PipelineStage,
-  Placement,
 } from "../../../types";
 import { INTERVIEWERS } from "./catalog";
 import type { Db } from "./types";
@@ -28,7 +26,7 @@ const toDateString = (date: Date) => date.toISOString().slice(0, 10);
 type Outcome =
   | { type: "active"; stageIndex: number }
   | { type: "rejected"; stageIndex: number; reason: string }
-  | { type: "placed" };
+  | { type: "recommended" };
 
 const OTHER_REASONS = defaultRejectionReasons
   .map((reason) => reason.value)
@@ -54,28 +52,22 @@ interface Counters {
   application: number;
   change: number;
   interview: number;
-  offer: number;
-  placement: number;
 }
 
 /**
  * Applications with a history that matches their current stage, plus the
- * interviews, offers and placements their path implies. Submissions follow
- * from the history: submitted_at is when the card first entered a submitted
- * stage. Filled jobs get exactly `openings` placements.
+ * interviews their path implies. Submissions follow from the history:
+ * submitted_at is when the card first entered the interview stage. Filled jobs
+ * get exactly `openings` recommended candidates.
  */
 export const generateApplications = (db: Db) => {
   const applications: Application[] = [];
   const changes: ApplicationStageChange[] = [];
   const interviews: Interview[] = [];
-  const offers: Offer[] = [];
-  const placements: Placement[] = [];
   const counters: Counters = {
     application: 1,
     change: 1,
     interview: 1,
-    offer: 1,
-    placement: 1,
   };
   const candidates = db.contacts.filter(
     (contact) => contact.contact_type === "candidate",
@@ -89,8 +81,10 @@ export const generateApplications = (db: Db) => {
       .filter((stage) => stage.pipeline_id === job.pipeline_id)
       .sort((a, b) => a.position - b.position);
     const rejectedStage = stages.find((stage) => isDeclinedKind(stage.kind))!;
-    const placedStage = stages.find((stage) => isRecommendedKind(stage.kind))!;
-    // the stages a card moves through before being placed
+    const recommendedStage = stages.find((stage) =>
+      isRecommendedKind(stage.kind),
+    )!;
+    // the stages a card moves through before being recommended
     const progressStages = stages.filter(
       (stage) => !isDeclinedKind(stage.kind) && !isRecommendedKind(stage.kind),
     );
@@ -98,7 +92,7 @@ export const generateApplications = (db: Db) => {
       candidates,
       datatype.number({ min: 9, max: 16 }),
     );
-    const placementsWanted =
+    const recommendationsWanted =
       job.status === "filled"
         ? job.openings
         : job.status === "active" && datatype.number(2) === 0
@@ -107,8 +101,8 @@ export const generateApplications = (db: Db) => {
 
     jobCandidates.forEach((candidate, candidateIndex) => {
       const outcome: Outcome =
-        candidateIndex < placementsWanted
-          ? { type: "placed" }
+        candidateIndex < recommendationsWanted
+          ? { type: "recommended" }
           : job.status === "filled" || job.status === "cancelled"
             ? {
                 type: "rejected",
@@ -130,8 +124,8 @@ export const generateApplications = (db: Db) => {
                 };
 
       const path: PipelineStage[] =
-        outcome.type === "placed"
-          ? [...progressStages, placedStage]
+        outcome.type === "recommended"
+          ? [...progressStages, recommendedStage]
           : outcome.type === "rejected"
             ? [
                 ...progressStages.slice(0, outcome.stageIndex + 1),
@@ -142,7 +136,7 @@ export const generateApplications = (db: Db) => {
       // time the card entered its current stage, then walk backwards
       const openedAt = new Date(job.opened_at).getTime();
       const endTime =
-        outcome.type === "placed"
+        outcome.type === "recommended"
           ? now - datatype.number({ min: 3, max: 75 }) * DAY_MS
           : now - datatype.number({ min: 0, max: 20 }) * DAY_MS;
       const stepTimes: number[] = [];
@@ -217,7 +211,7 @@ export const generateApplications = (db: Db) => {
           format: random.arrayElement(["phone", "video", "on_site"]),
           location: random.arrayElement([
             "https://meet.example.com/abc-defg-hij",
-            "Client office, 3rd floor",
+            "Unit office, 3rd floor",
             null,
           ]),
           interviewers: random.arrayElement(INTERVIEWERS),
@@ -242,5 +236,5 @@ export const generateApplications = (db: Db) => {
     }
   }
 
-  return { applications, changes, interviews, offers, placements };
+  return { applications, changes, interviews };
 };

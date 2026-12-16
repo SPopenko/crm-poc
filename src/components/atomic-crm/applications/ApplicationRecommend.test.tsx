@@ -18,7 +18,6 @@ const job: Job = {
   id: 1,
   title: "Systems technician",
   company_id: 1,
-  job_type_id: 1,
   pipeline_id: 1,
   status: "active",
   workplace: "remote",

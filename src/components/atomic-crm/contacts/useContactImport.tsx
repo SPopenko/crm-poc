@@ -5,7 +5,7 @@ import type { Tag } from "../types";
 import { createEachRowDetailed } from "../dataImport/createEachRow";
 import { fetchRecordsWithCache } from "../dataImport/fetchRecordsWithCache";
 import { useCompanyResolver } from "../dataImport/useCompanyResolver";
-import { toEnum, toInteger, toIsoDate, toText } from "../dataImport/parseCell";
+import { toInteger, toIsoDate, toText } from "../dataImport/parseCell";
 import type { DuplicateProbe } from "./duplicates/duplicateMatching";
 import {
   createImportDuplicateChecker,
@@ -32,7 +32,6 @@ export type ContactImportSchema = {
   status: string;
   tags: string;
   linkedin_url: string;
-  contact_type?: string;
   current_company?: string;
   location?: string;
   skills?: string;
@@ -48,8 +47,6 @@ export type ContactImportSchema = {
   document_number?: string;
   consent_source?: string;
 };
-
-const CONTACT_TYPES = ["candidate", "client_contact"] as const;
 
 export function useContactImport() {
   const today = new Date().toISOString();
@@ -124,7 +121,6 @@ export function useContactImport() {
               company: companyName,
               tags: tagNames,
               linkedin_url,
-              contact_type,
               current_company,
               location,
               skills,
@@ -193,8 +189,7 @@ export function useContactImport() {
                 tags: tagList.map((tag) => tag.id),
                 sales_id: user?.identity?.id,
                 linkedin_url,
-                contact_type:
-                  toEnum(contact_type, CONTACT_TYPES) ?? "candidate",
+                contact_type: "candidate",
                 current_company: toText(current_company),
                 location: toText(location),
                 skills: parseTags(skills ?? ""),

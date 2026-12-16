@@ -85,14 +85,12 @@ const LABELED_VALUE_KEYS = [
 
 const transformFormValues = (data: Record<string, any>) => ({
   config: {
-    // Branding and the v1 fee settings have no input here: keep what is stored
+    // Branding has no input here: keep what is stored
     title: data.title,
     lightModeLogo: data.lightModeLogo,
     darkModeLogo: data.darkModeLogo,
     currency: data.currency,
     letterTemplate: data.letterTemplate,
-    defaultFeePercent: Number(data.defaultFeePercent),
-    guaranteeDays: Number(data.guaranteeDays),
     ...Object.fromEntries(
       LABELED_VALUE_KEYS.map((key) => [key, normalizeLabeledValues(data[key])]),
     ),

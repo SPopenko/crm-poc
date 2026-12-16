@@ -5,22 +5,8 @@ import type { Identifier, RaRecord } from "ra-core";
  * which stays the single import path; feature epics append to this file.
  */
 
-/**
- * v1.1 kinds are in_progress, interview, recommended and declined. The v1 kinds
- * (active, submitted, offer, placed, rejected) stay valid until story #86 removes
- * the v1 leftovers; use the helpers of pipelines/stageKinds.ts instead of
- * comparing kinds directly.
- */
 export type StageKind =
-  | "in_progress"
-  | "interview"
-  | "recommended"
-  | "declined"
-  | "active"
-  | "submitted"
-  | "offer"
-  | "placed"
-  | "rejected";
+  "in_progress" | "interview" | "recommended" | "declined";
 
 export type JobStatus = "active" | "filled" | "cancelled";
 export type Workplace = "on_site" | "hybrid" | "remote";
@@ -29,9 +15,6 @@ export type InterviewFormat = "phone" | "video" | "on_site";
 export type InterviewStatus =
   "scheduled" | "completed" | "cancelled" | "no_show";
 export type InterviewOutcome = "advance" | "hold" | "reject";
-export type OfferStatus =
-  "draft" | "extended" | "accepted" | "declined" | "withdrawn";
-export type InvoiceStatus = "not_invoiced" | "invoiced" | "paid";
 
 export type Pipeline = {
   name: string;
@@ -51,19 +34,9 @@ export type PipelineStage = {
   created_at?: string;
 } & Pick<RaRecord, "id">;
 
-export type JobType = {
-  name: string;
-  pipeline_id: Identifier;
-  default_employment_type?: EmploymentType | null;
-  archived_at?: string | null;
-  created_at?: string;
-} & Pick<RaRecord, "id">;
-
 export type Job = {
   title: string;
   company_id: Identifier;
-  hiring_manager_id?: Identifier | null;
-  job_type_id: Identifier;
   pipeline_id: Identifier;
   status: JobStatus;
   location?: string | null;
@@ -71,8 +44,6 @@ export type Job = {
   employment_type: EmploymentType;
   salary_min?: number | null;
   salary_max?: number | null;
-  /** null = the client's fee */
-  fee_percent?: number | null;
   openings: number;
   skills: string[];
   description?: string | null;
@@ -125,15 +96,12 @@ export type CandidateIdAlias = {
 export type JobSummary = Job & {
   decision_maker_name?: string | null;
   company_name?: string | null;
-  job_type_name?: string | null;
   recruiter_name?: string | null;
-  hiring_manager_name?: string | null;
   /** { [stage_id]: count } for non-rejected stages */
   stage_counts: Record<string, number>;
   active_count: number;
   placed_count: number;
   days_open: number;
-  effective_fee_percent?: number | null;
   /** Skills joined by a space, for the list search */
   skills_text?: string | null;
 };
@@ -200,44 +168,6 @@ export type Interview = {
   created_at?: string;
 } & Pick<RaRecord, "id">;
 
-export type Offer = {
-  application_id: Identifier;
-  salary: number;
-  start_date?: string | null;
-  status: OfferStatus;
-  extended_at?: string | null;
-  responded_at?: string | null;
-  notes?: string | null;
-  sales_id?: Identifier | null;
-  created_at?: string;
-} & Pick<RaRecord, "id">;
-
-export type Placement = {
-  application_id: Identifier;
-  job_id: Identifier;
-  contact_id: Identifier;
-  company_id: Identifier;
-  offer_id?: Identifier | null;
-  salary: number;
-  start_date: string;
-  fee_percent: number;
-  fee_amount: number;
-  guarantee_end_date?: string | null;
-  placed_at: string;
-  invoice_status: InvoiceStatus;
-  sales_id?: Identifier | null;
-  created_at?: string;
-} & Pick<RaRecord, "id">;
-
-/** A row of the placements_summary view */
-export type PlacementSummary = Placement & {
-  first_name?: string | null;
-  last_name?: string | null;
-  job_title?: string | null;
-  company_name?: string | null;
-  recruiter_name?: string | null;
-};
-
 /** A row of the submissions view (an application with submitted_at set) */
 export type Submission = {
   job_id: Identifier;
@@ -282,28 +212,6 @@ export interface AddCandidatesToJobResult {
   skippedContactIds: Identifier[];
 }
 
-export interface PlaceApplicationParams {
-  applicationId: Identifier;
-  salary: number;
-  startDate: string;
-  /** Defaults to job.fee_percent ?? client.fee_percent ?? settings.defaultFeePercent */
-  feePercent?: number;
-  /** Defaults to round(salary * feePercent / 100) */
-  feeAmount?: number;
-  /** Defaults to start_date + (client.guarantee_days ?? settings.guaranteeDays) */
-  guaranteeEndDate?: string | null;
-  offerId?: Identifier | null;
-  /** Credited recruiter; defaults to the job's recruiter */
-  salesId?: Identifier | null;
-}
-
-export interface PlaceApplicationResult {
-  placement: Placement;
-  application: Application;
-  /** True when placed applications now cover every opening of the job */
-  jobFilled: boolean;
-}
-
 export interface CloseJobAsFilledParams {
   jobId: Identifier;
   /** Reject every non-placed, non-rejected application; default true */
@@ -326,13 +234,6 @@ export interface ReplacePipelineStageParams {
   stageId: Identifier;
   /** The stage of the same pipeline its applications move to */
   targetStageId: Identifier;
-}
-
-export interface SwitchJobPipelineParams {
-  jobId: Identifier;
-  pipelineId: Identifier;
-  /** { [current stage id]: stage id of the new pipeline } for every stage holding applications */
-  stageMapping: Record<string, Identifier>;
 }
 
 /** The recommendation letter issued when a candidate is recommended (one per application) */

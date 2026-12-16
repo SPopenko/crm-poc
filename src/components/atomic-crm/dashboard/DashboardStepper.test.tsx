@@ -23,14 +23,14 @@ describe("DashboardStepper", () => {
     await expect.element(screen.getByLabelText("Resource")).toBeVisible();
   });
 
-  it("starts with adding a client and disables the next steps", async () => {
+  it("starts with adding a unit and disables the next steps", async () => {
     const screen = await render(<FirstStep />);
 
     await expect.element(screen.getByText("0/3 done")).toBeVisible();
     await expect
-      .element(screen.getByRole("link", { name: "Add a client" }))
+      .element(screen.getByRole("link", { name: "Add a unit" }))
       .toHaveAttribute("href", "/companies/create");
-    const openJob = screen.getByRole("link", { name: "Open a job" });
+    const openJob = screen.getByRole("link", { name: "Open a vacancy" });
     // A link has no native disabled state: it is announced and styled by hand
     await expect.element(openJob).toHaveAttribute("aria-disabled", "true");
     const style = getComputedStyle(openJob.element());

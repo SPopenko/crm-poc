@@ -309,8 +309,8 @@ function createMcpServer(postgres: RlsPostgres, userId: string): McpServer {
 IMPORTANT: Before using this tool, you MUST call the get_schema tool first to understand what tables and columns are available in the database.
 
 Use this tool when the user asks about their CRM data such as:
-- Candidates and hiring managers (contacts), clients (companies), jobs
-- Applications, their pipeline stages, interviews, offers and placements
+- Candidates (contacts), units (companies), vacancies (jobs)
+- Applications, their pipeline stages, interviews and recommendation letters
 - Customer interactions and notes
 - Tasks and follow-ups
 - Custom fields and metadata

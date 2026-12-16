@@ -29,9 +29,7 @@ import { ContactBackgroundInfo } from "./ContactBackgroundInfo";
 import { CandidateTimeline } from "./CandidateTimeline";
 import { CandidateApplications } from "./CandidateApplications";
 import { CandidateHeader, PositionLine } from "./CandidateHeader";
-import { HiringManagerJobs } from "./HiringManagerJobs";
 import { QuickActions } from "./QuickActions";
-import { isClientContact } from "./candidateProfile";
 import { NoteComposerProvider } from "../notes/NoteComposerContext";
 import { ContactTasksList } from "./ContactTasksList";
 import type { Contact } from "../types";
@@ -276,11 +274,7 @@ const ContactShowContent = () => {
             <CardContent>
               <CandidateHeader />
               <QuickActions />
-              {isClientContact(record) ? (
-                <HiringManagerJobs />
-              ) : (
-                <CandidateApplications />
-              )}
+              <CandidateApplications />
               <section className="mt-6">
                 <h6 className="text-lg font-semibold">
                   {translate("resources.contacts.profile.activity", {

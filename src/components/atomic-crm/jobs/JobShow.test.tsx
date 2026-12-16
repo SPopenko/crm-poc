@@ -12,7 +12,6 @@ const vacancy = (overrides: Partial<Job> = {}): Job => ({
   id: 1,
   title: "Drone operator",
   company_id: 1,
-  job_type_id: 1,
   pipeline_id: 1,
   status: "active",
   workplace: "hybrid",
@@ -109,7 +108,7 @@ describe("Vacancy page", () => {
 
   it("lets only the working recruiter move candidates on the board", async () => {
     const stageOf = (screen: Awaited<ReturnType<typeof renderVacancy>>) =>
-      screen.getByRole("region", { name: "Sourced", exact: true });
+      screen.getByRole("region", { name: "Applied", exact: true });
     const dragRight = async (
       screen: Awaited<ReturnType<typeof renderVacancy>>,
     ) => {

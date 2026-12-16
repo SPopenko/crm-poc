@@ -12,10 +12,10 @@ import type { Db } from "../providers/fakerest/dataGenerator/types";
 import type { Submission } from "../types";
 import { SubmissionList } from "./SubmissionList";
 
-// Stage ids of the seeded "Agency – tech" pipeline (generatePipelines)
+// Stage ids of the single recruitment pipeline (generatePipelines)
 const SCREENING = 2;
-const SUBMITTED_TO_CLIENT = 4;
-const CLIENT_INTERVIEW = 5;
+const TESTS = 4;
+const INTERVIEW = 5;
 
 const ME = 0;
 const COLLEAGUE = 1;
@@ -50,7 +50,6 @@ const buildData = (): Partial<Db> =>
         id: 1,
         title: "Backend engineer",
         company_id: 1,
-        job_type_id: 1,
         pipeline_id: 1,
         status: "active",
         openings: 1,
@@ -63,7 +62,7 @@ const buildData = (): Partial<Db> =>
         id: 1,
         job_id: 1,
         contact_id: 1,
-        stage_id: SUBMITTED_TO_CLIENT,
+        stage_id: INTERVIEW,
         submitted_at: daysAgo(2),
         submitted_by: ME,
       }),
@@ -71,7 +70,7 @@ const buildData = (): Partial<Db> =>
         id: 2,
         job_id: 1,
         contact_id: 2,
-        stage_id: CLIENT_INTERVIEW,
+        stage_id: TESTS,
         submitted_at: daysAgo(120),
         submitted_by: ME,
       }),
@@ -79,7 +78,7 @@ const buildData = (): Partial<Db> =>
         id: 3,
         job_id: 1,
         contact_id: 3,
-        stage_id: SUBMITTED_TO_CLIENT,
+        stage_id: INTERVIEW,
         submitted_at: daysAgo(3),
         submitted_by: COLLEAGUE,
       }),
@@ -174,15 +173,15 @@ describe("submissions view", () => {
 
     await dataProvider.moveApplication({
       applicationId: created.id,
-      toStageId: SUBMITTED_TO_CLIENT,
+      toStageId: INTERVIEW,
     });
     await dataProvider.moveApplication({
       applicationId: created.id,
-      toStageId: CLIENT_INTERVIEW,
+      toStageId: TESTS,
     });
     await dataProvider.moveApplication({
       applicationId: created.id,
-      toStageId: SUBMITTED_TO_CLIENT,
+      toStageId: INTERVIEW,
     });
 
     const submissions = await listSubmissions();
@@ -190,7 +189,7 @@ describe("submissions view", () => {
     expect(submissions[0]).toMatchObject({
       company_name: "Acme",
       job_title: "Backend engineer",
-      stage_name: "Submitted to client",
+      stage_name: "Interview",
       submitted_by_name: "Jane Doe",
     });
     expect(submissions[0].submitted_at).toBeTruthy();

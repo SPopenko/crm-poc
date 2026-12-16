@@ -113,7 +113,3 @@ export const formatMoney = (
     return `${amount} ${currency}`;
   }
 };
-
-export const isClientContact = (
-  contact: Pick<Contact, "contact_type"> | undefined,
-): boolean => contact?.contact_type === "client_contact";

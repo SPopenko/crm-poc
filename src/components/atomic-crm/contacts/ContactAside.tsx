@@ -17,7 +17,6 @@ import { ExportCandidateButton } from "./ExportCandidateButton";
 import { ExportVCardButton } from "./ExportVCardButton";
 import { CandidateDocuments } from "./CandidateDocuments";
 import { CandidateConsent } from "./CandidateConsent";
-import { isClientContact } from "./candidateProfile";
 
 export const ContactAside = ({
   link = "edit",
@@ -52,24 +51,20 @@ export const ContactAside = ({
         <ContactPersonalInfo />
       </AsideSection>
 
-      {!isClientContact(record) && (
-        <>
-          <AsideSection
-            title={translate("resources.contacts.profile.documents", {
-              _: "Documents",
-            })}
-          >
-            <CandidateDocuments />
-          </AsideSection>
-          <AsideSection
-            title={translate("resources.contacts.profile.consent", {
-              _: "Consent",
-            })}
-          >
-            <CandidateConsent />
-          </AsideSection>
-        </>
-      )}
+      <AsideSection
+        title={translate("resources.contacts.profile.documents", {
+          _: "Documents",
+        })}
+      >
+        <CandidateDocuments />
+      </AsideSection>
+      <AsideSection
+        title={translate("resources.contacts.profile.consent", {
+          _: "Consent",
+        })}
+      >
+        <CandidateConsent />
+      </AsideSection>
 
       <AsideSection
         title={translate("resources.contacts.field_categories.background_info")}

@@ -16,19 +16,20 @@ test("user onboarding", async ({ page }) => {
   // A new account sees the recruiter onboarding steps
   await expect(page.getByText("What's next?")).toBeVisible();
   await expect(page.getByText("0/3 done")).toBeVisible();
-  await expect(page.getByText("Add your first client")).toBeVisible();
-  await expect(page.getByRole("heading", { name: "Open a job" })).toBeVisible();
+  await expect(page.getByText("Add your first unit")).toBeVisible();
+  await expect(
+    page.getByRole("heading", { name: "Open a vacancy" }),
+  ).toBeVisible();
   await expect(page.getByRole("button", { name: "Import data" })).toBeVisible();
 
   // Later steps wait for the earlier ones
-  await expect(page.getByRole("link", { name: "Open a job" })).toHaveAttribute(
-    "aria-disabled",
-    "true",
-  );
+  await expect(
+    page.getByRole("link", { name: "Open a vacancy" }),
+  ).toHaveAttribute("aria-disabled", "true");
   await expect(
     page.getByRole("link", { name: "Go to the job" }),
   ).toHaveAttribute("aria-disabled", "true");
 
-  await page.getByRole("link", { name: "Add a client" }).click();
+  await page.getByRole("link", { name: "Add a unit" }).click();
   await expect(page).toHaveURL(/companies\/create/);
 });

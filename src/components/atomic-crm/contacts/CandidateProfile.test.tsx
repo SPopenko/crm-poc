@@ -17,8 +17,6 @@ const buildJob = (overrides: Partial<Job> = {}): Job => ({
   id: 1,
   title: "Senior React Engineer",
   company_id: 1,
-  hiring_manager_id: null,
-  job_type_id: 1,
   pipeline_id: 1,
   status: "active",
   location: "London",
@@ -276,7 +274,7 @@ describe("Candidate profile", () => {
       .toHaveAttribute("href", "/jobs/1/show?application=1");
   });
 
-  it("asks for a reason before moving an application to Rejected, as the board does", async () => {
+  it("asks for a reason before moving an application to Declined, as the board does", async () => {
     const screen = await renderProfile({
       contacts: [candidate()],
       jobs: [buildJob()],
@@ -285,7 +283,7 @@ describe("Candidate profile", () => {
 
     await screen
       .getByRole("combobox", { name: /Move Ricky Rice/ })
-      .selectOptions("Rejected");
+      .selectOptions("Declined");
 
     await expect.element(screen.getByRole("dialog")).toBeVisible();
     const { data: application } = await dataProvider!.getOne("applications", {
@@ -368,29 +366,5 @@ describe("Candidate profile", () => {
     await expect.element(screen.getByText("Legitimate interest")).toBeVisible();
     await screen.getByRole("button", { name: "View text" }).click();
     await expect.element(screen.getByText("Ten years of React")).toBeVisible();
-  });
-
-  it("shows a hiring manager the jobs they manage, without candidate sections", async () => {
-    const screen = await renderProfile({
-      contacts: [
-        buildContact({
-          id: 1,
-          first_name: "Helen",
-          last_name: "Hire",
-          contact_type: "client_contact",
-          company_id: 1,
-        }),
-      ],
-      companies: [buildCompany({ id: 1, name: "Initech" })],
-      jobs: [buildJob({ hiring_manager_id: 1 })],
-    });
-
-    await expect.element(screen.getByText("Jobs managed (1)")).toBeVisible();
-    await expect
-      .element(screen.getByRole("link", { name: "Senior React Engineer" }))
-      .toBeVisible();
-    expect(screen.getByText(/^Applications/).query()).toBeNull();
-    expect(screen.getByText("Consent").query()).toBeNull();
-    expect(screen.getByText("Availability unknown").query()).toBeNull();
   });
 });

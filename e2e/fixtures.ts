@@ -9,8 +9,6 @@ export const adminSupabase = createClient(
 
 // Tables in FK-safe deletion order (children before parents)
 const TABLES = [
-  "placements",
-  "offers",
   "interviews",
   "application_stage_changes",
   "tasks",

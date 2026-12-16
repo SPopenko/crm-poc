@@ -28,7 +28,7 @@ export const ApplicationList = () => {
           render={(record: ApplicationSummary) => candidateName(record)}
         />
         <DataTable.Col source="job_title" label={t("job")} />
-        <DataTable.Col source="company_name" label={t("client")} />
+        <DataTable.Col source="company_name" label={t("unit")} />
         <DataTable.Col source="stage_name" label={t("stage")} />
         <DataTable.NumberCol
           source="days_in_stage"

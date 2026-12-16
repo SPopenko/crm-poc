@@ -57,13 +57,7 @@ import { NoteShowPage } from "../notes/NoteShowPage.tsx";
 const defaultStore = localStorageStore(undefined, "CRM");
 
 /** Recruiting resources whose list/show the feature epics replace */
-const GUESSED_RESOURCES = [
-  "interviews",
-  "offers",
-  "pipelines",
-  "pipeline_stages",
-  "job_types",
-];
+const GUESSED_RESOURCES = ["interviews", "pipelines", "pipeline_stages"];
 
 export type CRMProps = {
   dataProvider?: CrmDataProvider;
@@ -90,7 +84,7 @@ export type CRMProps = {
  * @param {string} lightModeLogo - Logo shown in light mode. Same rule as darkModeLogo: imported asset, absolute URL, or data URI only.
  * @param {CandidateStatus[]} candidateStatuses - The candidate statuses, with a colour.
  * Other configuration keys (candidateSources, rejectionReasons, noteTypes, workplaces,
- * employmentTypes, defaultFeePercent, guaranteeDays) default to defaultConfiguration.
+ * employmentTypes) default to defaultConfiguration.
  * @param {LabeledValue[]} taskTypes - The types of tasks used in the application.
  * @param {string} title - The title of the CRM application.
  *
@@ -256,7 +250,6 @@ const DesktopAdmin = (
       <Resource name="companies" {...companies} />
       <Resource name="submissions" {...submissions} />
       <Resource name="applications" {...applications} />
-      <Resource name="placements" />
       {/* Recruiting resources without their feature UI yet: ra-core guessers */}
       {GUESSED_RESOURCES.map((name) => (
         <Resource
@@ -269,7 +262,6 @@ const DesktopAdmin = (
       {/* Read-only views, used as references */}
       <Resource name="jobs_summary" recordRepresentation="title" />
       <Resource name="applications_summary" />
-      <Resource name="placements_summary" />
       <Resource name="application_stage_changes" />
       <Resource name="contact_notes" />
       <Resource name="tasks" />

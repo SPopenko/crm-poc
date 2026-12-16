@@ -46,19 +46,18 @@ test.describe("job pipeline board", () => {
       title: "Backend engineer",
       sales_id: sales.id,
     });
-    const jobType = await single(
+    const pipeline = await single(
       adminSupabase
-        .from("job_types")
-        .select("id, pipeline_id")
-        .order("id")
-        .limit(1)
-        .single<{ id: number; pipeline_id: number }>(),
+        .from("pipelines")
+        .select("id")
+        .eq("is_default", true)
+        .single<{ id: number }>(),
     );
     const firstStage = await single(
       adminSupabase
         .from("pipeline_stages")
         .select("id")
-        .eq("pipeline_id", jobType.pipeline_id)
+        .eq("pipeline_id", pipeline.id)
         .order("position")
         .limit(1)
         .single<{ id: number }>(),
@@ -69,8 +68,7 @@ test.describe("job pipeline board", () => {
         .insert({
           title: "Senior Frontend Engineer",
           company_id: company.id,
-          job_type_id: jobType.id,
-          pipeline_id: jobType.pipeline_id,
+          pipeline_id: pipeline.id,
           status: "active",
           workplace: "hybrid",
           employment_type: "permanent",

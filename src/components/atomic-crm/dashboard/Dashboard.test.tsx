@@ -13,12 +13,12 @@ import { Dashboard } from "./Dashboard";
 const mockIsMobile = vi.hoisted(() => vi.fn(() => false));
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: mockIsMobile }));
 
-// Seeded "Agency – tech" pipeline stage ids (generatePipelines)
-const SCREENING = 2;
-const TECH_TEST = 3; // SLA 7 days
-const SUBMITTED = 4;
-const OFFER = 6;
-const PLACED = 7;
+// Stage ids of the single recruitment pipeline (generatePipelines)
+const SCREENING = 2; // Screening call
+const DOCUMENTS = 3; // Documents check
+const TESTS = 4;
+const INTERVIEW = 5;
+const RECOMMENDED = 6;
 
 const ME = 0; // the test identity (DEFAULT_USER)
 const OTHER = 1;
@@ -36,7 +36,6 @@ const job = (
   id,
   title,
   company_id: 1,
-  job_type_id: 1,
   pipeline_id: 1,
   status,
   workplace: "remote",
@@ -76,9 +75,9 @@ const contactNames = [
   "Ann Mine",
   "Ben Stalled",
   "Cid Other",
-  "Dee Submitted",
-  "Eve Placed",
-  "Fay Placed",
+  "Dee Interviewed",
+  "Eve Recommended",
+  "Fay Recommended",
   "Gus Old",
 ];
 
@@ -100,15 +99,19 @@ const buildDb = (): Partial<Db> =>
     ],
     applications: [
       application(1, 1, 1, SCREENING),
-      application(2, 1, 2, TECH_TEST, {
+      application(2, 1, 2, DOCUMENTS, {
         stage_entered_at: iso(subDays(now, 10)),
       }),
-      application(3, 2, 3, OFFER),
-      application(4, 1, 4, SUBMITTED, { submitted_at: iso(now) }),
-      application(5, 3, 5, PLACED, { stage_entered_at: iso(subDays(now, 10)) }),
-      application(6, 2, 6, PLACED, { stage_entered_at: iso(subDays(now, 20)) }),
+      application(3, 2, 3, TESTS),
+      application(4, 1, 4, INTERVIEW, { submitted_at: iso(now) }),
+      application(5, 3, 5, RECOMMENDED, {
+        stage_entered_at: iso(subDays(now, 10)),
+      }),
+      application(6, 2, 6, RECOMMENDED, {
+        stage_entered_at: iso(subDays(now, 20)),
+      }),
       // outside the 90-day window
-      application(7, 3, 7, PLACED, {
+      application(7, 3, 7, RECOMMENDED, {
         stage_entered_at: iso(subDays(now, 120)),
       }),
     ],
@@ -192,7 +195,7 @@ describe("Dashboard", () => {
     await expect.element(row).toHaveAttribute("href", "/jobs/1/show");
     await expect
       .poll(() => row.element().textContent)
-      .toMatch(/1 Screening.*1 Tech test.*1 Submitted to client/);
+      .toMatch(/1 Screening call.*1 Documents check.*1 Interview/);
     await expect.poll(() => row.element().textContent).toContain("3 active");
   });
 
@@ -241,7 +244,7 @@ describe("Dashboard", () => {
       .toBeVisible();
     await expect.element(screen.getByText("1/3 done")).toBeVisible();
     await expect
-      .element(screen.getByRole("link", { name: "Open a job" }))
+      .element(screen.getByRole("link", { name: "Open a vacancy" }))
       .toHaveAttribute("href", "/jobs");
     await expect
       .element(screen.getByRole("link", { name: "Go to the job" }))

@@ -32,11 +32,7 @@ export const defaultCandidateStatuses = [
   { value: "actively-looking", label: "Actively looking", color: "#a4e87d" },
   { value: "open-to-offers", label: "Open to offers", color: "#e8cb7d" },
   { value: "not-looking", label: "Not looking", color: "#c4c4c4" },
-  { value: "placed", label: "Placed", color: "#e88b7d" },
 ];
-
-/** Candidate status set when a candidate is placed (placeApplication) */
-export const PLACED_CANDIDATE_STATUS = "placed";
 
 export const defaultCandidateSources = [
   { value: "public-form", label: "Public form" },
@@ -104,10 +100,6 @@ export const defaultEmploymentTypes = [
   { value: "temporary", label: "Temporary" },
 ];
 
-export const defaultFeePercent = 20;
-
-export const defaultGuaranteeDays = 90;
-
 export const defaultUnitTypes = [
   { value: "regional-office", label: "Regional office" },
   { value: "field-unit", label: "Field unit" },
@@ -128,8 +120,6 @@ export const defaultConfiguration: ConfigurationContextValue = {
   letterTemplate: DEFAULT_LETTER_TEMPLATE,
   workplaces: defaultWorkplaces,
   employmentTypes: defaultEmploymentTypes,
-  defaultFeePercent,
-  guaranteeDays: defaultGuaranteeDays,
   title: defaultTitle,
   darkModeLogo: defaultDarkModeLogo,
   lightModeLogo: defaultLightModeLogo,

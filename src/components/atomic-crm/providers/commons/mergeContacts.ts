@@ -6,8 +6,6 @@ import type {
   CandidateIdAlias,
   Contact,
   ContactNote,
-  Job,
-  Placement,
   Task,
 } from "../../types";
 
@@ -15,7 +13,7 @@ import type {
  * Merge one contact (loser) into another contact (winner).
  *
  * This function copies properties from the loser to the winner contact,
- * transfers all associated data (tasks, notes, applications, placements) from the loser to the winner,
+ * transfers all associated data (tasks, notes, applications) from the loser to the winner,
  * and deletes the loser contact.
  */
 export const mergeContacts = async (
@@ -114,45 +112,6 @@ export const mergeContacts = async (
           previousData: application,
         }),
   );
-  const winnerApplicationIdByJob = new Map(
-    winnerApplications.map((application) => [
-      String(application.job_id),
-      application.id,
-    ]),
-  );
-  const { data: loserPlacements } = await dataProvider.getList<Placement>(
-    "placements",
-    {
-      filter: { contact_id: loserId },
-      pagination: { page: 1, perPage: 1000 },
-      sort: { field: "id", order: "ASC" },
-    },
-  );
-  const placementUpdates = loserPlacements.map((placement) =>
-    dataProvider.update<Placement>("placements", {
-      id: placement.id,
-      data: {
-        contact_id: winnerId,
-        application_id:
-          winnerApplicationIdByJob.get(String(placement.job_id)) ??
-          placement.application_id,
-      },
-      previousData: placement,
-    }),
-  );
-  const { data: managedJobs } = await dataProvider.getList<Job>("jobs", {
-    filter: { hiring_manager_id: loserId },
-    pagination: { page: 1, perPage: 1000 },
-    sort: { field: "id", order: "ASC" },
-  });
-  const jobUpdates = managedJobs.map((job) =>
-    dataProvider.update<Job>("jobs", {
-      id: job.id,
-      data: { hiring_manager_id: winnerId },
-      previousData: job,
-    }),
-  );
-
   // 4. Update winner contact with loser data
   const mergedEmails = mergeObjectArraysUnique(
     winnerContact.email_jsonb || [],
@@ -233,8 +192,6 @@ export const mergeContacts = async (
     ...taskUpdates,
     ...noteUpdates,
     ...applicationUpdates,
-    ...placementUpdates,
-    ...jobUpdates,
     winnerUpdate,
   ]);
 

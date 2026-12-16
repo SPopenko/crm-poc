@@ -46,9 +46,9 @@ describe("buildBoardColumns", () => {
   it("orders columns by position and puts the rejected stage last", () => {
     // Arrange
     const stages = [
-      stage(3, "rejected", 1, "Rejected"),
-      stage(2, "submitted", 2, "Submitted"),
-      stage(1, "active", 0, "Sourced"),
+      stage(3, "declined", 1, "Rejected"),
+      stage(2, "in_progress", 2, "Submitted"),
+      stage(1, "in_progress", 0, "Sourced"),
     ];
 
     // Act
@@ -63,7 +63,7 @@ describe("buildBoardColumns", () => {
   });
 
   it("adds a column for a stage added to the pipeline in Settings", () => {
-    const stages = [stage(1, "active", 0), stage(2, "placed", 1)];
+    const stages = [stage(1, "in_progress", 0), stage(2, "recommended", 1)];
     const edited = [...stages, stage(9, "interview", 2, "Panel")];
 
     const columns = buildBoardColumns(edited, groupCardsByStage(edited, []));
@@ -74,7 +74,7 @@ describe("buildBoardColumns", () => {
 
 describe("groupCardsByStage", () => {
   it("places each card in its stage ordered by index", () => {
-    const stages = [stage(1, "active", 0), stage(2, "submitted", 1)];
+    const stages = [stage(1, "in_progress", 0), stage(2, "in_progress", 1)];
     const cards = [card(1, 1, 2), card(2, 1, 0), card(3, 2, 0), card(4, 1, 1)];
 
     const grouped = groupCardsByStage(stages, cards);
@@ -85,7 +85,7 @@ describe("groupCardsByStage", () => {
 
   it("leaves out cards whose stage is not in the pipeline", () => {
     const grouped = groupCardsByStage(
-      [stage(1, "active", 0)],
+      [stage(1, "in_progress", 0)],
       [card(1, 99, 0)],
     );
 
@@ -94,7 +94,7 @@ describe("groupCardsByStage", () => {
 });
 
 describe("moveCardLocally", () => {
-  const stages = [stage(1, "active", 0), stage(2, "submitted", 1)];
+  const stages = [stage(1, "in_progress", 0), stage(2, "in_progress", 1)];
   const initial = () =>
     groupCardsByStage(stages, [card(1, 1, 0), card(2, 1, 1), card(3, 2, 0)]);
 

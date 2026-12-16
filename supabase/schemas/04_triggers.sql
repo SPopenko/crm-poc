@@ -36,14 +36,6 @@ create or replace trigger set_interviews_sales_id_trigger
     before insert on public.interviews
     for each row execute function public.set_sales_id_default();
 
-create or replace trigger set_offers_sales_id_trigger
-    before insert on public.offers
-    for each row execute function public.set_sales_id_default();
-
-create or replace trigger set_placements_sales_id_trigger
-    before insert on public.placements
-    for each row execute function public.set_sales_id_default();
-
 -- Auto-fetch company logo from website favicon on save
 create or replace trigger company_saved
     before insert or update on public.companies

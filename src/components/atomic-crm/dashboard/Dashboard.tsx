@@ -12,7 +12,7 @@ import { Welcome } from "./Welcome";
 
 /** The recruiter dashboard (docs/design/screens.md § Dashboard) */
 export const Dashboard = () => {
-  const { isPending, isNewAccount, hasClient, firstJobId } =
+  const { isPending, isNewAccount, hasUnit, firstJobId } =
     useDashboardOnboarding();
 
   if (isPending) {
@@ -20,7 +20,7 @@ export const Dashboard = () => {
   }
 
   if (isNewAccount) {
-    return <DashboardStepper hasClient={hasClient} firstJobId={firstJobId} />;
+    return <DashboardStepper hasUnit={hasUnit} firstJobId={firstJobId} />;
   }
 
   return (

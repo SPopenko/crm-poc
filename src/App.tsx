@@ -10,7 +10,7 @@ import { CRM } from "@/components/atomic-crm/root/CRM";
  *  - darkModeLogo / lightModeLogo
  *  - candidateStatuses / candidateSources / rejectionReasons
  *  - noteTypes / taskTypes / workplaces / employmentTypes
- *  - currency / defaultFeePercent / guaranteeDays
+ *  - currency
  *  - title
  * ... as well as all the props accepted by shadcn-admin-kit's <Admin> component.
  *

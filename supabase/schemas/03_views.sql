@@ -59,11 +59,6 @@ select
     c.revenue,
     c.tax_identifier,
     c.logo,
-    c.fee_percent,
-    c.fee_type,
-    c.retainer_amount,
-    c.exclusive,
-    c.guarantee_days,
     c.unit_type,
     c.region,
     c.notes,
@@ -123,7 +118,7 @@ select
         select count(*)
         from public.applications a
             join public.pipeline_stages ps on ps.id = a.stage_id
-        where a.contact_id = co.id and ps.kind not in ('placed', 'rejected', 'recommended', 'declined')
+        where a.contact_id = co.id and ps.kind not in ('recommended', 'declined')
     ) as active_applications,
     co.intake
 from public.contacts co
@@ -135,9 +130,7 @@ create or replace view public.jobs_summary with (security_invoker = on) as
 select
     j.*,
     c.name as company_name,
-    jt.name as job_type_name,
     nullif(concat_ws(' ', s.first_name, s.last_name), '') as recruiter_name,
-    nullif(concat_ws(' ', hm.first_name, hm.last_name), '') as hiring_manager_name,
     dm.name as decision_maker_name,
     coalesce((
         select jsonb_object_agg(counts.stage_id, counts.n)
@@ -145,7 +138,7 @@ select
             select a.stage_id, count(*) as n
             from public.applications a
                 join public.pipeline_stages ps on ps.id = a.stage_id
-            where a.job_id = j.id and ps.kind not in ('rejected', 'declined')
+            where a.job_id = j.id and ps.kind not in ('declined')
             group by a.stage_id
         ) counts
     ), '{}'::jsonb) as stage_counts,
@@ -153,22 +146,19 @@ select
         select count(*)
         from public.applications a
             join public.pipeline_stages ps on ps.id = a.stage_id
-        where a.job_id = j.id and ps.kind not in ('placed', 'rejected', 'recommended', 'declined')
+        where a.job_id = j.id and ps.kind not in ('recommended', 'declined')
     ) as active_count,
     (
         select count(*)
         from public.applications a
             join public.pipeline_stages ps on ps.id = a.stage_id
-        where a.job_id = j.id and ps.kind in ('placed', 'recommended')
+        where a.job_id = j.id and ps.kind = 'recommended'
     ) as placed_count,
     (coalesce(j.closed_at, current_date) - j.opened_at) as days_open,
-    coalesce(j.fee_percent, c.fee_percent) as effective_fee_percent,
     array_to_string(j.skills, ' ') as skills_text
 from public.jobs j
     left join public.companies c on c.id = j.company_id
-    left join public.job_types jt on jt.id = j.job_type_id
     left join public.sales s on s.id = j.sales_id
-    left join public.contacts hm on hm.id = j.hiring_manager_id
     left join public.unit_contact_points dm on dm.id = j.decision_maker_id;
 
 create or replace view public.applications_summary with (security_invoker = on) as
@@ -227,20 +217,6 @@ from public.applications a
     left join public.sales s on s.id = a.submitted_by
     join public.pipeline_stages ps on ps.id = a.stage_id
 where a.submitted_at is not null;
-
-create or replace view public.placements_summary with (security_invoker = on) as
-select
-    p.*,
-    co.first_name,
-    co.last_name,
-    j.title as job_title,
-    c.name as company_name,
-    nullif(concat_ws(' ', s.first_name, s.last_name), '') as recruiter_name
-from public.placements p
-    left join public.contacts co on co.id = p.contact_id
-    left join public.jobs j on j.id = p.job_id
-    left join public.companies c on c.id = p.company_id
-    left join public.sales s on s.id = p.sales_id;
 
 create or replace view public.init_state with (security_invoker = off) as
 select count(sub.id) as is_initialized

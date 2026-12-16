@@ -20,7 +20,7 @@ export interface JobInputsProps {
   showStatus?: boolean;
 }
 
-/** Vacancy form (design: Create vacancy). No location, salary or fee. */
+/** Vacancy form (design: Create vacancy). No location or salary. */
 export const JobInputs = ({ showStatus = true }: JobInputsProps) => {
   const translate = useTranslate();
   const label = (field: string) => `resources.jobs.fields.${field}`;
