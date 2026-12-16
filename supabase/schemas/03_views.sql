@@ -191,7 +191,9 @@ select
         select min(i.scheduled_at)
         from public.interviews i
         where i.application_id = a.id and i.status = 'scheduled' and i.scheduled_at >= now()
-    ) as next_interview_at
+    ) as next_interview_at,
+    co.civilian_job,
+    co.city
 from public.applications a
     join public.contacts co on co.id = a.contact_id
     join public.jobs j on j.id = a.job_id

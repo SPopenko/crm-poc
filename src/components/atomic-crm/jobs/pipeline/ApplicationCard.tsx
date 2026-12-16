@@ -17,7 +17,6 @@ import type {
   Job,
   PipelineStage,
 } from "../../types";
-import { isOverSla } from "./boardColumns";
 
 export interface ApplicationCardProps {
   application: ApplicationSummary;
@@ -78,8 +77,10 @@ export const ApplicationCardContent = ({
     .filter(Boolean)
     .join(" ");
   const days = application.days_in_stage ?? 0;
-  const overSla = isOverSla(days, stage.sla_days);
-  const details = [application.title, application.location]
+  const details = [
+    application.civilian_job || application.title,
+    application.city || application.location,
+  ]
     .filter(Boolean)
     .join(" · ");
   return (
@@ -128,13 +129,7 @@ export const ApplicationCardContent = ({
           title={translate("resources.applications.days_in_stage", {
             smart_count: days,
           })}
-          data-over-sla={overSla}
-          className={cn(
-            "rounded px-1.5 py-0.5",
-            overSla
-              ? "bg-amber-100 font-medium text-amber-800 dark:bg-amber-950 dark:text-amber-300"
-              : "bg-muted text-muted-foreground",
-          )}
+          className="rounded bg-muted px-1.5 py-0.5 text-muted-foreground"
         >
           {translate("crm.board.days_short", {
             days,

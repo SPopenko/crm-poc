@@ -62,18 +62,14 @@ describe("JobPipelineBoard", () => {
       .not.toBeInTheDocument();
   });
 
-  it("shows time in stage, amber over SLA, the offer salary and the submitted icon", async () => {
+  it("shows time in stage, the offer salary and the submitted icon", async () => {
     const screen = await render(<Desktop />);
 
-    const overdue = screen
-      .getByRole("listitem", { name: "Grace Hopper" })
-      .getByText("10d");
-    await expect.element(overdue).toHaveAttribute("data-over-sla", "true");
     await expect
       .element(
-        screen.getByRole("listitem", { name: "Ada Lovelace" }).getByText("1d"),
+        screen.getByRole("listitem", { name: "Grace Hopper" }).getByText("10d"),
       )
-      .toHaveAttribute("data-over-sla", "false");
+      .toBeVisible();
     await expect
       .element(
         screen
@@ -88,7 +84,7 @@ describe("JobPipelineBoard", () => {
           .getByLabelText("Submitted to the client"),
       )
       .toBeInTheDocument();
-    await expect.element(screen.getByText("SLA 7d")).toBeVisible();
+    await expect.element(screen.getByText(/SLA/)).not.toBeInTheDocument();
   });
 
   it("moves a card to the next active stage right away", async () => {

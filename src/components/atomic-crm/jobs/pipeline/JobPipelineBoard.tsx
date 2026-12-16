@@ -11,10 +11,9 @@ import {
 } from "ra-core";
 import { useSearchParams } from "react-router";
 import { Input } from "@/components/ui/input";
-import { Label } from "@/components/ui/label";
-import { Switch } from "@/components/ui/switch";
 import { useIsMobile } from "@/hooks/use-mobile";
 
+import { useVacancyPermissions } from "../useVacancyPermissions";
 import { useStageMove } from "../../applications/useStageMove";
 import type {
   ApplicationSummary,
@@ -49,6 +48,9 @@ export const JobPipelineBoard = ({
   const translate = useTranslate();
   const isMobile = useIsMobile();
   const job = useRecordContext<JobSummary>();
+  const { canWork } = useVacancyPermissions(
+    job ?? { sales_id: null, status: "cancelled" },
+  );
   const [, setSearchParams] = useSearchParams();
   const [query, setQuery] = useState("");
   const [showRejected, setShowRejected] = useState(false);
@@ -139,11 +141,8 @@ export const JobPipelineBoard = ({
   if (!job || !stages) return null;
 
   const columns = buildBoardColumns(stages, cardsByStage);
-  const rejectedTotal =
-    columns.find((column) => isDeclinedKind(column.stage.kind))?.cards.length ??
-    0;
   const isFiltering = query.trim() !== "";
-  const isDragDisabled = isFiltering || isMobile;
+  const isDragDisabled = isFiltering || isMobile || !canWork;
 
   const openApplication = (application: ApplicationSummary) => {
     setSearchParams(
@@ -210,19 +209,6 @@ export const JobPipelineBoard = ({
           })}
           className="h-8 w-64"
         />
-        <div className="flex items-center gap-2">
-          <Switch
-            id="board-show-rejected"
-            checked={showRejected}
-            onCheckedChange={(checked) => setShowRejected(checked)}
-          />
-          <Label htmlFor="board-show-rejected" className="text-sm">
-            {translate("crm.board.show_rejected", {
-              smart_count: rejectedTotal,
-              _: `Show rejected (${rejectedTotal})`,
-            })}
-          </Label>
-        </div>
       </div>
       {applications?.length === 0 ? (
         <p className="rounded-md border border-dashed p-4 text-center text-sm text-muted-foreground">
@@ -258,7 +244,7 @@ export const JobPipelineBoard = ({
                 )}
                 offerSalaries={offerSalaries}
                 isDragDisabled={isDragDisabled}
-                showStageSelect={isMobile}
+                showStageSelect={isMobile && canWork}
                 pipelineId={job.pipeline_id}
                 onOpen={openApplication}
                 onCollapse={
