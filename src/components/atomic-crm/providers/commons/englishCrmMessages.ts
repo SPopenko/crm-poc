@@ -689,9 +689,9 @@ export const englishCrmMessages = {
       preferences: "Preferences",
       title: "Settings",
       app_title: "App Title",
-      reset_tab_title: "Reset this tab to defaults?",
+      reset_tab_title: "Reset the settings to defaults?",
       reset_tab_content:
-        "The default values replace this tab's values. Nothing is stored until you save.",
+        "The default values replace the lists on this page. Nothing is stored until you save.",
       lists: {
         move_up: "Move up",
         move_down: "Move down",
@@ -702,6 +702,10 @@ export const englishCrmMessages = {
             "Set automatically when a candidate is placed. It can be renamed, not deleted.",
           rejectionReasons:
             "Used when a job is closed as filled. It can be renamed, not deleted.",
+          closureReasons:
+            "Used when a vacancy is set to Filled. It can be renamed, not deleted.",
+          taskTypes:
+            "Used to schedule interviews from the pipeline. It can be renamed, not deleted.",
           noteTypes:
             "Backs a quick action on the candidate profile. It can be renamed, not deleted.",
         },
@@ -716,6 +720,16 @@ export const englishCrmMessages = {
         candidates: "Candidates",
         activity: "Activity",
         clients_placements: "Clients & placements",
+        pipeline: "Pipeline",
+        units_vacancies: "Units & vacancies",
+        tasks: "Tasks",
+        letter: "Recommendation letter",
+      },
+      pipeline: {
+        stages_help:
+          "One recruitment pipeline for every vacancy. Stages appear in this order on every vacancy board. Applied, Recommended and Declined are fixed; the Declined stage always shows last.",
+        decline_reasons: "Decline reasons",
+        decline_reasons_help: "Asked when a candidate moves to Declined.",
       },
       validation: {
         duplicate: "Duplicate %{display_name}: %{items}",
@@ -728,6 +742,9 @@ export const englishCrmMessages = {
       },
     },
     stage_kinds: {
+      in_progress: "In progress",
+      recommended: "Recommended",
+      declined: "Declined",
       active: "Active",
       submitted: "Submitted",
       interview: "Interview",

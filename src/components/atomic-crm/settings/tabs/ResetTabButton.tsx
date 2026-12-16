@@ -22,7 +22,14 @@ const toFormValue = (key: ConfigKey) => {
  * Puts the defaults back into this tab's fields, after confirmation. Like any
  * edit, nothing is stored until the settings are saved.
  */
-export const ResetTabButton = ({ keys }: { keys: ConfigKey[] }) => {
+export const ResetTabButton = ({
+  keys,
+  onReset,
+}: {
+  keys: ConfigKey[];
+  /** Extra reset to run after the configuration keys, e.g. the pipeline stages */
+  onReset?: () => void;
+}) => {
   const translate = useTranslate();
   const { setValue } = useFormContext();
   const [isOpen, setIsOpen] = useState(false);
@@ -49,6 +56,7 @@ export const ResetTabButton = ({ keys }: { keys: ConfigKey[] }) => {
               shouldValidate: true,
             }),
           );
+          onReset?.();
           setIsOpen(false);
         }}
         onClose={() => setIsOpen(false)}
