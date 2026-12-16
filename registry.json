@@ -328,6 +328,10 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/providers/fakerest/foundationRules.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/providers/fakerest/dataProvider.ts",
           "type": "registry:component"
         },
@@ -361,6 +365,10 @@
         },
         {
           "path": "src/components/atomic-crm/providers/fakerest/dataGenerator/utils.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/providers/fakerest/dataGenerator/unitContactPoints.ts",
           "type": "registry:component"
         },
         {
@@ -412,6 +420,10 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/providers/commons/vacancyRules.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/providers/commons/ukrainianRecruitingMessages.ts",
           "type": "registry:component"
         },
@@ -457,6 +469,10 @@
         },
         {
           "path": "src/components/atomic-crm/providers/commons/candidateSearch.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/providers/commons/candidateId.ts",
           "type": "registry:component"
         },
         {
