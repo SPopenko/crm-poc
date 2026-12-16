@@ -203,6 +203,7 @@ const AddCandidatesForm = ({
                 <Checkbox
                   id={checkboxId}
                   checked={isSelected(contact.id)}
+                  disabled={inJob.has(String(contact.id))}
                   onCheckedChange={() => toggle(contact.id)}
                   aria-label={name}
                 />

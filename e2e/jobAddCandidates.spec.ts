@@ -69,16 +69,16 @@ test.describe("recruiter opening a job", () => {
     await expect(firstColumn).toContainText("Ada Lovelace");
     await expect(firstColumn).toContainText("Grace Hopper");
 
-    // Adding the same candidate again is skipped and reported
+    // A candidate already on the vacancy cannot be selected again
     await page.getByRole("button", { name: "Add candidates" }).first().click();
     const again = page.getByRole("dialog");
     await expect(again.getByText("Already added")).toHaveCount(2);
-    await again.getByRole("checkbox", { name: "Ada Lovelace" }).click();
-    await again.getByRole("checkbox", { name: "Alan Turing" }).click();
-    await again.getByRole("button", { name: "Add 2 candidates" }).click();
     await expect(
-      page.getByText("1 candidate added. 1 already added, skipped"),
-    ).toBeVisible();
+      again.getByRole("checkbox", { name: "Ada Lovelace" }),
+    ).toBeDisabled();
+    await again.getByRole("checkbox", { name: "Alan Turing" }).click();
+    await again.getByRole("button", { name: "Add 1 candidate" }).click();
+    await expect(page.getByText("1 candidate added")).toBeVisible();
 
     // Filling the vacancy declines the remaining candidates
     await page.getByRole("button", { name: "Status", exact: true }).click();
