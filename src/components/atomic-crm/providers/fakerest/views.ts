@@ -342,8 +342,26 @@ const augmentRows = async (
       openJobsByCompany.set(key, (openJobsByCompany.get(key) ?? 0) + 1);
     }
   }
+  const recruitersByCompany = new Map<string, Set<Identifier>>();
+  const unassignedByCompany = new Map<string, number>();
+  for (const job of jobs) {
+    if (job.status !== "active") continue;
+    const key = String(job.company_id);
+    if (job.sales_id == null) {
+      unassignedByCompany.set(key, (unassignedByCompany.get(key) ?? 0) + 1);
+    } else {
+      recruitersByCompany.set(
+        key,
+        new Set(recruitersByCompany.get(key)).add(job.sales_id),
+      );
+    }
+  }
   return companies.map((company) => ({
     ...company,
+    open_recruiter_ids: [
+      ...(recruitersByCompany.get(String(company.id)) ?? []),
+    ],
+    nb_unassigned_open_jobs: unassignedByCompany.get(String(company.id)) ?? 0,
     nb_open_jobs: openJobsByCompany.get(String(company.id)) ?? 0,
     nb_contact_points: contactPointsByCompany.get(String(company.id)) ?? 0,
   }));

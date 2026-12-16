@@ -65,6 +65,8 @@ export const generateCompanies = (db: Db, size = 24): Required<Company>[] => {
       region: random.arrayElement(UNIT_REGIONS),
       notes: lorem.sentence(),
       nb_contact_points: 0,
+      open_recruiter_ids: [],
+      nb_unassigned_open_jobs: 0,
     };
   });
 };

@@ -651,6 +651,7 @@ export const ukrainianCrmMessages = {
         guarantee_days: "Гарантійний період (днів)",
         rejection_reasons: "Причини відмови",
         industries: "Галузі",
+        unit_types: "Типи підрозділів",
         default_fee_percent_help: "Підставляється в комісію нових клієнтів",
         guarantee_days_help:
           "Визначає типову дату завершення гарантії для працевлаштувань",

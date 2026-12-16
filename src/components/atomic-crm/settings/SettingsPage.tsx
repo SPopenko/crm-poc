@@ -67,6 +67,7 @@ const TABS = [
 
 const LABELED_VALUE_KEYS = [
   "companySectors",
+  "unitTypes",
   "candidateStatuses",
   "candidateSources",
   "rejectionReasons",

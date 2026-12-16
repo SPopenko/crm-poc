@@ -72,12 +72,13 @@ export const defaultNoteTypes = [
 ];
 
 export const defaultTaskTypes = [
+  { value: "none", label: "None" },
   { value: "call", label: "Call" },
   { value: "email", label: "Email" },
+  { value: "interview", label: "Interview" },
   { value: "follow-up", label: "Follow-up" },
-  { value: "reference-check", label: "Reference check" },
-  { value: "tech-test", label: "Tech test" },
-  { value: "debrief", label: "Debrief" },
+  { value: "check-documents", label: "Check documents" },
+  { value: "send-letter", label: "Send letter" },
 ];
 
 export const defaultWorkplaces = [
@@ -96,8 +97,16 @@ export const defaultFeePercent = 20;
 
 export const defaultGuaranteeDays = 90;
 
+export const defaultUnitTypes = [
+  { value: "regional-office", label: "Regional office" },
+  { value: "field-unit", label: "Field unit" },
+  { value: "training-center", label: "Training center" },
+  { value: "support-unit", label: "Support unit" },
+];
+
 export const defaultConfiguration: ConfigurationContextValue = {
   companySectors: defaultCompanySectors,
+  unitTypes: defaultUnitTypes,
   currency: defaultCurrency,
   candidateStatuses: defaultCandidateStatuses,
   candidateSources: defaultCandidateSources,

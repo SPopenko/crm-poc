@@ -81,6 +81,8 @@ export type Company = {
   notes?: string | null;
   /** From companies_summary */
   nb_contact_points?: number;
+  open_recruiter_ids?: Identifier[];
+  nb_unassigned_open_jobs?: number;
 } & Pick<RaRecord, "id">;
 
 export type FeeType = "contingency" | "retained";

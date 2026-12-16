@@ -109,11 +109,12 @@ export const OFFER_NOTES = [
   "Counter-offer after first proposal",
 ];
 
+/** Values of the default `unitTypes` configuration list */
 export const UNIT_TYPES = [
-  "Regional office",
-  "Field unit",
-  "Training center",
-  "Support unit",
+  "regional-office",
+  "field-unit",
+  "training-center",
+  "support-unit",
 ];
 
 export const UNIT_REGIONS = [

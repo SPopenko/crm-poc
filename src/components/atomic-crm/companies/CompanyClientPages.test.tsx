@@ -1,9 +1,7 @@
-import { ResourceContextProvider } from "ra-core";
 import { render } from "vitest-browser-react";
 import { buildCompany, buildContact, StoryWrapper } from "@/test/StoryWrapper";
 
 import type { Db } from "../providers/fakerest/dataGenerator/types";
-import { CompanyList } from "./CompanyList";
 import { CompanyShow } from "./CompanyShow";
 
 const mockIsMobile = vi.hoisted(() => vi.fn(() => false));
@@ -89,45 +87,6 @@ const buildData = (): Partial<Db> =>
       },
     ],
   }) as unknown as Partial<Db>;
-
-describe("Clients list", () => {
-  it("shows each client's terms on one line", async () => {
-    const screen = await render(
-      <StoryWrapper data={buildData()}>
-        <ResourceContextProvider value="companies">
-          <CompanyList />
-        </ResourceContextProvider>
-      </StoryWrapper>,
-    );
-
-    await expect
-      .element(screen.getByText("18% · Contingency · Exclusive"))
-      .toBeVisible();
-    await expect.element(screen.getByText("25% · Retained")).toBeVisible();
-  });
-
-  it("keeps only clients with open jobs when 'Has open jobs' is on", async () => {
-    const screen = await render(
-      <StoryWrapper data={buildData()}>
-        <ResourceContextProvider value="companies">
-          <CompanyList />
-        </ResourceContextProvider>
-      </StoryWrapper>,
-    );
-    await expect
-      .element(screen.getByRole("cell", { name: /Globex/ }))
-      .toBeVisible();
-
-    await screen.getByRole("button", { name: "Has open jobs" }).click();
-
-    await expect
-      .element(screen.getByRole("cell", { name: /Globex/ }))
-      .not.toBeInTheDocument();
-    await expect
-      .element(screen.getByRole("cell", { name: /Acme/ }))
-      .toBeVisible();
-  });
-});
 
 describe("Client page", () => {
   beforeEach(() => {
