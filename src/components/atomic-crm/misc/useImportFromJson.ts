@@ -14,10 +14,23 @@ import { colors } from "../tags/colors";
 import { mapSizeToCategory } from "../companies/sizes";
 import { useConfigurationContext } from "../root/ConfigurationContext";
 import { contactGender } from "../contacts/contactModel";
+import {
+  createImportDuplicateChecker,
+  createPossibleDuplicateTagResolver,
+} from "../contacts/duplicates/importDuplicates";
+import { validateImportFile } from "./importFileValidation";
+import {
+  isCompany,
+  isContact,
+  isNote,
+  isSale,
+  isTask,
+} from "./importRecordGuards";
 
 export type ImportFromJsonStats = {
   sales: number;
   companies: number;
+  contactPoints: number;
   contacts: number;
   notes: number;
   tasks: number;
@@ -26,6 +39,9 @@ export type ImportFromJsonStats = {
 export type ImportFromJsonFailures = {
   sales: Array<JsonTypes.JsonPrimitive | JsonTypes.JsonStruct | undefined>;
   companies: Array<JsonTypes.JsonPrimitive | JsonTypes.JsonStruct | undefined>;
+  contactPoints: Array<
+    JsonTypes.JsonPrimitive | JsonTypes.JsonStruct | undefined
+  >;
   contacts: Array<JsonTypes.JsonPrimitive | JsonTypes.JsonStruct | undefined>;
   notes: Array<JsonTypes.JsonPrimitive | JsonTypes.JsonStruct | undefined>;
   tasks: Array<JsonTypes.JsonPrimitive | JsonTypes.JsonStruct | undefined>;
@@ -73,6 +89,7 @@ type ResetFunction = () => void;
 const defaultFailedImports = {
   sales: [],
   companies: [],
+  contactPoints: [],
   contacts: [],
   notes: [],
   tasks: [],
@@ -81,6 +98,7 @@ const defaultFailedImports = {
 const defaultStats = {
   sales: 0,
   companies: 0,
+  contactPoints: 0,
   contacts: 0,
   notes: 0,
   tasks: 0,
@@ -127,6 +145,21 @@ export const useImportFromJson = (): [
       failedImports: defaultFailedImports,
       error: null,
     });
+
+    // an invalid file is refused as a whole, before anything is written
+    const fileErrors = validateImportFile(await file.text());
+    if (fileErrors.length > 0) {
+      setState({
+        status: "error",
+        error: new Error(fileErrors.join("\n")),
+        stats: defaultStats,
+        failedImports: defaultFailedImports,
+        duration: new Date().valueOf() - startedAt.valueOf(),
+      });
+      return;
+    }
+    const isDuplicate = createImportDuplicateChecker(dataProvider);
+    const getDuplicateTagId = createPossibleDuplicateTagResolver(dataProvider);
 
     const idsMaps: {
       sales: Record<number, Identifier>;
@@ -265,6 +298,9 @@ export const useImportFromJson = (): [
             phone_number: dataToImport.phone_number?.trim(),
             revenue: dataToImport.revenue?.trim(),
             tax_identifier: dataToImport.tax_identifier?.trim(),
+            unit_type: dataToImport.unit_type?.trim(),
+            region: dataToImport.region?.trim(),
+            notes: dataToImport.notes?.trim(),
             context_links: Array.isArray(dataToImport.context_links)
               ? dataToImport.context_links
               : undefined,
@@ -276,6 +312,44 @@ export const useImportFromJson = (): [
         });
 
         idsMaps.companies[dataToImport.id] = data.id;
+        for (const point of dataToImport.contact_points ?? []) {
+          try {
+            if (
+              !point ||
+              typeof point.name !== "string" ||
+              !point.name.trim()
+            ) {
+              throw new Error("Invalid contact point");
+            }
+            await dataProvider.create("unit_contact_points", {
+              data: {
+                company_id: data.id,
+                name: point.name.trim(),
+                role: point.role?.trim(),
+                phone: point.phone?.trim(),
+                email: point.email?.trim(),
+              },
+            });
+            setState((old) => ({
+              ...old,
+              stats: {
+                ...old.stats,
+                contactPoints: old.stats.contactPoints + 1,
+              },
+            }));
+          } catch (err) {
+            setState((old) => ({
+              ...old,
+              failedImports: {
+                ...old.failedImports,
+                contactPoints: [
+                  ...old.failedImports.contactPoints,
+                  { ...(point as any), error: (err as Error).message },
+                ],
+              },
+            }));
+          }
+        }
         setState((old) => ({
           ...old,
           status: "importing",
@@ -344,6 +418,15 @@ export const useImportFromJson = (): [
           return;
         }
 
+        const phone_jsonb = Array.isArray(dataToImport.phones)
+          ? dataToImport.phones
+          : undefined;
+        // checked before any other await, so records are compared in file order
+        const isDuplicateRecord = await isDuplicate({
+          document_number: dataToImport.document_number,
+          phone_jsonb,
+        });
+
         let tagsIds: Array<Identifier> = [];
         if (dataToImport.tags && Array.isArray(dataToImport.tags)) {
           tagsIds = await Promise.all(
@@ -363,8 +446,23 @@ export const useImportFromJson = (): [
           );
         }
 
+        if (isDuplicateRecord) {
+          const duplicateTagId = await getDuplicateTagId();
+          if (duplicateTagId != null && !tagsIds.includes(duplicateTagId)) {
+            tagsIds = [...tagsIds, duplicateTagId];
+          }
+        }
+
         const { data } = await dataProvider.create("contacts", {
           data: {
+            contact_type: "candidate",
+            date_of_birth: dataToImport.date_of_birth,
+            citizenship: dataToImport.citizenship?.trim(),
+            civilian_job: dataToImport.civilian_job?.trim(),
+            city: dataToImport.city?.trim(),
+            document_type: dataToImport.document_type?.trim(),
+            document_number: dataToImport.document_number?.trim(),
+            consent_source: "JSON import",
             last_name: dataToImport.last_name.trim(),
             first_name: dataToImport.first_name.trim(),
             title: dataToImport.title?.trim(),
@@ -378,9 +476,7 @@ export const useImportFromJson = (): [
             email_jsonb: Array.isArray(dataToImport.emails)
               ? dataToImport.emails
               : undefined,
-            phone_jsonb: Array.isArray(dataToImport.phones)
-              ? dataToImport.phones
-              : undefined,
+            phone_jsonb,
             sales_id: dataToImport.sales_id
               ? idsMaps.sales[dataToImport.sales_id]
               : currentSale.id,
@@ -695,110 +791,3 @@ const getType = (value: string | undefined): Types | undefined => {
   if (TYPES.includes(type)) return type;
   return undefined;
 };
-
-type SaleImport = {
-  id: number;
-  email: string;
-  first_name: string;
-  last_name: string;
-};
-
-const isSale = (data: any): data is SaleImport =>
-  data != null &&
-  typeof data === "object" &&
-  !Array.isArray(data) &&
-  data.id != null &&
-  data.email != null &&
-  data.first_name !== null &&
-  data.last_name != null;
-
-type CompanyImport = {
-  id: number;
-  name: string;
-  sales_id?: number;
-  description?: string;
-  city?: string;
-  country?: string;
-  address?: string;
-  zipcode?: string;
-  state_abbr?: string;
-  sector?: string;
-  size?: number;
-  linkedin_url?: string;
-  website?: string;
-  phone_number?: string;
-  revenue?: string;
-  tax_identifier?: string;
-  context_links?: string[];
-  created_at?: string;
-  updated_at?: string;
-};
-
-const isCompany = (data: any): data is CompanyImport =>
-  data != null &&
-  typeof data === "object" &&
-  !Array.isArray(data) &&
-  data.id != null &&
-  data.name != null;
-
-type ContactImport = {
-  id: number;
-  sales_id: number;
-  company_id?: number;
-  first_name: string;
-  last_name: string;
-  title?: string;
-  background?: string;
-  linkedin_url?: string;
-  avatar?: string;
-  gender?: string;
-  has_newsletter?: boolean;
-  emails: Array<{ email: string; type: string }>;
-  phones: Array<{ number: string; type: string }>;
-  tags: Array<string>;
-  created_at?: string;
-  updated_at?: string;
-};
-
-const isContact = (data: any): data is ContactImport =>
-  data != null &&
-  typeof data === "object" &&
-  !Array.isArray(data) &&
-  data.id != null;
-
-type NoteImport = {
-  contact_id: number;
-  sales_id: number;
-  text: string;
-  date: string;
-  attachments: Array<{ url: string; name: string }>;
-  created_at?: string;
-  updated_at?: string;
-};
-
-const isNote = (data: any): data is NoteImport =>
-  data != null &&
-  typeof data === "object" &&
-  !Array.isArray(data) &&
-  data.sales_id != null &&
-  data.contact_id != null &&
-  data.text != null &&
-  data.date != null;
-
-type TaskImport = {
-  contact_id: number;
-  sales_id: number;
-  text: string;
-  due_date?: string;
-  done_date?: string;
-  created_at?: string;
-  updated_at?: string;
-};
-
-const isTask = (data: any): data is TaskImport =>
-  data != null &&
-  typeof data === "object" &&
-  !Array.isArray(data) &&
-  data.sales_id != null &&
-  data.contact_id != null &&
-  data.text != null;

@@ -682,9 +682,17 @@ export const englishCrmMessages = {
       error: {
         unable: "Unable to import this file.",
       },
+      entities: {
+        users: "Users",
+        units: "Units",
+        contact_points: "Contact points",
+        candidates: "Candidates",
+        notes: "Notes",
+        tasks: "Tasks",
+      },
       idle: {
         description_1:
-          "You can import sales, companies, contacts, companies, notes, and tasks.",
+          "You can import users, units and their contact points, candidates, notes, and tasks. Vacancies and the pipeline are not imported.",
         description_2:
           "Data must be in a JSON file matching the following sample:",
       },
