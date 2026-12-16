@@ -79,18 +79,8 @@ const ukrainianCatalog = mergeTranslations(
   ukrainianRecruitingMessages,
 );
 
-export const getInitialLocale = (): "en" | "uk" => {
-  if (typeof navigator === "undefined") {
-    return "en";
-  }
-
-  const browserLocale = navigator.languages?.[0] ?? navigator.language;
-  if (browserLocale?.toLowerCase().startsWith("uk")) {
-    return "uk";
-  }
-
-  return "en";
-};
+/** Ukrainian unless the user already picked a language (kept in the store). */
+export const getInitialLocale = (): "en" | "uk" => "uk";
 
 export const i18nProvider = polyglotI18nProvider(
   (locale) => {

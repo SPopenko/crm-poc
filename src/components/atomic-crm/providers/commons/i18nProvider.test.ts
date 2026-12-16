@@ -34,28 +34,10 @@ describe("i18nProvider", () => {
     );
   });
 
-  it("falls back to english for a browser french locale", () => {
+  it("defaults to ukrainian whatever the browser language is", () => {
     vi.stubGlobal("navigator", {
-      language: "fr-FR",
-      languages: ["fr-FR", "en-US"],
-    });
-
-    expect(getInitialLocale()).toBe("en");
-  });
-
-  it("falls back to english when browser locale is unsupported", () => {
-    vi.stubGlobal("navigator", {
-      language: "es-ES",
-      languages: ["es-ES", "pt-BR"],
-    });
-
-    expect(getInitialLocale()).toBe("en");
-  });
-
-  it("uses browser ukrainian locale when available", () => {
-    vi.stubGlobal("navigator", {
-      language: "uk-UA",
-      languages: ["uk-UA", "en-US"],
+      language: "en-US",
+      languages: ["en-US", "fr-FR"],
     });
 
     expect(getInitialLocale()).toBe("uk");

@@ -34,6 +34,10 @@ const browser = await chromium.launch({
   executablePath: process.env.CHROMIUM_PATH || undefined,
 });
 const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
+// The app opens in Ukrainian by default; the steps below read English labels.
+await page.addInitScript(() =>
+  globalThis.localStorage.setItem("RaStore.locale", '"en"'),
+);
 page.setDefaultTimeout(TIMEOUT_MS);
 const consoleErrors = [];
 page.on("console", (msg) => {

@@ -194,14 +194,5 @@ export const applyMessages: Record<ApplyLanguage, ApplyMessages> = {
   },
 };
 
-/** First supported language of the browser, English when none matches */
-export const detectApplyLanguage = (
-  browserLanguages: readonly string[],
-): ApplyLanguage => {
-  for (const tag of browserLanguages) {
-    const code = tag.slice(0, 2).toLowerCase();
-    const match = APPLY_LANGUAGES.find((language) => language === code);
-    if (match) return match;
-  }
-  return "en";
-};
+/** The form opens in Ukrainian when the link names no supported language */
+export const DEFAULT_APPLY_LANGUAGE: ApplyLanguage = "uk";
