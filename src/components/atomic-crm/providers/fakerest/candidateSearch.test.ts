@@ -2,6 +2,7 @@ import type { GetListParams } from "ra-core";
 import { describe, expect, it } from "vitest";
 
 import {
+  CITIZENSHIP_FILTERS,
   PIPELINE_FILTERS,
   availabilityFilter,
   toSkillsFilterValue,
@@ -58,6 +59,8 @@ const buildDb = () =>
         skills: ["React", "TypeScript"],
         source: "linkedin",
         available_from: "2026-12-01",
+        citizenship: "UA",
+        candidate_code: "UA-104552-c",
         resume_text: "Built a kubernetes operator for payments",
       }),
       candidate({
@@ -68,12 +71,16 @@ const buildDb = () =>
         skills: ["React", "Node.js"],
         source: "referral",
         available_from: "2027-01-20",
+        citizenship: "PL",
+        candidate_code: "FN-000318-L",
       }),
       candidate({
         id: 3,
         first_name: "Chloe",
         last_name: "Chen",
         location: "London, UK",
+        citizenship: "UA",
+        candidate_code: "UA-104201-c",
         skills: ["Python"],
         source: "linkedin",
         available_from: "2027-02-25",
@@ -83,6 +90,8 @@ const buildDb = () =>
         first_name: "Dan",
         last_name: "Doe",
         location: "Manchester, UK",
+        citizenship: "UA",
+        candidate_code: "UA-104417-c",
         skills: ["Go"],
       }),
       {
@@ -226,6 +235,32 @@ describe("candidates list filters", () => {
     });
 
     expect(ids(results)).toEqual([1, 3, 4]);
+  });
+
+  it("splits candidates into Ukrainian and foreign citizens", async () => {
+    const dataProvider = setup();
+
+    const ukrainian = await listCandidates(
+      dataProvider,
+      CITIZENSHIP_FILTERS.ukrainian,
+    );
+    const foreign = await listCandidates(
+      dataProvider,
+      CITIZENSHIP_FILTERS.foreign,
+    );
+
+    expect(ids(ukrainian)).toEqual([1, 3, 4]);
+    expect(ids(foreign)).toEqual([2]);
+  });
+
+  it("finds a candidate by the full or partial ID typed in the search box", async () => {
+    const dataProvider = setup();
+
+    const full = await listCandidates(dataProvider, { search: "FN-000318-L" });
+    const partial = await listCandidates(dataProvider, { search: "ua-1045" });
+
+    expect(ids(full)).toEqual([2]);
+    expect(ids(partial)).toEqual([1]);
   });
 
   it("narrows by availability window", async () => {

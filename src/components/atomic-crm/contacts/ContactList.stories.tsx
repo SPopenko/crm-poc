@@ -155,3 +155,35 @@ export const NonAdminAccountManagerFilter = () => (
     </ResourceContextProvider>
   </StoryWrapper>
 );
+
+const dataForCitizenship = {
+  contacts: [
+    buildContact({
+      first_name: "Oleh",
+      id: 1,
+      last_name: "Kravets",
+      candidate_code: "UA-104552-c",
+      citizenship: "UA",
+      civilian_job: "Electrician",
+      city: "Kyiv",
+      available_from: "2020-01-01",
+    }),
+    buildContact({
+      first_name: "João",
+      id: 2,
+      last_name: "Silva",
+      candidate_code: "FN-000318-L",
+      citizenship: "PT",
+      civilian_job: "Paramedic",
+      city: "Porto",
+    }),
+  ],
+};
+
+export const CitizenshipFilter = () => (
+  <StoryWrapper data={dataForCitizenship}>
+    <ResourceContextProvider value="contacts">
+      <ContactList />
+    </ResourceContextProvider>
+  </StoryWrapper>
+);

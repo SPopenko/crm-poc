@@ -54,6 +54,11 @@ const recruitingMessages: Record<string, string> = {
   "crm.candidates.duplicates.title":
     "Можливий дублікат |||| Можливі дублікати |||| Можливі дублікати",
   "crm.candidates.filters.skills": "Навички",
+  "crm.candidates.filters.citizenship": "Громадянство",
+  "crm.candidates.filters.citizenship_ukrainian": "Українське",
+  "crm.candidates.filters.citizenship_foreign": "Іноземне",
+  "crm.candidates.available_now": "Доступний зараз",
+  "crm.candidates.available_from": "Доступний з %{date}",
   "crm.candidates.filters.location": "Локація",
   "crm.candidates.filters.availability": "Доступність",
   "crm.candidates.filters.source": "Джерело",
@@ -63,7 +68,7 @@ const recruitingMessages: Record<string, string> = {
   "crm.candidates.filters.available_by": "Доступний до %{date}",
   "crm.candidates.location_placeholder": "Місто або країна",
   "crm.candidates.more_skills": "Більше навичок…",
-  "crm.candidates.search": "Пошук кандидатів, резюме, нотаток…",
+  "crm.candidates.search": "Пошук за іменем, ID, навичками, резюме, нотатками…",
 
   "crm.dashboard.health.active": "Активні заявки",
   "crm.dashboard.health.days": "%{count} д",
