@@ -95,6 +95,17 @@ const firstName = `Smoke${suffix}`;
 try {
   await step("load app", () => page.goto(baseUrl));
   await step("sign up or sign in", signIn);
+  await step("dashboard widgets load", async () => {
+    // Open vacancies and recent recommendations read the v1.1 views and the
+    // recommendation_letters table: an API error here means a missed migration.
+    apiFailures.length = 0;
+    await page.goto(`${baseUrl}#/`);
+    await page.waitForLoadState("networkidle");
+    await page.getByText("Recent recommendations").waitFor();
+    if (apiFailures.length) {
+      throw new Error(`Dashboard: ${apiFailures.join(", ")}`);
+    }
+  });
   await page.screenshot({ path: `${OUTPUT_DIR}/1-dashboard.png` });
 
   await step("create contact", async () => {
