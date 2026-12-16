@@ -167,14 +167,14 @@ describe("ApplicationSheet", () => {
     await rejectButton.click();
 
     await expect
-      .element(screen.getByText("Declined: Not qualified").first())
+      .element(screen.getByText("Declined: Requirements not met").first())
       .toBeVisible();
 
     await stageSelect.selectOptions(String(SCREENING));
 
     await expect.element(stageSelect).toHaveValue(String(SCREENING));
     await expect
-      .element(screen.getByText("Declined: Not qualified"))
+      .element(screen.getByText("Declined: Requirements not met"))
       .not.toBeInTheDocument();
   });
 
