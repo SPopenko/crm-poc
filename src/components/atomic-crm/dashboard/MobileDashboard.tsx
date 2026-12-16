@@ -6,7 +6,7 @@ import { DashboardScopeToggle } from "./DashboardHeader";
 import { DashboardStepper } from "./DashboardStepper";
 import { OpenJobs } from "./OpenJobs";
 import { PipelineHealth } from "./PipelineHealth";
-import { RecentPlacements } from "./RecentPlacements";
+import { RecentRecommendations } from "./RecentRecommendations";
 import { TasksList } from "./TasksList";
 import { UpcomingInterviews } from "./UpcomingInterviews";
 import { useDashboardOnboarding } from "./useDashboardOnboarding";
@@ -76,7 +76,7 @@ export const MobileDashboard = () => {
         <TasksList />
         <PipelineHealth />
         <OpenJobs />
-        <RecentPlacements />
+        <RecentRecommendations />
         {config.isDemo ? <Welcome /> : null}
         <DashboardActivityLog />
       </div>

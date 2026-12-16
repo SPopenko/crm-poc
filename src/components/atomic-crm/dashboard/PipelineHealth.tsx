@@ -11,7 +11,7 @@ import {
   interviewsInScope,
 } from "./dashboardMetrics";
 import { DashboardSection } from "./DashboardSection";
-import { usePipelineStages, useScopedApplications } from "./useDashboardData";
+import { useScopedApplications } from "./useDashboardData";
 import { startOfWeek } from "date-fns";
 
 const MAX_INTERVIEWS = 1000;
@@ -34,7 +34,7 @@ const Kpi = ({
       <span
         className={cn(
           "text-2xl font-semibold",
-          isWarning && value > 0 && "text-amber-600",
+          isWarning && value > 0 && "text-orange-600",
         )}
       >
         {value}
@@ -57,12 +57,11 @@ const Kpi = ({
   );
 };
 
-/** KPI row over the applications in scope; "over SLA" lists the stalled cards */
+/** KPI row over the applications in scope; "stuck over 7 days" lists the stalled cards */
 export const PipelineHealth = () => {
   const translate = useTranslate();
   const now = useMemo(() => new Date(), []);
   const { data: applications, byId, isPending } = useScopedApplications();
-  const { data: stages } = usePipelineStages();
   const { data: interviews } = useGetList<Interview>("interviews", {
     pagination: { page: 1, perPage: MAX_INTERVIEWS },
     sort: { field: "scheduled_at", order: "ASC" },
@@ -70,17 +69,16 @@ export const PipelineHealth = () => {
       "scheduled_at@gte": startOfWeek(now, { weekStartsOn: 1 }).toISOString(),
     },
   });
-  const [isShowingStalled, setIsShowingStalled] = useState(false);
+  const [isShowingStuck, setIsShowingStuck] = useState(false);
 
   const health = useMemo(
     () =>
       computePipelineHealth({
         applications: applications ?? [],
         interviews: interviewsInScope(interviews ?? [], new Set(byId.keys())),
-        stages: stages ?? [],
         now,
       }),
-    [applications, interviews, stages, byId, now],
+    [applications, interviews, byId, now],
   );
 
   return (
@@ -110,30 +108,30 @@ export const PipelineHealth = () => {
               value={health.interviewsThisWeek}
             />
             <Kpi
-              label={translate("crm.dashboard.health.offers", {
-                _: "Offers out",
+              label={translate("crm.dashboard.health.letters", {
+                _: "Letters issued this week",
               })}
-              value={health.offersOut}
+              value={health.lettersThisWeek}
             />
             <Kpi
-              label={translate("crm.dashboard.health.over_sla", {
-                _: "Over SLA",
+              label={translate("crm.dashboard.health.stuck", {
+                _: "Stuck over 7 days",
               })}
-              value={health.overSla.length}
+              value={health.stuck.length}
               isWarning
-              isPressed={isShowingStalled}
-              onClick={() => setIsShowingStalled((value) => !value)}
+              isPressed={isShowingStuck}
+              onClick={() => setIsShowingStuck((value) => !value)}
             />
           </div>
-          {isShowingStalled ? (
-            health.overSla.length ? (
+          {isShowingStuck ? (
+            health.stuck.length ? (
               <ul
                 className="mt-2 divide-y border-t"
-                aria-label={translate("crm.dashboard.health.over_sla", {
-                  _: "Over SLA",
+                aria-label={translate("crm.dashboard.health.stuck", {
+                  _: "Stuck over 7 days",
                 })}
               >
-                {health.overSla.map((application) => (
+                {health.stuck.map((application) => (
                   <li key={application.id}>
                     <Link
                       to={applicationPath(application.job_id, application.id)}
@@ -147,7 +145,7 @@ export const PipelineHealth = () => {
                           · {application.job_title} · {application.stage_name}
                         </span>
                       </span>
-                      <span className="text-amber-600">
+                      <span className="text-orange-600">
                         {translate("crm.dashboard.health.days", {
                           _: "%{count}d",
                           count: application.days_in_stage,
@@ -159,8 +157,8 @@ export const PipelineHealth = () => {
               </ul>
             ) : (
               <p className="mt-2 text-sm text-muted-foreground">
-                {translate("crm.dashboard.health.no_stalled", {
-                  _: "No card is over its stage SLA",
+                {translate("crm.dashboard.health.no_stuck", {
+                  _: "No card is stuck for more than 7 days",
                 })}
               </p>
             )

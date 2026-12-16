@@ -72,29 +72,6 @@ const interview = (id: number, applicationId: number, at: Date) => ({
   status: "scheduled",
 });
 
-const placement = (
-  id: number,
-  applicationId: number,
-  jobId: number,
-  contactId: number,
-  salesId: number,
-  placedAt: Date,
-  feeAmount: number,
-) => ({
-  id,
-  application_id: applicationId,
-  job_id: jobId,
-  contact_id: contactId,
-  company_id: 1,
-  salary: feeAmount * 5,
-  start_date: iso(placedAt),
-  fee_percent: 20,
-  fee_amount: feeAmount,
-  placed_at: iso(placedAt),
-  invoice_status: "not_invoiced",
-  sales_id: salesId,
-});
-
 const contactNames = [
   "Ann Mine",
   "Ben Stalled",
@@ -128,20 +105,17 @@ const buildDb = (): Partial<Db> =>
       }),
       application(3, 2, 3, OFFER),
       application(4, 1, 4, SUBMITTED, { submitted_at: iso(now) }),
-      application(5, 3, 5, PLACED),
-      application(6, 2, 6, PLACED),
-      application(7, 3, 7, PLACED),
+      application(5, 3, 5, PLACED, { stage_entered_at: iso(subDays(now, 10)) }),
+      application(6, 2, 6, PLACED, { stage_entered_at: iso(subDays(now, 20)) }),
+      // outside the 90-day window
+      application(7, 3, 7, PLACED, {
+        stage_entered_at: iso(subDays(now, 120)),
+      }),
     ],
     interviews: [
       interview(1, 1, setHours(today, 12)),
       interview(2, 2, setHours(addDays(today, 1), 10)),
       interview(3, 3, setHours(addDays(today, 5), 9)),
-    ],
-    placements: [
-      placement(1, 5, 3, 5, ME, subDays(now, 10), 10000),
-      placement(2, 6, 2, 6, OTHER, subDays(now, 20), 5000),
-      // outside the 90-day window
-      placement(3, 7, 3, 7, ME, subDays(now, 120), 99999),
     ],
   }) as unknown as Partial<Db>;
 
@@ -160,9 +134,9 @@ describe("Dashboard", () => {
   it("scopes every widget to my work, then to the team's when switching to Everyone", async () => {
     // Arrange
     const screen = await renderDashboard();
-    const openJobs = screen.getByRole("region", { name: "Open jobs" });
-    const placements = screen.getByRole("region", {
-      name: "Recent placements (last 90 days)",
+    const openJobs = screen.getByRole("region", { name: "Open vacancies" });
+    const recommendations = screen.getByRole("region", {
+      name: "Recent recommendations (last 90 days)",
     });
     const interviews = screen.getByRole("region", {
       name: "Upcoming interviews",
@@ -177,18 +151,20 @@ describe("Dashboard", () => {
       .element(openJobs.getByRole("link", { name: /Product designer/ }))
       .not.toBeInTheDocument();
     await expect
-      .element(placements.getByTestId("placements-total"))
-      .toHaveTextContent("Total fees, 1 placement$10,000");
+      .element(recommendations.getByTestId("recommendations-total"))
+      .toHaveTextContent("Recommended in 90 days1");
     await expect.element(interviews.getByText("Ann Mine")).toBeVisible();
     await expect
       .element(interviews.getByText("Cid Other"))
       .not.toBeInTheDocument();
     await expect
-      .element(health.getByRole("button", { name: /Over SLA/ }))
-      .toHaveTextContent("1Over SLA");
-    await expect.element(health.getByText("Offers out")).toBeVisible();
+      .element(health.getByRole("button", { name: /Stuck over 7 days/ }))
+      .toHaveTextContent("1Stuck over 7 days");
+    await expect
+      .element(health.getByText("Letters issued this week"))
+      .toBeVisible();
     expect(health.element().textContent).toContain("3Active applications");
-    expect(health.element().textContent).toContain("0Offers out");
+    expect(health.element().textContent).toContain("0Letters issued this week");
 
     // Act
     await screen.getByRole("button", { name: "Everyone" }).click();
@@ -198,19 +174,19 @@ describe("Dashboard", () => {
       .element(openJobs.getByRole("link", { name: /Product designer/ }))
       .toBeVisible();
     await expect
-      .element(placements.getByTestId("placements-total"))
-      .toHaveTextContent("Total fees, 2 placements$15,000");
+      .element(recommendations.getByTestId("recommendations-total"))
+      .toHaveTextContent("Recommended in 90 days2");
     await expect.element(interviews.getByText("Cid Other")).toBeVisible();
     await expect
       .poll(() => health.element().textContent)
       .toContain("4Active applications");
-    expect(health.element().textContent).toContain("1Offers out");
+    expect(health.element().textContent).toContain("0Letters issued this week");
   });
 
-  it("shows open jobs with their stage chips in pipeline order", async () => {
+  it("shows open vacancies with their stage chips in pipeline order", async () => {
     const screen = await renderDashboard();
     const row = screen
-      .getByRole("region", { name: "Open jobs" })
+      .getByRole("region", { name: "Open vacancies" })
       .getByRole("link", { name: /Backend engineer/ });
 
     await expect.element(row).toHaveAttribute("href", "/jobs/1/show");
@@ -241,12 +217,12 @@ describe("Dashboard", () => {
       .toHaveAttribute("href", "/jobs/1/show?application=1");
   });
 
-  it("lists the cards over their stage SLA when clicking the KPI", async () => {
+  it("lists the cards stuck for more than 7 days when clicking the KPI", async () => {
     const screen = await renderDashboard();
 
-    await screen.getByRole("button", { name: /Over SLA/ }).click();
+    await screen.getByRole("button", { name: /Stuck over 7 days/ }).click();
 
-    const stalled = screen.getByRole("list", { name: "Over SLA" });
+    const stalled = screen.getByRole("list", { name: "Stuck over 7 days" });
     await expect
       .element(stalled.getByRole("link", { name: /Ben Stalled/ }))
       .toBeVisible();

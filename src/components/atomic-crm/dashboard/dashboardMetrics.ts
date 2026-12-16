@@ -13,7 +13,6 @@ import type {
   ApplicationSummary,
   Interview,
   PipelineStage,
-  PlacementSummary,
   StageKind,
 } from "../types";
 
@@ -23,35 +22,39 @@ import type {
  * live in one tested place whatever the data provider.
  */
 
-export const PLACEMENT_WINDOW_DAYS = 90;
+export const RECOMMENDATION_WINDOW_DAYS = 90;
+/** A card stays "stuck" once it has sat in a stage for more than this many days */
+export const STUCK_DAYS = 7;
 
 /** Weeks start on Monday for the "this week" KPIs */
 const WEEK_OPTIONS = { weekStartsOn: 1 } as const;
 
-export const placementWindowStart = (now: Date): Date =>
-  startOfDay(subDays(now, PLACEMENT_WINDOW_DAYS));
+export const recommendationWindowStart = (now: Date): Date =>
+  startOfDay(subDays(now, RECOMMENDATION_WINDOW_DAYS));
 
-/** Placements made in the last 90 days (from local midnight 90 days ago) */
-export const placementsInWindow = <
-  T extends Pick<PlacementSummary, "placed_at">,
+/** Applications that reached a recommended stage in the last 90 days, newest first */
+export const recommendationsInWindow = <
+  T extends Pick<ApplicationSummary, "stage_kind" | "stage_entered_at">,
 >(
-  placements: T[],
+  applications: T[],
   now: Date,
 ): T[] => {
-  const start = placementWindowStart(now);
-  return placements.filter((placement) => {
-    const placedAt = new Date(placement.placed_at);
-    return placedAt >= start && placedAt <= now;
-  });
+  const start = recommendationWindowStart(now);
+  return applications
+    .filter((application) => {
+      const enteredAt = new Date(application.stage_entered_at);
+      return (
+        isRecommendedKind(application.stage_kind) &&
+        enteredAt >= start &&
+        enteredAt <= now
+      );
+    })
+    .sort(
+      (a, b) =>
+        new Date(b.stage_entered_at).getTime() -
+        new Date(a.stage_entered_at).getTime(),
+    );
 };
-
-export const totalFees = (
-  placements: Array<Pick<PlacementSummary, "fee_amount">>,
-): number =>
-  placements.reduce(
-    (total, placement) => total + (Number(placement.fee_amount) || 0),
-    0,
-  );
 
 export interface DayGroups<T> {
   today: T[];
@@ -99,26 +102,24 @@ export interface PipelineHealth {
   activeCount: number;
   submissionsThisWeek: number;
   interviewsThisWeek: number;
-  offersOut: number;
-  overSla: ApplicationSummary[];
+  lettersThisWeek: number;
+  stuck: ApplicationSummary[];
 }
 
 export const computePipelineHealth = ({
   applications,
   interviews,
-  stages,
+  letterDates = [],
   now,
 }: {
   applications: ApplicationSummary[];
   interviews: Array<Pick<Interview, "scheduled_at" | "status">>;
-  stages: Array<Pick<PipelineStage, "id" | "sla_days">>;
+  /** Issue dates of the recommendation letters in scope (none until letters exist) */
+  letterDates?: string[];
   now: Date;
 }): PipelineHealth => {
   const weekStart = startOfWeek(now, WEEK_OPTIONS);
   const weekEnd = endOfWeek(now, WEEK_OPTIONS);
-  const slaByStage = new Map(
-    stages.map((stage) => [String(stage.id), stage.sla_days]),
-  );
   const active = applications.filter((application) =>
     isActiveStageKind(application.stage_kind),
   );
@@ -132,13 +133,12 @@ export const computePipelineHealth = ({
         interview.status !== "cancelled" &&
         isWithin(interview.scheduled_at, weekStart, weekEnd),
     ).length,
-    offersOut: active.filter(
-      (application) => application.stage_kind === "offer",
+    lettersThisWeek: letterDates.filter((date) =>
+      isWithin(date, weekStart, weekEnd),
     ).length,
-    overSla: active.filter((application) => {
-      const slaDays = slaByStage.get(String(application.stage_id));
-      return slaDays != null && application.days_in_stage > slaDays;
-    }),
+    stuck: active.filter(
+      (application) => application.days_in_stage > STUCK_DAYS,
+    ),
   };
 };
 
