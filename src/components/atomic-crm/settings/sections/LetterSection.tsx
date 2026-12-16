@@ -79,6 +79,17 @@ export const LetterSection = () => {
           </p>
         </div>
         <div className="space-y-1">
+          <Label htmlFor="letter-signer">{t("letter_signer")}</Label>
+          <Input
+            id="letter-signer"
+            value={template.signer ?? ""}
+            onChange={(event) => set({ signer: event.target.value })}
+          />
+          <p className="text-xs text-muted-foreground">
+            {t("letter_signer_hint")}
+          </p>
+        </div>
+        <div className="space-y-1">
           <Label htmlFor="letter-body">
             {t("letter_body")}
             <span aria-hidden="true"> *</span>
@@ -129,7 +140,7 @@ export const LetterSection = () => {
               number={nextNumber}
               date="December 18, 2026"
               body={preview}
-              signedBy="Alex Morgan"
+              signedBy={template.signer?.trim() || "Alex Morgan"}
               preparedBy="Iryna Bondar"
             />
           </div>

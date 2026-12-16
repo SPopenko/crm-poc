@@ -173,7 +173,8 @@ export const RecommendDialog = ({
             comment: comment.trim() || null,
             body: renderLetterBody(letterTemplate.body, values),
             unit_name: company?.name ?? null,
-            signed_by: job.decision_maker_name ?? null,
+            signed_by:
+              letterTemplate.signer?.trim() || job.decision_maker_name || null,
             prepared_by: identity?.fullName ?? null,
             issued_by: identity?.id ?? null,
           },

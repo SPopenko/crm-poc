@@ -174,6 +174,9 @@ export const applicationPanelMessages = {
     "One template for every unit. When a candidate moves into Recommended, the Recommend dialog fills it with the record and vacancy data; the recruiter can read it before confirming. The letter is attached to the application and can be printed or saved as a PDF.",
   letter_number_format: "Letter number format",
   letter_number_hint: "Use [year] and [sequence]. Next number: %{number}",
+  letter_signer: "Signer",
+  letter_signer_hint:
+    "Printed under the letter. Leave empty to use the vacancy decision maker.",
   letter_body: "Body",
   letter_insert_field: "Insert a field",
   letter_required_note:

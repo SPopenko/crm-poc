@@ -11,6 +11,8 @@ import type {
 export interface LetterTemplate {
   /** Tokens: [year] and [sequence] (zero-padded, counted per year) */
   numberFormat: string;
+  /** Printed under the letter; empty falls back to the vacancy decision maker */
+  signer?: string;
   /** Text with [field] placeholders, see LETTER_FIELDS */
   body: string;
 }
@@ -96,6 +98,7 @@ export const LETTER_FIELDS: LetterField[] = [
 
 export const DEFAULT_LETTER_TEMPLATE: LetterTemplate = {
   numberFormat: "RL-[year]-[sequence]",
+  signer: "",
   body: "[unit.name] recommends [candidate.full_name], born [candidate.date_of_birth], citizen of [candidate.citizenship], [candidate.id_document], for the position of [vacancy.title] (position code [vacancy.position_code]).\n\nThe candidate applied on [application.date], passed the screening, documents check and tests, and was interviewed by the unit on [interview.date]. The unit decided to recommend the candidate on [decision.date].\n\n[decision.comment]",
 };
 
