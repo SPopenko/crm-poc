@@ -65,7 +65,7 @@ test("recruiter searches the talent pool and adds candidates to a job", async ({
   // select everyone and add them to the job
   await page.getByRole("checkbox").nth(1).click();
   await page.getByRole("button", { name: /select all/i }).click();
-  await page.getByRole("button", { name: "Add to job" }).click();
+  await page.getByRole("button", { name: "Add to vacancy" }).click();
   await page
     .getByRole("dialog")
     .getByRole("button", { name: /Backend engineer/ })

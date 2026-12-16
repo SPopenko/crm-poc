@@ -49,6 +49,8 @@ describe("matchesCandidateSearch", () => {
     last_name: "Lovelace",
     title: "Staff Engineer",
     skills: ["Rust", "Analytics"],
+    candidate_code: "UA-104552-c",
+    phone_jsonb: [{ number: "+380 50 123 4567", type: "Work" as const }],
   };
 
   it("matches on name, title and skill, all terms required", () => {
@@ -56,6 +58,13 @@ describe("matchesCandidateSearch", () => {
     expect(matchesCandidateSearch(candidate, "staff")).toBe(true);
     expect(matchesCandidateSearch(candidate, "ada rust")).toBe(true);
     expect(matchesCandidateSearch(candidate, "ada python")).toBe(false);
+  });
+
+  it("matches on the candidate ID, a phone number and a tag name", () => {
+    expect(matchesCandidateSearch(candidate, "ua-104552")).toBe(true);
+    expect(matchesCandidateSearch(candidate, "123 4567")).toBe(true);
+    expect(matchesCandidateSearch(candidate, "fpv", ["FPV"])).toBe(true);
+    expect(matchesCandidateSearch(candidate, "fpv")).toBe(false);
   });
 
   it("matches everyone on an empty search", () => {

@@ -284,13 +284,13 @@ export const englishCrmMessages = {
       add_candidates: {
         title: "Add candidates",
         description: "They join the first stage of the pipeline.",
-        search: "Search by name, title or skill",
+        search: "Search by name, ID, phone or tag",
         no_match: "No candidate matches this search",
-        already_in_job: "Already in this job",
+        already_in_job: "Already added",
         refine: "%{count} matches, refine the search to see more",
         added:
           "%{smart_count} candidate added |||| %{smart_count} candidates added",
-        skipped: "%{smart_count} already in this job, skipped",
+        skipped: "%{smart_count} already added, skipped",
         submit:
           "Add %{smart_count} candidate |||| Add %{smart_count} candidates",
       },

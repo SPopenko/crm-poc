@@ -22,6 +22,7 @@ import {
 import { Input } from "@/components/ui/input";
 
 import type { CrmDataProvider } from "../providers/types";
+import { MANUAL_SOURCE } from "../jobs/jobModel";
 import type { AddCandidatesToJobResult, Contact, JobSummary } from "../types";
 
 const MAX_JOBS = 100;
@@ -62,6 +63,7 @@ export const ContactListAddToJobButton = () => {
       result: await dataProvider.addCandidatesToJob({
         jobId: job.id,
         contactIds: selectedIds,
+        source: MANUAL_SOURCE,
       }),
     }),
     onSuccess: (added) => {
@@ -74,7 +76,7 @@ export const ContactListAddToJobButton = () => {
       console.error("Add to job failed:", error);
       notify(
         translate("crm.candidates.add_to_job.error", {
-          _: "Could not add the candidates to the job",
+          _: "Could not add the candidates to the vacancy",
         }),
         { type: "error" },
       );
@@ -108,21 +110,23 @@ export const ContactListAddToJobButton = () => {
         className="h-8"
       >
         <Briefcase />
-        {translate("crm.candidates.add_to_job.button", { _: "Add to job" })}
+        {translate("crm.candidates.add_to_job.button", {
+          _: "+ Add to vacancy",
+        })}
       </Button>
       <Dialog open={open} onOpenChange={(isOpen) => !isOpen && close()}>
         <DialogContent className="sm:max-w-lg">
           <DialogHeader>
             <DialogTitle>
               {translate("crm.candidates.add_to_job.title", {
-                _: "Add candidates to a job",
+                _: "Add candidates to a vacancy",
               })}
             </DialogTitle>
             <DialogDescription>
               {outcome
                 ? null
                 : translate("crm.candidates.add_to_job.description", {
-                    _: "%{smart_count} candidate will join the job's first stage |||| %{smart_count} candidates will join the job's first stage",
+                    _: "%{smart_count} candidate will join the first stage of the vacancy |||| %{smart_count} candidates will join the first stage of the vacancy",
                     smart_count: selectedIds.length,
                   })}
             </DialogDescription>
@@ -136,9 +140,9 @@ export const ContactListAddToJobButton = () => {
                 value={jobSearch}
                 onChange={(event) => setJobSearch(event.target.value)}
                 placeholder={translate("crm.candidates.add_to_job.search", {
-                  _: "Search open jobs",
+                  _: "Search open vacancies",
                 })}
-                aria-label="Search open jobs"
+                aria-label="Search open vacancies"
               />
               <div className="max-h-80 overflow-y-auto flex flex-col">
                 {isPendingJobs ? null : shownJobs.length ? (
@@ -163,7 +167,7 @@ export const ContactListAddToJobButton = () => {
                 ) : (
                   <p className="text-sm text-muted-foreground p-2">
                     {translate("crm.candidates.add_to_job.no_jobs", {
-                      _: "No open job",
+                      _: "No open vacancy",
                     })}
                   </p>
                 )}
@@ -196,7 +200,7 @@ const AddToJobSummary = ({ outcome }: { outcome: AddToJobOutcome }) => {
       {result.skippedContactIds.length > 0 && (
         <p className="text-muted-foreground">
           {translate("crm.candidates.add_to_job.skipped", {
-            _: "%{smart_count} already in this job, skipped |||| %{smart_count} already in this job, skipped",
+            _: "%{smart_count} already added, skipped |||| %{smart_count} already added, skipped",
             smart_count: result.skippedContactIds.length,
           })}
         </p>

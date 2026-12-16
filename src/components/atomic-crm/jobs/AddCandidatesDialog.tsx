@@ -23,8 +23,8 @@ import { Input } from "@/components/ui/input";
 
 import { Avatar } from "../contacts/Avatar";
 import type { CrmDataProvider } from "../providers/types";
-import type { Application, Contact } from "../types";
-import { matchesCandidateSearch } from "./jobModel";
+import type { Application, Contact, Tag } from "../types";
+import { MANUAL_SOURCE, matchesCandidateSearch } from "./jobModel";
 
 const MAX_CANDIDATES = 2000;
 const MAX_DISPLAYED = 50;
@@ -95,6 +95,10 @@ const AddCandidatesForm = ({
     sort: { field: "id", order: "ASC" },
   });
 
+  const { data: tags } = useGetList<Tag>("tags", {
+    pagination: { page: 1, perPage: 200 },
+    sort: { field: "name", order: "ASC" },
+  });
   const inJob = useMemo(
     () =>
       new Set(
@@ -107,9 +111,16 @@ const AddCandidatesForm = ({
   const matches = useMemo(
     () =>
       (candidates ?? []).filter((contact) =>
-        matchesCandidateSearch(contact, search),
+        matchesCandidateSearch(
+          contact,
+          search,
+          (contact.tags ?? []).map(
+            (tagId) =>
+              tags?.find((tag) => String(tag.id) === String(tagId))?.name ?? "",
+          ),
+        ),
       ),
-    [candidates, search],
+    [candidates, search, tags],
   );
   const isSelected = (id: Identifier) =>
     selected.some((item) => String(item) === String(id));
@@ -124,7 +135,11 @@ const AddCandidatesForm = ({
     setIsSaving(true);
     try {
       const { added, skippedContactIds } =
-        await dataProvider.addCandidatesToJob({ jobId, contactIds: selected });
+        await dataProvider.addCandidatesToJob({
+          jobId,
+          contactIds: selected,
+          source: MANUAL_SOURCE,
+        });
       const addedMessage = translate("resources.jobs.add_candidates.added", {
         smart_count: added.length,
         _: "%{smart_count} candidate added |||| %{smart_count} candidates added",
@@ -133,7 +148,7 @@ const AddCandidatesForm = ({
         skippedContactIds.length > 0
           ? translate("resources.jobs.add_candidates.skipped", {
               smart_count: skippedContactIds.length,
-              _: "%{smart_count} already in this job, skipped |||| %{smart_count} already in this job, skipped",
+              _: "%{smart_count} already added, skipped |||| %{smart_count} already added, skipped",
             })
           : null;
       notify([addedMessage, skippedMessage].filter(Boolean).join(". "), {
@@ -161,10 +176,10 @@ const AddCandidatesForm = ({
         value={search}
         onChange={(event) => setSearch(event.target.value)}
         placeholder={translate("resources.jobs.add_candidates.search", {
-          _: "Search by name, title or skill",
+          _: "Search by name, ID, phone or tag",
         })}
         aria-label={translate("resources.jobs.add_candidates.search", {
-          _: "Search by name, title or skill",
+          _: "Search by name, ID, phone or tag",
         })}
       />
       <ul
@@ -188,6 +203,7 @@ const AddCandidatesForm = ({
                 <Checkbox
                   id={checkboxId}
                   checked={isSelected(contact.id)}
+                  disabled={inJob.has(String(contact.id))}
                   onCheckedChange={() => toggle(contact.id)}
                   aria-label={name}
                 />
@@ -198,7 +214,10 @@ const AddCandidatesForm = ({
                 >
                   <span className="truncate text-sm font-medium">{name}</span>
                   <span className="truncate text-xs text-muted-foreground">
-                    {[contact.title, contact.skills?.slice(0, 3).join(", ")]
+                    {[
+                      contact.candidate_code,
+                      contact.civilian_job ?? contact.title,
+                    ]
                       .filter(Boolean)
                       .join(" · ")}
                   </span>
@@ -206,7 +225,7 @@ const AddCandidatesForm = ({
                 {inJob.has(String(contact.id)) ? (
                   <Badge variant="secondary">
                     {translate("resources.jobs.add_candidates.already_in_job", {
-                      _: "Already in this job",
+                      _: "Already added",
                     })}
                   </Badge>
                 ) : null}
