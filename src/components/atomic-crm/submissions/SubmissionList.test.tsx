@@ -87,7 +87,7 @@ const buildData = (): Partial<Db> =>
   }) as unknown as Partial<Db>;
 
 describe("Submissions page", () => {
-  it("lists every submission with submitter, current stage and a summary line", async () => {
+  it("lists every submission with submitter and current stage, without a summary line", async () => {
     const screen = await render(
       <StoryWrapper data={buildData()}>
         <SubmissionList />
@@ -96,14 +96,26 @@ describe("Submissions page", () => {
 
     await expect.element(screen.getByText("Ann Recent")).toBeVisible();
     await expect.element(screen.getByText("Colin Colleague")).toBeVisible();
+    await expect.element(screen.getByRole("status")).not.toBeInTheDocument();
+  });
+
+  it("links the candidate, vacancy and unit to their pages", async () => {
+    const screen = await render(
+      <StoryWrapper data={buildData()}>
+        <SubmissionList />
+      </StoryWrapper>,
+    );
+    await expect.element(screen.getByText("Ann Recent")).toBeVisible();
+
     await expect
-      .element(screen.getByText("Client interview").first())
-      .toBeVisible();
+      .element(screen.getByRole("link", { name: "Ann Recent" }))
+      .toHaveAttribute("href", expect.stringContaining("/contacts/1/show"));
     await expect
-      .element(screen.getByRole("status"))
-      .toHaveTextContent(
-        "3 submissions · 1 interviews · 0 placements (conversion 0%)",
-      );
+      .element(screen.getByRole("link", { name: "Backend engineer" }).first())
+      .toHaveAttribute("href", expect.stringContaining("/jobs/1/show"));
+    await expect
+      .element(screen.getByRole("link", { name: "Acme" }).first())
+      .toHaveAttribute("href", expect.stringContaining("/companies/1/show"));
   });
 
   it("keeps only my submissions when 'Mine' is on", async () => {
@@ -114,16 +126,15 @@ describe("Submissions page", () => {
     );
     await expect.element(screen.getByText("Cid Theirs")).toBeVisible();
 
-    await screen.getByRole("button", { name: "Mine" }).click();
+    await screen.getByRole("switch", { name: "Mine" }).click();
 
     await expect
       .element(screen.getByText("Cid Theirs"))
       .not.toBeInTheDocument();
     await expect.element(screen.getByText("Ann Recent")).toBeVisible();
-    await expect.element(screen.getByText(/^2 submissions ·/)).toBeVisible();
   });
 
-  it("keeps only recent submissions for the 'This month' period", async () => {
+  it("keeps only recent submissions on the 'This month' tab", async () => {
     const screen = await render(
       <StoryWrapper data={buildData()}>
         <SubmissionList />
@@ -131,8 +142,7 @@ describe("Submissions page", () => {
     );
     await expect.element(screen.getByText("Bob Old")).toBeVisible();
 
-    await screen.getByRole("combobox", { name: "Period" }).click();
-    await screen.getByRole("option", { name: "This month" }).click();
+    await screen.getByRole("tab", { name: "This month" }).click();
 
     await expect.element(screen.getByText("Bob Old")).not.toBeInTheDocument();
     await expect.element(screen.getByText("Ann Recent")).toBeVisible();

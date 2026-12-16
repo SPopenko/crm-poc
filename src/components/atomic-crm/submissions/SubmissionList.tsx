@@ -2,7 +2,6 @@ import jsonExport from "jsonexport/dist";
 import {
   downloadCSV,
   useGetIdentity,
-  useGetList,
   useListContext,
   useTranslate,
   type Exporter,
@@ -11,18 +10,19 @@ import { ExportButton } from "@/components/admin/export-button";
 import { List } from "@/components/admin/list";
 import { ReferenceInput } from "@/components/admin/reference-input";
 import { SelectInput } from "@/components/admin/select-input";
-import { ToggleFilterButton } from "@/components/admin/toggle-filter-button";
+import { Switch } from "@/components/ui/switch";
+import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import { TopToolbar } from "../layout/TopToolbar";
-import { STAGE_KINDS, STAGE_KIND_DEFINITIONS } from "../pipelines/stageKinds";
-import type { Sale, Submission } from "../types";
+import type { Submission } from "../types";
 import {
   getPeriodStart,
-  summarizeSubmissions,
   toSubmissionCsvRows,
   type SubmissionPeriod,
 } from "./submissionModel";
 import { SubmissionsTable } from "./SubmissionsTable";
+
+const ALL = "all";
 
 const PERIODS: { period: SubmissionPeriod; label: string; _: string }[] = [
   {
@@ -42,27 +42,15 @@ const PERIODS: { period: SubmissionPeriod; label: string; _: string }[] = [
   },
 ];
 
-/** Large enough to summarize every submission matching the filters */
-const SUMMARY_MAX_ROWS = 10000;
+const exporter: Exporter<Submission> = (records) =>
+  jsonExport(toSubmissionCsvRows(records), {}, (_err: unknown, csv: string) =>
+    downloadCSV(csv, "submissions"),
+  );
 
-const saleName = (sale: Sale) => `${sale.first_name} ${sale.last_name}`;
-
-const useSubmissionFilters = () => {
+/** Submissions log (read-only): one row per candidate sent to a unit */
+export const SubmissionList = () => {
   const translate = useTranslate();
-  return [
-    <SelectInput
-      key="period"
-      source="submitted_at@gte"
-      label={translate("resources.submissions.filters.period", {
-        _: "Period",
-      })}
-      emptyText={translate("resources.submissions.periods.all", { _: "All" })}
-      choices={PERIODS.map(({ period, label, _ }) => ({
-        id: getPeriodStart(period),
-        name: translate(label, { _ }),
-      }))}
-      alwaysOn
-    />,
+  const filters = [
     <ReferenceInput
       key="company"
       source="company_id"
@@ -77,58 +65,7 @@ const useSubmissionFilters = () => {
         emptyText={translate("resources.submissions.periods.all", { _: "All" })}
       />
     </ReferenceInput>,
-    <ReferenceInput
-      key="job"
-      source="job_id"
-      reference="jobs"
-      sort={{ field: "title", order: "ASC" }}
-      perPage={500}
-      alwaysOn
-    >
-      <SelectInput
-        label="resources.submissions.fields.job_title"
-        optionText="title"
-        emptyText={translate("resources.submissions.periods.all", { _: "All" })}
-      />
-    </ReferenceInput>,
-    <ReferenceInput
-      key="submitted_by"
-      source="submitted_by"
-      reference="sales"
-      sort={{ field: "last_name", order: "ASC" }}
-      alwaysOn
-    >
-      <SelectInput
-        label="resources.submissions.fields.submitted_by"
-        optionText={saleName}
-        emptyText={translate("resources.submissions.periods.all", { _: "All" })}
-      />
-    </ReferenceInput>,
-    <SelectInput
-      key="stage_kind"
-      source="stage_kind"
-      label={translate("resources.submissions.filters.stage_kind", {
-        _: "Current stage",
-      })}
-      emptyText={translate("resources.submissions.periods.all", { _: "All" })}
-      choices={STAGE_KINDS.map((kind) => ({
-        id: kind,
-        name: translate(STAGE_KIND_DEFINITIONS[kind].label),
-      }))}
-      alwaysOn
-    />,
   ];
-};
-
-const exporter: Exporter<Submission> = (records) =>
-  jsonExport(toSubmissionCsvRows(records), {}, (_err: unknown, csv: string) =>
-    downloadCSV(csv, "submissions"),
-  );
-
-/** Owned by E03 (submissions): every candidate submitted to a client */
-export const SubmissionList = () => {
-  const translate = useTranslate();
-  const filters = useSubmissionFilters();
   return (
     <List
       resource="submissions"
@@ -139,48 +76,73 @@ export const SubmissionList = () => {
       actions={<SubmissionListActions />}
       exporter={exporter}
     >
-      <SubmissionSummaryLine />
+      <PeriodTabs />
       <SubmissionsTable />
     </List>
   );
 };
 
-const SubmissionListActions = () => {
+const SubmissionListActions = () => (
+  <TopToolbar>
+    <MineSwitch />
+    <ExportButton />
+  </TopToolbar>
+);
+
+/** "Mine" filters on the signed-in recruiter who submitted the candidate */
+const MineSwitch = () => {
   const translate = useTranslate();
   const { identity } = useGetIdentity();
+  const { filterValues, setFilters, displayedFilters } = useListContext();
+  const isOn = identity != null && filterValues.submitted_by === identity.id;
+  const handleChange = (checked: boolean) => {
+    const { submitted_by: _by, ...rest } = filterValues;
+    setFilters(
+      checked && identity ? { ...rest, submitted_by: identity.id } : rest,
+      displayedFilters,
+    );
+  };
   return (
-    <TopToolbar>
-      {identity ? (
-        <ToggleFilterButton
-          className="w-auto border h-9"
-          label={translate("resources.submissions.filters.mine", {
-            _: "Mine",
-          })}
-          value={{ submitted_by: identity.id }}
-        />
-      ) : null}
-      <ExportButton />
-    </TopToolbar>
+    <label className="flex items-center gap-2 text-sm">
+      <Switch checked={isOn} onCheckedChange={handleChange} />
+      {translate("resources.submissions.filters.mine", { _: "Mine" })}
+    </label>
   );
 };
 
-/** "107 submissions · 23 interviews · 6 placements (conversion 5.6%)" */
-const SubmissionSummaryLine = () => {
+/** Period tabs drive `submitted_at@gte`; "All" removes it. Boundaries are computed per click. */
+const PeriodTabs = () => {
   const translate = useTranslate();
-  const { filterValues } = useListContext<Submission>();
-  const { data } = useGetList<Submission>("submissions", {
-    filter: filterValues,
-    pagination: { page: 1, perPage: SUMMARY_MAX_ROWS },
-    sort: { field: "id", order: "ASC" },
-  });
-  if (!data) return null;
-  const summary = summarizeSubmissions(data);
+  const { filterValues, setFilters, displayedFilters } = useListContext();
+  const active = PERIODS.find(
+    ({ period }) => filterValues["submitted_at@gte"] === getPeriodStart(period),
+  );
+  const handleChange = (value: unknown) => {
+    const { "submitted_at@gte": _from, ...rest } = filterValues;
+    const period = PERIODS.find((p) => p.period === value);
+    setFilters(
+      period
+        ? { ...rest, "submitted_at@gte": getPeriodStart(period.period) }
+        : rest,
+      displayedFilters,
+    );
+  };
   return (
-    <p className="text-sm text-muted-foreground mb-2" role="status">
-      {translate("resources.submissions.summary", {
-        ...summary,
-        _: "%{submissions} submissions · %{interviews} interviews · %{placements} placements (conversion %{conversion}%)",
-      })}
-    </p>
+    <Tabs
+      value={active?.period ?? ALL}
+      onValueChange={handleChange}
+      className="mb-2"
+    >
+      <TabsList>
+        <TabsTrigger value={ALL}>
+          {translate("resources.submissions.periods.all", { _: "All" })}
+        </TabsTrigger>
+        {PERIODS.map(({ period, label, _ }) => (
+          <TabsTrigger key={period} value={period}>
+            {translate(label, { _ })}
+          </TabsTrigger>
+        ))}
+      </TabsList>
+    </Tabs>
   );
 };

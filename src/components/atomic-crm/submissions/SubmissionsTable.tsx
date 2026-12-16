@@ -1,65 +1,114 @@
-import { useTranslate } from "ra-core";
+import { useGetOne, type RaRecord } from "ra-core";
+import { Link } from "react-router";
 import { DataTable } from "@/components/admin/data-table";
 import { DateField } from "@/components/admin/date-field";
 
-import type { Submission } from "../types";
-import { getCandidateName, getDaysSinceSubmission } from "./submissionModel";
+import { ApplicationSheet } from "../applications/ApplicationSheet";
+import { useOpenApplicationParam } from "../applications/useOpenApplicationParam";
+import type { Job, Submission } from "../types";
+import { getCandidateName } from "./submissionModel";
 import { StageKindBadge } from "./StageKindBadge";
 
 /**
  * The submission log columns, for any list context of the submissions view:
- * the Submissions page and the client page tab (which hides the client).
+ * the Submissions page and the unit page tab (which hides the unit).
+ * Candidate, vacancy and unit link to their pages; the stage opens the panel.
  */
 export const SubmissionsTable = ({
-  hideClient = false,
+  hideUnit = false,
 }: {
-  hideClient?: boolean;
+  hideUnit?: boolean;
 }) => {
-  const translate = useTranslate();
+  const [, openApplication] = useOpenApplicationParam();
   return (
-    <DataTable<Submission>
-      rowClick={(_, __, record) => `/jobs/${record.job_id}/show`}
-      bulkActionButtons={false}
-    >
-      <DataTable.Col<Submission>
-        source="submitted_at"
-        label="resources.submissions.fields.submitted_at"
-      >
-        <DateField source="submitted_at" />
-      </DataTable.Col>
-      <DataTable.Col<Submission>
-        source="last_name"
-        label="resources.submissions.fields.candidate"
-        render={getCandidateName}
-      />
-      <DataTable.Col<Submission>
-        source="job_title"
-        label="resources.submissions.fields.job_title"
-      />
-      {hideClient ? null : (
+    <>
+      <SubmissionPanel />
+      <DataTable<Submission> rowClick={false} bulkActionButtons={false}>
         <DataTable.Col<Submission>
-          source="company_name"
-          label="resources.submissions.fields.company_name"
+          source="submitted_at"
+          label="resources.submissions.fields.submitted_at"
+        >
+          <DateField source="submitted_at" />
+        </DataTable.Col>
+        <DataTable.Col<Submission>
+          source="last_name"
+          label="resources.submissions.fields.candidate"
+          render={(record) => (
+            <Link
+              to={`/contacts/${record.contact_id}/show`}
+              className="hover:underline"
+            >
+              {getCandidateName(record)}
+            </Link>
+          )}
         />
-      )}
-      <DataTable.Col<Submission>
-        source="submitted_by_name"
-        label="resources.submissions.fields.submitted_by"
-        disableSort
-      />
-      <DataTable.Col<Submission>
-        source="stage_name"
-        label="resources.submissions.fields.stage_name"
-        render={(record) => (
-          <StageKindBadge kind={record.stage_kind} name={record.stage_name} />
+        <DataTable.Col<Submission>
+          source="job_title"
+          label="resources.submissions.fields.job_title"
+          render={(record) => (
+            <Link
+              to={`/jobs/${record.job_id}/show`}
+              className="hover:underline"
+            >
+              {record.job_title}
+            </Link>
+          )}
+        />
+        {hideUnit ? null : (
+          <DataTable.Col<Submission>
+            source="company_name"
+            label="resources.submissions.fields.company_name"
+            render={(record) =>
+              record.company_id ? (
+                <Link
+                  to={`/companies/${record.company_id}/show`}
+                  className="hover:underline"
+                >
+                  {record.company_name}
+                </Link>
+              ) : null
+            }
+          />
         )}
-      />
-      <DataTable.Col<Submission>
-        label={translate("resources.submissions.fields.days_since", {
-          _: "Days since",
-        })}
-        render={(record) => getDaysSinceSubmission(record.submitted_at)}
-      />
-    </DataTable>
+        <DataTable.Col<Submission>
+          source="submitted_by_name"
+          label="resources.submissions.fields.submitted_by"
+          disableSort
+        />
+        <DataTable.Col<Submission>
+          source="stage_name"
+          label="resources.submissions.fields.stage_name"
+          render={(record) => (
+            <button type="button" onClick={() => openApplication(record.id)}>
+              <StageKindBadge
+                kind={record.stage_kind}
+                name={record.stage_name}
+              />
+            </button>
+          )}
+        />
+      </DataTable>
+    </>
+  );
+};
+
+/** The application side panel for `?application=id`, wherever the log is shown */
+const SubmissionPanel = () => {
+  const [openId, setOpenId] = useOpenApplicationParam();
+  const { data: application } = useGetOne<
+    RaRecord & { job_id: Submission["job_id"] }
+  >("applications_summary", { id: openId! }, { enabled: openId != null });
+  const { data: job } = useGetOne<Job>(
+    "jobs",
+    { id: application?.job_id ?? "" },
+    { enabled: application != null },
+  );
+  if (openId == null || !job) return null;
+  return (
+    <ApplicationSheet
+      applicationId={openId}
+      job={job}
+      onClose={() => setOpenId(null)}
+    />
   );
 };

@@ -348,7 +348,7 @@ export const ukrainianCrmMessages = {
       fields: {
         candidate: "Кандидат",
         job_title: "Вакансія",
-        company_name: "Клієнт",
+        company_name: "Підрозділ",
         stage_name: "Поточний етап",
         submitted_at: "Дата подання",
         submitted_by: "Подав",
