@@ -159,6 +159,9 @@ describe("ApplicationSheet", () => {
     const dialog = screen.getByRole("dialog", {
       name: "Decline Ada Lovelace for Senior Frontend Engineer",
     });
+    await expect
+      .element(dialog.getByRole("button", { name: "Skip" }))
+      .not.toBeInTheDocument();
     const rejectButton = dialog.getByRole("button", { name: "Decline" });
     await expect.element(rejectButton).toBeDisabled();
     const reasonSelect = dialog.getByRole("combobox");
@@ -168,6 +171,11 @@ describe("ApplicationSheet", () => {
 
     await expect
       .element(screen.getByText("Declined: Requirements not met").first())
+      .toBeVisible();
+
+    const history = screen.getByRole("region", { name: "Stage history" });
+    await expect
+      .element(history.getByText("Declined: Requirements not met"))
       .toBeVisible();
 
     await stageSelect.selectOptions(String(SCREENING));
