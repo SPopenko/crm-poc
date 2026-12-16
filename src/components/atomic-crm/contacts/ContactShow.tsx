@@ -19,13 +19,14 @@ import { Link, useSearchParams } from "react-router";
 import MobileHeader from "../layout/MobileHeader";
 import { MobileContent } from "../layout/MobileContent";
 import { CompanyAvatar } from "../companies/CompanyAvatar";
-import { NoteCreate, NotesIterator, NotesIteratorMobile } from "../notes";
+import { NotesIteratorMobile } from "../notes";
 import { NoteCreateSheet } from "../notes/NoteCreateSheet";
 import { TagsListEdit } from "./TagsListEdit";
 import { ContactEditSheet } from "./ContactEditSheet";
 import { ContactStatusSelector } from "./ContactInputs";
 import { ContactPersonalInfo } from "./ContactPersonalInfo";
 import { ContactBackgroundInfo } from "./ContactBackgroundInfo";
+import { CandidateTimeline } from "./CandidateTimeline";
 import { CandidateApplications } from "./CandidateApplications";
 import { CandidateHeader, PositionLine } from "./CandidateHeader";
 import { HiringManagerJobs } from "./HiringManagerJobs";
@@ -294,15 +295,8 @@ const ContactShowContent = () => {
                   perPage={25}
                   disableSyncWithLocation
                   storeKey={false}
-                  empty={
-                    <NoteCreate
-                      reference="contacts"
-                      showStatus
-                      className="mt-4"
-                    />
-                  }
                 >
-                  <NotesIterator reference="contacts" showStatus />
+                  <CandidateTimeline />
                 </InfiniteListBase>
               </section>
             </CardContent>

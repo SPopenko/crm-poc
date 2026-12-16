@@ -164,7 +164,7 @@ describe("Candidate profile", () => {
       .toHaveAttribute("href", "mailto:ada@example.com");
   });
 
-  it("logs a call about a job and shows it with its type and related job", async () => {
+  it("logs a call about a vacancy and shows it with its type and related vacancy", async () => {
     vi.spyOn(window, "open").mockReturnValue(null);
     const screen = await renderProfile({
       contacts: [candidate()],
@@ -177,7 +177,7 @@ describe("Candidate profile", () => {
     await screen
       .getByPlaceholder("Add a note")
       .fill("Discussed the React role");
-    await screen.getByRole("combobox", { name: "Related job" }).click();
+    await screen.getByRole("combobox", { name: "Related vacancy" }).click();
     await screen
       .getByRole("option", { name: "Senior React Engineer · Initech" })
       .click();
@@ -202,6 +202,55 @@ describe("Candidate profile", () => {
     expect(notes).toMatchObject([
       { type: "call", application_id: 1, text: "Discussed the React role" },
     ]);
+  });
+
+  it("shows notes, stage moves and interviews in one timeline, newest first", async () => {
+    const screen = await renderProfile({
+      contacts: [candidate()],
+      companies: [buildCompany({ id: 1, name: "Initech" })],
+      jobs: [buildJob()],
+      applications: [buildApplication()],
+      contact_notes: [
+        {
+          id: 1,
+          contact_id: 1,
+          text: "Called about documents",
+          date: "2026-12-05T10:00:00Z",
+          sales_id: 0,
+          status: "cold",
+          type: "call",
+        },
+      ],
+      application_stage_changes: [
+        {
+          id: 1,
+          application_id: 1,
+          to_stage_name: "Screening call",
+          changed_at: "2026-12-03T10:00:00Z",
+        },
+      ],
+      interviews: [
+        {
+          id: 1,
+          application_id: 1,
+          scheduled_at: "2026-12-08T10:00:00Z",
+          duration_minutes: 60,
+          format: "video",
+          status: "scheduled",
+        },
+      ],
+    });
+
+    const moved = screen.getByText(/Moved to Screening call/);
+    await expect.element(moved).toBeVisible();
+    await expect.element(screen.getByText(/Interview scheduled/)).toBeVisible();
+    const text = document.body.textContent ?? "";
+    expect(text.indexOf("Interview scheduled")).toBeLessThan(
+      text.indexOf("Called about documents"),
+    );
+    expect(text.indexOf("Called about documents")).toBeLessThan(
+      text.indexOf("Moved to Screening call"),
+    );
   });
 
   it("lists the applications with their stage and time in stage", async () => {

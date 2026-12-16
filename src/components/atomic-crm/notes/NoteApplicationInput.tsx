@@ -4,8 +4,8 @@ import { SelectInput } from "@/components/admin/select-input";
 import type { ApplicationSummary } from "../types";
 
 /**
- * "Related job" of a note: one of the candidate's applications. Renders
- * nothing while the candidate is in no job.
+ * "Related vacancy" of a note: one of the candidate's applications. Renders
+ * nothing while the candidate is in no vacancy.
  */
 export const NoteApplicationInput = ({
   contactId,
@@ -27,7 +27,7 @@ export const NoteApplicationInput = ({
     <SelectInput
       source="application_id"
       label={translate("resources.notes.fields.application_id", {
-        _: "Related job",
+        _: "Related vacancy",
       })}
       choices={applications.map((application) => ({
         id: application.id,
@@ -36,7 +36,7 @@ export const NoteApplicationInput = ({
           : application.job_title,
       }))}
       emptyText={translate("resources.notes.inputs.no_related_job", {
-        _: "No related job",
+        _: "No related vacancy",
       })}
       parse={emptyToNull}
       helperText={false}

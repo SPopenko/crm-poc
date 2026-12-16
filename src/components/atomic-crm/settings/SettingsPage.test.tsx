@@ -106,7 +106,7 @@ describe("SettingsPage", () => {
     await openTab(screen, "Activity");
 
     // Act
-    await userEvent.fill(await getInput("Debrief"), "call");
+    await userEvent.fill(await getInput("Send letter"), "call");
     await save(screen);
 
     // Assert
@@ -218,13 +218,13 @@ describe("SettingsPage", () => {
     // Arrange
     const { screen } = await renderSettings();
     await openTab(screen, "Activity");
-    await userEvent.fill(await getInput("Debrief"), "Wrap-up");
+    await userEvent.fill(await getInput("Send letter"), "Wrap-up");
 
     // Act
     await screen.getByRole("button", { name: "Cancel" }).click();
 
     // Assert
-    await getInput("Debrief");
+    await getInput("Send letter");
     expect(findInput("Wrap-up")).toBeUndefined();
   });
 
@@ -232,15 +232,17 @@ describe("SettingsPage", () => {
     // Arrange
     const { screen } = await renderSettings();
     await openTab(screen, "Activity");
-    await getInput("Tech test");
-    await screen.getByRole("button", { name: "Delete Tech test" }).click();
-    await expect.poll(() => findInput("Tech test")).toBeUndefined();
+    await getInput("Check documents");
+    await screen
+      .getByRole("button", { name: "Delete Check documents" })
+      .click();
+    await expect.poll(() => findInput("Check documents")).toBeUndefined();
 
     // Act
     await screen.getByRole("button", { name: "Reset to Defaults" }).click();
     await screen.getByRole("button", { name: "Confirm" }).click();
 
     // Assert
-    await getInput("Tech test");
+    await getInput("Check documents");
   });
 });
