@@ -99,6 +99,10 @@ function mergeContactData(winner: Contact, loser: Contact) {
     document_type: winner.document_type ?? loser.document_type,
     document_number: winner.document_number ?? loser.document_number,
     consent_source: winner.consent_source ?? loser.consent_source,
+    intake:
+      (winner.intake ?? loser.intake)
+        ? (JSON.stringify(winner.intake ?? loser.intake) as any)
+        : null,
   };
 }
 

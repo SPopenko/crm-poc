@@ -223,6 +223,7 @@ export const mergeContacts = async (
         winnerContact.document_number ?? loserContact.document_number,
       consent_source:
         winnerContact.consent_source ?? loserContact.consent_source,
+      intake: winnerContact.intake ?? loserContact.intake,
     },
     previousData: winnerContact,
   });

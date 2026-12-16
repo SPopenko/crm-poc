@@ -1244,6 +1244,26 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/apply/splitFullName.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/apply/countries.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/apply/applyMessages.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/apply/applyClient.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/apply/ApplyPage.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/applications/useStageMove.tsx",
           "type": "registry:component"
         },
