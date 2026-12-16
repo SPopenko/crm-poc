@@ -1,4 +1,5 @@
 import type { ConfigurationContextValue } from "./ConfigurationContext";
+import { DEFAULT_LETTER_TEMPLATE } from "../letters/letterTemplate";
 // Import the logos as module assets so Vite resolves their URL relative to the
 // JS chunk (import.meta.url), not the current route. A plain "./logos/..." path
 // breaks on nested routes like /oauth/consent and under a deployment sub-path.
@@ -124,6 +125,7 @@ export const defaultConfiguration: ConfigurationContextValue = {
   closureReasons: defaultClosureReasons,
   noteTypes: defaultNoteTypes,
   taskTypes: defaultTaskTypes,
+  letterTemplate: DEFAULT_LETTER_TEMPLATE,
   workplaces: defaultWorkplaces,
   employmentTypes: defaultEmploymentTypes,
   defaultFeePercent,

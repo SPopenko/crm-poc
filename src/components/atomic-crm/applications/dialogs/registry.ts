@@ -4,6 +4,7 @@ import type { StageDialog } from "../../pipelines/stageKinds";
 import { InterviewDialog } from "./InterviewDialog";
 import { OfferDialog } from "./OfferDialog";
 import { PlacementDialog } from "./PlacementDialog";
+import { RecommendDialog } from "./RecommendDialog";
 import { RejectDialog } from "./RejectDialog";
 import type { StageDialogProps } from "./types";
 
@@ -20,4 +21,5 @@ export const stageDialogRegistry: Record<
   interview: InterviewDialog,
   offer: OfferDialog,
   placement: PlacementDialog,
+  recommend: RecommendDialog,
 };

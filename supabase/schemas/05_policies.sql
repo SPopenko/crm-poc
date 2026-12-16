@@ -23,6 +23,7 @@ alter table public.interviews enable row level security;
 alter table public.offers enable row level security;
 alter table public.placements enable row level security;
 alter table public.unit_contact_points enable row level security;
+alter table public.recommendation_letters enable row level security;
 alter table public.candidate_id_aliases enable row level security;
 alter table public.audit_log enable row level security;
 -- api_keys has no policy on purpose: only the service role (edge function) reads it
@@ -127,6 +128,13 @@ create policy "Enable update for admins" on public.configuration for update to a
 
 -- Favicons excluded domains
 create policy "Enable access for authenticated users only" on public.favicons_excluded_domains to authenticated using (true) with check (true);
+
+-- recommendation_letters
+create policy "Enable read access for authenticated users" on public.recommendation_letters for select to authenticated using (true);
+create policy "Letter insert: administrator or working recruiter" on public.recommendation_letters for insert to authenticated with check (public.can_work_application(application_id));
+create policy "Letter update: administrator or working recruiter" on public.recommendation_letters for update to authenticated
+    using (public.can_work_application(application_id)) with check (public.can_work_application(application_id));
+create policy "Letter delete: administrator or working recruiter" on public.recommendation_letters for delete to authenticated using (public.can_work_application(application_id));
 
 -- unit_contact_points
 create policy "Enable read access for authenticated users" on public.unit_contact_points for select to authenticated using (true);

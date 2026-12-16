@@ -16,6 +16,7 @@ import {
 import type { ApplicationSummary, Job, PipelineStage } from "../types";
 import { ApplicationHistory } from "./ApplicationHistory";
 import { ApplicationInterviews } from "./ApplicationInterviews";
+import { ApplicationLetterSection } from "./ApplicationLetterSection";
 import { ApplicationPanelHeader } from "./ApplicationPanelHeader";
 import { ApplicationStageSection } from "./ApplicationStageSection";
 import { candidateName } from "./dialogs/candidateName";
@@ -89,6 +90,7 @@ const ApplicationPanelBody = ({
         stages={stages}
         pipelineId={pipelineId}
       />
+      <ApplicationLetterSection application={application} />
       <Separator />
       <ApplicationInterviews application={application} stages={stages} />
       <Separator />

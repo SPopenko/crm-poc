@@ -146,6 +146,10 @@ grant all on table public.placements to anon;
 grant all on table public.placements to authenticated;
 grant all on table public.placements to service_role;
 
+grant all on table public.recommendation_letters to anon;
+grant all on table public.recommendation_letters to authenticated;
+grant all on table public.recommendation_letters to service_role;
+
 grant all on table public.unit_contact_points to anon;
 grant all on table public.unit_contact_points to authenticated;
 grant all on table public.unit_contact_points to service_role;
@@ -216,6 +220,10 @@ grant all on function public.can_work_application(bigint) to authenticated;
 grant all on function public.can_work_application(bigint) to service_role;
 
 -- Sequence grants
+grant all on sequence public.recommendation_letters_id_seq to anon;
+grant all on sequence public.recommendation_letters_id_seq to authenticated;
+grant all on sequence public.recommendation_letters_id_seq to service_role;
+
 grant all on sequence public.unit_contact_points_id_seq to anon;
 grant all on sequence public.unit_contact_points_id_seq to authenticated;
 grant all on sequence public.unit_contact_points_id_seq to service_role;

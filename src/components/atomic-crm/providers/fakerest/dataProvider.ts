@@ -162,6 +162,7 @@ const RECRUITING_COLLECTIONS = [
   "offers",
   "placements",
   "unit_contact_points",
+  "recommendation_letters",
   "audit_log",
   "candidate_id_aliases",
 ] as const;

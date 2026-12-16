@@ -1,4 +1,9 @@
-import type { ApplicationStageChange, ContactNote, Interview } from "../types";
+import type {
+  ApplicationStageChange,
+  ContactNote,
+  Interview,
+  RecommendationLetter,
+} from "../types";
 
 export type TimelineEntry =
   | { kind: "note"; id: string; date: string; note: ContactNote }
@@ -8,7 +13,8 @@ export type TimelineEntry =
       date: string;
       change: ApplicationStageChange;
     }
-  | { kind: "interview"; id: string; date: string; interview: Interview };
+  | { kind: "interview"; id: string; date: string; interview: Interview }
+  | { kind: "letter"; id: string; date: string; letter: RecommendationLetter };
 
 /**
  * Notes, stage moves and interviews of one candidate, newest first.
@@ -19,11 +25,13 @@ export const mergeTimeline = ({
   notes,
   changes,
   interviews,
+  letters = [],
   hasMoreNotes,
 }: {
   notes: ContactNote[];
   changes: ApplicationStageChange[];
   interviews: Interview[];
+  letters?: RecommendationLetter[];
   hasMoreNotes: boolean;
 }): TimelineEntry[] => {
   const entries: TimelineEntry[] = [
@@ -44,6 +52,12 @@ export const mergeTimeline = ({
       id: `interview-${interview.id}`,
       date: interview.scheduled_at,
       interview,
+    })),
+    ...letters.map((letter) => ({
+      kind: "letter" as const,
+      id: `letter-${letter.id}`,
+      date: letter.issued_at,
+      letter,
     })),
   ];
   const oldestNote = notes.reduce<number | null>((oldest, note) => {

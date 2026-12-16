@@ -5,7 +5,7 @@ import {
   useRecordContext,
   useTranslate,
 } from "ra-core";
-import { ArrowRightLeft, CalendarClock } from "lucide-react";
+import { ArrowRightLeft, CalendarClock, FileText } from "lucide-react";
 import { Separator } from "@/components/ui/separator";
 
 import { InfinitePagination } from "../misc/InfinitePagination";
@@ -19,6 +19,7 @@ import type {
   Contact,
   ContactNote,
   Interview,
+  RecommendationLetter,
 } from "../types";
 import { mergeTimeline, type TimelineEntry } from "./candidateTimeline";
 
@@ -64,12 +65,23 @@ export const CandidateTimeline = () => {
     { enabled: applications.length > 0 },
   );
 
+  const { data: letters = [] } = useGetList<RecommendationLetter>(
+    "recommendation_letters",
+    {
+      filter: { "application_id@in": inFilter },
+      pagination: { page: 1, perPage: 200 },
+      sort: { field: "issued_at", order: "DESC" },
+    },
+    { enabled: applications.length > 0 },
+  );
+
   if (isPending || error || !record) return null;
 
   const entries = mergeTimeline({
     notes,
     changes,
     interviews,
+    letters,
     hasMoreNotes: Boolean(hasNextPage),
   });
   const jobTitleOf = (
@@ -97,7 +109,9 @@ export const CandidateTimeline = () => {
                   jobTitle={jobTitleOf(
                     entry.kind === "stage"
                       ? entry.change.application_id
-                      : entry.interview.application_id,
+                      : entry.kind === "letter"
+                        ? entry.letter.application_id
+                        : entry.interview.application_id,
                   )}
                 />
               )}
@@ -120,24 +134,38 @@ const TimelineEvent = ({
 }) => {
   const translate = useTranslate();
   const salesId =
-    entry.kind === "stage" ? entry.change.sales_id : entry.interview.sales_id;
+    entry.kind === "stage"
+      ? entry.change.sales_id
+      : entry.kind === "letter"
+        ? entry.letter.issued_by
+        : entry.interview.sales_id;
   const author = useGetSalesName(salesId ?? undefined, {
     enabled: salesId != null,
   });
-  const Icon = entry.kind === "stage" ? ArrowRightLeft : CalendarClock;
+  const Icon =
+    entry.kind === "stage"
+      ? ArrowRightLeft
+      : entry.kind === "letter"
+        ? FileText
+        : CalendarClock;
   const text =
     entry.kind === "stage"
       ? translate("resources.contacts.timeline.stage_moved", {
           _: "Moved to %{stage}",
           stage: entry.change.to_stage_name,
         })
-      : translate(
-          `resources.contacts.timeline.interview_${entry.interview.status}`,
-          {
-            _: "Interview %{status}",
-            status: entry.interview.status.replace("_", " "),
-          },
-        );
+      : entry.kind === "letter"
+        ? translate("crm.application_panel.timeline_letter", {
+            _: "Recommendation letter %{number} issued",
+            number: entry.letter.letter_number,
+          })
+        : translate(
+            `resources.contacts.timeline.interview_${entry.interview.status}`,
+            {
+              _: "Interview %{status}",
+              status: entry.interview.status.replace("_", " "),
+            },
+          );
   return (
     <div className="mb-4 flex items-center gap-4 text-sm text-muted-foreground">
       <Icon className="size-4 shrink-0" aria-hidden="true" />

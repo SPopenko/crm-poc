@@ -1,0 +1,210 @@
+import type {
+  Application,
+  Company,
+  Contact,
+  Interview,
+  Job,
+  RecommendationLetter,
+} from "../types";
+
+/** The one template for every unit (Settings > Recommendation letter) */
+export interface LetterTemplate {
+  /** Tokens: [year] and [sequence] (zero-padded, counted per year) */
+  numberFormat: string;
+  /** Text with [field] placeholders, see LETTER_FIELDS */
+  body: string;
+}
+
+export interface LetterField {
+  key: string;
+  label: string;
+  /** Issuing is blocked when a required field is used and the record lacks it */
+  required: boolean;
+  /** Value shown in the Settings preview */
+  sample: string;
+}
+
+export const LETTER_FIELDS: LetterField[] = [
+  {
+    key: "candidate.full_name",
+    label: "Full name",
+    required: true,
+    sample: "Denys Moroz",
+  },
+  {
+    key: "candidate.date_of_birth",
+    label: "Date of birth",
+    required: true,
+    sample: "April 2, 1996",
+  },
+  {
+    key: "candidate.citizenship",
+    label: "Citizenship",
+    required: false,
+    sample: "Ukraine",
+  },
+  {
+    key: "candidate.id_document",
+    label: "ID document",
+    required: true,
+    sample: "passport FE 482913",
+  },
+  {
+    key: "vacancy.title",
+    label: "Vacancy",
+    required: false,
+    sample: "Systems technician",
+  },
+  {
+    key: "vacancy.position_code",
+    label: "Position code",
+    required: false,
+    sample: "101093",
+  },
+  { key: "unit.name", label: "Unit", required: false, sample: "Unit 101" },
+  {
+    key: "application.date",
+    label: "Applied on",
+    required: false,
+    sample: "December 2, 2026",
+  },
+  {
+    key: "interview.date",
+    label: "Interview date",
+    required: false,
+    sample: "December 16, 2026",
+  },
+  {
+    key: "decision.date",
+    label: "Decision date",
+    required: false,
+    sample: "December 18, 2026",
+  },
+  {
+    key: "decision.comment",
+    label: "Decision comment",
+    required: false,
+    sample: "Strong basics; ready for unit training from January.",
+  },
+  {
+    key: "recruiter.name",
+    label: "Recruiter",
+    required: false,
+    sample: "Iryna Bondar",
+  },
+];
+
+export const DEFAULT_LETTER_TEMPLATE: LetterTemplate = {
+  numberFormat: "RL-[year]-[sequence]",
+  body: "[unit.name] recommends [candidate.full_name], born [candidate.date_of_birth], citizen of [candidate.citizenship], [candidate.id_document], for the position of [vacancy.title] (position code [vacancy.position_code]).\n\nThe candidate applied on [application.date], passed the screening, documents check and tests, and was interviewed by the unit on [interview.date]. The unit decided to recommend the candidate on [decision.date].\n\n[decision.comment]",
+};
+
+export type LetterValues = Record<string, string>;
+
+const token = (key: string) => `[${key}]`;
+
+/** Replaces every known [field] with its value; unknown tokens stay as typed */
+export const renderLetterBody = (body: string, values: LetterValues): string =>
+  LETTER_FIELDS.reduce(
+    (text, field) => text.split(token(field.key)).join(values[field.key] ?? ""),
+    body,
+  ).trim();
+
+/** Labels of the required fields the body uses and the record leaves empty */
+export const findMissingRequiredFields = (
+  body: string,
+  values: LetterValues,
+): string[] =>
+  LETTER_FIELDS.filter(
+    (field) =>
+      field.required &&
+      body.includes(token(field.key)) &&
+      !(values[field.key] ?? "").trim(),
+  ).map((field) => field.label);
+
+export const sampleLetterValues = (): LetterValues =>
+  Object.fromEntries(LETTER_FIELDS.map((field) => [field.key, field.sample]));
+
+/** "RL-[year]-[sequence]" with the next sequence of the year */
+export const formatLetterNumber = (
+  format: string,
+  year: number,
+  sequence: number,
+): string =>
+  format
+    .split("[year]")
+    .join(String(year))
+    .split("[sequence]")
+    .join(String(sequence).padStart(4, "0"));
+
+/** The next sequence of a year: one more than the letters already issued in it */
+export const nextLetterSequence = (issuedAt: string[], year: number): number =>
+  issuedAt.filter((date) => new Date(date).getFullYear() === year).length + 1;
+
+const formatDate = (value: string | null | undefined, locale: string) =>
+  value
+    ? new Date(value).toLocaleDateString(locale, { dateStyle: "long" })
+    : "";
+
+/** The values of every letter field for one application */
+export const buildLetterValues = ({
+  contact,
+  job,
+  company,
+  application,
+  interviews,
+  decisionDate,
+  comment,
+  recruiterName,
+  locale = "en",
+}: {
+  contact: Pick<
+    Contact,
+    | "first_name"
+    | "last_name"
+    | "date_of_birth"
+    | "citizenship"
+    | "document_type"
+    | "document_number"
+  >;
+  job: Pick<Job, "title" | "position_code">;
+  company?: Pick<Company, "name"> | null;
+  application: Pick<Application, "created_at">;
+  interviews: Pick<Interview, "scheduled_at" | "status">[];
+  decisionDate: string;
+  comment: string;
+  recruiterName: string;
+  locale?: string;
+}): LetterValues => {
+  const lastInterview = [...interviews]
+    .filter((interview) => interview.status !== "cancelled")
+    .sort(
+      (a, b) =>
+        new Date(b.scheduled_at).getTime() - new Date(a.scheduled_at).getTime(),
+    )[0];
+  const document = [contact.document_type, contact.document_number]
+    .filter(Boolean)
+    .join(" ");
+  return {
+    "candidate.full_name": [contact.first_name, contact.last_name]
+      .filter(Boolean)
+      .join(" "),
+    "candidate.date_of_birth": formatDate(contact.date_of_birth, locale),
+    "candidate.citizenship": contact.citizenship ?? "",
+    "candidate.id_document": document,
+    "vacancy.title": job.title,
+    "vacancy.position_code": job.position_code ?? "",
+    "unit.name": company?.name ?? "",
+    "application.date": formatDate(application.created_at, locale),
+    "interview.date": formatDate(lastInterview?.scheduled_at, locale),
+    "decision.date": formatDate(decisionDate, locale),
+    "decision.comment": comment.trim(),
+    "recruiter.name": recruiterName,
+  };
+};
+
+/** What the stored letter needs besides the filled body */
+export type NewLetterInput = Omit<
+  RecommendationLetter,
+  "id" | "created_at" | "issued_at"
+>;

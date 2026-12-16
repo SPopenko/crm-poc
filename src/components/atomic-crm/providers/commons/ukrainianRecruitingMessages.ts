@@ -435,6 +435,45 @@ const applicationPanel: Record<keyof typeof applicationPanelMessages, string> =
     period_30: "Останні 30 днів",
     period_90: "Останні 90 днів",
     period_year: "Цього року",
+    letter_title: "Лист-рекомендація",
+    letter_open: "Відкрити лист",
+    letter_tag: "Лист видано",
+    letter_issued: "Лист %{number} видано %{date}",
+    letter_print: "Друк або збереження у PDF",
+    letter_close: "Закрити",
+    letter_heading: "ЛИСТ-РЕКОМЕНДАЦІЯ",
+    letter_no: "№ %{number}",
+    letter_prepared_by: "Підготував(-ла) %{name}",
+    recommend_title: "Рекомендувати: %{name}",
+    recommend_body:
+      "Підрозділ ухвалив рішення після співбесіди. Лист створюється із шаблону в Налаштуваннях за даними картки; за потреби змініть текст перед підтвердженням.",
+    decision_date: "Дата рішення",
+    letter_number: "Номер листа",
+    decision_comment: "Коментар",
+    letter_attached_note:
+      "Лист %{number} буде додано до картки кандидата. Брак даних блокує видачу.",
+    letter_missing: "Лист неможливо видати: у картці бракує %{fields}.",
+    mark_filled: "Позначити вакансію заповненою",
+    mark_filled_help:
+      "Заповнено %{filled} з %{openings} місць з цією рекомендацією",
+    decline_rest:
+      "Відхилити %{smart_count} іншого активного кандидата |||| Відхилити %{smart_count} інших активних кандидатів |||| Відхилити %{smart_count} інших активних кандидатів",
+    decline_rest_help: "Вони переходять до «Відхилено» з причиною «%{reason}»",
+    confirm_recommend: "Підтвердити рекомендацію",
+    recommended_done: "%{name} рекомендовано, лист %{number} видано",
+    letter_template_help:
+      "Один шаблон для всіх підрозділів. Коли кандидат переходить до «Рекомендовано», діалог підставляє дані картки та вакансії; рекрутер може переглянути лист перед підтвердженням. Лист додається до заявки, його можна надрукувати або зберегти у PDF.",
+    letter_number_format: "Формат номера листа",
+    letter_number_hint:
+      "Використовуйте [year] і [sequence]. Наступний номер: %{number}",
+    letter_body: "Текст листа",
+    letter_insert_field: "Вставити поле",
+    letter_required_note:
+      "* Обов’язкове: якщо в картці немає цього значення, лист не можна видати, а діалог назве, чого бракує.",
+    letter_preview: "Попередній перегляд",
+    letter_sample: "Приклад кандидата",
+    letter_reset: "Скинути до типового",
+    timeline_letter: "Видано лист-рекомендацію %{number}",
   };
 
 export const ukrainianRecruitingMessages = unflatten({

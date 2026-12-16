@@ -2,6 +2,7 @@ import { useMemo } from "react";
 import { useStore } from "ra-core";
 
 import type { CandidateStatus, LabeledValue } from "../types";
+import type { LetterTemplate } from "../letters/letterTemplate";
 import { defaultConfiguration } from "./defaultConfiguration";
 
 export const CONFIGURATION_STORE_KEY = "app.configuration";
@@ -20,6 +21,8 @@ export interface ConfigurationContextValue {
   closureReasons: LabeledValue[];
   noteTypes: LabeledValue[];
   taskTypes: LabeledValue[];
+  /** The one recommendation letter template (Settings > Recommendation letter) */
+  letterTemplate: LetterTemplate;
   workplaces: LabeledValue[];
   employmentTypes: LabeledValue[];
   defaultFeePercent: number;

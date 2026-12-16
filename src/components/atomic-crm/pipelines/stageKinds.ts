@@ -123,7 +123,8 @@ export const STAGE_KIND_DEFINITIONS: Record<StageKind, StageKindDefinition> = {
 };
 
 /** The dialog to open before a card enters a stage of this kind */
-export type StageDialog = "reject" | "placement" | "offer" | "interview";
+export type StageDialog =
+  "reject" | "placement" | "offer" | "interview" | "recommend";
 
 export interface StageEntryBehaviour {
   /** Dialog to open, or null to move right away */
@@ -143,8 +144,7 @@ export const onEnterStage = (kind: StageKind): StageEntryBehaviour => {
     case "rejected":
       return { dialog: "reject", skippable: false };
     case "recommended":
-      // The Recommend dialog and the letter arrive with story #69
-      return { dialog: null, skippable: true };
+      return { dialog: "recommend", skippable: false };
     case "placed":
       return { dialog: "placement", skippable: false };
     case "offer":
