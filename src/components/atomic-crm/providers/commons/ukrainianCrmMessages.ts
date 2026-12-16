@@ -573,6 +573,15 @@ export const ukrainianCrmMessages = {
     header: {
       import_data: "Імпорт із JSON",
     },
+    shell: {
+      menu: {
+        dashboard: "Панель",
+        vacancies: "Вакансії",
+        candidates: "Кандидати",
+        units: "Підрозділи",
+        submissions: "Подання",
+      },
+    },
     search: {
       title: "Пошук",
       placeholder: "Пошук кандидатів, клієнтів, вакансій, завдань і нотаток…",

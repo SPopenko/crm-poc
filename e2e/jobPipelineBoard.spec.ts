@@ -104,7 +104,7 @@ test.describe("job pipeline board", () => {
     await page.getByLabel("Email").fill("john@doe.com");
     await page.getByLabel("Password").fill("password");
     await page.getByRole("button", { name: "Sign in" }).click();
-    await expect(page.getByRole("link", { name: "Jobs" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Vacancies" })).toBeVisible();
 
     await page.goto(`/#/jobs/${jobId}/show`);
     const firstColumn = page.locator("section[data-stage-id]").first();

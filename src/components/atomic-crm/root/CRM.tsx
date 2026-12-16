@@ -20,7 +20,6 @@ import contacts from "../contacts";
 import jobs from "../jobs";
 import submissions from "../submissions";
 import applications from "../applications";
-import placements from "../placements";
 import { ListGuesser } from "@/components/admin/list-guesser";
 import { ShowGuesser } from "@/components/admin/show-guesser";
 import { Dashboard } from "../dashboard/Dashboard";
@@ -255,7 +254,7 @@ const DesktopAdmin = (
       <Resource name="companies" {...companies} />
       <Resource name="submissions" {...submissions} />
       <Resource name="applications" {...applications} />
-      <Resource name="placements" {...placements} />
+      <Resource name="placements" />
       {/* Recruiting resources without their feature UI yet: ra-core guessers */}
       {GUESSED_RESOURCES.map((name) => (
         <Resource

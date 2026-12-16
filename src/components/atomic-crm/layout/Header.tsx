@@ -1,4 +1,4 @@
-import { FileText, Import, Settings, User, Users } from "lucide-react";
+import { Import, Settings, User, Users } from "lucide-react";
 import { CanAccess, useTranslate, useUserMenu } from "ra-core";
 import { Link, matchPath, useLocation } from "react-router";
 import { RefreshButton } from "@/components/admin/refresh-button";
@@ -8,7 +8,6 @@ import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 
 import { useConfigurationContext } from "../root/ConfigurationContext";
 import { ImportPage } from "../misc/ImportPage";
-import { ChangelogPage } from "../misc/ChangelogPage";
 import { GlobalSearchButton } from "../search/GlobalSearchButton";
 
 const Header = () => {
@@ -23,8 +22,6 @@ const Header = () => {
     currentPath = "/contacts";
   } else if (matchPath("/companies/*", location.pathname)) {
     currentPath = "/companies";
-  } else if (matchPath("/placements/*", location.pathname)) {
-    currentPath = "/placements";
   } else if (matchPath("/jobs/*", location.pathname)) {
     currentPath = "/jobs";
   } else if (matchPath("/submissions/*", location.pathname)) {
@@ -58,44 +55,29 @@ const Header = () => {
               <div>
                 <nav className="flex">
                   <NavigationTab
-                    label={translate("ra.page.dashboard")}
+                    label={translate("crm.shell.menu.dashboard")}
                     to="/"
                     isActive={currentPath === "/"}
                   />
                   <NavigationTab
-                    label={translate("resources.jobs.name", {
-                      smart_count: 2,
-                    })}
+                    label={translate("crm.shell.menu.vacancies")}
                     to="/jobs"
                     isActive={currentPath === "/jobs"}
                   />
                   <NavigationTab
-                    label={translate("resources.contacts.name", {
-                      smart_count: 2,
-                    })}
+                    label={translate("crm.shell.menu.candidates")}
                     to="/contacts"
                     isActive={currentPath === "/contacts"}
                   />
                   <NavigationTab
-                    label={translate("resources.companies.name", {
-                      smart_count: 2,
-                    })}
+                    label={translate("crm.shell.menu.units")}
                     to="/companies"
                     isActive={currentPath === "/companies"}
                   />
                   <NavigationTab
-                    label={translate("resources.submissions.name", {
-                      smart_count: 2,
-                    })}
+                    label={translate("crm.shell.menu.submissions")}
                     to="/submissions"
                     isActive={currentPath === "/submissions"}
-                  />
-                  <NavigationTab
-                    label={translate("resources.placements.name", {
-                      smart_count: 2,
-                    })}
-                    to="/placements"
-                    isActive={currentPath === "/placements"}
                   />
                 </nav>
               </div>
@@ -111,8 +93,9 @@ const Header = () => {
                   <CanAccess resource="configuration" action="edit">
                     <SettingsMenu />
                   </CanAccess>
-                  <ImportFromJsonMenuItem />
-                  <ChangelogMenuItem />
+                  <CanAccess resource="configuration" action="edit">
+                    <ImportFromJsonMenuItem />
+                  </CanAccess>
                 </UserMenu>
               </div>
             </div>
@@ -212,22 +195,4 @@ const ImportFromJsonMenuItem = () => {
   );
 };
 
-const ChangelogMenuItem = () => {
-  const translate = useTranslate();
-  const userMenuContext = useUserMenu();
-  if (!userMenuContext) {
-    throw new Error("<ChangelogMenuItem> must be used inside <UserMenu>");
-  }
-  return (
-    <DropdownMenuItem
-      onClick={userMenuContext.onClose}
-      render={
-        <Link to={ChangelogPage.path} className="flex items-center gap-2" />
-      }
-    >
-      <FileText />
-      {translate("crm.changelog.title")}
-    </DropdownMenuItem>
-  );
-};
 export default Header;

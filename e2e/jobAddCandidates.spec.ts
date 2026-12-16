@@ -38,7 +38,7 @@ test.describe("recruiter opening a job", () => {
     await page.getByLabel("Password").fill("password");
     await page.getByRole("button", { name: "Sign in" }).click();
 
-    await page.getByRole("link", { name: "Jobs" }).first().click();
+    await page.getByRole("link", { name: "Vacancies" }).first().click();
     await expect(page).toHaveURL(/#\/jobs/);
     await page.getByRole("button", { name: "New job" }).click();
     await page
