@@ -258,6 +258,13 @@ export const test = base.extend<{
   createNotes: async ({}, cb) => {
     await cb(createNotes);
   },
+  // The app opens in Ukrainian by default; the specs assert English labels.
+  page: async ({ page }, cb) => {
+    await page.addInitScript(() =>
+      window.localStorage.setItem("RaStoreCRM.locale", '"en"'),
+    );
+    await cb(page);
+  },
   menu: async ({ page }, cb) => {
     await cb(getMenuMethod({ page }));
   },

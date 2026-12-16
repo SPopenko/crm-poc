@@ -18,7 +18,7 @@ import {
   APPLY_LANGUAGES,
   APPLY_LANGUAGE_LABELS,
   applyMessages,
-  detectApplyLanguage,
+  DEFAULT_APPLY_LANGUAGE,
   type ApplyLanguage,
   type ApplyMessages,
 } from "./applyMessages";
@@ -39,7 +39,7 @@ const todayIso = () => new Date().toISOString().slice(0, 10);
 
 const readLanguage = (param: string | null): ApplyLanguage =>
   APPLY_LANGUAGES.find((code) => code === param?.toLowerCase()) ??
-  detectApplyLanguage(navigator.languages ?? [navigator.language]);
+  DEFAULT_APPLY_LANGUAGE;
 
 /**
  * Public application form (story #78), opened from a unit website:
