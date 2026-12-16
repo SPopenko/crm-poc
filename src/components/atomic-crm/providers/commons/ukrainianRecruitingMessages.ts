@@ -284,7 +284,6 @@ const recruitingMessages: Record<string, string> = {
   "resources.placements.invoice_statuses.invoiced": "Рахунок виставлено",
   "resources.placements.invoice_statuses.paid": "Оплачено",
 
-  "resources.submissions.open_panel": "Відкрити заявку: %{name}",
   "resources.submissions.filters.mine": "Мої",
   "resources.submissions.filters.period": "Період",
   "resources.submissions.filters.stage_kind": "Поточний етап",

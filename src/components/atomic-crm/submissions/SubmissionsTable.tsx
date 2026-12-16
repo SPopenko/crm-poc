@@ -1,4 +1,4 @@
-import { useGetOne, useTranslate, type RaRecord } from "ra-core";
+import { useGetOne, type RaRecord } from "ra-core";
 import { Link } from "react-router";
 import { DataTable } from "@/components/admin/data-table";
 import { DateField } from "@/components/admin/date-field";
@@ -19,7 +19,6 @@ export const SubmissionsTable = ({
 }: {
   hideUnit?: boolean;
 }) => {
-  const translate = useTranslate();
   const [, openApplication] = useOpenApplicationParam();
   return (
     <>
@@ -80,14 +79,7 @@ export const SubmissionsTable = ({
           source="stage_name"
           label="resources.submissions.fields.stage_name"
           render={(record) => (
-            <button
-              type="button"
-              aria-label={translate("resources.submissions.open_panel", {
-                _: "Open application of %{name}",
-                name: getCandidateName(record),
-              })}
-              onClick={() => openApplication(record.id)}
-            >
+            <button type="button" onClick={() => openApplication(record.id)}>
               <StageKindBadge
                 kind={record.stage_kind}
                 name={record.stage_name}
