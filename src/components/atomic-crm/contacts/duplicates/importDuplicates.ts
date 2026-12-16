@@ -44,13 +44,20 @@ export const createImportDuplicateChecker = (
  * shares a document number or phone with another one. It never removes the
  * tag; a recruiter clears it by hand or by merging.
  */
-export const flagPossibleDuplicate = async <T extends Contact>(
+export const flagPossibleDuplicate = async <
+  T extends Pick<
+    Contact,
+    "id" | "tags" | "document_number" | "contact_type"
+  > & {
+    phone_jsonb?: Contact["phone_jsonb"] | null;
+  },
+>(
   dataProvider: DataProvider,
   record: T,
 ): Promise<T> => {
   const probe: DuplicateProbe = {
     document_number: record.document_number,
-    phone_jsonb: record.phone_jsonb,
+    phone_jsonb: record.phone_jsonb ?? undefined,
   };
   if (record.contact_type === "client_contact") return record;
   const candidates = await fetchDuplicateCandidates(dataProvider);
