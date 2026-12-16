@@ -338,8 +338,8 @@ export const englishCrmMessages = {
       name: "Submission |||| Submissions",
       fields: {
         candidate: "Candidate",
-        job_title: "Job",
-        company_name: "Client",
+        job_title: "Vacancy",
+        company_name: "Unit",
         stage_name: "Current stage",
         submitted_at: "Submitted on",
         submitted_by: "Submitted by",
