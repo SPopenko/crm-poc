@@ -2,6 +2,8 @@ import type { Identifier, DataProvider } from "ra-core";
 
 import type {
   Application,
+  AuditLogEntry,
+  CandidateIdAlias,
   Contact,
   ContactNote,
   Job,
@@ -20,6 +22,7 @@ export const mergeContacts = async (
   loserId: Identifier,
   winnerId: Identifier,
   dataProvider: DataProvider,
+  salesId?: Identifier,
 ) => {
   // Fetch both contacts using dataProvider to get fresh data
   const { data: winnerContact } = await dataProvider.getOne<Contact>(
@@ -211,6 +214,15 @@ export const mergeContacts = async (
       resume: winnerContact.resume ?? loserContact.resume,
       resume_text: winnerContact.resume_text ?? loserContact.resume_text,
       pronouns: winnerContact.pronouns ?? loserContact.pronouns,
+      date_of_birth: winnerContact.date_of_birth ?? loserContact.date_of_birth,
+      citizenship: winnerContact.citizenship ?? loserContact.citizenship,
+      civilian_job: winnerContact.civilian_job ?? loserContact.civilian_job,
+      city: winnerContact.city ?? loserContact.city,
+      document_type: winnerContact.document_type ?? loserContact.document_type,
+      document_number:
+        winnerContact.document_number ?? loserContact.document_number,
+      consent_source:
+        winnerContact.consent_source ?? loserContact.consent_source,
     },
     previousData: winnerContact,
   });
@@ -225,7 +237,49 @@ export const mergeContacts = async (
     winnerUpdate,
   ]);
 
-  // 5. Delete the loser contact
+  // 5. The loser's permanent ID stays as an alias that resolves to the winner
+  const { data: loserAliases } = await dataProvider.getList<CandidateIdAlias>(
+    "candidate_id_aliases",
+    {
+      filter: { contact_id: loserId },
+      pagination: { page: 1, perPage: 1000 },
+      sort: { field: "id", order: "ASC" },
+    },
+  );
+  await Promise.all([
+    ...loserAliases.map((alias) =>
+      dataProvider.update("candidate_id_aliases", {
+        id: alias.id,
+        data: { contact_id: winnerId },
+        previousData: alias,
+      }),
+    ),
+    ...(loserContact.candidate_code
+      ? [
+          dataProvider.create("candidate_id_aliases", {
+            data: {
+              alias_code: loserContact.candidate_code,
+              contact_id: winnerId,
+            },
+          }),
+        ]
+      : []),
+    // and the merge is logged in the append-only audit log
+    dataProvider.create<AuditLogEntry>("audit_log", {
+      data: {
+        entity: "contact",
+        entity_id: winnerId,
+        action: "merge",
+        field: "merged_contact",
+        old_value: loserContact.candidate_code ?? null,
+        new_value: winnerContact.candidate_code ?? null,
+        sales_id: salesId ?? null,
+        created_at: new Date().toISOString(),
+      },
+    }),
+  ]);
+
+  // 6. Delete the loser contact
   await dataProvider.delete<Contact>("contacts", {
     id: loserId,
     previousData: loserContact,

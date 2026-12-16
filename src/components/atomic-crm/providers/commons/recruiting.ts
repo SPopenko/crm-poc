@@ -1,3 +1,8 @@
+import {
+  isDeclinedKind,
+  isRecommendedKind,
+  isInProgressKind,
+} from "../../pipelines/stageKinds";
 import type { DataProvider, Identifier, RaRecord } from "ra-core";
 
 import type { ConfigurationContextValue } from "../../root/ConfigurationContext";
@@ -37,6 +42,11 @@ export interface RecruitingDependencies {
   dataProvider: DataProvider;
   getConfiguration: () => Promise<Partial<ConfigurationContextValue>>;
   getCurrentSalesId: () => Promise<Identifier | undefined>;
+  /**
+   * Throws when the signed-in user may not work the vacancy (story #52).
+   * Supabase enforces this with RLS, so only the FakeRest provider passes it.
+   */
+  assertCanWorkVacancy?: (jobId: Identifier) => Promise<void>;
   /** Injectable clock, for tests */
   now?: () => Date;
 }
@@ -97,6 +107,7 @@ export const createRecruitingMethods = ({
   dataProvider,
   getConfiguration,
   getCurrentSalesId,
+  assertCanWorkVacancy,
   now = () => new Date(),
 }: RecruitingDependencies) => {
   const getStage = async (id: Identifier) =>
@@ -113,7 +124,7 @@ export const createRecruitingMethods = ({
   const getEntryStage = async (pipelineId: Identifier) => {
     const stages = await getPipelineStages(pipelineId);
     const entry =
-      stages.find((stage) => stage.kind === "active") ?? stages.at(0);
+      stages.find((stage) => isInProgressKind(stage.kind)) ?? stages.at(0);
     if (!entry) {
       throw new Error("This pipeline has no stage to add candidates to");
     }
@@ -122,7 +133,7 @@ export const createRecruitingMethods = ({
 
   const getRejectedStage = async (pipelineId: Identifier) => {
     const stages = await getPipelineStages(pipelineId);
-    const rejected = stages.find((stage) => stage.kind === "rejected");
+    const rejected = stages.find((stage) => isDeclinedKind(stage.kind));
     if (!rejected) {
       throw new Error("This pipeline has no rejected stage");
     }
@@ -162,9 +173,10 @@ export const createRecruitingMethods = ({
       salesId: Identifier | undefined;
     },
   ): Promise<Application> => {
-    if (toStage.kind === "rejected" && !options.rejectionReason) {
+    if (isDeclinedKind(toStage.kind) && !options.rejectionReason) {
       throw new Error("A rejection reason is required");
     }
+    await assertCanWorkVacancy?.(application.job_id);
     const changedAt = now().toISOString();
     const fromStage =
       application.stage_id != null
@@ -175,11 +187,15 @@ export const createRecruitingMethods = ({
       stage_entered_at: changedAt,
       index: options.index ?? 0,
     };
-    if (toStage.kind === "submitted" && !application.submitted_at) {
+    // a submission starts at the interview stage (D20); v1 pipelines also had a submitted kind
+    if (
+      (toStage.kind === "submitted" || toStage.kind === "interview") &&
+      !application.submitted_at
+    ) {
       data.submitted_at = changedAt;
       data.submitted_by = options.salesId ?? null;
     }
-    if (toStage.kind === "rejected") {
+    if (isDeclinedKind(toStage.kind)) {
       data.rejection_reason = options.rejectionReason;
       data.rejected_at = changedAt;
     } else if (application.rejection_reason || application.rejected_at) {
@@ -320,7 +336,7 @@ export const createRecruitingMethods = ({
       id: job.company_id,
     });
     const placedStage = (await getPipelineStages(job.pipeline_id)).find(
-      (stage) => stage.kind === "placed",
+      (stage) => isRecommendedKind(stage.kind),
     );
     if (!placedStage) {
       throw new Error("This pipeline has no placed stage");
@@ -391,7 +407,7 @@ export const createRecruitingMethods = ({
     );
     const placedStageIds = new Set(
       (await getPipelineStages(job.pipeline_id))
-        .filter((stage) => stage.kind === "placed")
+        .filter((stage) => isRecommendedKind(stage.kind))
         .map((stage) => String(stage.id)),
     );
     const placedCount = applications.filter((item) =>
@@ -435,7 +451,7 @@ export const createRecruitingMethods = ({
     );
     const toReject = applications.filter((application) => {
       const kind = kindByStageId.get(String(application.stage_id));
-      return kind !== "placed" && kind !== "rejected";
+      return !isRecommendedKind(kind) && !isDeclinedKind(kind);
     });
     for (const application of toReject) {
       await writeMove(application, rejectedStage, {
@@ -466,10 +482,9 @@ export const createRecruitingMethods = ({
     for (const application of applications) {
       await writeMove(application, targetStage, {
         salesId,
-        rejectionReason:
-          targetStage.kind === "rejected"
-            ? (application.rejection_reason ?? "other")
-            : undefined,
+        rejectionReason: isDeclinedKind(targetStage.kind)
+          ? (application.rejection_reason ?? "other")
+          : undefined,
       });
     }
     await dataProvider.delete("pipeline_stages", {
@@ -514,10 +529,9 @@ export const createRecruitingMethods = ({
       await writeMove(application, target, {
         salesId,
         index: application.index,
-        rejectionReason:
-          target.kind === "rejected"
-            ? (application.rejection_reason ?? "other")
-            : undefined,
+        rejectionReason: isDeclinedKind(target.kind)
+          ? (application.rejection_reason ?? "other")
+          : undefined,
       });
     }
     const { data: updatedJob } = await dataProvider.update<Job>("jobs", {

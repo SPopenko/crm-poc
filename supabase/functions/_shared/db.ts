@@ -47,6 +47,30 @@ export interface ContactsTable {
   resume: unknown | null; // JSONB
   resume_text: string | null;
   pronouns: string | null;
+  date_of_birth: string | null;
+  citizenship: string | null;
+  civilian_job: string | null;
+  city: string | null;
+  document_type: string | null;
+  document_number: string | null;
+  consent_source: string | null;
+  candidate_code: string | null;
+}
+
+interface CandidateIdAliasesTable {
+  alias_code: string;
+  contact_id: number;
+}
+
+interface AuditLogTable {
+  id: Generated<number>;
+  entity: string;
+  entity_id: number | null;
+  action: string;
+  field: string | null;
+  old_value: unknown | null; // JSONB
+  new_value: unknown | null; // JSONB
+  sales_id: number | null;
 }
 
 interface TasksTable {
@@ -93,6 +117,8 @@ interface Database {
   applications: ApplicationsTable;
   placements: PlacementsTable;
   jobs: JobsTable;
+  candidate_id_aliases: CandidateIdAliasesTable;
+  audit_log: AuditLogTable;
 }
 
 // Deno Postgres Driver for Kysely

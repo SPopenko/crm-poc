@@ -2,6 +2,8 @@ import type { Identifier } from "ra-core";
 
 import type { PipelineStage, StageKind } from "../types";
 import {
+  isDeclinedKind,
+  isRecommendedKind,
   type PipelineValidationError,
   validatePipelineStages,
 } from "./stageKinds";
@@ -154,7 +156,7 @@ export const prefillStageMapping = (
   const from = byPosition(fromStages);
   const to = byPosition(toStages);
   const open = to.filter(
-    (stage) => stage.kind !== "placed" && stage.kind !== "rejected",
+    (stage) => !isRecommendedKind(stage.kind) && !isDeclinedKind(stage.kind),
   );
   const fallback = open.length > 0 ? open : to;
   if (to.length === 0) return {};

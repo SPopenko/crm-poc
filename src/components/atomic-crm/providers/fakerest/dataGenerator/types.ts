@@ -1,5 +1,7 @@
 import type {
   Application,
+  AuditLogEntry,
+  CandidateIdAlias,
   ApplicationStageChange,
   Company,
   Contact,
@@ -14,11 +16,15 @@ import type {
   Sale,
   Tag,
   Task,
+  UnitContactPoint,
 } from "../../../types";
 import type { ConfigurationContextValue } from "../../../root/ConfigurationContext";
 
 export interface Db {
   companies: Company[];
+  unit_contact_points: UnitContactPoint[];
+  audit_log: AuditLogEntry[];
+  candidate_id_aliases: CandidateIdAlias[];
   contacts: Contact[];
   contact_notes: ContactNote[];
   sales: Sale[];

@@ -1,3 +1,4 @@
+import { isDeclinedKind, isRecommendedKind } from "../pipelines/stageKinds";
 import {
   addDays,
   endOfWeek,
@@ -86,7 +87,7 @@ export const groupByLocalDay = <T>(
 };
 
 export const isActiveStageKind = (kind: StageKind | undefined): boolean =>
-  kind != null && kind !== "placed" && kind !== "rejected";
+  kind != null && !isRecommendedKind(kind) && !isDeclinedKind(kind);
 
 const isWithin = (value: string | null | undefined, from: Date, to: Date) => {
   if (!value) return false;
@@ -160,7 +161,7 @@ export const stageChips = (
     .filter(
       (stage) =>
         String(stage.pipeline_id) === String(pipelineId) &&
-        stage.kind !== "rejected" &&
+        !isDeclinedKind(stage.kind) &&
         (stageCounts[String(stage.id)] ?? 0) > 0,
     )
     .sort((a, b) => a.position - b.position)

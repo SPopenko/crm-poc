@@ -12,7 +12,7 @@ const job = {
   company_id: 1,
   job_type_id: 1,
   pipeline_id: 1,
-  status: "open",
+  status: "active",
   workplace: "remote",
   employment_type: "permanent",
   openings: 1,

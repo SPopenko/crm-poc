@@ -108,3 +108,48 @@ export const OFFER_NOTES = [
   "Equity package to be confirmed",
   "Counter-offer after first proposal",
 ];
+
+export const UNIT_TYPES = [
+  "Regional office",
+  "Field unit",
+  "Training center",
+  "Support unit",
+];
+
+export const UNIT_REGIONS = [
+  "Central",
+  "Northern",
+  "Southern",
+  "Eastern",
+  "Western",
+];
+
+export const CONTACT_POINT_ROLES = [
+  "Head of unit",
+  "Deputy head",
+  "Personnel officer",
+  "Recruitment liaison",
+];
+
+export const POSITION_CODES = ["101", "102", "205", "310", "412", "518"];
+
+export const WHO_CAN_APPLY = [
+  "Ukrainian citizens",
+  "Foreign citizens",
+  "Ukrainian and foreign citizens",
+];
+
+export const CIVILIAN_JOBS = [
+  "Driver",
+  "Electrician",
+  "Paramedic",
+  "IT support",
+  "Teacher",
+  "Welder",
+  "Accountant",
+  "Mechanic",
+];
+
+export const DOCUMENT_TYPES = ["Passport", "National ID", "Residence permit"];
+
+export const FOREIGN_CITIZENSHIPS = ["PL", "ES", "PT", "CO", "GB", "CA"];

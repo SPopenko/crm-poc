@@ -327,7 +327,7 @@ This tool only supports SELECT queries, executed in a read-only transaction. For
 
 Examples:
 - "SELECT id, first_name, last_name, email_fts FROM contacts_summary WHERE email_fts LIKE '%@company.com%'"
-- "SELECT title, company_name, active_count FROM jobs_summary WHERE status = 'open' ORDER BY active_count DESC"
+- "SELECT title, company_name, active_count FROM jobs_summary WHERE status = 'active' ORDER BY active_count DESC"
 - "SELECT COUNT(*) as total_tasks, type FROM tasks WHERE done_date IS NULL GROUP BY type"
 - "SELECT c.first_name, c.last_name, co.name as company_name FROM contacts c JOIN companies co ON c.company_id = co.id WHERE co.sector = 'Technology'"`,
       inputSchema: z.object({
@@ -367,7 +367,7 @@ For read-only queries, use the query tool instead.
 
 Examples:
 - "INSERT INTO contacts (first_name, last_name, email) VALUES ('John', 'Doe', 'john@example.com')"
-- "UPDATE jobs SET status = 'on_hold' WHERE id = 123"
+- "UPDATE jobs SET status = 'cancelled' WHERE id = 123"
 - "DELETE FROM tasks WHERE id = 456"`,
       inputSchema: z.object({
         sql: z

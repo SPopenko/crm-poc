@@ -36,7 +36,7 @@ const application = (
     stage_entered_at: NOW.toISOString(),
     index: 0,
     job_title: "Backend engineer",
-    job_status: "open",
+    job_status: "active",
     company_id: 1,
     stage_name: "Sourced",
     stage_kind: "active",

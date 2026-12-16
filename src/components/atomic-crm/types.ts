@@ -75,6 +75,12 @@ export type Company = {
   guarantee_days?: number | null;
   nb_contacts?: number;
   nb_open_jobs?: number;
+  /** v1.1: a company is a unit; the unit type comes from Settings */
+  unit_type?: string | null;
+  region?: string | null;
+  notes?: string | null;
+  /** From companies_summary */
+  nb_contact_points?: number;
 } & Pick<RaRecord, "id">;
 
 export type FeeType = "contingency" | "retained";
@@ -121,6 +127,16 @@ export type Contact = {
   resume?: Partial<RAFile> | null;
   resume_text?: string | null;
   pronouns?: string | null;
+  date_of_birth?: string | null;
+  /** ISO country code or name; anything but Ukraine gets an FN- ID */
+  citizenship?: string | null;
+  civilian_job?: string | null;
+  city?: string | null;
+  document_type?: string | null;
+  document_number?: string | null;
+  consent_source?: string | null;
+  /** Permanent candidate ID (UA-######-c / FN-######-L), issued once on insert */
+  candidate_code?: string | null;
   /** From contacts_summary: applications not in a placed or rejected stage */
   active_applications?: number;
 } & Pick<RaRecord, "id">;

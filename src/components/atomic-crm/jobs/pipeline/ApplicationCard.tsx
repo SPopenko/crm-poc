@@ -1,3 +1,4 @@
+import { isDeclinedKind } from "../../pipelines/stageKinds";
 import type {
   DraggableProvided,
   DraggableStateSnapshot,
@@ -153,7 +154,7 @@ export const ApplicationCardContent = ({
           </Badge>
         ) : null}
       </div>
-      {stage.kind === "rejected" && application.rejection_reason ? (
+      {isDeclinedKind(stage.kind) && application.rejection_reason ? (
         <div className="text-xs text-muted-foreground italic">
           {application.rejection_reason}
         </div>

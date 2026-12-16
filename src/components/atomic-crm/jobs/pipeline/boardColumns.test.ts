@@ -33,7 +33,7 @@ const card = (
     first_name: `First${id}`,
     last_name: `Last${id}`,
     job_title: "Engineer",
-    job_status: "open",
+    job_status: "active",
     company_id: 1,
     stage_name: `Stage ${stageId}`,
     stage_kind: "active",

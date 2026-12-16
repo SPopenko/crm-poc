@@ -1,3 +1,4 @@
+import { isDeclinedKind, isInProgressKind } from "../pipelines/stageKinds";
 import type { Identifier } from "ra-core";
 
 import type { ApplicationStageChange, PipelineStage } from "../types";
@@ -35,11 +36,11 @@ export const findReopenStageId = ({
     .find((change) => sameId(change.to_stage_id, currentStageId));
   const previous = stages.find(
     (stage) =>
-      sameId(stage.id, lastEntry?.from_stage_id) && stage.kind !== "rejected",
+      sameId(stage.id, lastEntry?.from_stage_id) && !isDeclinedKind(stage.kind),
   );
   if (previous) return previous.id;
   return [...stages]
-    .filter((stage) => stage.kind === "active")
+    .filter((stage) => isInProgressKind(stage.kind))
     .sort((a, b) => a.position - b.position)[0]?.id;
 };
 
@@ -55,6 +56,6 @@ export const findNextStage = (
   const current = ordered.find((stage) => sameId(stage.id, currentStageId));
   if (!current) return undefined;
   return ordered.find(
-    (stage) => stage.position > current.position && stage.kind !== "rejected",
+    (stage) => stage.position > current.position && !isDeclinedKind(stage.kind),
   );
 };

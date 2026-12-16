@@ -20,7 +20,7 @@ const buildJob = (overrides: Partial<Job> = {}): Job => ({
   hiring_manager_id: null,
   job_type_id: 1,
   pipeline_id: 1,
-  status: "open",
+  status: "active",
   location: "London",
   workplace: "hybrid",
   employment_type: "permanent",

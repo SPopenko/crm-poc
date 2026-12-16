@@ -13,8 +13,12 @@ import {
 } from "../../../root/defaultConfiguration";
 import { contactGender } from "../../../contacts/contactModel";
 import type { Company, Contact, ContactType } from "../../../types";
+import { issueNextCandidateId } from "../../commons/candidateId";
 import {
   CANDIDATE_TITLES,
+  CIVILIAN_JOBS,
+  DOCUMENT_TYPES,
+  FOREIGN_CITIZENSHIPS,
   HIRING_MANAGER_TITLES,
   LOCATIONS,
   SKILLS,
@@ -143,6 +147,29 @@ export const generateContacts = (
         ? `${skills.join(", ")}. ${lorem.paragraph()}`
         : null,
       active_applications: 0,
+      date_of_birth: isCandidate
+        ? toDateString(
+            new Date(
+              Date.now() - datatype.number({ min: 20, max: 45 }) * 365 * DAY_MS,
+            ),
+          )
+        : null,
+      // about three in four candidates are Ukrainian citizens
+      citizenship: isCandidate
+        ? datatype.number(3) === 0
+          ? random.arrayElement(FOREIGN_CITIZENSHIPS)
+          : "UA"
+        : null,
+      civilian_job: isCandidate ? random.arrayElement(CIVILIAN_JOBS) : null,
+      city: isCandidate ? random.arrayElement(LOCATIONS) : null,
+      document_type: isCandidate ? random.arrayElement(DOCUMENT_TYPES) : null,
+      document_number: isCandidate
+        ? random.alphaNumeric(9).toUpperCase()
+        : null,
+      consent_source: isCandidate
+        ? random.arrayElement(["Application form", "Entered by a recruiter"])
+        : null,
+      candidate_code: null,
     };
   };
 
@@ -159,5 +186,14 @@ export const generateContacts = (
   const candidates = Array.from(Array(nbCandidates).keys()).map((offset) =>
     buildContact(hiringManagers.length + offset, "candidate", undefined),
   );
+  // permanent IDs, issued in creation order from two sequences (UA- and FN-)
+  const issued: string[] = [];
+  candidates.forEach((candidate) => {
+    candidate.candidate_code = issueNextCandidateId(
+      candidate.citizenship,
+      issued,
+    );
+    issued.push(candidate.candidate_code);
+  });
   return [...hiringManagers, ...candidates];
 };

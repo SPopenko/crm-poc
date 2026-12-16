@@ -312,7 +312,7 @@ end;
 $$;
 
 CREATE OR REPLACE FUNCTION "public"."merge_contacts"("loser_id" bigint, "winner_id" bigint) RETURNS bigint
-    LANGUAGE "plpgsql"
+    LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO 'public'
     AS $$
 DECLARE
@@ -442,10 +442,33 @@ BEGIN
     first_seen = LEAST(COALESCE(winner_contact.first_seen, loser_contact.first_seen), COALESCE(loser_contact.first_seen, winner_contact.first_seen)),
     last_seen = GREATEST(COALESCE(winner_contact.last_seen, loser_contact.last_seen), COALESCE(loser_contact.last_seen, winner_contact.last_seen)),
     sales_id = COALESCE(winner_contact.sales_id, loser_contact.sales_id),
+    date_of_birth = COALESCE(winner_contact.date_of_birth, loser_contact.date_of_birth),
+    citizenship = COALESCE(winner_contact.citizenship, loser_contact.citizenship),
+    civilian_job = COALESCE(winner_contact.civilian_job, loser_contact.civilian_job),
+    city = COALESCE(winner_contact.city, loser_contact.city),
+    document_type = COALESCE(winner_contact.document_type, loser_contact.document_type),
+    document_number = COALESCE(winner_contact.document_number, loser_contact.document_number),
+    consent_source = COALESCE(winner_contact.consent_source, loser_contact.consent_source),
     tags = merged_tags
   WHERE id = winner_id;
 
-  -- 6. Delete loser contact
+  -- 6. Keep the loser's permanent candidate ID as an alias of the winner
+  UPDATE candidate_id_aliases SET contact_id = winner_id WHERE contact_id = loser_id;
+  IF loser_contact.candidate_code IS NOT NULL THEN
+    INSERT INTO candidate_id_aliases (alias_code, contact_id)
+    VALUES (loser_contact.candidate_code, winner_id)
+    ON CONFLICT (alias_code) DO UPDATE SET contact_id = EXCLUDED.contact_id;
+  END IF;
+
+  -- 7. Log the merge
+  INSERT INTO audit_log (entity, entity_id, action, field, old_value, new_value, sales_id)
+  VALUES (
+    'contact', winner_id, 'merge', 'merged_contact',
+    to_jsonb(loser_contact.candidate_code), to_jsonb(winner_contact.candidate_code),
+    (SELECT id FROM sales WHERE user_id = auth.uid())
+  );
+
+  -- 8. Delete loser contact
   DELETE FROM contacts WHERE id = loser_id;
 
   RETURN winner_id;
@@ -479,4 +502,133 @@ BEGIN
   END IF;
   RETURN NEW;
 END;
+$$;
+
+CREATE OR REPLACE FUNCTION "public"."current_sales_id"() RETURNS bigint
+    LANGUAGE "sql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+  select id from public.sales where user_id = auth.uid();
+$$;
+
+CREATE OR REPLACE FUNCTION "public"."candidate_check_char"("prefix" "text", "serial" bigint) RETURNS "text"
+    LANGUAGE "plpgsql" IMMUTABLE
+    SET "search_path" TO ''
+    AS $$
+declare
+  digits constant text := lpad(serial::text, 6, '0');
+  letters constant text := 'ABCDEFGHJKLMNPRSTUVWXYZ';
+  total integer := 0;
+  digit integer;
+begin
+  if prefix = 'UA' then
+    -- Luhn: double every second digit from the right of the six-digit payload
+    for i in 1..6 loop
+      digit := substr(digits, 7 - i, 1)::integer;
+      if i % 2 = 1 then
+        digit := digit * 2;
+        if digit > 9 then
+          digit := digit - 9;
+        end if;
+      end if;
+      total := total + digit;
+    end loop;
+    return ((10 - total % 10) % 10)::text;
+  end if;
+  -- FN: positional weights 1..6 modulo 23, mapped onto a 23-letter alphabet
+  for i in 1..6 loop
+    total := total + substr(digits, i, 1)::integer * i;
+  end loop;
+  return substr(letters, total % 23 + 1, 1);
+end;
+$$;
+
+CREATE OR REPLACE FUNCTION "public"."issue_candidate_code"("citizenship" "text") RETURNS "text"
+    LANGUAGE "plpgsql"
+    SET "search_path" TO ''
+    AS $$
+declare
+  is_ukrainian constant boolean :=
+    citizenship is null or upper(trim(citizenship)) in ('', 'UA', 'UKR', 'UKRAINE', 'UKRAINIAN');
+  prefix constant text := case when is_ukrainian then 'UA' else 'FN' end;
+  serial bigint;
+begin
+  if is_ukrainian then
+    serial := nextval('public.candidate_ua_seq');
+  else
+    serial := nextval('public.candidate_fn_seq');
+  end if;
+  return prefix || '-' || lpad(serial::text, 6, '0') || '-' || public.candidate_check_char(prefix, serial);
+end;
+$$;
+
+CREATE OR REPLACE FUNCTION "public"."handle_candidate_code"() RETURNS "trigger"
+    LANGUAGE "plpgsql"
+    SET "search_path" TO ''
+    AS $$
+begin
+  if tg_op = 'UPDATE' and old.candidate_code is not null then
+    -- The ID is permanent: it never changes, even when citizenship does
+    new.candidate_code := old.candidate_code;
+  elsif new.contact_type = 'candidate' and new.candidate_code is null then
+    new.candidate_code := public.issue_candidate_code(new.citizenship);
+  end if;
+  return new;
+end;
+$$;
+
+CREATE OR REPLACE FUNCTION "public"."handle_audit_log"() RETURNS "trigger"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  entity_name constant text := tg_argv[0];
+  changed record;
+begin
+  for changed in
+    select n.key as field, o.value as old_value, n.value as new_value
+    from jsonb_each(to_jsonb(new)) n
+      join jsonb_each(to_jsonb(old)) o on o.key = n.key
+    where n.value is distinct from o.value
+      and n.key not in ('fts', 'last_seen', 'candidate_code')
+      and not (o.value = 'null'::jsonb and n.value = '[]'::jsonb)
+  loop
+    insert into public.audit_log (entity, entity_id, action, field, old_value, new_value, sales_id)
+    values (
+      entity_name, new.id,
+      case when changed.field = 'sales_id' then 'assign' else 'update' end,
+      changed.field, changed.old_value, changed.new_value, public.current_sales_id()
+    );
+  end loop;
+  return new;
+end;
+$$;
+
+CREATE OR REPLACE FUNCTION "public"."handle_audit_log_immutable"() RETURNS "trigger"
+    LANGUAGE "plpgsql"
+    SET "search_path" TO ''
+    AS $$
+begin
+  raise exception 'audit_log is append-only';
+end;
+$$;
+
+CREATE OR REPLACE FUNCTION "public"."can_work_vacancy"("vacancy_id" bigint) RETURNS boolean
+    LANGUAGE "sql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+  select public.is_admin() or exists (
+    select 1 from public.jobs j
+    where j.id = vacancy_id and j.sales_id = public.current_sales_id()
+  );
+$$;
+
+CREATE OR REPLACE FUNCTION "public"."can_work_application"("application_id" bigint) RETURNS boolean
+    LANGUAGE "sql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+  select exists (
+    select 1 from public.applications a
+    where a.id = application_id and public.can_work_vacancy(a.job_id)
+  );
 $$;

@@ -1,3 +1,4 @@
+import { isDeclinedKind, isRecommendedKind } from "../../pipelines/stageKinds";
 import type { DataProvider, Identifier, RaRecord } from "ra-core";
 import fakeRestDataProvider from "ra-data-fakerest";
 
@@ -11,6 +12,8 @@ import type {
   PipelineStage,
   Placement,
   Sale,
+  StageKind,
+  UnitContactPoint,
 } from "../../types";
 import { withSupabaseFilterAdapter } from "./internal/supabaseAdapter";
 
@@ -88,6 +91,7 @@ interface Tables {
   sales: Map<string, Sale>;
   interviews: Interview[];
   placements: Placement[];
+  contactPoints: Map<string, UnitContactPoint>;
 }
 
 const loadTables = async (dataProvider: DataProvider): Promise<Tables> => {
@@ -101,6 +105,7 @@ const loadTables = async (dataProvider: DataProvider): Promise<Tables> => {
     sales,
     interviews,
     placements,
+    contactPoints,
   ] = await Promise.all([
     getAll<Job>(dataProvider, "jobs"),
     getAll<Application>(dataProvider, "applications"),
@@ -111,6 +116,7 @@ const loadTables = async (dataProvider: DataProvider): Promise<Tables> => {
     getAll<Sale>(dataProvider, "sales"),
     getAll<Interview>(dataProvider, "interviews"),
     getAll<Placement>(dataProvider, "placements"),
+    getAll<UnitContactPoint>(dataProvider, "unit_contact_points"),
   ]);
   return {
     jobs,
@@ -122,14 +128,15 @@ const loadTables = async (dataProvider: DataProvider): Promise<Tables> => {
     sales: byId(sales),
     interviews,
     placements,
+    contactPoints: byId(contactPoints),
   };
 };
 
 const stageKind = (tables: Tables, stageId: Identifier) =>
   tables.stages.get(String(stageId))?.kind;
 
-const isActiveKind = (kind: string | undefined) =>
-  kind != null && kind !== "placed" && kind !== "rejected";
+const isActiveKind = (kind: StageKind | undefined) =>
+  kind != null && !isRecommendedKind(kind) && !isDeclinedKind(kind);
 
 export const computeJobsSummary = (tables: Tables, now = new Date()) =>
   tables.jobs.map((job) => {
@@ -138,7 +145,7 @@ export const computeJobsSummary = (tables: Tables, now = new Date()) =>
     );
     const stageCounts: Record<string, number> = {};
     for (const application of jobApplications) {
-      if (stageKind(tables, application.stage_id) !== "rejected") {
+      if (!isDeclinedKind(stageKind(tables, application.stage_id))) {
         const key = String(application.stage_id);
         stageCounts[key] = (stageCounts[key] ?? 0) + 1;
       }
@@ -157,12 +164,17 @@ export const computeJobsSummary = (tables: Tables, now = new Date()) =>
         job.hiring_manager_id != null
           ? fullName(tables.contacts.get(String(job.hiring_manager_id)))
           : null,
+      decision_maker_name:
+        job.decision_maker_id != null
+          ? (tables.contactPoints.get(String(job.decision_maker_id))?.name ??
+            null)
+          : null,
       stage_counts: stageCounts,
       active_count: jobApplications.filter((application) =>
         isActiveKind(stageKind(tables, application.stage_id)),
       ).length,
-      placed_count: jobApplications.filter(
-        (application) => stageKind(tables, application.stage_id) === "placed",
+      placed_count: jobApplications.filter((application) =>
+        isRecommendedKind(stageKind(tables, application.stage_id)),
       ).length,
       days_open: Math.max(0, daysBetween(job.opened_at, closedAt)),
       effective_fee_percent: job.fee_percent ?? company?.fee_percent ?? null,
@@ -313,13 +325,19 @@ const augmentRows = async (
       active_applications: activeByContact.get(String(contact.id)) ?? 0,
     }));
   }
-  const [companies, jobs] = await Promise.all([
+  const [companies, jobs, contactPoints] = await Promise.all([
     getAll<Company>(dataProvider, "companies"),
     getAll<Job>(dataProvider, "jobs"),
+    getAll<UnitContactPoint>(dataProvider, "unit_contact_points"),
   ]);
+  const contactPointsByCompany = new Map<string, number>();
+  for (const point of contactPoints) {
+    const key = String(point.company_id);
+    contactPointsByCompany.set(key, (contactPointsByCompany.get(key) ?? 0) + 1);
+  }
   const openJobsByCompany = new Map<string, number>();
   for (const job of jobs) {
-    if (job.status === "open") {
+    if (job.status === "active") {
       const key = String(job.company_id);
       openJobsByCompany.set(key, (openJobsByCompany.get(key) ?? 0) + 1);
     }
@@ -327,6 +345,7 @@ const augmentRows = async (
   return companies.map((company) => ({
     ...company,
     nb_open_jobs: openJobsByCompany.get(String(company.id)) ?? 0,
+    nb_contact_points: contactPointsByCompany.get(String(company.id)) ?? 0,
   }));
 };
 

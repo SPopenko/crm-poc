@@ -24,7 +24,7 @@ export const OpenJobs = () => {
     {
       pagination: { page: 1, perPage: MAX_JOBS },
       sort: { field: "opened_at", order: "DESC" },
-      filter: { status: "open", ...scopeFilter("sales_id", salesId) },
+      filter: { status: "active", ...scopeFilter("sales_id", salesId) },
     },
     { enabled: isReady },
   );

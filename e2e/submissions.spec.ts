@@ -38,7 +38,7 @@ test.describe("client submissions", () => {
       .select("id, kind")
       .eq("pipeline_id", jobType!.pipeline_id)
       .order("position");
-    const submittedStage = stages!.find((stage) => stage.kind === "submitted");
+    const submittedStage = stages!.find((stage) => stage.kind === "interview");
     const { data: job, error: jobError } = await adminSupabase
       .from("jobs")
       .insert({
@@ -77,7 +77,7 @@ test.describe("client submissions", () => {
     ).toBeVisible();
     await expect(page.getByText("Platform engineer")).toBeVisible();
     await expect(page.getByRole("row", { name: /Ada Lovelace/ })).toContainText(
-      "Submitted to client",
+      "Interview",
     );
     await expect(page.getByText(/^1 submissions ·/)).toBeVisible();
 

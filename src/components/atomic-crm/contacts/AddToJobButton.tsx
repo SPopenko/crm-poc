@@ -68,7 +68,7 @@ const AddToJobDialog = ({
   const { data: jobs = [], isPending } = useGetList<JobSummary>(
     "jobs_summary",
     {
-      filter: { status: "open" },
+      filter: { status: "active" },
       pagination: { page: 1, perPage: 500 },
       sort: { field: "title", order: "ASC" },
     },

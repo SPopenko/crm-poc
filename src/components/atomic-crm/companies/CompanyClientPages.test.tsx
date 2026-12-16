@@ -16,7 +16,7 @@ const job = (overrides: Record<string, unknown>) => ({
   hiring_manager_id: null,
   job_type_id: 1,
   pipeline_id: 1,
-  status: "open",
+  status: "active",
   workplace: "remote",
   employment_type: "permanent",
   fee_percent: null,

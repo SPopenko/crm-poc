@@ -1,3 +1,4 @@
+import { isRecommendedKind } from "../pipelines/stageKinds";
 import type { Submission } from "../types";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -56,8 +57,8 @@ export const summarizeSubmissions = (
   const interviews = submissions.filter((s) =>
     INTERVIEW_OR_LATER.has(s.stage_kind),
   ).length;
-  const placements = submissions.filter(
-    (s) => s.stage_kind === "placed",
+  const placements = submissions.filter((s) =>
+    isRecommendedKind(s.stage_kind),
   ).length;
   const conversion = submissions.length
     ? Math.round((placements / submissions.length) * 1000) / 10
