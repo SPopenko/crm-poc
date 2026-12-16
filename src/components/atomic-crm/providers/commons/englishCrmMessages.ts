@@ -86,6 +86,7 @@ export const englishCrmMessages = {
         background: "Background info (bio, how you met, etc)",
         has_newsletter: "Has newsletter",
         sales_id: "Account manager",
+        recruiter: "Recruiter",
       },
       action: {
         add: "Add contact",

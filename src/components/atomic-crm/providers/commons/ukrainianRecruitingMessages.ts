@@ -160,6 +160,7 @@ const recruitingMessages: Record<string, string> = {
   "resources.contacts.fields.consent_date": "Дата",
   "resources.contacts.fields.consent_legal_basis": "Правова підстава",
   "resources.contacts.fields.source": "Джерело",
+  "resources.contacts.fields.recruiter": "Рекрутер",
   "resources.contacts.fields.date_of_birth": "Дата народження",
   "resources.contacts.fields.citizenship": "Громадянство",
   "resources.contacts.fields.civilian_job": "Цивільна професія",

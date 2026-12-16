@@ -249,6 +249,7 @@ const ContactMiscInputs = () => {
         }}
       >
         <SelectInput
+          label="resources.contacts.fields.recruiter"
           helperText={false}
           optionText={saleOptionRenderer}
           validate={required()}
