@@ -460,10 +460,6 @@
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/providers/commons/frenchCrmMessages.ts",
-          "type": "registry:component"
-        },
-        {
           "path": "src/components/atomic-crm/providers/commons/englishCrmMessages.ts",
           "type": "registry:component"
         },
@@ -489,14 +485,6 @@
         },
         {
           "path": "src/components/atomic-crm/placements/placementFee.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/placements/index.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/placements/PlacementList.tsx",
           "type": "registry:component"
         },
         {
@@ -796,10 +784,6 @@
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/jobs/JobPipelineSwitchDialog.tsx",
-          "type": "registry:component"
-        },
-        {
           "path": "src/components/atomic-crm/jobs/JobList.tsx",
           "type": "registry:component"
         },
@@ -984,6 +968,10 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/contacts/candidateTimeline.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/contacts/candidateProfile.ts",
           "type": "registry:component"
         },
@@ -1080,6 +1068,10 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/contacts/CandidateTimeline.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/contacts/CandidateResume.tsx",
           "type": "registry:component"
         },
@@ -1136,6 +1128,14 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/companies/useUnitApplications.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/companies/unitStats.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/companies/sizes.ts",
           "type": "registry:component"
         },
@@ -1144,31 +1144,23 @@
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/companies/hiringManagerModel.ts",
-          "type": "registry:component"
-        },
-        {
           "path": "src/components/atomic-crm/companies/getTranslatedCompanySizeLabel.ts",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/companies/clientTerms.ts",
+          "path": "src/components/atomic-crm/companies/UnitQuarterPanel.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/companies/RecruiterName.tsx",
+          "path": "src/components/atomic-crm/companies/UnitContactPointsTab.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/companies/CompanyTermsInputs.tsx",
+          "path": "src/components/atomic-crm/companies/UnitContactPointDialog.tsx",
           "type": "registry:component"
         },
         {
           "path": "src/components/atomic-crm/companies/CompanyShow.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/companies/CompanyPlacementsTab.tsx",
           "type": "registry:component"
         },
         {
@@ -1188,10 +1180,6 @@
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/companies/CompanyHiringManagersTab.tsx",
-          "type": "registry:component"
-        },
-        {
           "path": "src/components/atomic-crm/companies/CompanyEmpty.tsx",
           "type": "registry:component"
         },
@@ -1204,10 +1192,6 @@
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/companies/CompanyContactsMobile.tsx",
-          "type": "registry:component"
-        },
-        {
           "path": "src/components/atomic-crm/companies/CompanyAvatar.tsx",
           "type": "registry:component"
         },
@@ -1216,15 +1200,7 @@
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/companies/ClientTermsCard.tsx",
-          "type": "registry:component"
-        },
-        {
           "path": "src/components/atomic-crm/companies/AutocompleteCompanyInput.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/companies/AddHiringManagerButton.tsx",
           "type": "registry:component"
         },
         {

@@ -40,7 +40,7 @@ test.describe("recruiter opening a job", () => {
 
     await page.getByRole("link", { name: "Vacancies" }).first().click();
     await expect(page).toHaveURL(/#\/jobs/);
-    await page.getByRole("button", { name: "New job" }).click();
+    await page.getByRole("button", { name: "New vacancy" }).click();
     await page
       .getByRole("textbox", { name: "Title", exact: true })
       .last()
@@ -51,14 +51,7 @@ test.describe("recruiter opening a job", () => {
       .click();
     await page.keyboard.type("Acme");
     await page.getByRole("option", { name: /Acme Hiring/ }).click();
-    await page
-      .getByRole("combobox", { name: "Job type", exact: true })
-      .last()
-      .click();
-    await page.getByRole("option", { name: "Executive search" }).click();
-    await expect(
-      page.getByRole("combobox", { name: "Pipeline", exact: true }).last(),
-    ).toContainText("Recruitment pipeline");
+    await page.getByLabel(/^Position code/).fill("EXEC-1");
     await page.getByRole("button", { name: "Save" }).click();
 
     await expect(

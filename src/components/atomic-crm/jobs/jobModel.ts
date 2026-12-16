@@ -3,11 +3,9 @@ import type { Identifier } from "ra-core";
 
 import type {
   Contact,
-  EmploymentType,
   Job,
   JobStatus,
   JobSummary,
-  JobType,
   PipelineStage,
 } from "../types";
 
@@ -23,32 +21,21 @@ export const isClosingStatus = (
 ): status is Extract<JobStatus, "filled" | "cancelled"> =>
   (CLOSING_STATUSES as JobStatus[]).includes(status);
 
-/**
- * Values a job type prefills in the job form: its pipeline and, when it has
- * one, its default employment type. A job type without a default employment
- * type keeps the current value.
- */
-export const getJobTypeDefaults = (
-  jobType: Pick<JobType, "pipeline_id" | "default_employment_type">,
-): { pipeline_id: Identifier; employment_type?: EmploymentType } =>
-  jobType.default_employment_type
-    ? {
-        pipeline_id: jobType.pipeline_id,
-        employment_type: jobType.default_employment_type,
-      }
-    : { pipeline_id: jobType.pipeline_id };
+/** Who can apply to a vacancy (free text on the row, these are the choices) */
+export const WHO_CAN_APPLY_CHOICES = [
+  "Ukrainian and foreign citizens",
+  "Ukrainian citizens",
+  "Foreign citizens",
+];
 
-/** Default values of a new job (the pipeline comes from the job type) */
-export const getNewJobDefaults = (
-  salesId: Identifier | undefined,
-  companyId?: Identifier,
-): Partial<Job> => ({
+/** Default values of a new vacancy (status Active, recruiter left empty) */
+export const getNewJobDefaults = (companyId?: Identifier): Partial<Job> => ({
   status: "active",
-  workplace: "hybrid",
-  employment_type: "permanent",
   openings: 1,
   skills: [],
-  sales_id: salesId,
+  is_public: true,
+  who_can_apply: WHO_CAN_APPLY_CHOICES[0],
+  sales_id: null,
   ...(companyId != null ? { company_id: companyId } : {}),
 });
 

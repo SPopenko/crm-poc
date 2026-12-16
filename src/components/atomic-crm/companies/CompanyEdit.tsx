@@ -1,7 +1,6 @@
 import { EditBase, Form } from "ra-core";
 import { Card, CardContent } from "@/components/ui/card";
 
-import { withoutStaleRetainer } from "./clientTerms";
 import { CompanyInputs } from "./CompanyInputs";
 import { CompanyAside } from "./CompanyAside";
 import { FormToolbar } from "../layout/FormToolbar";
@@ -15,7 +14,7 @@ export const CompanyEdit = () => (
       if (values.website && !values.website.startsWith("http")) {
         values.website = `https://${values.website}`;
       }
-      return withoutStaleRetainer(values);
+      return values;
     }}
   >
     <div className="mt-2 flex gap-8">

@@ -3,26 +3,24 @@ import { describe, expect, it } from "vitest";
 import {
   formatSalaryRange,
   getFilledLabelArgs,
-  getJobTypeDefaults,
+  getNewJobDefaults,
   getMiniBarSegments,
   isClosingStatus,
   matchesCandidateSearch,
 } from "./jobModel";
 
-describe("getJobTypeDefaults", () => {
-  it("prefills the pipeline and the employment type of the job type", () => {
-    expect(
-      getJobTypeDefaults({
-        pipeline_id: 3,
-        default_employment_type: "contract",
-      }),
-    ).toEqual({ pipeline_id: 3, employment_type: "contract" });
+describe("getNewJobDefaults", () => {
+  it("creates an active, public vacancy that no recruiter owns yet", () => {
+    expect(getNewJobDefaults()).toMatchObject({
+      status: "active",
+      openings: 1,
+      is_public: true,
+      sales_id: null,
+    });
   });
 
-  it("keeps the employment type when the job type has no default", () => {
-    expect(
-      getJobTypeDefaults({ pipeline_id: 3, default_employment_type: null }),
-    ).toEqual({ pipeline_id: 3 });
+  it("preselects the unit it is opened from", () => {
+    expect(getNewJobDefaults(7).company_id).toBe(7);
   });
 });
 
