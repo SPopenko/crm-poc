@@ -261,7 +261,7 @@ export const test = base.extend<{
   // The app opens in Ukrainian by default; the specs assert English labels.
   page: async ({ page }, cb) => {
     await page.addInitScript(() =>
-      window.localStorage.setItem("RaStore.locale", '"en"'),
+      window.localStorage.setItem("RaStoreCRM.locale", '"en"'),
     );
     await cb(page);
   },

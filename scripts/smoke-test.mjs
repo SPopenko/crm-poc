@@ -36,7 +36,7 @@ const browser = await chromium.launch({
 const page = await browser.newPage({ viewport: { width: 1400, height: 900 } });
 // The app opens in Ukrainian by default; the steps below read English labels.
 await page.addInitScript(() =>
-  globalThis.localStorage.setItem("RaStore.locale", '"en"'),
+  globalThis.localStorage.setItem("RaStoreCRM.locale", '"en"'),
 );
 page.setDefaultTimeout(TIMEOUT_MS);
 const consoleErrors = [];
