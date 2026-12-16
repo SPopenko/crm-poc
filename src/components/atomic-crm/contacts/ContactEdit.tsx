@@ -1,9 +1,16 @@
 import { Card, CardContent } from "@/components/ui/card";
-import { EditBase, Form, useEditContext, type MutationMode } from "ra-core";
+import {
+  EditBase,
+  Form,
+  useDataProvider,
+  useEditContext,
+  type MutationMode,
+} from "ra-core";
 
 import type { Contact } from "../types";
 import { ContactAside } from "./ContactAside";
 import { ContactInputs } from "./ContactInputs";
+import { flagPossibleDuplicate } from "./duplicates/importDuplicates";
 import { FormToolbar } from "../layout/FormToolbar";
 import {
   cleanupContactForEdit,
@@ -15,15 +22,20 @@ export const ContactEdit = ({
   mutationMode,
 }: {
   mutationMode?: MutationMode;
-}) => (
-  <EditBase
-    redirect="show"
-    transform={cleanupContactForEdit}
-    mutationMode={mutationMode}
-  >
-    <ContactEditContent />
-  </EditBase>
-);
+}) => {
+  const dataProvider = useDataProvider();
+  return (
+    <EditBase
+      redirect="show"
+      transform={(data: Contact) =>
+        flagPossibleDuplicate(dataProvider, cleanupContactForEdit(data))
+      }
+      mutationMode={mutationMode}
+    >
+      <ContactEditContent />
+    </EditBase>
+  );
+};
 
 const normalizeContactArrayFields = (record: Contact) => ({
   ...record,

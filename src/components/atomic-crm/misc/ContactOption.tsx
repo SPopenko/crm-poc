@@ -14,6 +14,11 @@ const ContactOptionRender = () => {
       <div className="flex flex-col items-start gap-1">
         <span>
           {record.first_name} {record.last_name}
+          {record.candidate_code && (
+            <span className="ml-2 font-mono text-xs text-muted-foreground">
+              {record.candidate_code}
+            </span>
+          )}
         </span>
         <span className="text-xs text-muted-foreground">
           {record.title && record.company_name

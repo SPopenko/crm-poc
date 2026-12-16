@@ -80,6 +80,7 @@ create table public.contacts (
     document_number text,
     consent_source text,
     candidate_code text,
+    intake jsonb,
     constraint contacts_candidate_code_key unique (candidate_code),
     constraint contacts_contact_type_check check (contact_type in ('candidate', 'client_contact')),
     constraint contacts_consent_legal_basis_check check (consent_legal_basis is null or consent_legal_basis in ('consent', 'legitimate_interest', 'contract'))

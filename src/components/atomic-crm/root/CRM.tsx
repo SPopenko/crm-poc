@@ -26,6 +26,7 @@ import { Dashboard } from "../dashboard/Dashboard";
 import { MobileDashboard } from "../dashboard/MobileDashboard";
 import { Layout } from "../layout/Layout";
 import { MobileLayout } from "../layout/MobileLayout";
+import { ApplyPage } from "../apply/ApplyPage";
 import { SignupPage } from "../login/SignupPage";
 import { ConfirmationRequired } from "../login/ConfirmationRequired";
 import { ImportPage } from "../misc/ImportPage";
@@ -230,6 +231,7 @@ const DesktopAdmin = (
       {...props}
     >
       <CustomRoutes noLayout>
+        <Route path={ApplyPage.path} element={<ApplyPage />} />
         <Route path={SignupPage.path} element={<SignupPage />} />
         <Route
           path={ConfirmationRequired.path}
@@ -321,6 +323,7 @@ const MobileAdmin = (
         {...props}
       >
         <CustomRoutes noLayout>
+          <Route path={ApplyPage.path} element={<ApplyPage />} />
           <Route path={SignupPage.path} element={<SignupPage />} />
           <Route
             path={ConfirmationRequired.path}

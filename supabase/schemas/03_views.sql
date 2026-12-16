@@ -124,7 +124,8 @@ select
         from public.applications a
             join public.pipeline_stages ps on ps.id = a.stage_id
         where a.contact_id = co.id and ps.kind not in ('placed', 'rejected', 'recommended', 'declined')
-    ) as active_applications
+    ) as active_applications,
+    co.intake
 from public.contacts co
     left join public.tasks t on co.id = t.contact_id
     left join public.companies c on co.company_id = c.id

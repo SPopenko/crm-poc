@@ -170,6 +170,7 @@ export const generateContacts = (
         ? random.arrayElement(["Application form", "Entered by a recruiter"])
         : null,
       candidate_code: null,
+      intake: null,
     };
   };
 

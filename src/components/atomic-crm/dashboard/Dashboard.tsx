@@ -4,7 +4,7 @@ import { DashboardHeader } from "./DashboardHeader";
 import { DashboardStepper } from "./DashboardStepper";
 import { OpenJobs } from "./OpenJobs";
 import { PipelineHealth } from "./PipelineHealth";
-import { RecentPlacements } from "./RecentPlacements";
+import { RecentRecommendations } from "./RecentRecommendations";
 import { TasksList } from "./TasksList";
 import { UpcomingInterviews } from "./UpcomingInterviews";
 import { useDashboardOnboarding } from "./useDashboardOnboarding";
@@ -30,7 +30,7 @@ export const Dashboard = () => {
         <div className="md:col-span-8 flex flex-col gap-6">
           {config.isDemo ? <Welcome /> : null}
           <OpenJobs />
-          <RecentPlacements />
+          <RecentRecommendations />
           <PipelineHealth />
           <DashboardActivityLog />
         </div>

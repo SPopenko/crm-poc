@@ -55,6 +55,7 @@ export interface ContactsTable {
   document_number: string | null;
   consent_source: string | null;
   candidate_code: string | null;
+  intake: unknown | null;
 }
 
 interface CandidateIdAliasesTable {

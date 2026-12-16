@@ -1,3 +1,4 @@
+import { Fragment } from "react";
 import { useLocaleState, useRecordContext, useTranslate } from "ra-core";
 
 import { formatLocalizedDate } from "../misc/RelativeDate";
@@ -18,6 +19,42 @@ export const CandidateConsent = () => {
   const source = candidateSources.find(
     (choice) => choice.value === record.source,
   );
+  const intake = record.intake;
+  // Stamped by the public application form; read-only
+  const intakeRows = intake
+    ? [
+        {
+          key: "website",
+          label: translate("resources.contacts.intake.website", {
+            _: "Website",
+          }),
+          value: intake.website,
+        },
+        {
+          key: "channel",
+          label: translate("resources.contacts.intake.channel", {
+            _: "Channel",
+          }),
+          value: intake.utm_source,
+        },
+        {
+          key: "language",
+          label: translate("resources.contacts.intake.language", {
+            _: "Form language",
+          }),
+          value: intake.form_language?.toUpperCase(),
+        },
+        {
+          key: "received",
+          label: translate("resources.contacts.intake.received", {
+            _: "Received",
+          }),
+          value: intake.received_at
+            ? formatLocalizedDate(intake.received_at, locale)
+            : null,
+        },
+      ].filter((row) => row.value)
+    : [];
   return (
     <dl className="grid grid-cols-[auto_1fr] gap-x-3 gap-y-0.5 text-sm">
       <dt className="text-muted-foreground">
@@ -55,6 +92,12 @@ export const CandidateConsent = () => {
           <dd>{source?.label ?? record.source}</dd>
         </>
       )}
+      {intakeRows.map(({ key, label, value }) => (
+        <Fragment key={key}>
+          <dt className="text-muted-foreground">{label}</dt>
+          <dd>{value}</dd>
+        </Fragment>
+      ))}
     </dl>
   );
 };

@@ -96,7 +96,7 @@ test.describe("recruiter dashboard", () => {
     await page.getByRole("button", { name: "Sign in" }).click();
 
     // Mine (default): only the jobs I recruit for
-    const openJobs = page.getByRole("region", { name: "Open jobs" });
+    const openJobs = page.getByRole("region", { name: "Open vacancies" });
     await expect(
       openJobs.getByRole("link", { name: /Senior Frontend Engineer/ }),
     ).toBeVisible();

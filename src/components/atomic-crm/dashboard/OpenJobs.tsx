@@ -11,7 +11,7 @@ import { scopeFilter, useDashboardScope } from "./useDashboardScope";
 
 const MAX_JOBS = 8;
 
-/** Open jobs, most recent first, with their candidates per stage */
+/** Open vacancies, most recent first, with their candidates per stage */
 export const OpenJobs = () => {
   const translate = useTranslate();
   const { salesId, isReady } = useDashboardScope();
@@ -33,7 +33,9 @@ export const OpenJobs = () => {
   return (
     <DashboardSection
       icon={Briefcase}
-      title={translate("crm.dashboard.open_jobs.title", { _: "Open jobs" })}
+      title={translate("crm.dashboard.open_jobs.title", {
+        _: "Open vacancies",
+      })}
       className="p-0 gap-0"
       action={
         <Link to="/jobs" className="text-sm text-primary hover:underline">
@@ -45,7 +47,7 @@ export const OpenJobs = () => {
       {isPending ? null : !jobs?.length ? (
         <p className="p-4 text-sm text-muted-foreground">
           {translate("crm.dashboard.open_jobs.empty", {
-            _: "No open jobs",
+            _: "No open vacancies",
           })}
         </p>
       ) : (

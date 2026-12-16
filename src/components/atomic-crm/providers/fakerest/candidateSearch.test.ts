@@ -338,6 +338,15 @@ describe("bulk add to job", () => {
 });
 
 describe("merging duplicate candidates", () => {
+  it("keeps the merged-away ID as an alias that finds the survivor in search", async () => {
+    const dataProvider = setup();
+
+    await dataProvider.mergeContacts(3, 1);
+
+    const found = await listCandidates(dataProvider, { search: "UA-104201-c" });
+    expect(ids(found)).toEqual([1]);
+  });
+
   it("keeps both candidates' applications and skills on the survivor", async () => {
     const dataProvider = setup();
 

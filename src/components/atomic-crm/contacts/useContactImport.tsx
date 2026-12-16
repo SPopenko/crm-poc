@@ -199,15 +199,9 @@ export function useContactImport() {
 }
 
 const toDuplicateProbe = (row: ContactImportSchema): DuplicateProbe => ({
-  first_name: row.first_name,
-  last_name: row.last_name,
-  email_jsonb: [row.email_work, row.email_home, row.email_other]
-    .filter(Boolean)
-    .map((email) => ({ email: String(email), type: "Other" as const })),
   phone_jsonb: [row.phone_work, row.phone_home, row.phone_other]
     .filter(Boolean)
     .map((number) => ({ number: String(number), type: "Other" as const })),
-  linkedin_url: row.linkedin_url,
 });
 
 const parseTags = (tags: string) =>

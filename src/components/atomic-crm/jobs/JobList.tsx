@@ -11,6 +11,7 @@ import {
 } from "ra-core";
 import { Link } from "react-router";
 import { AutocompleteInput } from "@/components/admin/autocomplete-input";
+import { BulkActionsToolbar } from "@/components/admin/bulk-actions-toolbar";
 import { DataTable } from "@/components/admin/data-table";
 import { ExportButton } from "@/components/admin/export-button";
 import { List } from "@/components/admin/list";
@@ -21,6 +22,8 @@ import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
 import type { JobStatus, JobSummary } from "../types";
+import { VacancyBulkActions } from "./bulk/VacancyBulkActions";
+import { VacancyImportButton } from "./import/VacancyImportDialog";
 import { JobCreateSheet } from "./JobCreateSheet";
 import { JOB_STATUSES } from "./jobModel";
 import { PipelineMiniBar } from "./PipelineMiniBar";
@@ -77,6 +80,7 @@ const JobListActions = () => {
   return (
     <div className="flex items-center gap-2">
       <MineSwitch />
+      <VacancyImportButton />
       <ExportButton exporter={exporter} />
       <Button onClick={() => setOpen(true)}>
         <Plus className="h-4 w-4" />
@@ -139,7 +143,11 @@ const JobTable = () => {
   return (
     <DataTable<JobSummary>
       rowClick={(id) => `/jobs/${id}/show`}
-      bulkActionButtons={false}
+      bulkActionsToolbar={
+        <BulkActionsToolbar>
+          <VacancyBulkActions />
+        </BulkActionsToolbar>
+      }
     >
       <DataTable.Col
         source="title"

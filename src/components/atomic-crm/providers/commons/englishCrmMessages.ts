@@ -151,20 +151,22 @@ export const englishCrmMessages = {
         title: "Add tag to contacts",
       },
       merge: {
-        action: "Merge with another contact",
-        confirm: "Merge Contacts",
-        current_contact: "Current Contact (will be deleted)",
-        description: "Merge this contact with another one.",
+        action: "Merge with a duplicate",
+        confirm: "Merge",
+        alias_kept:
+          "• ID %{code} stays as an alias: searching it opens the kept record",
+        current_contact: "This record (will be deleted)",
+        description: "Merge this record into a duplicate of the same person.",
         error: "Failed to merge contacts",
         merging: "Merging...",
         no_additional_data: "No additional data to merge",
         select_target: "Please select a contact to merge with",
         success: "Contacts merged successfully",
-        target_contact: "Target Contact (will be kept)",
-        title: "Merge Contact",
+        target_contact: "Record to keep",
+        title: "Merge duplicate",
         warning_description:
-          "All data will be transferred to the second contact. This action cannot be undone.",
-        warning_title: "Warning: Destructive Operation",
+          "All data moves to the record you keep. This action cannot be undone.",
+        warning_title: "This cannot be undone",
         what_will_be_merged: "What will be merged:",
       },
       filters: {
@@ -304,6 +306,50 @@ export const englishCrmMessages = {
         confirm: "Set %{status}",
         done: "Vacancy set to %{status}, %{smart_count} candidate declined |||| Vacancy set to %{status}, %{smart_count} candidates declined",
       },
+      import: {
+        button: "Import CSV",
+        title: "Import vacancies",
+        columns: "Columns: %{columns}. Title and unit are required.",
+        columns_hint:
+          "Unit is matched by name; status is Active, Filled or Cancelled (empty means Active). Values are trimmed; an empty recruiter leaves the vacancy unassigned.",
+        rejected: "Rejected rows",
+        row: "Row %{row}",
+        done: "Done",
+        retry_hint:
+          "Fix these rows in the file and import it again; vacancies already imported are not duplicated.",
+        reasons: {
+          title_required: "Title is required",
+          unit_required: "Unit is required",
+          unit_not_found: 'Unit "%{value}" not found',
+          status_invalid:
+            'Status "%{value}" must be Active, Filled or Cancelled',
+          recruiter_not_found: 'Recruiter "%{value}" not found',
+          recruiter_not_allowed:
+            'Only an administrator can assign "%{value}"; leave the recruiter empty or use your own email',
+          public_invalid: 'Public "%{value}" must be yes or no',
+          duplicate: "A vacancy with this title already exists in this unit",
+          save_failed: "The vacancy could not be saved",
+        },
+      },
+      bulk: {
+        keep: "Keep as is",
+        public_yes: "Public",
+        public_no: "Not public",
+        public_label: "Public: show on the form and in the API",
+        edit_title:
+          "Edit %{smart_count} vacancy |||| Edit %{smart_count} vacancies",
+        edit_help:
+          "Only the fields you change are applied to every selected vacancy you work.",
+        updated:
+          "%{smart_count} vacancy updated, %{skipped} skipped |||| %{smart_count} vacancies updated, %{skipped} skipped",
+        close_title:
+          "Close %{smart_count} vacancy |||| Close %{smart_count} vacancies",
+        close_confirm: "Close vacancies",
+        closed:
+          "%{smart_count} vacancy set to %{status}, %{skipped} skipped |||| %{smart_count} vacancies set to %{status}, %{skipped} skipped",
+        skipped_note:
+          "%{smart_count} selected vacancy will be skipped: only the working recruiter or an administrator closes an Active vacancy. |||| %{smart_count} selected vacancies will be skipped: only the working recruiter or an administrator closes an Active vacancy.",
+      },
       take: "Take this vacancy",
       release: "Release",
       duplicate: "Duplicate as new",
@@ -338,8 +384,8 @@ export const englishCrmMessages = {
       name: "Submission |||| Submissions",
       fields: {
         candidate: "Candidate",
-        job_title: "Job",
-        company_name: "Client",
+        job_title: "Vacancy",
+        company_name: "Unit",
         stage_name: "Current stage",
         submitted_at: "Submitted on",
         submitted_by: "Submitted by",
@@ -427,7 +473,7 @@ export const englishCrmMessages = {
         email: "Email",
         secondary_email: "Secondary email",
         secondary_emails: "Secondary emails",
-        administrator: "Admin",
+        administrator: "Administrator",
         disabled: "Disabled",
       },
       create: {

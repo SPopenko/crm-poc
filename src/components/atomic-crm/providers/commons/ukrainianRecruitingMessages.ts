@@ -73,9 +73,9 @@ const recruitingMessages: Record<string, string> = {
   "crm.dashboard.health.active": "Активні заявки",
   "crm.dashboard.health.days": "%{count} д",
   "crm.dashboard.health.interviews": "Співбесіди цього тижня",
-  "crm.dashboard.health.no_stalled": "Жодна картка не перевищила SLA етапу",
-  "crm.dashboard.health.offers": "Надіслані пропозиції",
-  "crm.dashboard.health.over_sla": "Прострочено SLA",
+  "crm.dashboard.health.letters": "Листи цього тижня",
+  "crm.dashboard.health.no_stuck": "Жодна картка не застрягла понад 7 днів",
+  "crm.dashboard.health.stuck": "Застрягли понад 7 днів",
   "crm.dashboard.health.submissions": "Подання цього тижня",
   "crm.dashboard.health.title": "Стан воронки",
   "crm.dashboard.interviews.empty": "Найближчих співбесід немає",
@@ -88,11 +88,11 @@ const recruitingMessages: Record<string, string> = {
     "відкрита %{smart_count} день |||| відкрита %{smart_count} дні |||| відкрита %{smart_count} днів",
   "crm.dashboard.open_jobs.empty": "Відкритих вакансій немає",
   "crm.dashboard.open_jobs.title": "Відкриті вакансії",
-  "crm.dashboard.placements.empty": "Працевлаштувань за останні 90 днів немає",
-  "crm.dashboard.placements.title":
-    "Нещодавні працевлаштування (останні 90 днів)",
-  "crm.dashboard.placements.total":
-    "Загальна комісія, %{smart_count} працевлаштування |||| Загальна комісія, %{smart_count} працевлаштування |||| Загальна комісія, %{smart_count} працевлаштувань",
+  "crm.dashboard.recommendations.empty":
+    "Рекомендацій за останні 90 днів немає",
+  "crm.dashboard.recommendations.title":
+    "Нещодавні рекомендації (останні 90 днів)",
+  "crm.dashboard.recommendations.total": "Рекомендовано за 90 днів",
   "crm.dashboard.scope.everyone": "Усі",
   "crm.dashboard.scope.label": "Охоплення",
   "crm.dashboard.scope.mine": "Мої",
@@ -246,6 +246,10 @@ const recruitingMessages: Record<string, string> = {
   "resources.contacts.profile.available_now": "Доступний зараз",
   "resources.contacts.profile.consent": "Згода",
   "resources.contacts.profile.consent_missing": "Не зафіксовано",
+  "resources.contacts.intake.website": "Сайт",
+  "resources.contacts.intake.channel": "Канал",
+  "resources.contacts.intake.language": "Мова анкети",
+  "resources.contacts.intake.received": "Отримано",
   "resources.contacts.profile.days_in_stage": "На цьому етапі: %{days} д",
   "resources.contacts.profile.expects": "Очікує %{amount}",
   "resources.contacts.profile.job": "Вакансія",
@@ -284,7 +288,6 @@ const recruitingMessages: Record<string, string> = {
   "resources.placements.invoice_statuses.invoiced": "Рахунок виставлено",
   "resources.placements.invoice_statuses.paid": "Оплачено",
 
-  "resources.submissions.fields.days_since": "Днів тому",
   "resources.submissions.filters.mine": "Мої",
   "resources.submissions.filters.period": "Період",
   "resources.submissions.filters.stage_kind": "Поточний етап",

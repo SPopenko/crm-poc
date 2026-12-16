@@ -848,6 +848,38 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/jobs/import/vacancyImportRows.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/jobs/import/useVacancyImport.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/jobs/import/VacancyImportDialog.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/jobs/bulk/useBulkRecruiter.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/jobs/bulk/bulkRights.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/jobs/bulk/VacancyBulkEditDialog.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/jobs/bulk/VacancyBulkCloseDialog.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/jobs/bulk/VacancyBulkActions.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/filters/FilterCategory.tsx",
           "type": "registry:component"
         },
@@ -1136,10 +1168,6 @@
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/duplicates/DuplicateCandidatesWarning.tsx",
-          "type": "registry:component"
-        },
-        {
           "path": "src/components/atomic-crm/companies/useUnitApplications.ts",
           "type": "registry:component"
         },
@@ -1213,6 +1241,26 @@
         },
         {
           "path": "src/components/atomic-crm/companies/AutocompleteCompanyInput.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/apply/splitFullName.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/apply/countries.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/apply/applyMessages.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/apply/applyClient.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/apply/ApplyPage.tsx",
           "type": "registry:component"
         },
         {
