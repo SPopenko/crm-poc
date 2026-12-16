@@ -384,8 +384,7 @@ alter table public.unit_contact_points
 alter table public.candidate_id_aliases
     add constraint candidate_id_aliases_contact_id_fkey foreign key (contact_id) references public.contacts(id) on update cascade on delete cascade;
 
-alter table public.audit_log
-    add constraint audit_log_sales_id_fkey foreign key (sales_id) references public.sales(id) on delete set null;
+-- audit_log.sales_id has no foreign key: the log is append-only, so a deleted sale must not null it.
 
 alter table public.jobs
     add constraint jobs_decision_maker_id_fkey foreign key (decision_maker_id) references public.unit_contact_points(id) on delete set null;

@@ -856,10 +856,6 @@ CREATE VIEW "public"."jobs_summary" WITH (security_invoker=on) AS
      LEFT JOIN contacts hm ON hm.id = j.hiring_manager_id
      LEFT JOIN unit_contact_points dm ON dm.id = j.decision_maker_id;;
 
-ALTER TABLE "public"."audit_log" ADD CONSTRAINT "audit_log_sales_id_fkey" FOREIGN KEY (sales_id) REFERENCES sales(id) ON DELETE SET NULL NOT VALID;
-
-ALTER TABLE "public"."audit_log" VALIDATE CONSTRAINT "audit_log_sales_id_fkey";
-
 
 --
 -- v1.1 data migration
