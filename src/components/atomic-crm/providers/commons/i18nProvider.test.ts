@@ -14,18 +14,11 @@ afterEach(() => {
 });
 
 describe("i18nProvider", () => {
-  it("registers en, fr and uk locales", () => {
+  it("registers only en and uk locales", () => {
     expect(i18nProvider.getLocales?.()).toEqual([
       { locale: "en", name: "English" },
-      { locale: "fr", name: "Français" },
       { locale: "uk", name: "Українська" },
     ]);
-  });
-
-  it("translates the language key in french", async () => {
-    await i18nProvider.changeLocale("fr");
-
-    expect(i18nProvider.translate("crm.language")).toBe("Langue");
   });
 
   it("falls back to english for unknown locales", async () => {
@@ -34,31 +27,20 @@ describe("i18nProvider", () => {
     expect(i18nProvider.translate("crm.language")).toBe("Language");
   });
 
-  it("uses customized password reset overrides for en and fr", async () => {
+  it("uses customized password reset override for en", async () => {
     await i18nProvider.changeLocale("en");
     expect(i18nProvider.translate("ra-supabase.auth.password_reset")).toBe(
       "Check your emails for a Reset Password message.",
     );
-
-    await i18nProvider.changeLocale("fr");
-    expect(i18nProvider.translate("ra-supabase.auth.password_reset")).toBe(
-      "Consultez vos emails pour trouver le message de reinitialisation du mot de passe.",
-    );
   });
 
-  it("translates recently added fr crm keys", async () => {
-    await i18nProvider.changeLocale("fr");
-
-    expect(i18nProvider.translate("crm.stage_kinds.placed")).toBe("Placé");
-  });
-
-  it("uses browser french locale when available", () => {
+  it("falls back to english for a browser french locale", () => {
     vi.stubGlobal("navigator", {
       language: "fr-FR",
       languages: ["fr-FR", "en-US"],
     });
 
-    expect(getInitialLocale()).toBe("fr");
+    expect(getInitialLocale()).toBe("en");
   });
 
   it("falls back to english when browser locale is unsupported", () => {

@@ -593,6 +593,15 @@ export const englishCrmMessages = {
     header: {
       import_data: "Import from JSON",
     },
+    shell: {
+      menu: {
+        dashboard: "Dashboard",
+        vacancies: "Vacancies",
+        candidates: "Candidates",
+        units: "Units",
+        submissions: "Submissions",
+      },
+    },
     search: {
       title: "Search",
       placeholder: "Search candidates, clients, jobs, tasks and notes...",

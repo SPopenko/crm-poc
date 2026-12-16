@@ -134,7 +134,7 @@ test.describe("settings: rejection reasons", () => {
     await page.getByLabel("Email").fill("john@doe.com");
     await page.getByLabel("Password").fill("password");
     await page.getByRole("button", { name: "Sign in" }).click();
-    await expect(page.getByRole("link", { name: "Jobs" })).toBeVisible();
+    await expect(page.getByRole("link", { name: "Vacancies" })).toBeVisible();
 
     // Act: rename "Not qualified" in Settings and save
     await page.goto("/#/settings?tab=candidates");

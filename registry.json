@@ -460,10 +460,6 @@
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/providers/commons/frenchCrmMessages.ts",
-          "type": "registry:component"
-        },
-        {
           "path": "src/components/atomic-crm/providers/commons/englishCrmMessages.ts",
           "type": "registry:component"
         },
@@ -489,14 +485,6 @@
         },
         {
           "path": "src/components/atomic-crm/placements/placementFee.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/placements/index.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/placements/PlacementList.tsx",
           "type": "registry:component"
         },
         {
@@ -793,10 +781,6 @@
         },
         {
           "path": "src/components/atomic-crm/jobs/JobShow.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/jobs/JobPipelineSwitchDialog.tsx",
           "type": "registry:component"
         },
         {

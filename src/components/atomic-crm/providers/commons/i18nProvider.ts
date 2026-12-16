@@ -1,11 +1,8 @@
 import { mergeTranslations } from "ra-core";
 import polyglotI18nProvider from "ra-i18n-polyglot";
 import englishMessages from "ra-language-english";
-import frenchMessages from "ra-language-french";
 import { raSupabaseEnglishMessages } from "ra-supabase-language-english";
-import { raSupabaseFrenchMessages } from "ra-supabase-language-french";
 import { englishCrmMessages } from "./englishCrmMessages";
-import { frenchCrmMessages } from "./frenchCrmMessages";
 import {
   raUkrainianExtraMessages,
   raUkrainianMessages,
@@ -26,24 +23,6 @@ const raSupabaseEnglishMessagesOverride = {
       approved: "Authorization Approved",
       close_tab: "You can now close this tab.",
       no_request: "No authorization request found",
-    },
-  },
-};
-
-const raSupabaseFrenchMessagesOverride = {
-  "ra-supabase": {
-    auth: {
-      password_reset:
-        "Consultez vos emails pour trouver le message de reinitialisation du mot de passe.",
-    },
-    oauth: {
-      authorize: "Autoriser l'application",
-      authorize_details: "Cette application souhaite accéder à votre compte.",
-      access_scope:
-        "Elle pourra lire et modifier vos données, avec les mêmes droits que votre compte.",
-      approved: "Autorisation accordée",
-      close_tab: "Vous pouvez fermer cet onglet.",
-      no_request: "Aucune demande d'autorisation trouvée",
     },
   },
 };
@@ -91,14 +70,6 @@ const englishCatalog = mergeTranslations(
   englishCrmMessages,
 );
 
-const frenchCatalog = mergeTranslations(
-  englishCatalog,
-  frenchMessages,
-  raSupabaseFrenchMessages,
-  raSupabaseFrenchMessagesOverride,
-  frenchCrmMessages,
-);
-
 const ukrainianCatalog = mergeTranslations(
   englishCatalog,
   raUkrainianMessages,
@@ -108,15 +79,12 @@ const ukrainianCatalog = mergeTranslations(
   ukrainianRecruitingMessages,
 );
 
-export const getInitialLocale = (): "en" | "fr" | "uk" => {
+export const getInitialLocale = (): "en" | "uk" => {
   if (typeof navigator === "undefined") {
     return "en";
   }
 
   const browserLocale = navigator.languages?.[0] ?? navigator.language;
-  if (browserLocale?.toLowerCase().startsWith("fr")) {
-    return "fr";
-  }
   if (browserLocale?.toLowerCase().startsWith("uk")) {
     return "uk";
   }
@@ -126,9 +94,6 @@ export const getInitialLocale = (): "en" | "fr" | "uk" => {
 
 export const i18nProvider = polyglotI18nProvider(
   (locale) => {
-    if (locale === "fr") {
-      return frenchCatalog;
-    }
     if (locale === "uk") {
       return ukrainianCatalog;
     }
@@ -137,7 +102,6 @@ export const i18nProvider = polyglotI18nProvider(
   getInitialLocale(),
   [
     { locale: "en", name: "English" },
-    { locale: "fr", name: "Français" },
     { locale: "uk", name: "Українська" },
   ],
   { allowMissing: true },
