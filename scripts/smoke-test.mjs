@@ -104,6 +104,9 @@ try {
     await page.waitForLoadState("networkidle");
     await page.getByLabel("First name").fill(firstName);
     await page.getByLabel("Last name").fill("Test");
+    await page.getByLabel("Date of birth").fill("1990-05-01");
+    await page.getByLabel("Citizenship").click();
+    await page.getByRole("option", { name: "Ukraine" }).click();
     await page.getByRole("button", { name: "Save" }).first().click();
     await page.getByText(`${firstName} Test`).first().waitFor();
   });
