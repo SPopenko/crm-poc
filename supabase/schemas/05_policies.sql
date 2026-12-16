@@ -25,6 +25,8 @@ alter table public.placements enable row level security;
 alter table public.unit_contact_points enable row level security;
 alter table public.candidate_id_aliases enable row level security;
 alter table public.audit_log enable row level security;
+-- api_keys has no policy on purpose: only the service role (edge function) reads it
+alter table public.api_keys enable row level security;
 
 -- Companies
 create policy "Enable read access for authenticated users" on public.companies for select to authenticated using (true);
