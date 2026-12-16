@@ -90,7 +90,7 @@ export const englishCrmMessages = {
       action: {
         add: "Add contact",
         add_first: "Add your first contact",
-        create: "Create contact",
+        create: "Create candidate",
         edit: "Edit contact",
         export_vcard: "Export to vCard",
         new: "New Contact",

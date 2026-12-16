@@ -129,7 +129,7 @@ try {
     const confirm = page.getByRole("button", { name: "Confirm" });
     if (await confirm.isVisible().catch(() => false)) await confirm.click();
     await page.goto(`${baseUrl}#/contacts`);
-    await page.getByRole("link", { name: "Create contact" }).waitFor();
+    await page.getByRole("link", { name: "Create candidate" }).waitFor();
     if (await page.getByText(firstName).count()) {
       throw new Error(`${firstName} is still listed after deletion`);
     }

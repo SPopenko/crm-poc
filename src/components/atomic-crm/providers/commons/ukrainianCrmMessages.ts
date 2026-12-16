@@ -96,7 +96,7 @@ export const ukrainianCrmMessages = {
       action: {
         add: "Додати контакт",
         add_first: "Додайте свій перший контакт",
-        create: "Створити контакт",
+        create: "Створити кандидата",
         edit: "Редагувати контакт",
         export_vcard: "Експортувати у vCard",
         new: "Новий контакт",
