@@ -172,6 +172,10 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/settings/stageEditorContext.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/settings/SettingsTags.tsx",
           "type": "registry:component"
         },
@@ -192,10 +196,6 @@
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/settings/tabs/TagsTab.tsx",
-          "type": "registry:component"
-        },
-        {
           "path": "src/components/atomic-crm/settings/tabs/SettingsSection.tsx",
           "type": "registry:component"
         },
@@ -204,31 +204,31 @@
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/settings/tabs/PipelinesTab.tsx",
-          "type": "registry:component"
-        },
-        {
           "path": "src/components/atomic-crm/settings/tabs/LabeledValuesInput.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/settings/tabs/JobTypesTab.tsx",
+          "path": "src/components/atomic-crm/settings/sections/UnitsVacanciesSection.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/settings/tabs/ClientsPlacementsTab.tsx",
+          "path": "src/components/atomic-crm/settings/sections/TasksSection.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/settings/tabs/CandidatesTab.tsx",
+          "path": "src/components/atomic-crm/settings/sections/TagsSection.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/settings/tabs/BrandingTab.tsx",
+          "path": "src/components/atomic-crm/settings/sections/PipelineSection.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/settings/tabs/ActivityTab.tsx",
+          "path": "src/components/atomic-crm/settings/sections/LetterSection.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/settings/sections/CandidatesSection.tsx",
           "type": "registry:component"
         },
         {
@@ -500,15 +500,11 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/pipelines/StageSettingsEditor.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/pipelines/StageMappingDialog.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/pipelines/PipelineStageEditor.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/pipelines/PipelinePreview.tsx",
           "type": "registry:component"
         },
         {

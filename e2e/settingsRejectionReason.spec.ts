@@ -136,9 +136,11 @@ test.describe("settings: rejection reasons", () => {
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page.getByRole("link", { name: "Vacancies" })).toBeVisible();
 
-    // Act: rename "Not qualified" in Settings and save
-    await page.goto("/#/settings?tab=candidates");
-    await (await inputWithValue(page, "Not qualified")).fill("Skills mismatch");
+    // Act: rename "Requirements not met" in Settings and save
+    await page.goto("/#/settings");
+    await (
+      await inputWithValue(page, "Requirements not met")
+    ).fill("Skills mismatch");
     // The dev build re-renders every mounted tab on submit, which can take seconds
     await page.getByRole("button", { name: "Save" }).click({ timeout: 30_000 });
     await expect(
@@ -163,6 +165,6 @@ test.describe("settings: rejection reasons", () => {
 
     const dialog = page.getByRole("dialog");
     await expect(dialog).toContainText("Skills mismatch");
-    await expect(dialog).not.toContainText("Not qualified");
+    await expect(dialog).not.toContainText("Requirements not met");
   });
 });
