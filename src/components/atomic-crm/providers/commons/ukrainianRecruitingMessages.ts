@@ -49,7 +49,7 @@ const recruitingMessages: Record<string, string> = {
   "crm.candidates.add_to_job.open_job": "Відкрити воронку вакансії",
   "crm.candidates.add_to_job.search": "Пошук відкритих вакансій",
   "crm.candidates.add_to_job.skipped":
-    "%{smart_count} уже в цій вакансії, пропущено |||| %{smart_count} уже в цій вакансії, пропущено |||| %{smart_count} уже в цій вакансії, пропущено",
+    "%{smart_count} уже додано, пропущено |||| %{smart_count} уже додано, пропущено |||| %{smart_count} уже додано, пропущено",
   "crm.candidates.add_to_job.title": "Додати кандидатів до вакансії",
   "crm.candidates.duplicates.title":
     "Можливий дублікат |||| Можливі дублікати |||| Можливі дублікати",

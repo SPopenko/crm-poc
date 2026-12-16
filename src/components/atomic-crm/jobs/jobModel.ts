@@ -80,10 +80,22 @@ export const getMiniBarSegments = (
       count: Number(stageCounts?.[String(stage.id)] ?? 0),
     }));
 
-/** Candidate search of the "Add candidates" dialog: name, title or a skill */
+/** Source of an application a recruiter adds by hand */
+export const MANUAL_SOURCE = "manual";
+
+/** Candidate search of the "Add candidates" dialog: name, ID, phone, tag or a skill */
 export const matchesCandidateSearch = (
-  contact: Pick<Contact, "first_name" | "last_name" | "title" | "skills">,
+  contact: Pick<
+    Contact,
+    | "first_name"
+    | "last_name"
+    | "title"
+    | "skills"
+    | "candidate_code"
+    | "phone_jsonb"
+  >,
   search: string,
+  tagNames: string[] = [],
 ): boolean => {
   const terms = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
   if (terms.length === 0) return true;
@@ -91,6 +103,9 @@ export const matchesCandidateSearch = (
     contact.first_name,
     contact.last_name,
     contact.title,
+    contact.candidate_code,
+    ...(contact.phone_jsonb ?? []).map((phone) => phone.number),
+    ...tagNames,
     ...(contact.skills ?? []),
   ]
     .filter(Boolean)

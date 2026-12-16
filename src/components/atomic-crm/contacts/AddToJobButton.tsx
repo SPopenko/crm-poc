@@ -18,9 +18,10 @@ import {
 } from "@/components/ui/dialog";
 
 import type { CrmDataProvider } from "../providers/types";
+import { MANUAL_SOURCE } from "../jobs/jobModel";
 import type { Contact, JobSummary } from "../types";
 
-/** "Add to job": pick an open job, then addCandidatesToJob puts the candidate in its entry stage */
+/** "Add to vacancy": pick an open vacancy, then addCandidatesToJob puts the candidate in its entry stage */
 export const AddToJobButton = ({
   contact,
   excludedJobIds,
@@ -84,6 +85,7 @@ const AddToJobDialog = ({
       await dataProvider.addCandidatesToJob({
         jobId: job.id,
         contactIds: [contact.id],
+        source: MANUAL_SOURCE,
       });
       notify("resources.contacts.profile.added_to_job", {
         messageArgs: { _: "Added to %{job}", job: job.title },
