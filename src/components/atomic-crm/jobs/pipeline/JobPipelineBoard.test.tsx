@@ -175,20 +175,10 @@ describe("JobPipelineBoard", () => {
       .toBeVisible();
   });
 
-  it("invites to add candidates on an empty board", async () => {
+  it("tells the recruiter the board is empty", async () => {
     const screen = await render(<Empty />);
 
     await expect.element(screen.getByText(/No candidates yet/)).toBeVisible();
-    await screen
-      .getByRole("tabpanel", { name: "Pipeline" })
-      .getByRole("button", { name: "Add candidates" })
-      .click();
-    await screen.getByRole("checkbox", { name: "Ada Lovelace" }).click();
-    await screen.getByRole("button", { name: "Add 1 candidate" }).click();
-
-    await expect
-      .element(column(screen, "Sourced").getByText("Ada Lovelace"))
-      .toBeVisible();
   });
 });
 

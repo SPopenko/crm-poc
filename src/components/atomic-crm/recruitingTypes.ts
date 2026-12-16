@@ -310,6 +310,8 @@ export interface CloseJobAsFilledParams {
   rejectionReason?: string;
   /** Defaults to "filled"; "cancelled" for a cancelled job */
   status?: Extract<JobStatus, "filled" | "cancelled">;
+  /** Why the vacancy was closed: a value of the closureReasons setting */
+  closureReason?: string;
 }
 
 export interface CloseJobAsFilledResult {

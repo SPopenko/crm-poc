@@ -71,9 +71,9 @@ export const generateJobs = (db: Db): Job[] =>
         : null,
       closure_reason:
         status === "filled"
-          ? "Position filled"
+          ? "filled"
           : status === "cancelled"
-            ? "No longer needed"
+            ? "cancelled-by-unit"
             : null,
       is_public: status === "active" && datatype.number(2) > 0,
       opened_at: toDateString(openedAt),

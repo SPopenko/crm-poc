@@ -16,6 +16,8 @@ export interface ConfigurationContextValue {
   candidateSources: LabeledValue[];
   /** Must keep the "position-filled" value, used by the job-filled flow */
   rejectionReasons: LabeledValue[];
+  /** Why a vacancy was closed (jobs.closure_reason), edited in Settings */
+  closureReasons: LabeledValue[];
   noteTypes: LabeledValue[];
   taskTypes: LabeledValue[];
   workplaces: LabeledValue[];
