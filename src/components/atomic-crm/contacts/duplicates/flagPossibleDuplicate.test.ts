@@ -1,0 +1,57 @@
+import type { DataProvider } from "ra-core";
+import { describe, expect, it } from "vitest";
+
+import type { Contact } from "../../types";
+import {
+  flagPossibleDuplicate,
+  POSSIBLE_DUPLICATE_TAG,
+} from "./importDuplicates";
+
+const contact = (overrides: Partial<Contact>) =>
+  ({
+    contact_type: "candidate",
+    tags: [],
+    phone_jsonb: [],
+    ...overrides,
+  }) as unknown as Contact;
+
+const buildProvider = (contacts: Contact[]) => {
+  const tags = [{ id: 40, name: POSSIBLE_DUPLICATE_TAG }];
+  return {
+    getList: async (resource: string) => {
+      const data = resource === "tags" ? tags : contacts;
+      return { data, total: data.length };
+    },
+    create: async (_resource: string, { data }: { data: object }) => {
+      const created = { id: 41, ...data };
+      tags.push(created as never);
+      return { data: created };
+    },
+  } as unknown as DataProvider;
+};
+
+describe("flagPossibleDuplicate", () => {
+  it("adds the possible-duplicate tag when another record shares the passport", async () => {
+    const other = contact({ id: 2, document_number: "AB123456" });
+    const edited = contact({ id: 1, document_number: "ab 123456", tags: [5] });
+
+    const saved = await flagPossibleDuplicate(
+      buildProvider([edited, other]),
+      edited,
+    );
+
+    expect(saved.tags).toEqual([5, 40]);
+  });
+
+  it("leaves a record alone when nothing is shared", async () => {
+    const other = contact({ id: 2, document_number: "ZZ999999" });
+    const edited = contact({ id: 1, document_number: "AB123456" });
+
+    const saved = await flagPossibleDuplicate(
+      buildProvider([edited, other]),
+      edited,
+    );
+
+    expect(saved).toBe(edited);
+  });
+});

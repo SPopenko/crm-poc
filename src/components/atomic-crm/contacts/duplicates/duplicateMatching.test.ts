@@ -1,29 +1,19 @@
 import { describe, expect, it } from "vitest";
 
 import type { Contact } from "../../types";
-import {
-  findDuplicateMatches,
-  getDuplicateReasons,
-  hasDuplicateKeys,
-} from "./duplicateMatching";
+import { findDuplicateMatches, getDuplicateReasons } from "./duplicateMatching";
 
 const existing = {
   id: 10,
-  first_name: "Hélène",
-  last_name: "Dupont",
-  email_jsonb: [{ email: "Helene.Dupont@Acme.fr", type: "Work" }],
+  document_number: "AB 123456",
   phone_jsonb: [{ number: "+44 20 7946 0958", type: "Work" }],
-  linkedin_url: "https://www.linkedin.com/in/helene-dupont/",
 } as unknown as Contact;
 
 describe("getDuplicateReasons", () => {
-  it("matches the same email whatever its case and spacing", () => {
-    const reasons = getDuplicateReasons(
-      { email_jsonb: [{ email: " helene.dupont@acme.fr ", type: "Home" }] },
-      existing,
-    );
-
-    expect(reasons).toEqual(["email"]);
+  it("matches the same document number whatever its case and separators", () => {
+    expect(
+      getDuplicateReasons({ document_number: "ab-123456" }, existing),
+    ).toEqual(["document"]);
   });
 
   it("matches the same phone number written in another format", () => {
@@ -44,69 +34,40 @@ describe("getDuplicateReasons", () => {
     expect(reasons).toEqual([]);
   });
 
-  it("matches the same LinkedIn profile with or without protocol, www or query", () => {
+  it("does not match on name or email alone", () => {
     const reasons = getDuplicateReasons(
-      { linkedin_url: "linkedin.com/in/Helene-Dupont?trk=profile" },
+      { first_name: "A", last_name: "B", email_jsonb: [] } as never,
       existing,
     );
-
-    expect(reasons).toEqual(["linkedin"]);
-  });
-
-  it("matches the full name ignoring accents, case and extra spaces", () => {
-    const reasons = getDuplicateReasons(
-      { first_name: "  helene", last_name: "DUPONT " },
-      existing,
-    );
-
-    expect(reasons).toEqual(["name"]);
-  });
-
-  it("does not flag a shared first name alone", () => {
-    const reasons = getDuplicateReasons({ first_name: "Hélène" }, existing);
 
     expect(reasons).toEqual([]);
   });
 
   it("lists every shared key", () => {
-    const reasons = getDuplicateReasons(existing, existing);
-
-    expect(reasons).toEqual(["email", "phone", "linkedin", "name"]);
+    expect(getDuplicateReasons(existing, existing)).toEqual([
+      "document",
+      "phone",
+    ]);
   });
 });
 
 describe("findDuplicateMatches", () => {
   const other = {
     id: 11,
-    first_name: "Paul",
-    last_name: "Martin",
-    email_jsonb: [{ email: "paul@acme.fr", type: "Work" }],
+    document_number: "ZZ999999",
     phone_jsonb: [],
   } as unknown as Contact;
 
   it("returns only the records that share a key, with the reasons", () => {
-    const matches = findDuplicateMatches(
-      { email_jsonb: [{ email: "paul@acme.fr", type: "Work" }] },
-      [existing, other],
-    );
+    const matches = findDuplicateMatches({ document_number: "zz 999999" }, [
+      existing,
+      other,
+    ]);
 
-    expect(matches).toEqual([{ contact: other, reasons: ["email"] }]);
+    expect(matches).toEqual([{ contact: other, reasons: ["document"] }]);
   });
 
   it("leaves out the record being edited", () => {
-    const matches = findDuplicateMatches(existing, [existing], existing.id);
-
-    expect(matches).toEqual([]);
-  });
-});
-
-describe("hasDuplicateKeys", () => {
-  it("is false while the form holds nothing to compare", () => {
-    expect(
-      hasDuplicateKeys({
-        first_name: "Ann",
-        email_jsonb: [{ email: "", type: "Work" }],
-      }),
-    ).toBe(false);
+    expect(findDuplicateMatches(existing, [existing], existing.id)).toEqual([]);
   });
 });

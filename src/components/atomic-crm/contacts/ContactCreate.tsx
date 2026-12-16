@@ -11,7 +11,6 @@ import { Card, CardContent } from "@/components/ui/card";
 
 import type { Contact } from "../types";
 import { ContactInputs } from "./ContactInputs";
-import { DuplicateCandidatesWarning } from "./duplicates/DuplicateCandidatesWarning";
 import { FormToolbar } from "../layout/FormToolbar";
 import {
   cleanupContactForCreate,
@@ -62,7 +61,6 @@ export const ContactCreate = ({
           >
             <Card>
               <CardContent>
-                <DuplicateCandidatesWarning />
                 <ContactInputs />
                 <FormToolbar />
               </CardContent>

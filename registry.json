@@ -1168,10 +1168,6 @@
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/duplicates/DuplicateCandidatesWarning.tsx",
-          "type": "registry:component"
-        },
-        {
           "path": "src/components/atomic-crm/companies/useUnitApplications.ts",
           "type": "registry:component"
         },

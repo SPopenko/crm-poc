@@ -3,17 +3,17 @@ import type { Identifier } from "ra-core";
 import type { Contact } from "../../types";
 
 /**
- * Duplicate detection rules for candidates (pure, shared by the create form
- * and the CSV import): two records are possible duplicates when they share an
- * email, a phone number (digits only), a LinkedIn profile, or the same full
- * name once accents, case and spacing are ignored.
+ * The ONE duplicate rule for candidates: two records are possible duplicates
+ * when they share an identity document number (passport or ID) or a phone
+ * number. Every caller (edit flag, CSV import, JSON import, the merge dialog)
+ * goes through `findDuplicateMatches`.
  */
 
-export type DuplicateReason = "email" | "phone" | "linkedin" | "name";
+export type DuplicateReason = "document" | "phone";
 
 export type DuplicateProbe = Pick<
   Partial<Contact>,
-  "first_name" | "last_name" | "email_jsonb" | "phone_jsonb" | "linkedin_url"
+  "document_number" | "phone_jsonb"
 >;
 
 export interface DuplicateMatch {
@@ -25,9 +25,7 @@ export interface DuplicateMatch {
 const MIN_PHONE_DIGITS = 7;
 // Compare national numbers: "+44 20 7946 0958" and "020 7946 0958" match
 const PHONE_SUFFIX_DIGITS = 9;
-
-export const normalizeEmail = (email?: string | null): string =>
-  (email ?? "").trim().toLowerCase();
+const MIN_DOCUMENT_CHARS = 4;
 
 export const normalizePhone = (phone?: string | null): string => {
   const digits = (phone ?? "").replace(/\D/g, "");
@@ -36,41 +34,16 @@ export const normalizePhone = (phone?: string | null): string => {
     : digits.slice(-PHONE_SUFFIX_DIGITS);
 };
 
-/** linkedin.com/in/<handle>, whatever the protocol, subdomain or query */
-export const normalizeLinkedIn = (url?: string | null): string =>
-  (url ?? "")
-    .trim()
-    .toLowerCase()
-    .replace(/^https?:\/\//, "")
-    .replace(/^[a-z]{2,3}\.linkedin\.com/, "linkedin.com")
-    .replace(/^www\./, "")
-    .replace(/[?#].*$/, "")
-    .replace(/\/+$/, "");
-
-export const normalizeName = (
-  firstName?: string | null,
-  lastName?: string | null,
-): string =>
-  [firstName, lastName]
-    .join(" ")
-    .normalize("NFD")
-    .replace(/\p{M}/gu, "")
-    .toLowerCase()
-    .replace(/[^\p{L}\p{N}]+/gu, " ")
-    .trim();
-
-const emailsOf = (record: DuplicateProbe): string[] =>
-  (record.email_jsonb ?? [])
-    .map(({ email }) => normalizeEmail(email))
-    .filter(Boolean);
+/** "ab 123-456" and "AB123456" are the same document number */
+export const normalizeDocumentNumber = (value?: string | null): string => {
+  const normalized = (value ?? "").toUpperCase().replace(/[^\p{L}\p{N}]/gu, "");
+  return normalized.length < MIN_DOCUMENT_CHARS ? "" : normalized;
+};
 
 const phonesOf = (record: DuplicateProbe): string[] =>
   (record.phone_jsonb ?? [])
     .map(({ number }) => normalizePhone(number))
     .filter(Boolean);
-
-const intersects = (a: string[], b: string[]) =>
-  a.some((value) => b.includes(value));
 
 /** Why `existing` may be the same person as `probe` (empty: it is not) */
 export const getDuplicateReasons = (
@@ -78,19 +51,16 @@ export const getDuplicateReasons = (
   existing: DuplicateProbe,
 ): DuplicateReason[] => {
   const reasons: DuplicateReason[] = [];
-  if (intersects(emailsOf(probe), emailsOf(existing))) reasons.push("email");
-  if (intersects(phonesOf(probe), phonesOf(existing))) reasons.push("phone");
-  const linkedIn = normalizeLinkedIn(probe.linkedin_url);
-  if (linkedIn && linkedIn === normalizeLinkedIn(existing.linkedin_url)) {
-    reasons.push("linkedin");
-  }
-  const name = normalizeName(probe.first_name, probe.last_name);
-  // a first name alone is too common to flag
+  const document = normalizeDocumentNumber(probe.document_number);
   if (
-    name.includes(" ") &&
-    name === normalizeName(existing.first_name, existing.last_name)
+    document &&
+    document === normalizeDocumentNumber(existing.document_number)
   ) {
-    reasons.push("name");
+    reasons.push("document");
+  }
+  const existingPhones = phonesOf(existing);
+  if (phonesOf(probe).some((phone) => existingPhones.includes(phone))) {
+    reasons.push("phone");
   }
   return reasons;
 };
@@ -111,10 +81,3 @@ export const findDuplicateMatches = (
     return reasons.length ? [{ contact, reasons }] : [];
   });
 };
-
-/** Whether the probe has anything to compare on */
-export const hasDuplicateKeys = (probe: DuplicateProbe): boolean =>
-  emailsOf(probe).length > 0 ||
-  phonesOf(probe).length > 0 ||
-  !!normalizeLinkedIn(probe.linkedin_url) ||
-  normalizeName(probe.first_name, probe.last_name).includes(" ");
