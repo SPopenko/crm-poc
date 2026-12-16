@@ -1,13 +1,11 @@
 import { useGetOne } from "ra-core";
 import { Link } from "react-router";
-import { Mail, MessageCircle, Phone } from "lucide-react";
+import { Mail, Phone } from "lucide-react";
 
 import { Avatar } from "../contacts/Avatar";
 import type { ApplicationSummary, Contact } from "../types";
 import { candidateName } from "./dialogs/candidateName";
 import { useApplicationTranslate } from "./useApplicationTranslate";
-
-const digitsOnly = (phone: string) => phone.replace(/[^\d]/g, "");
 
 const QuickAction = ({
   href,
@@ -30,7 +28,7 @@ const QuickAction = ({
     </a>
   ) : null;
 
-/** Candidate, current title, "Job at Client" and Call · Email · WhatsApp */
+/** Candidate, civilian job · ID, "Vacancy at Unit" and Call · Email */
 export const ApplicationPanelHeader = ({
   application,
 }: {
@@ -42,6 +40,9 @@ export const ApplicationPanelHeader = ({
   });
   const phone = contact?.phone_jsonb?.[0]?.number;
   const email = contact?.email_jsonb?.[0]?.email;
+  const civilianLine = [application.civilian_job, contact?.candidate_code]
+    .filter(Boolean)
+    .join(" · ");
   return (
     <div className="space-y-2">
       <div className="flex items-center gap-3">
@@ -61,10 +62,8 @@ export const ApplicationPanelHeader = ({
           >
             {candidateName(application)}
           </Link>
-          {application.title ? (
-            <div className="text-sm text-muted-foreground">
-              {application.title}
-            </div>
+          {civilianLine ? (
+            <div className="text-sm text-muted-foreground">{civilianLine}</div>
           ) : null}
           <div className="text-sm">
             {t("candidate_at_job", {
@@ -84,11 +83,6 @@ export const ApplicationPanelHeader = ({
           href={email ? `mailto:${email}` : undefined}
           label={t("email")}
           icon={<Mail className="h-3 w-3" />}
-        />
-        <QuickAction
-          href={phone ? `https://wa.me/${digitsOnly(phone)}` : undefined}
-          label={t("whatsapp")}
-          icon={<MessageCircle className="h-3 w-3" />}
         />
       </div>
     </div>
