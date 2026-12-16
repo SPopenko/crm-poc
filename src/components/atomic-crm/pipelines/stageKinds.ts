@@ -5,7 +5,7 @@ import type { StageKind } from "../types";
 
 /**
  * Stage kinds are the only thing the code knows about pipeline stages
- * (docs/design/pipelines.md). The board (E05), the application panel (E06)
+ * (docs/v1/design/pipelines.md). The board (E05), the application panel (E06)
  * and the recommendation flow all read this file, so a new kind behaviour is
  * added in one place.
  */

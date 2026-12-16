@@ -188,7 +188,7 @@ export type Submission = {
   stage_kind: StageKind;
 } & Pick<RaRecord, "id">;
 
-/** Parameters and results of the recruiting dataProvider methods (docs/design/flows.md) */
+/** Parameters and results of the recruiting dataProvider methods (docs/v1/design/flows.md) */
 export interface MoveApplicationParams {
   applicationId: Identifier;
   toStageId: Identifier;
