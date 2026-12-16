@@ -91,7 +91,7 @@ const findCandidatesByCode = async (
     dataProvider.getList("candidate_id_aliases", {
       filter: { "alias_code@ilike": code },
       pagination: { page: 1, perPage: CANDIDATE_SEARCH_MAX_RESULTS },
-      sort: { field: "id", order: "ASC" },
+      sort: { field: "alias_code", order: "ASC" },
     }),
   ]);
   // FakeRest also matches records that have no ID: keep the real matches
