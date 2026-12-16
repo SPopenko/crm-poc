@@ -1308,19 +1308,7 @@
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/applications/ApplicationPlacementSection.tsx",
-          "type": "registry:component"
-        },
-        {
           "path": "src/components/atomic-crm/applications/ApplicationPanelHeader.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/applications/ApplicationOfferSection.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/applications/ApplicationNotes.tsx",
           "type": "registry:component"
         },
         {

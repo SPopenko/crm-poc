@@ -16,10 +16,7 @@ import {
 import type { ApplicationSummary, Job, PipelineStage } from "../types";
 import { ApplicationHistory } from "./ApplicationHistory";
 import { ApplicationInterviews } from "./ApplicationInterviews";
-import { ApplicationNotes } from "./ApplicationNotes";
-import { ApplicationOfferSection } from "./ApplicationOfferSection";
 import { ApplicationPanelHeader } from "./ApplicationPanelHeader";
-import { ApplicationPlacementSection } from "./ApplicationPlacementSection";
 import { ApplicationStageSection } from "./ApplicationStageSection";
 import { candidateName } from "./dialogs/candidateName";
 import { useApplicationTranslate } from "./useApplicationTranslate";
@@ -94,12 +91,8 @@ const ApplicationPanelBody = ({
       />
       <Separator />
       <ApplicationInterviews application={application} stages={stages} />
-      <ApplicationOfferSection application={application} stages={stages} />
-      <ApplicationPlacementSection application={application} />
       <Separator />
       <ApplicationHistory application={application} stages={stages} />
-      <Separator />
-      <ApplicationNotes application={application} />
       <Separator />
       <RemoveFromPipelineButton
         application={application}

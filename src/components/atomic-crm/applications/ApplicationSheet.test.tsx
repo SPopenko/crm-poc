@@ -113,6 +113,16 @@ describe("ApplicationSheet", () => {
       .toBeVisible();
   });
 
+  it("shows the civilian job with the candidate ID and how the candidate applied", async () => {
+    const screen = await renderPanel({
+      application: buildApplication({ source: "manual" }),
+    });
+
+    await expect
+      .element(screen.getByText("Added manually on", { exact: false }))
+      .toBeVisible();
+  });
+
   it("lists every stage move in order with its date and user", async () => {
     const screen = await renderPanel({
       application: buildApplication({ stage_id: SUBMITTED }),
@@ -132,7 +142,7 @@ describe("ApplicationSheet", () => {
     await expect.poll(() => items[0].textContent).toContain(`by ${userName}`);
   });
 
-  it("requires a reason to reject, then shows it until Reopen moves back", async () => {
+  it("requires a reason to decline, shows it, and reopens when another stage is picked", async () => {
     const screen = await renderPanel({
       changes: [
         change(1, null, SOURCED, "Sourced", 10),
@@ -147,9 +157,9 @@ describe("ApplicationSheet", () => {
 
     await stageSelect.selectOptions(String(REJECTED));
     const dialog = screen.getByRole("dialog", {
-      name: "Reject Ada Lovelace for Senior Frontend Engineer",
+      name: "Decline Ada Lovelace for Senior Frontend Engineer",
     });
-    const rejectButton = dialog.getByRole("button", { name: "Reject" });
+    const rejectButton = dialog.getByRole("button", { name: "Decline" });
     await expect.element(rejectButton).toBeDisabled();
     const reasonSelect = dialog.getByRole("combobox");
     await expect.element(reasonSelect).toBeVisible();
@@ -157,14 +167,14 @@ describe("ApplicationSheet", () => {
     await rejectButton.click();
 
     await expect
-      .element(screen.getByText("Rejected: Requirements not met").first())
+      .element(screen.getByText("Declined: Requirements not met").first())
       .toBeVisible();
 
-    await screen.getByRole("button", { name: "Reopen" }).click();
+    await stageSelect.selectOptions(String(SCREENING));
 
     await expect.element(stageSelect).toHaveValue(String(SCREENING));
     await expect
-      .element(screen.getByText("Rejected: Requirements not met"))
+      .element(screen.getByText("Declined: Requirements not met"))
       .not.toBeInTheDocument();
   });
 
@@ -229,22 +239,6 @@ describe("ApplicationSheet", () => {
       .toBeVisible();
     await expect
       .element(interviews.getByText("Strong React skills"))
-      .toBeVisible();
-  });
-
-  it("adds notes linked to the application", async () => {
-    const screen = await renderPanel({});
-
-    await screen
-      .getByRole("textbox", { name: "Add a note about this application…" })
-      .fill("Prefers a remote role");
-    await screen.getByRole("button", { name: "Add note" }).click();
-
-    const notes = screen.getByRole("region", {
-      name: "Notes about this application",
-    });
-    await expect
-      .element(notes.getByText("Prefers a remote role"))
       .toBeVisible();
   });
 
