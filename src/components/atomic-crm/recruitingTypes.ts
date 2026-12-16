@@ -334,3 +334,21 @@ export interface SwitchJobPipelineParams {
   /** { [current stage id]: stage id of the new pipeline } for every stage holding applications */
   stageMapping: Record<string, Identifier>;
 }
+
+/** The recommendation letter issued when a candidate is recommended (one per application) */
+export type RecommendationLetter = {
+  application_id: Identifier;
+  contact_id: Identifier;
+  job_id: Identifier;
+  letter_number: string;
+  issued_at: string;
+  decision_date: string;
+  comment?: string | null;
+  /** The template filled with the record data, as issued */
+  body: string;
+  unit_name?: string | null;
+  signed_by?: string | null;
+  prepared_by?: string | null;
+  issued_by?: Identifier | null;
+  created_at?: string;
+} & Pick<RaRecord, "id">;

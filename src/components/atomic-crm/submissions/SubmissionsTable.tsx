@@ -1,11 +1,13 @@
-import { useGetOne, type RaRecord } from "ra-core";
+import { useGetList, useGetOne, useListContext, type RaRecord } from "ra-core";
 import { Link } from "react-router";
 import { DataTable } from "@/components/admin/data-table";
 import { DateField } from "@/components/admin/date-field";
+import { Badge } from "@/components/ui/badge";
 
 import { ApplicationSheet } from "../applications/ApplicationSheet";
+import { useApplicationTranslate } from "../applications/useApplicationTranslate";
 import { useOpenApplicationParam } from "../applications/useOpenApplicationParam";
-import type { Job, Submission } from "../types";
+import type { Job, RecommendationLetter, Submission } from "../types";
 import { getCandidateName } from "./submissionModel";
 import { StageKindBadge } from "./StageKindBadge";
 
@@ -20,6 +22,22 @@ export const SubmissionsTable = ({
   hideUnit?: boolean;
 }) => {
   const [, openApplication] = useOpenApplicationParam();
+  const t = useApplicationTranslate();
+  const { data: rows = [] } = useListContext<Submission>();
+  const { data: letters = [] } = useGetList<RecommendationLetter>(
+    "recommendation_letters",
+    {
+      filter: {
+        "application_id@in": `(${rows.map((row) => row.id).join(",")})`,
+      },
+      pagination: { page: 1, perPage: 200 },
+      sort: { field: "issued_at", order: "DESC" },
+    },
+    { enabled: rows.length > 0 },
+  );
+  const lettered = new Set(
+    letters.map((letter) => String(letter.application_id)),
+  );
   return (
     <>
       <SubmissionPanel />
@@ -79,12 +97,17 @@ export const SubmissionsTable = ({
           source="stage_name"
           label="resources.submissions.fields.stage_name"
           render={(record) => (
-            <button type="button" onClick={() => openApplication(record.id)}>
-              <StageKindBadge
-                kind={record.stage_kind}
-                name={record.stage_name}
-              />
-            </button>
+            <span className="flex items-center gap-2">
+              <button type="button" onClick={() => openApplication(record.id)}>
+                <StageKindBadge
+                  kind={record.stage_kind}
+                  name={record.stage_name}
+                />
+              </button>
+              {lettered.has(String(record.id)) ? (
+                <Badge variant="outline">{t("letter_tag")}</Badge>
+              ) : null}
+            </span>
           )}
         />
       </DataTable>

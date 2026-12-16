@@ -7,6 +7,7 @@ import { generatePipelines } from "./pipelines";
 import { generateSales } from "./sales";
 import { generateTags } from "./tags";
 import { generateTasks } from "./tasks";
+import { generateLetters } from "./letters";
 import { generateUnitContactPoints } from "./unitContactPoints";
 import type { Db } from "./types";
 
@@ -26,6 +27,7 @@ export default (): Db => {
   db.interviews = interviews;
   db.offers = offers;
   db.placements = placements;
+  db.recommendation_letters = generateLetters(db);
   db.contact_notes = generateContactNotes(db);
   db.tasks = generateTasks(db);
   db.audit_log = [];

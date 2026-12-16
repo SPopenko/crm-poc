@@ -1,0 +1,106 @@
+import { render } from "vitest-browser-react";
+
+import { buildCompany, buildContact, StoryWrapper } from "@/test/StoryWrapper";
+import { DEFAULT_USER } from "../providers/fakerest/authProvider";
+import { generatePipelines } from "../providers/fakerest/dataGenerator/pipelines";
+import type { Db } from "../providers/fakerest/dataGenerator/types";
+import type { Application, Contact, Job } from "../types";
+import { ApplicationSheet } from "./ApplicationSheet";
+
+// Stage ids of the single pipeline (generatePipelines)
+const INTERVIEW = 5;
+const RECOMMENDED = 6;
+
+const daysAgo = (days: number) =>
+  new Date(Date.now() - days * 86400000).toISOString();
+
+const job: Job = {
+  id: 1,
+  title: "Systems technician",
+  company_id: 1,
+  job_type_id: 1,
+  pipeline_id: 1,
+  status: "active",
+  workplace: "remote",
+  employment_type: "permanent",
+  openings: 1,
+  skills: [],
+  opened_at: daysAgo(30),
+  sales_id: DEFAULT_USER.id,
+};
+
+const application: Application = {
+  id: 9,
+  job_id: 1,
+  contact_id: 1,
+  stage_id: INTERVIEW,
+  stage_entered_at: daysAgo(2),
+  index: 0,
+};
+
+const renderPanel = (contact: Partial<Contact>) =>
+  render(
+    <StoryWrapper
+      data={
+        {
+          ...generatePipelines({} as Db),
+          companies: [buildCompany({ id: 1, name: "Unit Alpha" })],
+          contacts: [buildContact({ id: 1, ...contact })],
+          jobs: [job],
+          applications: [application],
+          application_stage_changes: [],
+          interviews: [],
+          recommendation_letters: [],
+        } as Partial<Db>
+      }
+    >
+      <ApplicationSheet applicationId={9} job={job} onClose={() => {}} />
+    </StoryWrapper>,
+  );
+
+describe("Recommending a candidate from the panel", () => {
+  it("blocks the recommendation while the letter lacks required candidate data", async () => {
+    const screen = await renderPanel({});
+
+    await screen
+      .getByRole("combobox", { name: "Move Ada Lovelace to", exact: false })
+      .selectOptions(String(RECOMMENDED));
+
+    const dialog = screen.getByRole("dialog", {
+      name: "Recommend Ada Lovelace",
+    });
+    await expect
+      .element(dialog.getByText("ID document missing", { exact: false }))
+      .toBeVisible();
+    await expect
+      .element(dialog.getByRole("button", { name: "Skip" }))
+      .not.toBeInTheDocument();
+    await expect
+      .element(dialog.getByRole("button", { name: "Confirm recommendation" }))
+      .toBeDisabled();
+  });
+
+  it("issues the letter and shows it on the panel after confirming", async () => {
+    const screen = await renderPanel({
+      document_type: "passport",
+      document_number: "FE 482913",
+    });
+
+    await screen
+      .getByRole("combobox", { name: "Move Ada Lovelace to", exact: false })
+      .selectOptions(String(RECOMMENDED));
+    const dialog = screen.getByRole("dialog", {
+      name: "Recommend Ada Lovelace",
+    });
+    await dialog
+      .getByRole("button", { name: "Confirm recommendation" })
+      .click();
+
+    await expect
+      .element(screen.getByRole("button", { name: "Open letter" }))
+      .toBeVisible();
+    await expect
+      .element(screen.getByText("RL-", { exact: false }).first())
+      .toBeVisible();
+  });
+});

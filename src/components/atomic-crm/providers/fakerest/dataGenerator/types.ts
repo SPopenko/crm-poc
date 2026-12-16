@@ -13,6 +13,7 @@ import type {
   Pipeline,
   PipelineStage,
   Placement,
+  RecommendationLetter,
   Sale,
   Tag,
   Task,
@@ -39,5 +40,6 @@ export interface Db {
   interviews: Interview[];
   offers: Offer[];
   placements: Placement[];
+  recommendation_letters: RecommendationLetter[];
   configuration: Array<{ id: number; config: ConfigurationContextValue }>;
 }

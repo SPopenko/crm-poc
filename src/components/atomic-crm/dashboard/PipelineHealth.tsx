@@ -4,7 +4,7 @@ import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { cn } from "@/lib/utils";
 
-import type { Interview } from "../types";
+import type { Interview, RecommendationLetter } from "../types";
 import {
   applicationPath,
   computePipelineHealth,
@@ -69,6 +69,16 @@ export const PipelineHealth = () => {
       "scheduled_at@gte": startOfWeek(now, { weekStartsOn: 1 }).toISOString(),
     },
   });
+  const { data: letters } = useGetList<RecommendationLetter>(
+    "recommendation_letters",
+    {
+      pagination: { page: 1, perPage: MAX_INTERVIEWS },
+      sort: { field: "issued_at", order: "DESC" },
+      filter: {
+        "issued_at@gte": startOfWeek(now, { weekStartsOn: 1 }).toISOString(),
+      },
+    },
+  );
   const [isShowingStuck, setIsShowingStuck] = useState(false);
 
   const health = useMemo(
@@ -76,9 +86,12 @@ export const PipelineHealth = () => {
       computePipelineHealth({
         applications: applications ?? [],
         interviews: interviewsInScope(interviews ?? [], new Set(byId.keys())),
+        letterDates: interviewsInScope(letters ?? [], new Set(byId.keys())).map(
+          (letter) => letter.issued_at,
+        ),
         now,
       }),
-    [applications, interviews, byId, now],
+    [applications, interviews, letters, byId, now],
   );
 
   return (

@@ -143,6 +143,48 @@ export const applicationPanelMessages = {
   period_30: "Last 30 days",
   period_90: "Last 90 days",
   period_year: "This year",
+  letter_title: "Recommendation letter",
+  letter_open: "Open letter",
+  letter_tag: "Letter issued",
+  letter_issued: "Letter %{number} issued on %{date}",
+  letter_print: "Print or save as PDF",
+  letter_close: "Close",
+  letter_heading: "RECOMMENDATION LETTER",
+  letter_no: "No. %{number}",
+  letter_prepared_by: "Prepared by %{name}",
+  recommend_title: "Recommend %{name}",
+  recommend_body:
+    "The unit decided after the interview. The letter is generated from the template in Settings with the record data; adjust anything before confirming.",
+  decision_date: "Decision date",
+  letter_number: "Letter number",
+  decision_comment: "Comment",
+  letter_attached_note:
+    "Letter %{number} will be attached to the candidate record. Missing data blocks issuing.",
+  letter_missing:
+    "The letter cannot be issued: %{fields} missing on the record.",
+  mark_filled: "Mark vacancy as filled",
+  mark_filled_help:
+    "%{filled} of %{openings} openings filled with this recommendation",
+  decline_rest:
+    "Decline the %{smart_count} other active candidate |||| Decline the %{smart_count} other active candidates",
+  decline_rest_help: "They move to Declined with the reason %{reason}",
+  confirm_recommend: "Confirm recommendation",
+  recommended_done: "%{name} recommended, letter %{number} issued",
+  letter_template_help:
+    "One template for every unit. When a candidate moves into Recommended, the Recommend dialog fills it with the record and vacancy data; the recruiter can read it before confirming. The letter is attached to the application and can be printed or saved as a PDF.",
+  letter_number_format: "Letter number format",
+  letter_number_hint: "Use [year] and [sequence]. Next number: %{number}",
+  letter_signer: "Signer",
+  letter_signer_hint:
+    "Printed under the letter. Leave empty to use the vacancy decision maker.",
+  letter_body: "Body",
+  letter_insert_field: "Insert a field",
+  letter_required_note:
+    "* Required: if the record lacks this value, the letter cannot be issued and the dialog names what is missing.",
+  letter_preview: "Preview",
+  letter_sample: "Sample candidate",
+  letter_reset: "Reset to default",
+  timeline_letter: "Recommendation letter %{number} issued",
 } as const;
 
 export type ApplicationPanelMessageKey = keyof typeof applicationPanelMessages;

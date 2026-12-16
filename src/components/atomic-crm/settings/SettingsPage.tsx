@@ -90,6 +90,7 @@ const transformFormValues = (data: Record<string, any>) => ({
     lightModeLogo: data.lightModeLogo,
     darkModeLogo: data.darkModeLogo,
     currency: data.currency,
+    letterTemplate: data.letterTemplate,
     defaultFeePercent: Number(data.defaultFeePercent),
     guaranteeDays: Number(data.guaranteeDays),
     ...Object.fromEntries(
