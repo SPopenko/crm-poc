@@ -308,7 +308,7 @@ const ContactShowContent = () => {
             </CardContent>
           </Card>
         </div>
-        <ContactAside />
+        <ContactAside showActions />
       </div>
     </NoteComposerProvider>
   );

@@ -289,6 +289,17 @@ describe("Candidate profile", () => {
     expect(screen.getByText("Resume: missing").query()).toBeNull();
   });
 
+  it("offers export and merge on the record", async () => {
+    const screen = await renderProfile({ contacts: [candidate()] });
+
+    await expect
+      .element(screen.getByRole("button", { name: /Export/ }))
+      .toBeVisible();
+    await expect
+      .element(screen.getByRole("button", { name: /Merge with/ }))
+      .toBeVisible();
+  });
+
   it("shows resume and consent in the aside", async () => {
     const screen = await renderProfile({
       contacts: [
