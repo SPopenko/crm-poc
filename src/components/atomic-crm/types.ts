@@ -139,6 +139,8 @@ export type Contact = {
   consent_source?: string | null;
   /** Permanent candidate ID (UA-######-c / FN-######-L), issued once on insert */
   candidate_code?: string | null;
+  /** Stamps and answers of the public application form; read-only */
+  intake?: ContactIntake | null;
   /** From contacts_summary: applications not in a placed or rejected stage */
   active_applications?: number;
 } & Pick<RaRecord, "id">;
@@ -245,3 +247,14 @@ export type SearchResult = {
 };
 
 export * from "./recruitingTypes";
+
+export type ContactIntake = {
+  source?: string;
+  website?: string | null;
+  utm_source?: string | null;
+  utm_medium?: string | null;
+  utm_campaign?: string | null;
+  form_language?: string;
+  received_at?: string;
+  answers?: Record<string, unknown>;
+};
