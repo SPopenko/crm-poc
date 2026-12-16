@@ -1,5 +1,6 @@
 import { AlertCircleIcon } from "lucide-react";
 import { Form, required, useTranslate } from "ra-core";
+import { useWatch } from "react-hook-form";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
@@ -74,7 +75,7 @@ const ImportFromJsonIdle = ({
     <div className="mb-4">
       <p className="text-sm">
         {translate("crm.import.idle.description_1", {
-          _: "You can import sales, companies, contacts, companies, notes, and tasks.",
+          _: "You can import users, units and their contact points, candidates, notes, and tasks. Vacancies and the pipeline are not imported.",
         })}
       </p>
       <p className="text-sm">
@@ -135,10 +136,23 @@ const ImportFromJsonForm = ({
       <FileField source="src" title="title" />
     </FileInput>
     <div className="flex justify-end mt-4">
-      <Button type="submit">{translate("crm.import.action.import")}</Button>
+      <ImportSubmitButton translate={translate} />
     </div>
   </Form>
 );
+
+const ImportSubmitButton = ({
+  translate,
+}: {
+  translate: (key: string, options?: any) => string;
+}) => {
+  const file = useWatch({ name: "file" });
+  return (
+    <Button type="submit" disabled={!file}>
+      {translate("crm.import.action.import")}
+    </Button>
+  );
+};
 
 const ImportFromJsonStatus = ({
   importState,
@@ -204,6 +218,7 @@ const ImportFromJsonSuccess = ({
 const hasFailedImports = (failedImports: ImportFromJsonFailures) => {
   return (
     failedImports.sales.length > 0 ||
+    failedImports.contactPoints.length > 0 ||
     failedImports.companies.length > 0 ||
     failedImports.contacts.length > 0 ||
     failedImports.notes.length > 0 ||
@@ -244,32 +259,22 @@ const ImportStats = ({
   translate: (key: string, options?: any) => string;
 }) => {
   const data = [
+    { entity: "users", key: "sales", defaultLabel: "Users" },
+    { entity: "units", key: "companies", defaultLabel: "Units" },
     {
-      entity: "sales",
-      imported: stats.sales,
-      failed: failedImports.sales.length,
+      entity: "contact_points",
+      key: "contactPoints",
+      defaultLabel: "Contact points",
     },
-    {
-      entity: "companies",
-      imported: stats.companies,
-      failed: failedImports.companies.length,
-    },
-    {
-      entity: "contacts",
-      imported: stats.contacts,
-      failed: failedImports.contacts.length,
-    },
-    {
-      entity: "notes",
-      imported: stats.notes,
-      failed: failedImports.notes.length,
-    },
-    {
-      entity: "tasks",
-      imported: stats.tasks,
-      failed: failedImports.tasks.length,
-    },
-  ];
+    { entity: "candidates", key: "contacts", defaultLabel: "Candidates" },
+    { entity: "notes", key: "notes", defaultLabel: "Notes" },
+    { entity: "tasks", key: "tasks", defaultLabel: "Tasks" },
+  ].map(({ entity, key, defaultLabel }) => ({
+    entity,
+    label: translate(`crm.import.entities.${entity}`, { _: defaultLabel }),
+    imported: stats[key as keyof typeof stats],
+    failed: failedImports[key as keyof typeof failedImports].length,
+  }));
   return (
     <Table>
       <TableCaption className="sr-only">
@@ -289,7 +294,7 @@ const ImportStats = ({
       <TableBody>
         {data.map((record) => (
           <TableRow key={record.entity}>
-            <TableCell className="font-medium">{record.entity}</TableCell>
+            <TableCell className="font-medium">{record.label}</TableCell>
             <TableCell className="text-right text-success">
               {record.imported}
             </TableCell>

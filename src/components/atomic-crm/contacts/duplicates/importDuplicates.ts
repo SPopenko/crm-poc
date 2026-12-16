@@ -39,6 +39,21 @@ export const createImportDuplicateChecker = (
   };
 };
 
+/** Finds or creates the possible-duplicate tag, once per resolver */
+export const createPossibleDuplicateTagResolver = (
+  dataProvider: DataProvider,
+) => {
+  let tagId: Promise<Tag["id"] | undefined> | null = null;
+  return () =>
+    (tagId ??= fetchRecordsWithCache<Tag>(
+      "tags",
+      new Map<string, Tag>(),
+      [POSSIBLE_DUPLICATE_TAG],
+      (name) => ({ name, color: "#f9f9f9" }),
+      dataProvider,
+    ).then((tags) => tags.get(POSSIBLE_DUPLICATE_TAG)?.id));
+};
+
 /**
  * Edit transform: adds the possible-duplicate tag when the saved record
  * shares a document number or phone with another one. It never removes the
@@ -64,14 +79,7 @@ export const flagPossibleDuplicate = async <
   if (findDuplicateMatches(probe, candidates, record.id).length === 0) {
     return record;
   }
-  const tags = await fetchRecordsWithCache<Tag>(
-    "tags",
-    new Map<string, Tag>(),
-    [POSSIBLE_DUPLICATE_TAG],
-    (name) => ({ name, color: "#f9f9f9" }),
-    dataProvider,
-  );
-  const tagId = tags.get(POSSIBLE_DUPLICATE_TAG)?.id;
+  const tagId = await createPossibleDuplicateTagResolver(dataProvider)();
   if (tagId == null || (record.tags ?? []).includes(tagId)) return record;
   return { ...record, tags: [...(record.tags ?? []), tagId] };
 };
