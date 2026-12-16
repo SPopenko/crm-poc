@@ -620,6 +620,14 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/misc/importRecordGuards.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/misc/importFileValidation.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/misc/fetchWithTimeout.ts",
           "type": "registry:component"
         },
@@ -956,7 +964,7 @@
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/dashboard/RecentPlacements.tsx",
+          "path": "src/components/atomic-crm/dashboard/RecentRecommendations.tsx",
           "type": "registry:component"
         },
         {
