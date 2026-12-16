@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { DESKTOP_SEARCH_RESOURCES } from "../../search/searchModel";
 import type { Db } from "./dataGenerator/types";
 import { createDataProvider } from "./dataProvider";
 
@@ -57,7 +58,11 @@ const search = async (query: string) => {
     latency: 0,
     silent: true,
   });
-  const results = await dataProvider.globalSearch(query);
+  const results = await dataProvider.globalSearch(
+    query,
+    DESKTOP_SEARCH_RESOURCES,
+    50,
+  );
   return results.map(({ resource, record_id }) => `${resource}:${record_id}`);
 };
 
