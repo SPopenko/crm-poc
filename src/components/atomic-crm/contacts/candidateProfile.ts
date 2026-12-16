@@ -32,6 +32,21 @@ export const getAvailability = (
     : { kind: "from", date: day };
 };
 
+/** Whole years between a date of birth (ISO) and today; null when missing or invalid */
+export const getAge = (
+  dateOfBirth: string | null | undefined,
+  today: Date = new Date(),
+): number | null => {
+  const match = /^(\d{4})-(\d{2})-(\d{2})/.exec(dateOfBirth ?? "");
+  if (!match) return null;
+  const [year, month, day] = match.slice(1).map(Number);
+  const hadBirthday =
+    today.getMonth() + 1 > month ||
+    (today.getMonth() + 1 === month && today.getDate() >= day);
+  const age = today.getFullYear() - year - (hadBirthday ? 0 : 1);
+  return age >= 0 ? age : null;
+};
+
 /** Keeps the digits of a phone number, as wa.me and tel: links expect */
 export const phoneDigits = (phone: string | null | undefined): string =>
   (phone ?? "").replace(/\D/g, "");

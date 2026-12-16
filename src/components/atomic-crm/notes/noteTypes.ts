@@ -1,4 +1,5 @@
 import {
+  ClipboardCheck,
   Linkedin,
   Mail,
   MessageCircle,
@@ -19,6 +20,7 @@ const NOTE_TYPE_ICONS: Record<string, LucideIcon> = {
   email: Mail,
   meeting: Users,
   linkedin: Linkedin,
+  test: ClipboardCheck,
 };
 
 /** The icon of a note type; custom types from settings get the note icon */
