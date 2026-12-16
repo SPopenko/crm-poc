@@ -1,38 +1,36 @@
 # Recruiting CRM
 
-A recruiting CRM and applicant tracking system (ATS) for staffing agencies and in-house talent teams. It is built on the open-source [Atomic CRM](https://marmelab.com/atomic-crm) template (React, shadcn-admin-kit, Supabase) and turns its contacts, companies and notes into a recruiter's daily tool: jobs, candidate pipelines, clients, submissions and placements.
+A recruiting CRM and applicant tracking system (ATS). It is built on the open-source [Atomic CRM](https://marmelab.com/atomic-crm) template (React, shadcn-admin-kit, Supabase) and turns its contacts, companies and notes into a recruiter's daily tool: units, vacancies, one recruitment pipeline, candidates, submissions and recommendation letters.
 
 This is a proof of concept. It focuses on business behaviour; security hardening and performance tuning are out of scope.
 
 ## What it does
 
-- 📊 **Recruiter dashboard**: open jobs, pipeline health, upcoming interviews, recent placements, tasks and latest activity, with a *Mine / Everyone* switch that scopes every widget.
-- 💼 **Jobs**: create and manage openings for a client, with job type, openings count, salary range, fee terms and a status (open, on hold, filled or cancelled). Marking a job as filled can reject the remaining candidates in one go.
-- 🗂️ **Kanban pipeline per job**: one board per job, with one column per pipeline stage. Drag a card to move a candidate. The dialog that opens depends on the kind of the target stage: a reason when rejecting, an interview to schedule, an offer to record, a placement to confirm.
-- ⚙️ **Pipelines per job type**: pipelines and job types are edited in the Settings UI. Each stage has a name and a *kind* (active, submitted, interview, offer, placed, rejected); the kind drives the behaviour. Stages can be renamed, reordered and replaced, and jobs can be switched to another pipeline with a stage mapping.
-- 📖 **Application story**: a side panel for each candidate-in-a-job showing its stage history, notes, interviews, offers and placement.
-- 🧑‍💼 **Candidates**: profiles with quick actions (call, WhatsApp, email, LinkedIn) that open the note composer pre-filled, their applications, search by skills and other criteria, duplicate detection, merge, tags and CSV import and export.
-- 🏢 **Clients**: companies with their hiring managers, fee terms (percentage, guarantee period, retained or contingent), jobs and submissions.
-- 📤 **Submissions**: every first entry into a *submitted* stage is recorded automatically and listed globally and per client.
-- 🏆 **Offers, placements and fees**: offers with counter-offers, placements with a fee computed from the salary and the applicable fee terms, a guarantee end date and a credited recruiter.
-- 🛠️ **Settings**: branding, pipelines, job types, candidate statuses, sources and rejection reasons, note and task types, client and placement defaults (fee percentage, guarantee days, currency, industries), tags.
-- 🌍 **Languages**: English, French and Ukrainian, switchable from the app header.
-- 📱 **Responsive**: a mobile layout for the main screens, covered by the Playwright suite.
-- 🔌 **From the Atomic CRM template**: tasks, notes with attachments, global search, user management, inbound email capture, activity logs, an MCP server and a REST API.
+- 📊 **Recruiter dashboard**: open vacancies with candidates per stage, recent recommendations, upcoming interviews, tasks and latest activity, with a *Mine / Everyone* switch.
+- 🏢 **Units**: a card grid of units with their contact points, vacancies and submissions.
+- 💼 **Vacancies**: created by hand or uploaded as CSV, with Active, Filled and Cancelled states and a closure reason. Any recruiter can take an unassigned vacancy; closing it as Filled can decline the remaining candidates.
+- 🗂️ **One recruitment pipeline**: a board on each vacancy (Applied, Screening call, Documents check, Tests, Interview, Recommended, Declined), edited by the administrator in Settings. The dialog that opens depends on the stage kind: schedule an interview, recommend with a letter, decline with a reason.
+- 📖 **Application panel**: stage history, interviews, letter and notes for each candidate in a vacancy.
+- 🧑‍💼 **Candidates**: a permanent ID (`UA-` or `FN-` format), activity timeline, tasks, quick actions, filters and bulk add to a vacancy, possible-duplicate flag and merge (the merged ID stays searchable), CSV import and export.
+- 📝 **Public application form** in Ukrainian, English, Spanish and Portuguese, plus a read-only public API with open vacancies and their form URLs (see [`docs/public-api.md`](./docs/public-api.md)).
+- 📤 **Submissions**: every candidate sent to a unit for interview, listed globally and per unit.
+- 📜 **Recommendation letter**: generated from a template in Settings and printed or saved as PDF from the browser.
+- 🛠️ **Settings**: pipeline stages, decline reasons, candidate statuses and sources, unit types, vacancy closure reasons, task types, tags, letter template. Administrators also manage users and import JSON.
+- 🌍 **Languages**: the interface is in English and Ukrainian.
+- 🔌 **From the Atomic CRM template**: notes with attachments, global search (Ctrl K), user management, inbound email capture, an MCP server and a REST API.
 
-The design documents live in [`docs/design/`](./docs/design/README.md) (data model, pipelines, flows, screens), and the epics that were implemented in [`docs/backlog/`](./docs/backlog/README.md).
+The design lives in [`docs/design/`](./docs/design/README.md) (the v1.1 page of the design canvas is the primary source) and the implementation backlog in [`docs/backlog/`](./docs/backlog/README.md). The first version is kept as history in [`docs/v1/`](./docs/v1/README.md).
 
 ### Core concepts
 
 | Concept | What it is |
 |---|---|
-| Candidate | A contact with type `candidate` |
-| Hiring manager | A contact with type `client_contact`, attached to a client |
-| Client | A company that pays placement fees |
-| Job | An opening at a client, with a job type that selects its pipeline |
-| Application | One candidate in one job: the Kanban card |
-| Submission | The first time an application reaches a *submitted* stage |
-| Placement | A hire, with its fee and guarantee |
+| Candidate | A person who applies, with a permanent ID |
+| Unit | An organisation unit with open vacancies and contact points |
+| Vacancy | A position of a unit; one recruiter takes it and works it |
+| Application | One candidate in one vacancy: the board card |
+| Submission | The first time an application reaches the interview stage |
+| Recommendation | The Recommended stage, with its letter |
 
 ## Installation
 
@@ -58,7 +56,7 @@ make start
 
 This starts the local Supabase instance (Postgres, REST API and auth, through Docker) and the Vite dev server. Open [http://localhost:5173/](http://localhost:5173/); you will be prompted to create the first user, who becomes the administrator.
 
-To fill the local stack with demo data (jobs, candidates, clients, applications, placements, recruiters), run:
+To fill the local stack with demo data (vacancies, candidates, units, applications, recruiters), run:
 
 ```sh
 make seed-demo
@@ -77,7 +75,7 @@ If you need to debug the backend, you can access the following services:
 
 ## Documentation
 
-- Product design and business rules of the recruiting features: [`docs/design/`](./docs/design/README.md), with the implementation epics in [`docs/backlog/`](./docs/backlog/README.md).
+- Product design and business rules (v1.1): [`docs/design/`](./docs/design/README.md), with the implementation backlog in [`docs/backlog/`](./docs/backlog/README.md).
 - User and developer documentation inherited from Atomic CRM (settings, import, global search, user management, deployment, customizing, migrations...): [`doc/`](./doc/), or online at [https://marmelab.com/atomic-crm/doc/](https://marmelab.com/atomic-crm/doc/). Pages about deals and the original sales workflow describe the template, not this product.
 
 ## Testing
@@ -86,7 +84,7 @@ The project has four layers of automated tests, all part of the CI (`.github/wor
 
 | Layer | What it covers | Command |
 |---|---|---|
-| Unit and component tests (Vitest, `app` project) | React components and business logic (pipeline board, application panel, offers and placements, dashboard metrics, settings, search, FakeRest data provider...), run in a real headless Chromium | `make test-app` (or `npm run test:unit:app`) |
+| Unit and component tests (Vitest, `app` project) | React components and business logic (pipeline board, application panel, stage dialogs, dashboard metrics, settings, search, FakeRest data provider...), run in a real headless Chromium | `make test-app` (or `npm run test:unit:app`) |
 | Edge function tests (Vitest, `functions` project) | The Supabase edge functions in `supabase/functions/` | `make test-functions` |
 | Script tests (Vitest, `scripts` project) | The Node build and deploy scripts in `scripts/` | `npm run test:unit:scripts` |
 | End-to-end tests (Playwright, `e2e/`) | The recruiting flows against a real, isolated Supabase instance, on desktop Chrome and on a mobile viewport (Pixel 5) | `make test-e2e` |

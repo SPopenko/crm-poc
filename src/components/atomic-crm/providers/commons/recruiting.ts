@@ -20,7 +20,7 @@ import type {
 } from "../../types";
 
 /**
- * The recruiting business rules of docs/design/flows.md, written once against
+ * The recruiting business rules of docs/v1/design/flows.md, written once against
  * the standard dataProvider CRUD methods so that the Supabase and FakeRest
  * providers behave identically. Each provider passes its base dataProvider (no
  * lifecycle callbacks needed) and the id of

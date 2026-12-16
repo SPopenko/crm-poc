@@ -10,7 +10,7 @@ import { UpcomingInterviews } from "./UpcomingInterviews";
 import { useDashboardOnboarding } from "./useDashboardOnboarding";
 import { Welcome } from "./Welcome";
 
-/** The recruiter dashboard (docs/design/screens.md § Dashboard) */
+/** The recruiter dashboard (docs/v1/design/screens.md § Dashboard) */
 export const Dashboard = () => {
   const { isPending, isNewAccount, hasUnit, firstJobId } =
     useDashboardOnboarding();
