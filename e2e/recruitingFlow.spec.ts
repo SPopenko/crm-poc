@@ -136,6 +136,8 @@ test.describe("recruiting flow", () => {
     // 5. The dashboard lists the recommendation
     await page.goto("/#/");
     await expect(page.getByText("Recent recommendations")).toBeVisible();
-    await expect(page.getByText("Olena Shevchenko")).toBeVisible();
+    await expect(
+      page.getByRole("link", { name: /Olena Shevchenko Systems technician/ }),
+    ).toBeVisible();
   });
 });
