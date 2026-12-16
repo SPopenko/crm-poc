@@ -214,6 +214,11 @@ export const frenchCrmMessages = {
         opened_at: "Ouvert le",
         closed_at: "Clôturé le",
         active_count: "Candidats actifs",
+        decision_maker_id: "Décideur",
+        who_can_apply: "Qui peut postuler",
+        position_code: "Code du poste",
+        is_public: "Publique (formulaire et API)",
+        created: "Créé le",
       },
       statuses: {
         active: "Actif",
@@ -238,6 +243,8 @@ export const frenchCrmMessages = {
         commercial: "Commercial",
       },
       form: {
+        recruiter_help:
+          "Laisser vide : le premier recruteur qui la prend la gère",
         client_fee_placeholder: "Honoraires du client : %{fee}%",
         create_hiring_manager: "Créer %{item}",
         create_hiring_manager_label:
@@ -245,6 +252,9 @@ export const frenchCrmMessages = {
         hiring_manager_error: "Impossible de créer le manager recruteur",
       },
       list: {
+        search: "Rechercher intitulé, code du poste, compétences",
+        unassigned: "Non assigné",
+        active_count: "%{count} actifs",
         all: "Tous",
         mine: "Les miens",
         any_job_type: "Tous les types de poste",

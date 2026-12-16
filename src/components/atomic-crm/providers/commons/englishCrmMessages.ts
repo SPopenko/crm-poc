@@ -210,6 +210,11 @@ export const englishCrmMessages = {
         opened_at: "Opened on",
         closed_at: "Closed on",
         active_count: "Active candidates",
+        decision_maker_id: "Decision-maker",
+        who_can_apply: "Who can apply",
+        position_code: "Position code",
+        is_public: "Public (shown on the form and in the API)",
+        created: "Created",
       },
       statuses: {
         active: "Active",
@@ -224,8 +229,8 @@ export const englishCrmMessages = {
       active_count:
         "%{smart_count} active candidate |||| %{smart_count} active candidates",
       action: {
-        new: "New job",
-        edit: "Edit job",
+        new: "New vacancy",
+        edit: "Edit vacancy",
         change_pipeline: "Change pipeline",
       },
       sections: {
@@ -234,6 +239,8 @@ export const englishCrmMessages = {
         commercial: "Commercial",
       },
       form: {
+        recruiter_help:
+          "Leave empty: the first recruiter who takes it works it",
         client_fee_placeholder: "Client's fee: %{fee}%",
         create_hiring_manager: "Create %{item}",
         create_hiring_manager_label:
@@ -241,6 +248,9 @@ export const englishCrmMessages = {
         hiring_manager_error: "Could not create the hiring manager",
       },
       list: {
+        search: "Search title, position code, skills",
+        unassigned: "Unassigned",
+        active_count: "%{count} active",
         all: "All",
         mine: "Mine",
         any_job_type: "Any job type",

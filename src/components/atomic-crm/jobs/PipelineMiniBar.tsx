@@ -6,39 +6,37 @@ import { useStagesByPipeline } from "./useStagesByPipeline";
 export interface PipelineMiniBarProps {
   pipelineId: Identifier;
   stageCounts: Record<string, number> | null | undefined;
+  /** "N active": candidates still moving through the funnel */
+  activeLabel: string;
 }
 
 /**
- * One segment per non-rejected stage of the job's pipeline, in stage order,
- * showing how many candidates sit in it (jobs_summary.stage_counts).
+ * Candidates per stage as chips (stages without candidates are left out),
+ * followed by the "N active" total, from jobs_summary.stage_counts.
  */
 export const PipelineMiniBar = ({
   pipelineId,
   stageCounts,
+  activeLabel,
 }: PipelineMiniBarProps) => {
   const stagesByPipeline = useStagesByPipeline();
   const segments = getMiniBarSegments(
     stagesByPipeline.get(String(pipelineId)) ?? [],
     stageCounts,
-  );
-  if (segments.length === 0) return null;
+  ).filter((segment) => segment.count > 0);
   return (
-    <ol className="flex gap-0.5" aria-label="pipeline">
+    <ul className="flex flex-wrap items-center gap-1.5" aria-label="pipeline">
       {segments.map((segment) => (
         <li
           key={segment.stageId}
-          title={`${segment.name}: ${segment.count}`}
-          aria-label={`${segment.name}: ${segment.count}`}
-          className={
-            "flex h-5 min-w-6 items-center justify-center rounded-sm px-1 text-xs tabular-nums " +
-            (segment.count > 0
-              ? "bg-primary text-primary-foreground"
-              : "bg-muted text-muted-foreground")
-          }
+          title={segment.name}
+          className="rounded-full bg-muted px-2 py-0.5 text-xs text-muted-foreground"
         >
-          {segment.count}
+          <b className="font-semibold text-foreground">{segment.count}</b>{" "}
+          {segment.name}
         </li>
       ))}
-    </ol>
+      <li className="text-xs font-semibold">{activeLabel}</li>
+    </ul>
   );
 };
