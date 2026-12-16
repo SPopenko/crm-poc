@@ -6,6 +6,7 @@ import type {
 import { Draggable } from "@hello-pangea/dnd";
 import { CalendarClock, HandCoins, Send } from "lucide-react";
 import { useLocaleState, useTranslate } from "ra-core";
+import { Link } from "react-router";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
@@ -107,7 +108,13 @@ export const ApplicationCardContent = ({
         />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1">
-            <span className="truncate font-medium">{name}</span>
+            <Link
+              to={`/jobs/${application.job_id}/show?application=${application.id}`}
+              onClick={(event) => event.stopPropagation()}
+              className="truncate font-medium hover:underline"
+            >
+              {name}
+            </Link>
             {application.submitted_at ? (
               <Send
                 className="size-3 shrink-0 text-muted-foreground"
