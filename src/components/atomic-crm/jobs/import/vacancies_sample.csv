@@ -1,0 +1,4 @@
+title,unit,position_code,skills,description,recruiter_email,public,status
+Drone operator,Unit 101,101093,fpv; navigation,Operates reconnaissance drones,janedoe@atomic.dev,yes,Active
+Logistics clerk,Unit 207,,inventory,Keeps the supply records,,yes,
+Mechanic-driver,Unit 207,207015,repair; driving,,,no,Active
