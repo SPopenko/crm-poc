@@ -56,9 +56,19 @@ export const defaultRejectionReasons = [
   { value: "rejected-by-client", label: "Rejected by client" },
   { value: "withdrew", label: "Withdrew" },
   { value: "no-response", label: "No response" },
-  { value: POSITION_FILLED_REASON, label: "Position filled" },
-  { value: "job-cancelled", label: "Job cancelled" },
+  { value: POSITION_FILLED_REASON, label: "Vacancy filled" },
+  { value: "job-cancelled", label: "Vacancy cancelled" },
   { value: "other", label: "Other" },
+];
+
+/** Closure reasons of a vacancy; "filled" is the one used when it is Filled */
+export const VACANCY_FILLED_CLOSURE_REASON = "filled";
+
+export const defaultClosureReasons = [
+  { value: VACANCY_FILLED_CLOSURE_REASON, label: "Filled" },
+  { value: "cancelled-by-unit", label: "Cancelled by unit" },
+  { value: "requirements-changed", label: "Requirements changed" },
+  { value: "created-by-mistake", label: "Created by mistake" },
 ];
 
 export const defaultNoteTypes = [
@@ -111,6 +121,7 @@ export const defaultConfiguration: ConfigurationContextValue = {
   candidateStatuses: defaultCandidateStatuses,
   candidateSources: defaultCandidateSources,
   rejectionReasons: defaultRejectionReasons,
+  closureReasons: defaultClosureReasons,
   noteTypes: defaultNoteTypes,
   taskTypes: defaultTaskTypes,
   workplaces: defaultWorkplaces,

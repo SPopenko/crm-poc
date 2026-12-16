@@ -71,6 +71,7 @@ const LABELED_VALUE_KEYS = [
   "candidateStatuses",
   "candidateSources",
   "rejectionReasons",
+  "closureReasons",
   "noteTypes",
   "taskTypes",
   "workplaces",

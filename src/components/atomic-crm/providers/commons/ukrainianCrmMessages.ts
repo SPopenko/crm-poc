@@ -263,6 +263,8 @@ export const ukrainianCrmMessages = {
         any_job_type: "Будь-який тип вакансії",
       },
       facts: {
+        position_code: "Позиція %{code}",
+        openings_filled: "Заповнено %{filled} з %{openings} позицій",
         label: "Коротко про вакансію",
         filled: "Заповнено %{filled} з %{openings}",
         days_open:
@@ -270,6 +272,8 @@ export const ukrainianCrmMessages = {
         days_open_label: "Днів відкрита",
       },
       details: {
+        public_note:
+          "Показується на публічній формі та в API лише для читання, поки вакансія активна.",
         no_description: "Опису ще немає",
         terms: "Умови",
         fee_type: "Тип комісії",
@@ -297,12 +301,28 @@ export const ukrainianCrmMessages = {
           "Додати %{smart_count} кандидата |||| Додати %{smart_count} кандидатів |||| Додати %{smart_count} кандидатів",
       },
       close: {
-        title: "Позначити вакансію як «%{status}»",
+        title: "Змінити статус «%{title}» на «%{status}»",
         description:
-          "%{smart_count} кандидат досі у воронці. |||| %{smart_count} кандидати досі у воронці. |||| %{smart_count} кандидатів досі у воронці.",
-        reject_others: "Відхилити їх з причиною «%{reason}»",
-        confirm: "Позначити як «%{status}»",
-        done: "Вакансію позначено як «%{status}», відхилено %{smart_count} кандидата |||| Вакансію позначено як «%{status}», відхилено %{smart_count} кандидатів |||| Вакансію позначено як «%{status}», відхилено %{smart_count} кандидатів",
+          "Оберіть причину (Налаштування). Вакансію, яка вже не активна, не можна відкрити знову.",
+        reason: "Причина закриття",
+        still_in_funnel:
+          "%{smart_count} кандидат ще у воронці |||| %{smart_count} кандидати ще у воронці |||| %{smart_count} кандидатів ще у воронці",
+        decline_rest: "Відхилити їх з причиною «%{reason}»",
+        unchecked_help:
+          "Без позначки: вони залишаються на своєму етапі, їх можна додати до іншої вакансії в розділі «Кандидати».",
+        confirm: "Встановити «%{status}»",
+        done: "Статус вакансії: %{status}, відхилено кандидатів: %{smart_count} |||| Статус вакансії: %{status}, відхилено кандидатів: %{smart_count} |||| Статус вакансії: %{status}, відхилено кандидатів: %{smart_count}",
+      },
+      take: "Взяти цю вакансію",
+      release: "Звільнити",
+      duplicate: "Дублювати як нову",
+      duplicated:
+        "Створено «%{title}» як нову активну вакансію з тими самими даними",
+      read_only: {
+        unassigned:
+          "Не призначено: воронка лише для читання, доки рекрутер не візьме цю вакансію.",
+        other_recruiter:
+          "Воронка лише для читання: кандидатів переміщує тільки рекрутер цієї вакансії (або адміністратор).",
       },
       pipeline_switch: {
         title: "Змінити воронку",
@@ -651,6 +671,7 @@ export const ukrainianCrmMessages = {
       candidates: {
         statuses: "Статуси кандидатів",
         sources: "Джерела кандидатів",
+        closure_reasons: "Причини закриття вакансій",
       },
       activity: {
         note_types: "Типи нотаток",

@@ -80,12 +80,12 @@ test.describe("recruiter opening a job", () => {
       page.getByText("1 candidate added. 1 already in this job, skipped"),
     ).toBeVisible();
 
-    // Filling the job offers to reject the remaining candidates
+    // Filling the vacancy declines the remaining candidates
     await page.getByRole("button", { name: "Status", exact: true }).click();
     await page.getByRole("menuitem", { name: "Filled" }).click();
-    await page.getByRole("button", { name: "Mark Filled" }).click();
+    await page.getByRole("button", { name: "Set Filled" }).click();
     await expect(
-      page.getByText("Job marked Filled, 3 candidates rejected"),
+      page.getByText("Vacancy set to Filled, 3 candidates declined"),
     ).toBeVisible();
   });
 });

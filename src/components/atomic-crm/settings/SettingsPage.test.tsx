@@ -78,7 +78,7 @@ describe("SettingsPage", () => {
     const { screen, getStoredConfig } = await renderSettings();
     await openTab(screen, "Candidates");
     // Wait until the whole tab is rendered before counting its inputs
-    await getInput("Job cancelled");
+    await getInput("Created by mistake");
     const before = visibleTextInputs();
 
     // Act: the second list of the tab is the sources
@@ -116,7 +116,7 @@ describe("SettingsPage", () => {
     expect((await getStoredConfig()).taskTypes).toBeUndefined();
   });
 
-  it("locks Position filled: it can be renamed but has no delete button", async () => {
+  it("locks Vacancy filled: it can be renamed but has no delete button", async () => {
     // Arrange
     const { screen } = await renderSettings();
 
@@ -128,9 +128,9 @@ describe("SettingsPage", () => {
       .element(screen.getByRole("button", { name: "Delete Not qualified" }))
       .toBeVisible();
     expect(
-      screen.getByRole("button", { name: "Delete Position filled" }).query(),
+      screen.getByRole("button", { name: "Delete Vacancy filled" }).query(),
     ).toBeNull();
-    expect((await getInput("Position filled")).disabled).toBe(false);
+    expect((await getInput("Vacancy filled")).disabled).toBe(false);
   });
 
   it("warns before deleting a source still used by candidates", async () => {

@@ -160,6 +160,8 @@ export type ApplicationSummary = Application & {
   avatar?: { src?: string } | null;
   title?: string | null;
   location?: string | null;
+  civilian_job?: string | null;
+  city?: string | null;
   job_title: string;
   job_status: JobStatus;
   company_id: Identifier;
@@ -310,6 +312,8 @@ export interface CloseJobAsFilledParams {
   rejectionReason?: string;
   /** Defaults to "filled"; "cancelled" for a cancelled job */
   status?: Extract<JobStatus, "filled" | "cancelled">;
+  /** Why the vacancy was closed: a value of the closureReasons setting */
+  closureReason?: string;
 }
 
 export interface CloseJobAsFilledResult {

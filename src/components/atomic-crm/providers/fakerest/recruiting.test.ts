@@ -381,6 +381,55 @@ describe("closeJobAsFilled", () => {
   });
 });
 
+describe("closeJobAsFilled for a vacancy", () => {
+  const openApplication = {
+    id: 1,
+    job_id: 1,
+    contact_id: 1,
+    stage_id: SOURCED,
+    index: 0,
+  };
+
+  it("records the closure reason on the vacancy", async () => {
+    const dataProvider = setup({ applications: [openApplication] });
+
+    await dataProvider.closeJobAsFilled({
+      jobId: 1,
+      status: "cancelled",
+      closureReason: "cancelled-by-unit",
+      rejectionReason: "job-cancelled",
+    });
+
+    const { data: job } = await dataProvider.getOne<Job>("jobs", { id: 1 });
+    expect(job).toMatchObject({
+      status: "cancelled",
+      closure_reason: "cancelled-by-unit",
+    });
+  });
+
+  it("leaves the candidates in their stage when declining the rest is off", async () => {
+    const dataProvider = setup({ applications: [openApplication] });
+
+    const result = await dataProvider.closeJobAsFilled({
+      jobId: 1,
+      rejectOthers: false,
+      closureReason: "filled",
+    });
+
+    expect(result.rejectedCount).toBe(0);
+    expect((await getApplication(dataProvider, 1)).stage_id).toBe(SOURCED);
+  });
+
+  it("refuses to close a vacancy that is already filled or cancelled", async () => {
+    const dataProvider = setup({ applications: [openApplication] });
+    await dataProvider.closeJobAsFilled({ jobId: 1 });
+
+    await expect(
+      dataProvider.closeJobAsFilled({ jobId: 1, status: "cancelled" }),
+    ).rejects.toThrow("Only an active vacancy can be closed");
+  });
+});
+
 describe("replacePipelineStage", () => {
   it("moves every candidate of the stage to the target stage, logs it and deletes the stage", async () => {
     // Arrange: Ann is in Sourced, Bob in Submitted

@@ -3,6 +3,7 @@ import { toSlug } from "@/lib/toSlug";
 import {
   PLACED_CANDIDATE_STATUS,
   POSITION_FILLED_REASON,
+  VACANCY_FILLED_CLOSURE_REASON,
 } from "../../root/defaultConfiguration";
 
 /** The { value, label } lists of the configuration that Settings edits */
@@ -10,6 +11,7 @@ export type LabeledValueSource =
   | "candidateStatuses"
   | "candidateSources"
   | "rejectionReasons"
+  | "closureReasons"
   | "noteTypes"
   | "taskTypes"
   | "companySectors"
@@ -26,6 +28,7 @@ type FormItem = { value?: string; label: string; color?: string };
 export const LOCKED_VALUES: Partial<Record<LabeledValueSource, string[]>> = {
   candidateStatuses: [PLACED_CANDIDATE_STATUS],
   rejectionReasons: [POSITION_FILLED_REASON],
+  closureReasons: [VACANCY_FILLED_CLOSURE_REASON],
   noteTypes: ["note", "call", "email", "whatsapp", "meeting", "linkedin"],
 };
 
@@ -52,6 +55,11 @@ export const VALUE_USAGE: Record<
     resource: "applications",
     field: "rejection_reason",
     noun: "resources.applications.name",
+  },
+  closureReasons: {
+    resource: "jobs",
+    field: "closure_reason",
+    noun: "resources.jobs.name",
   },
   noteTypes: {
     resource: "contact_notes",
