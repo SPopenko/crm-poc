@@ -1,5 +1,5 @@
 import { render } from "vitest-browser-react";
-import { page } from "vitest/browser";
+import { page, userEvent } from "vitest/browser";
 
 import { DEFAULT_USER } from "../providers/fakerest/authProvider";
 import { StoryWrapper, buildCompany, buildContact } from "@/test/StoryWrapper";
@@ -105,6 +105,40 @@ describe("Vacancy page", () => {
     await expect
       .element(screen.getByRole("button", { name: "Status" }))
       .toBeDisabled();
+  });
+
+  it("lets only the working recruiter move candidates on the board", async () => {
+    const stageOf = (screen: Awaited<ReturnType<typeof renderVacancy>>) =>
+      screen.getByRole("region", { name: "Sourced", exact: true });
+    const dragRight = async (
+      screen: Awaited<ReturnType<typeof renderVacancy>>,
+    ) => {
+      await screen
+        .getByRole("listitem", { name: /./ })
+        .first()
+        .element()
+        .focus();
+      await userEvent.keyboard(" ");
+      await userEvent.keyboard("{ArrowRight}");
+      await userEvent.keyboard(" ");
+    };
+
+    const readOnly = await renderVacancy(vacancy({ sales_id: 2 }), {
+      administrator: false,
+    });
+    await expect.element(stageOf(readOnly).getByRole("listitem")).toBeVisible();
+    await dragRight(readOnly);
+    await expect.element(stageOf(readOnly).getByRole("listitem")).toBeVisible();
+    await readOnly.unmount();
+
+    const own = await renderVacancy(vacancy({ sales_id: DEFAULT_USER.id }), {
+      administrator: false,
+    });
+    await expect.element(stageOf(own).getByRole("listitem")).toBeVisible();
+    await dragRight(own);
+    await expect
+      .element(stageOf(own).getByRole("listitem"))
+      .not.toBeInTheDocument();
   });
 
   it("lets an administrator release a vacancy another recruiter works", async () => {

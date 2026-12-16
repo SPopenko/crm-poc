@@ -57,22 +57,11 @@ export const PipelineColumn = ({
         >
           {total}
         </span>
-        {stage.sla_days ? (
-          <span className="ml-auto text-xs text-muted-foreground">
-            {translate("crm.board.sla", {
-              days: stage.sla_days,
-              _: `SLA ${stage.sla_days}d`,
-            })}
-          </span>
-        ) : null}
         {onCollapse ? (
           <button
             type="button"
             onClick={onCollapse}
-            className={cn(
-              "rounded p-0.5 text-muted-foreground hover:bg-background",
-              !stage.sla_days && "ml-auto",
-            )}
+            className="ml-auto rounded p-0.5 text-muted-foreground hover:bg-background"
             aria-label={translate("crm.board.collapse", {
               _: "Collapse",
             })}
@@ -105,6 +94,13 @@ export const PipelineColumn = ({
                 onOpen={onOpen}
               />
             ))}
+            {cards.length === 0 && !snapshot.isDraggingOver ? (
+              <p className="px-1 py-4 text-center text-xs text-muted-foreground">
+                {translate("crm.board.no_candidates", {
+                  _: "No candidates",
+                })}
+              </p>
+            ) : null}
             {provided.placeholder}
           </div>
         )}

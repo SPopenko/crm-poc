@@ -210,6 +210,8 @@ export const computeApplicationsSummary = (
         avatar: contact.avatar ?? null,
         title: contact.title,
         location: contact.location ?? null,
+        civilian_job: contact.civilian_job ?? null,
+        city: contact.city ?? null,
         job_title: job.title,
         job_status: job.status,
         company_id: job.company_id,

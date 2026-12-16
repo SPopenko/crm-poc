@@ -6,6 +6,7 @@ import type {
 import { Draggable } from "@hello-pangea/dnd";
 import { CalendarClock, HandCoins, Send } from "lucide-react";
 import { useLocaleState, useTranslate } from "ra-core";
+import { Link } from "react-router";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
 
@@ -17,7 +18,6 @@ import type {
   Job,
   PipelineStage,
 } from "../../types";
-import { isOverSla } from "./boardColumns";
 
 export interface ApplicationCardProps {
   application: ApplicationSummary;
@@ -78,8 +78,10 @@ export const ApplicationCardContent = ({
     .filter(Boolean)
     .join(" ");
   const days = application.days_in_stage ?? 0;
-  const overSla = isOverSla(days, stage.sla_days);
-  const details = [application.title, application.location]
+  const details = [
+    application.civilian_job || application.title,
+    application.city || application.location,
+  ]
     .filter(Boolean)
     .join(" · ");
   return (
@@ -106,7 +108,13 @@ export const ApplicationCardContent = ({
         />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1">
-            <span className="truncate font-medium">{name}</span>
+            <Link
+              to={`/jobs/${application.job_id}/show?application=${application.id}`}
+              onClick={(event) => event.stopPropagation()}
+              className="truncate font-medium hover:underline"
+            >
+              {name}
+            </Link>
             {application.submitted_at ? (
               <Send
                 className="size-3 shrink-0 text-muted-foreground"
@@ -128,13 +136,7 @@ export const ApplicationCardContent = ({
           title={translate("resources.applications.days_in_stage", {
             smart_count: days,
           })}
-          data-over-sla={overSla}
-          className={cn(
-            "rounded px-1.5 py-0.5",
-            overSla
-              ? "bg-amber-100 font-medium text-amber-800 dark:bg-amber-950 dark:text-amber-300"
-              : "bg-muted text-muted-foreground",
-          )}
+          className="rounded bg-muted px-1.5 py-0.5 text-muted-foreground"
         >
           {translate("crm.board.days_short", {
             days,
