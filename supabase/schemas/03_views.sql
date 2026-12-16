@@ -159,7 +159,8 @@ select
         where a.job_id = j.id and ps.kind in ('placed', 'recommended')
     ) as placed_count,
     (coalesce(j.closed_at, current_date) - j.opened_at) as days_open,
-    coalesce(j.fee_percent, c.fee_percent) as effective_fee_percent
+    coalesce(j.fee_percent, c.fee_percent) as effective_fee_percent,
+    array_to_string(j.skills, ' ') as skills_text
 from public.jobs j
     left join public.companies c on c.id = j.company_id
     left join public.job_types jt on jt.id = j.job_type_id

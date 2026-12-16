@@ -1,33 +1,41 @@
 import { useState } from "react";
+import jsonExport from "jsonexport/dist";
 import { Plus } from "lucide-react";
-import type { TranslateFunction } from "ra-core";
+import type { Exporter } from "ra-core";
 import {
+  downloadCSV,
   useGetIdentity,
   useListContext,
   useLocaleState,
   useTranslate,
 } from "ra-core";
+import { Link } from "react-router";
 import { AutocompleteInput } from "@/components/admin/autocomplete-input";
 import { DataTable } from "@/components/admin/data-table";
+import { ExportButton } from "@/components/admin/export-button";
 import { List } from "@/components/admin/list";
 import { ReferenceInput } from "@/components/admin/reference-input";
-import { SelectInput } from "@/components/admin/select-input";
-import { ToggleFilterButton } from "@/components/admin/toggle-filter-button";
-import { Badge } from "@/components/ui/badge";
+import { SearchInput } from "@/components/admin/search-input";
 import { Button } from "@/components/ui/button";
+import { Switch } from "@/components/ui/switch";
 import { Tabs, TabsList, TabsTrigger } from "@/components/ui/tabs";
 
-import { useConfigurationContext } from "../root/ConfigurationContext";
-import type { JobStatus, JobSummary, Sale } from "../types";
+import type { JobStatus, JobSummary } from "../types";
 import { JobCreateSheet } from "./JobCreateSheet";
 import { JOB_STATUSES } from "./jobModel";
 import { PipelineMiniBar } from "./PipelineMiniBar";
 
 const ALL = "all";
 
-const saleOptionText = (sale: Sale) => `${sale.first_name} ${sale.last_name}`;
-
-const getJobFilters = (translate: TranslateFunction) => [
+const getJobFilters = (translate: (key: string, o?: object) => string) => [
+  <SearchInput
+    key="q"
+    source="q"
+    alwaysOn
+    placeholder={translate("resources.jobs.list.search", {
+      _: "Search title, position code, skills",
+    })}
+  />,
   <ReferenceInput
     key="company_id"
     source="company_id"
@@ -41,40 +49,9 @@ const getJobFilters = (translate: TranslateFunction) => [
       helperText={false}
     />
   </ReferenceInput>,
-  <ReferenceInput
-    key="job_type_id"
-    source="job_type_id"
-    reference="job_types"
-    sort={{ field: "name", order: "ASC" }}
-    alwaysOn
-  >
-    <SelectInput
-      label={false}
-      optionText="name"
-      emptyText={translate("resources.jobs.list.any_job_type", {
-        _: "Any job type",
-      })}
-      helperText={false}
-    />
-  </ReferenceInput>,
-  <ReferenceInput
-    key="sales_id"
-    source="sales_id"
-    reference="sales"
-    filter={{ "disabled@neq": true }}
-    sort={{ field: "last_name", order: "ASC" }}
-    alwaysOn
-  >
-    <AutocompleteInput
-      label={false}
-      placeholder={translate("resources.jobs.fields.recruiter")}
-      optionText={saleOptionText}
-      helperText={false}
-    />
-  </ReferenceInput>,
 ];
 
-/** Jobs list (screens.md § Jobs list): status tabs, filters, pipeline mini-bar */
+/** Vacancies list: status tabs, search, unit filter, Mine switch, stage chips */
 export const JobList = () => {
   const translate = useTranslate();
   return (
@@ -85,6 +62,7 @@ export const JobList = () => {
       perPage={25}
       filters={getJobFilters(translate)}
       actions={<JobListActions />}
+      exporter={exporter}
       title={translate("resources.jobs.name", { smart_count: 2 })}
     >
       <JobStatusTabs />
@@ -95,21 +73,38 @@ export const JobList = () => {
 
 const JobListActions = () => {
   const translate = useTranslate();
-  const { identity } = useGetIdentity();
   const [open, setOpen] = useState(false);
   return (
     <div className="flex items-center gap-2">
-      <ToggleFilterButton
-        className="w-auto"
-        label={translate("resources.jobs.list.mine", { _: "Mine" })}
-        value={{ sales_id: identity?.id }}
-      />
+      <MineSwitch />
+      <ExportButton exporter={exporter} />
       <Button onClick={() => setOpen(true)}>
         <Plus className="h-4 w-4" />
-        {translate("resources.jobs.action.new", { _: "New job" })}
+        {translate("resources.jobs.action.new", { _: "New vacancy" })}
       </Button>
       <JobCreateSheet open={open} onOpenChange={setOpen} />
     </div>
+  );
+};
+
+/** "Mine" filters on the signed-in recruiter (sales_id) */
+const MineSwitch = () => {
+  const translate = useTranslate();
+  const { identity } = useGetIdentity();
+  const { filterValues, setFilters, displayedFilters } = useListContext();
+  const isOn = identity != null && filterValues.sales_id === identity.id;
+  const handleChange = (checked: boolean) => {
+    const { sales_id: _salesId, ...rest } = filterValues;
+    setFilters(
+      checked && identity ? { ...rest, sales_id: identity.id } : rest,
+      displayedFilters,
+    );
+  };
+  return (
+    <label className="flex items-center gap-2 text-sm">
+      <Switch checked={isOn} onCheckedChange={handleChange} />
+      {translate("resources.jobs.list.mine", { _: "Mine" })}
+    </label>
   );
 };
 
@@ -140,7 +135,7 @@ const JobStatusTabs = () => {
 
 const JobTable = () => {
   const [locale] = useLocaleState();
-  const { workplaces } = useConfigurationContext();
+  const translate = useTranslate();
   return (
     <DataTable<JobSummary>
       rowClick={(id) => `/jobs/${id}/show`}
@@ -149,34 +144,35 @@ const JobTable = () => {
       <DataTable.Col
         source="title"
         label="resources.jobs.fields.title"
-        render={(job) => (
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="font-medium">{job.title}</span>
-            {job.job_type_name ? (
-              <Badge variant="secondary">{job.job_type_name}</Badge>
-            ) : null}
-          </div>
-        )}
+        render={(job) => <span className="font-medium">{job.title}</span>}
       />
       <DataTable.Col
         source="company_name"
         label="resources.jobs.fields.company_id"
-      />
-      <DataTable.Col
-        source="location"
-        label="resources.jobs.fields.location"
-        render={(job) =>
-          [
-            job.location,
-            workplaces.find((item) => item.value === job.workplace)?.label,
-          ]
-            .filter(Boolean)
-            .join(" · ")
-        }
+        render={(job) => (
+          <Link
+            to={`/companies/${job.company_id}/show`}
+            className="hover:underline"
+            onClick={(event) => event.stopPropagation()}
+          >
+            {job.company_name}
+          </Link>
+        )}
       />
       <DataTable.Col
         source="recruiter_name"
         label="resources.jobs.fields.recruiter"
+        render={(job) =>
+          job.recruiter_name ? (
+            job.recruiter_name
+          ) : (
+            <span className="text-orange-700 dark:text-orange-400">
+              {translate("resources.jobs.list.unassigned", {
+                _: "Unassigned",
+              })}
+            </span>
+          )
+        }
       />
       <DataTable.Col
         label="resources.jobs.fields.pipeline_id"
@@ -185,16 +181,16 @@ const JobTable = () => {
           <PipelineMiniBar
             pipelineId={job.pipeline_id}
             stageCounts={job.stage_counts}
+            activeLabel={translate("resources.jobs.list.active_count", {
+              count: job.active_count ?? 0,
+              _: "%{count} active",
+            })}
           />
         )}
       />
-      <DataTable.NumberCol
-        source="active_count"
-        label="resources.jobs.fields.active_count"
-      />
       <DataTable.Col
         source="opened_at"
-        label="resources.jobs.fields.opened_at"
+        label="resources.jobs.fields.created"
         render={(job) =>
           job.opened_at
             ? new Date(job.opened_at).toLocaleDateString(locale)
@@ -203,4 +199,22 @@ const JobTable = () => {
       />
     </DataTable>
   );
+};
+
+const exporter: Exporter<JobSummary> = (records) => {
+  const rows = records.map((job) => ({
+    title: job.title,
+    unit: job.company_name,
+    status: job.status,
+    position_code: job.position_code,
+    who_can_apply: job.who_can_apply,
+    openings: job.openings,
+    recruiter: job.recruiter_name,
+    decision_maker: job.decision_maker_name,
+    public: job.is_public,
+    skills: (job.skills ?? []).join(", "),
+    active_candidates: job.active_count,
+    created: job.opened_at,
+  }));
+  return jsonExport(rows, {}, (_err, csv) => downloadCSV(csv, "vacancies"));
 };

@@ -178,6 +178,7 @@ export const computeJobsSummary = (tables: Tables, now = new Date()) =>
       ).length,
       days_open: Math.max(0, daysBetween(job.opened_at, closedAt)),
       effective_fee_percent: job.fee_percent ?? company?.fee_percent ?? null,
+      skills_text: (job.skills ?? []).join(" "),
     };
   });
 

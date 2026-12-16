@@ -389,6 +389,14 @@ const lifeCycleCallbacks: ResourceCallbacks[] = [
       return applyFullTextSearch(["first_name", "last_name"])(params);
     },
   },
+  {
+    resource: "jobs_summary",
+    beforeGetList: async (params) => {
+      return applyFullTextSearch(["title", "position_code", "skills_text"])(
+        params,
+      );
+    },
+  },
 ];
 
 export const getDataProvider = () => {

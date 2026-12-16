@@ -216,6 +216,11 @@ export const ukrainianCrmMessages = {
         opened_at: "Дата відкриття",
         closed_at: "Дата закриття",
         active_count: "Активні кандидати",
+        decision_maker_id: "Особа, що ухвалює рішення",
+        who_can_apply: "Хто може подати заявку",
+        position_code: "Код позиції",
+        is_public: "Публічна (на формі та в API)",
+        created: "Створено",
       },
       statuses: {
         active: "Активна",
@@ -240,6 +245,8 @@ export const ukrainianCrmMessages = {
         commercial: "Комерційні умови",
       },
       form: {
+        recruiter_help:
+          "Залиште порожнім: працює той рекрутер, який візьме її першим",
         client_fee_placeholder: "Комісія клієнта: %{fee}%",
         create_hiring_manager: "Створити «%{item}»",
         create_hiring_manager_label:
@@ -247,6 +254,9 @@ export const ukrainianCrmMessages = {
         hiring_manager_error: "Не вдалося створити менеджера з найму",
       },
       list: {
+        search: "Пошук за назвою, кодом позиції, навичками",
+        unassigned: "Не призначено",
+        active_count: "активних: %{count}",
         all: "Усі",
         mine: "Мої",
         any_job_type: "Будь-який тип вакансії",

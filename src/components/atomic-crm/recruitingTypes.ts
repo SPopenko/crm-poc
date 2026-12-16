@@ -134,6 +134,8 @@ export type JobSummary = Job & {
   placed_count: number;
   days_open: number;
   effective_fee_percent?: number | null;
+  /** Skills joined by a space, for the list search */
+  skills_text?: string | null;
 };
 
 export type Application = {
