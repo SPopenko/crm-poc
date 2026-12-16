@@ -296,5 +296,11 @@ grant all on sequence public.placements_id_seq to anon;
 grant all on sequence public.placements_id_seq to authenticated;
 grant all on sequence public.placements_id_seq to service_role;
 
+-- api_keys: service role only (the public vacancies edge function)
+revoke all on table public.api_keys from anon, authenticated;
+grant all on table public.api_keys to service_role;
+revoke all on function public.create_api_key(text) from public, anon;
+grant execute on function public.create_api_key(text) to authenticated, service_role;
+
 -- No default privileges: every new table, view, sequence or function must
 -- declare its grants explicitly in the migration that creates it.

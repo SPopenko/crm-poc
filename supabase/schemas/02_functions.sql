@@ -311,6 +311,22 @@ begin
 end;
 $$;
 
+CREATE OR REPLACE FUNCTION "public"."create_api_key"("key_name" "text") RETURNS "text"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+declare
+  new_key text := 'vk_' || encode(extensions.gen_random_bytes(24), 'hex');
+begin
+  if not public.is_admin() then
+    raise exception 'Only an administrator can create an API key';
+  end if;
+  insert into public.api_keys (name, key_hash)
+  values (key_name, encode(extensions.digest(new_key, 'sha256'), 'hex'));
+  return new_key;
+end;
+$$;
+
 CREATE OR REPLACE FUNCTION "public"."merge_contacts"("loser_id" bigint, "winner_id" bigint) RETURNS bigint
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO 'public'
