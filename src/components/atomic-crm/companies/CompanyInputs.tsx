@@ -11,7 +11,6 @@ import ImageEditorField from "../misc/ImageEditorField";
 import { isLinkedinUrl } from "../misc/isLinkedInUrl";
 import { useConfigurationContext } from "../root/ConfigurationContext";
 import type { Company, Sale } from "../types";
-import { CompanyTermsInputs } from "./CompanyTermsInputs";
 import { getTranslatedCompanySizeLabel } from "./getTranslatedCompanySizeLabel";
 import { sizes } from "./sizes";
 
@@ -34,7 +33,6 @@ export const CompanyInputs = () => {
   return (
     <div className="flex flex-col gap-4 p-1">
       <CompanyDisplayInputs />
-      <CompanyTermsInputs />
       <Separator />
       <div className={`flex gap-6 ${isMobile ? "flex-col" : "flex-row"}`}>
         <div className="flex flex-col gap-10 flex-1">

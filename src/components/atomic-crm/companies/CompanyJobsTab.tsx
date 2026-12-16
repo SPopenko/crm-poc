@@ -7,32 +7,8 @@ import { buttonVariants } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 
 import type { Company, JobSummary } from "../types";
-
-/** One grey segment per pipeline stage, as wide as its candidate count */
-const PipelineMiniBar = ({ job }: { job: JobSummary }) => {
-  const counts = Object.entries(job.stage_counts ?? {}).filter(
-    ([, count]) => count > 0,
-  );
-  const total = counts.reduce((sum, [, count]) => sum + count, 0);
-  if (!total) return <span className="text-muted-foreground">—</span>;
-  return (
-    <div
-      className="flex h-2 w-32 overflow-hidden rounded-full bg-muted"
-      title={`${total}`}
-    >
-      {counts.map(([stageId, count], index) => (
-        <div
-          key={stageId}
-          className={cn(
-            "h-full",
-            index % 2 ? "bg-primary/40" : "bg-primary/70",
-          )}
-          style={{ width: `${(count / total) * 100}%` }}
-        />
-      ))}
-    </div>
-  );
-};
+import { useUnitApplications } from "./useUnitApplications";
+import { countFilledByVacancy } from "./unitStats";
 
 export const NewJobButton = () => {
   const translate = useTranslate();
@@ -48,19 +24,20 @@ export const NewJobButton = () => {
       )}
     >
       <Plus className="h-4 w-4" />
-      {translate("resources.companies.action.new_job", { _: "New job" })}
+      {translate("units.new_vacancy", { _: "New vacancy" })}
     </Link>
   );
 };
 
-/** The client's jobs with status and a pipeline mini-bar */
+/** The unit's vacancies: status, position code, openings filled, funnel, recruiter, decision-maker */
 export const CompanyJobsTab = () => {
   const translate = useTranslate();
+  const company = useRecordContext<Company>();
+  const { data: applications = [] } = useUnitApplications(company?.id);
+  const filled = countFilledByVacancy(applications);
+  const dash = <span className="text-muted-foreground">—</span>;
   return (
     <div className="flex flex-col gap-2">
-      <div className="flex justify-end">
-        <NewJobButton />
-      </div>
       <ReferenceManyField
         reference="jobs_summary"
         target="company_id"
@@ -68,8 +45,8 @@ export const CompanyJobsTab = () => {
         perPage={100}
         empty={
           <p className="text-sm text-muted-foreground py-4">
-            {translate("resources.companies.empty_jobs", {
-              _: "No jobs for this client yet.",
+            {translate("units.empty_vacancies", {
+              _: "No vacancies for this unit yet.",
             })}
           </p>
         }
@@ -89,26 +66,36 @@ export const CompanyJobsTab = () => {
             }
           />
           <DataTable.Col<JobSummary>
-            label={translate("resources.companies.fields.pipeline", {
-              _: "Pipeline",
+            label={translate("units.fields.position_code", {
+              _: "Position code",
             })}
-            render={(job) => <PipelineMiniBar job={job} />}
+            render={(job) => job.position_code || dash}
+          />
+          <DataTable.Col<JobSummary>
+            label={translate("units.fields.filled", { _: "Filled" })}
+            render={(job) =>
+              translate("units.filled_of", {
+                filled: filled.get(String(job.id)) ?? 0,
+                openings: job.openings,
+                _: "%{filled} of %{openings}",
+              })
+            }
           />
           <DataTable.NumberCol
             source="active_count"
-            label="resources.jobs.fields.active_count"
+            label={translate("units.fields.in_funnel", { _: "In funnel" })}
           />
-          <DataTable.NumberCol
-            source="placed_count"
-            label={translate("resources.companies.fields.placed_count", {
-              _: "Placed",
+          <DataTable.Col<JobSummary>
+            label={translate("resources.companies.fields.recruiter", {
+              _: "Recruiter",
             })}
+            render={(job) => job.recruiter_name || dash}
           />
-          <DataTable.NumberCol
-            source="days_open"
-            label={translate("resources.companies.fields.days_open", {
-              _: "Days open",
+          <DataTable.Col<JobSummary>
+            label={translate("units.fields.decision_maker", {
+              _: "Decision-maker",
             })}
+            render={(job) => job.decision_maker_name || dash}
           />
         </DataTable>
       </ReferenceManyField>
