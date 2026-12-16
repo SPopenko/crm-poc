@@ -150,7 +150,7 @@ test.describe("settings: rejection reasons", () => {
     await inputWithValue(page, "Skills mismatch");
 
     // ...and the reject dialog offers the new label: open the application and
-    // move it to Rejected
+    // move it to Declined
     await page.goto(`/#/jobs/${jobId}/show`);
     await page
       .locator("section[data-stage-id]")
@@ -159,7 +159,7 @@ test.describe("settings: rejection reasons", () => {
       .click();
     await page
       .getByLabel("Move Jane Smith to another stage")
-      .selectOption({ label: "Rejected" });
+      .selectOption({ label: "Declined" });
 
     const dialog = page.getByRole("dialog");
     await expect(dialog).toContainText("Skills mismatch");

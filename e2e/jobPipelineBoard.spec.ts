@@ -71,7 +71,7 @@ test.describe("job pipeline board", () => {
           company_id: company.id,
           job_type_id: jobType.id,
           pipeline_id: jobType.pipeline_id,
-          status: "open",
+          status: "active",
           workplace: "hybrid",
           employment_type: "permanent",
           openings: 1,

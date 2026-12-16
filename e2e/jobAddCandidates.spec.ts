@@ -58,7 +58,7 @@ test.describe("recruiter opening a job", () => {
     await page.getByRole("option", { name: "Executive search" }).click();
     await expect(
       page.getByRole("combobox", { name: "Pipeline", exact: true }).last(),
-    ).toContainText("Executive search");
+    ).toContainText("Recruitment pipeline");
     await page.getByRole("button", { name: "Save" }).click();
 
     await expect(
