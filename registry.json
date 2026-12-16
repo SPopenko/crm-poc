@@ -756,6 +756,10 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/jobs/useVacancyPermissions.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/jobs/useStagesByPipeline.ts",
           "type": "registry:component"
         },
@@ -765,6 +769,18 @@
         },
         {
           "path": "src/components/atomic-crm/jobs/index.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/jobs/duplicateVacancy.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/jobs/closeVacancy.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/jobs/VacancyCloseDialog.tsx",
           "type": "registry:component"
         },
         {
@@ -808,10 +824,6 @@
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/jobs/JobActivity.tsx",
-          "type": "registry:component"
-        },
-        {
           "path": "src/components/atomic-crm/jobs/AddCandidatesDialog.tsx",
           "type": "registry:component"
         },
@@ -837,6 +849,38 @@
         },
         {
           "path": "src/components/atomic-crm/jobs/pipeline/AddCandidatesButton.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/jobs/import/vacancyImportRows.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/jobs/import/useVacancyImport.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/jobs/import/VacancyImportDialog.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/jobs/bulk/useBulkRecruiter.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/jobs/bulk/bulkRights.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/jobs/bulk/VacancyBulkEditDialog.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/jobs/bulk/VacancyBulkCloseDialog.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/jobs/bulk/VacancyBulkActions.tsx",
           "type": "registry:component"
         },
         {

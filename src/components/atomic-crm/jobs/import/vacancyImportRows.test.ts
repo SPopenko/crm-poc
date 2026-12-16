@@ -1,0 +1,115 @@
+import { parseVacancyRows, type ImportLookups } from "./vacancyImportRows";
+
+const lookups: ImportLookups = {
+  units: [
+    { id: 1, name: "Unit 101" },
+    { id: 2, name: "Unit 207" },
+  ],
+  recruiters: [
+    { id: 10, email: "iryna@example.com" },
+    { id: 11, email: "taras@example.com" },
+  ],
+  existing: [{ company_id: 1, title: "Sapper" }],
+  signedIn: { id: 10, administrator: true },
+};
+
+describe("parseVacancyRows", () => {
+  it("trims values, matches the unit by name and treats an empty status as Active", () => {
+    const { valid, rejected } = parseVacancyRows(
+      [
+        {
+          title: "  Drone operator ",
+          unit: " unit 101 ",
+          position_code: " 007093 ",
+          skills: "fpv; navigation",
+          status: "",
+          public: "no",
+        },
+      ],
+      lookups,
+    );
+
+    expect(rejected).toEqual([]);
+    expect(valid).toHaveLength(1);
+    expect(valid[0].record).toMatchObject({
+      title: "Drone operator",
+      company_id: 1,
+      status: "active",
+      position_code: "007093",
+      skills: ["fpv", "navigation"],
+      sales_id: null,
+      is_public: false,
+    });
+  });
+
+  it("rejects each bad row with its reason and still keeps the valid rows", () => {
+    const { valid, rejected } = parseVacancyRows(
+      [
+        { title: "Gunner", unit: "Unit 177" },
+        { title: "Cook", unit: "Unit 101", status: "Open" },
+        { title: "", unit: "Unit 101" },
+        { title: "Medic", unit: "" },
+        {
+          title: "Clerk",
+          unit: "Unit 207",
+          recruiter_email: "who@example.com",
+        },
+        { title: "Sapper", unit: "Unit 101" },
+        { title: "Driver", unit: "Unit 207", status: "Filled" },
+      ],
+      lookups,
+    );
+
+    expect(valid.map((row) => row.record.title)).toEqual(["Driver"]);
+    expect(valid[0].record.status).toBe("filled");
+    expect(rejected.map(({ row, code, value }) => [row, code, value])).toEqual([
+      [2, "unit_not_found", "Unit 177"],
+      [3, "status_invalid", "Open"],
+      [4, "title_required", undefined],
+      [5, "unit_required", undefined],
+      [6, "recruiter_not_found", "who@example.com"],
+      [7, "duplicate", undefined],
+    ]);
+  });
+
+  it("rejects a repeated row of the same file as a duplicate", () => {
+    const { valid, rejected } = parseVacancyRows(
+      [
+        { title: "Medic", unit: "Unit 207" },
+        { title: "medic", unit: "unit 207" },
+      ],
+      lookups,
+    );
+
+    expect(valid).toHaveLength(1);
+    expect(rejected).toMatchObject([{ row: 3, code: "duplicate" }]);
+  });
+
+  it("lets a recruiter assign only themselves", () => {
+    const recruiter = {
+      ...lookups,
+      signedIn: { id: 10, administrator: false },
+    };
+
+    const { valid, rejected } = parseVacancyRows(
+      [
+        {
+          title: "Mine",
+          unit: "Unit 101",
+          recruiter_email: "IRYNA@example.com",
+        },
+        {
+          title: "Theirs",
+          unit: "Unit 101",
+          recruiter_email: "taras@example.com",
+        },
+      ],
+      recruiter,
+    );
+
+    expect(valid.map((row) => [row.record.title, row.record.sales_id])).toEqual(
+      [["Mine", 10]],
+    );
+    expect(rejected).toMatchObject([{ row: 3, code: "recruiter_not_allowed" }]);
+  });
+});
