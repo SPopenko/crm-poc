@@ -651,6 +651,7 @@ export const frenchCrmMessages = {
         guarantee_days: "Période de garantie (jours)",
         rejection_reasons: "Motifs de refus",
         industries: "Secteurs d'activité",
+        unit_types: "Types d'unités",
         default_fee_percent_help:
           "Pré-remplit les honoraires des nouveaux clients",
         guarantee_days_help:

@@ -68,6 +68,7 @@ export const defaultNoteTypes = [
   { value: "email", label: "Email" },
   { value: "meeting", label: "Meeting" },
   { value: "linkedin", label: "LinkedIn" },
+  { value: "test", label: "Test result" },
 ];
 
 export const defaultTaskTypes = [
@@ -95,8 +96,16 @@ export const defaultFeePercent = 20;
 
 export const defaultGuaranteeDays = 90;
 
+export const defaultUnitTypes = [
+  { value: "regional-office", label: "Regional office" },
+  { value: "field-unit", label: "Field unit" },
+  { value: "training-center", label: "Training center" },
+  { value: "support-unit", label: "Support unit" },
+];
+
 export const defaultConfiguration: ConfigurationContextValue = {
   companySectors: defaultCompanySectors,
+  unitTypes: defaultUnitTypes,
   currency: defaultCurrency,
   candidateStatuses: defaultCandidateStatuses,
   candidateSources: defaultCandidateSources,

@@ -1092,6 +1092,10 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/contacts/CandidateDocuments.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/contacts/CandidateConsent.tsx",
           "type": "registry:component"
         },

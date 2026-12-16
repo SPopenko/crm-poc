@@ -641,6 +641,7 @@ export const englishCrmMessages = {
         guarantee_days: "Guarantee period (days)",
         rejection_reasons: "Rejection reasons",
         industries: "Industries",
+        unit_types: "Unit types",
         default_fee_percent_help: "Prefills the fee of new clients",
         guarantee_days_help: "Sets the default guarantee end of placements",
         whole_days: "Enter a whole number of days",

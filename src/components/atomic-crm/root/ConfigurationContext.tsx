@@ -8,6 +8,8 @@ export const CONFIGURATION_STORE_KEY = "app.configuration";
 
 export interface ConfigurationContextValue {
   companySectors: LabeledValue[];
+  /** Unit types (companies.unit_type), edited in Settings */
+  unitTypes: LabeledValue[];
   currency: string;
   /** Candidate statuses (contacts.status), with a colour */
   candidateStatuses: CandidateStatus[];

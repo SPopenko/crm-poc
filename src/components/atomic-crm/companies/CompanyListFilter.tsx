@@ -1,22 +1,33 @@
-import { Briefcase, Building, Truck, Users } from "lucide-react";
-import { FilterLiveForm, useGetIdentity, useTranslate } from "ra-core";
+import { Briefcase, Building, Users } from "lucide-react";
+import {
+  FilterLiveForm,
+  useGetIdentity,
+  useGetList,
+  useTranslate,
+} from "ra-core";
 import { ToggleFilterButton } from "@/components/admin/toggle-filter-button";
 import { SearchInput } from "@/components/admin/search-input";
 
 import { FilterCategory } from "../filters/FilterCategory";
 import { useConfigurationContext } from "../root/ConfigurationContext";
-import { AccountManagerFilter } from "../sales/AccountManagerInput";
-import { getTranslatedCompanySizeLabel } from "./getTranslatedCompanySizeLabel";
-import { sizes } from "./sizes";
+import type { Sale } from "../types";
+
+const MAX_DISPLAYED_RECRUITERS = 20;
+
+/** Recruiters who work an open vacancy of the unit, as a contains filter */
+const recruiterFilter = (id: unknown) => ({
+  "open_recruiter_ids@cs": `{${id}}`,
+});
 
 export const CompanyListFilter = () => {
   const { identity } = useGetIdentity();
-  const { companySectors } = useConfigurationContext();
+  const { unitTypes } = useConfigurationContext();
   const translate = useTranslate();
-  const translatedSizes = sizes.map((size) => ({
-    ...size,
-    name: getTranslatedCompanySizeLabel(size, translate),
-  }));
+  const { data: sales } = useGetList<Sale>("sales", {
+    pagination: { page: 1, perPage: MAX_DISPLAYED_RECRUITERS },
+    sort: { field: "last_name", order: "ASC" },
+    filter: { "disabled@neq": true, "id@neq": identity?.id },
+  });
   return (
     <div className="w-52 min-w-52 flex flex-col gap-8">
       <FilterLiveForm>
@@ -25,12 +36,12 @@ export const CompanyListFilter = () => {
 
       <FilterCategory
         icon={<Briefcase className="h-4 w-4" />}
-        label={translate("resources.companies.fields.jobs", { _: "Jobs" })}
+        label={translate("units.filters.vacancies", { _: "Vacancies" })}
       >
         <ToggleFilterButton
           className="w-full justify-between"
-          label={translate("resources.companies.filters.has_open_jobs", {
-            _: "Has open jobs",
+          label={translate("units.filters.has_open_vacancies", {
+            _: "Has open vacancies",
           })}
           value={{ "nb_open_jobs@gt": 0 }}
         />
@@ -38,30 +49,14 @@ export const CompanyListFilter = () => {
 
       <FilterCategory
         icon={<Building className="h-4 w-4" />}
-        label="resources.companies.fields.size"
+        label={translate("units.filters.unit_type", { _: "Unit type" })}
       >
-        {translatedSizes.map((size) => (
+        {unitTypes.map((type) => (
           <ToggleFilterButton
             className="w-full justify-between"
-            label={size.name}
-            key={size.name}
-            value={{ size: size.id }}
-          />
-        ))}
-      </FilterCategory>
-
-      <FilterCategory
-        icon={<Truck className="h-4 w-4" />}
-        label={translate("resources.companies.fields.industry", {
-          _: "Industry",
-        })}
-      >
-        {companySectors.map((sector) => (
-          <ToggleFilterButton
-            className="w-full justify-between"
-            label={sector.label}
-            key={sector.value}
-            value={{ sector: sector.value }}
+            label={type.label}
+            key={type.value}
+            value={{ unit_type: type.value }}
           />
         ))}
       </FilterCategory>
@@ -75,9 +70,25 @@ export const CompanyListFilter = () => {
         <ToggleFilterButton
           className="w-full justify-between"
           label={translate("crm.common.me")}
-          value={{ sales_id: identity?.id }}
+          value={recruiterFilter(identity?.id)}
         />
-        <AccountManagerFilter className="w-full justify-between" />
+        {sales?.map((sale) => (
+          <ToggleFilterButton
+            key={sale.id}
+            className="w-full justify-between"
+            label={
+              <span className="min-w-0 truncate">
+                {sale.first_name} {sale.last_name}
+              </span>
+            }
+            value={recruiterFilter(sale.id)}
+          />
+        ))}
+        <ToggleFilterButton
+          className="w-full justify-between"
+          label={translate("units.unassigned", { _: "Unassigned" })}
+          value={{ "nb_unassigned_open_jobs@gt": 0 }}
+        />
       </FilterCategory>
     </div>
   );

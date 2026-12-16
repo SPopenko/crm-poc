@@ -1,20 +1,27 @@
 import { useState } from "react";
-import { useRecordContext, useTranslate, WithRecord } from "ra-core";
+import {
+  useLocaleState,
+  useRecordContext,
+  useTranslate,
+  WithRecord,
+} from "ra-core";
 import { ArrayField } from "@/components/admin/array-field";
 import { SingleFieldList } from "@/components/admin/single-field-list";
 import { EmailField } from "@/components/admin/email-field";
-import { Mail, Phone, Linkedin, Check } from "lucide-react";
+import { Mail, Phone, Linkedin, Check, Flag, CalendarDays } from "lucide-react";
 import type { ReactNode } from "react";
 import {
   contactGender,
   translateContactGenderLabel,
   translatePersonalInfoTypeLabel,
 } from "./contactModel";
+import { formatLocalizedDate } from "../misc/RelativeDate";
 import type { Contact } from "../types";
 
 export const ContactPersonalInfo = () => {
   const record = useRecordContext<Contact>();
   const translate = useTranslate();
+  const [locale = "en"] = useLocaleState();
 
   if (!record) return null;
 
@@ -73,6 +80,28 @@ export const ContactPersonalInfo = () => {
           return null;
         })
         .filter(Boolean)}
+      {record.citizenship && (
+        <PersonalInfoRow
+          icon={<Flag className="w-4 h-4 text-muted-foreground" />}
+          primary={<div>{record.citizenship}</div>}
+        />
+      )}
+      {record.date_of_birth && (
+        <PersonalInfoRow
+          icon={<CalendarDays className="w-4 h-4 text-muted-foreground" />}
+          primary={
+            <div>
+              {translate("resources.contacts.profile.born", {
+                _: "Born %{date}",
+                date: formatLocalizedDate(
+                  `${record.date_of_birth.slice(0, 10)}T00:00:00`,
+                  locale,
+                ),
+              })}
+            </div>
+          }
+        />
+      )}
     </div>
   );
 };

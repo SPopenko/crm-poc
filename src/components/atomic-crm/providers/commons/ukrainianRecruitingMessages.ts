@@ -108,6 +108,18 @@ const recruitingMessages: Record<string, string> = {
   "crm.data_import.duplicates":
     "%{smart_count} можливий дублікат позначено тегом «%{tag}» |||| %{smart_count} можливі дублікати позначено тегом «%{tag}» |||| %{smart_count} можливих дублікатів позначено тегом «%{tag}»",
 
+  "units.new_unit": "Новий підрозділ",
+  "units.open_vacancies":
+    "%{smart_count} відкрита вакансія |||| %{smart_count} відкриті вакансії |||| %{smart_count} відкритих вакансій",
+  "units.no_open_vacancies": "Немає відкритих вакансій",
+  "units.recruiters":
+    "%{smart_count} рекрутер |||| %{smart_count} рекрутери |||| %{smart_count} рекрутерів",
+  "units.unassigned": "Не призначено",
+  "units.filters.vacancies": "Вакансії",
+  "units.filters.has_open_vacancies": "Є відкриті вакансії",
+  "units.filters.unit_type": "Тип підрозділу",
+  "units.fields.unit_type": "Тип підрозділу",
+  "units.fields.region": "Регіон",
   "resources.companies.action.add_hiring_manager": "Додати менеджера з найму",
   "resources.companies.action.new_client": "Новий клієнт",
   "resources.companies.action.new_job": "Нова вакансія",
@@ -161,6 +173,14 @@ const recruitingMessages: Record<string, string> = {
   "resources.contacts.profile.add_to_job_title":
     "Додати кандидата %{name} до вакансії",
   "resources.contacts.profile.added_to_job": "Додано до вакансії «%{job}»",
+  "resources.contacts.profile.age":
+    "%{smart_count} рік |||| %{smart_count} роки |||| %{smart_count} років",
+  "resources.contacts.profile.born": "Дата народження: %{date}",
+  "resources.contacts.profile.citizen_of": "громадянство: %{country}",
+  "resources.contacts.profile.documents": "Документи",
+  "resources.contacts.profile.identity_document_missing":
+    "Документ, що посвідчує особу: відсутній",
+  "resources.contacts.profile.resume_missing": "Резюме: відсутнє",
   "resources.contacts.profile.applications": "Заявки (%{count})",
   "resources.contacts.profile.availability_unknown": "Доступність невідома",
   "resources.contacts.profile.available_from": "Доступний з %{date}",

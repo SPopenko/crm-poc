@@ -14,11 +14,18 @@ import { AsideSection } from "../misc/AsideSection";
 import type { Contact } from "../types";
 import { ContactMergeButton } from "./ContactMergeButton";
 import { ExportVCardButton } from "./ExportVCardButton";
-import { CandidateResume } from "./CandidateResume";
+import { CandidateDocuments } from "./CandidateDocuments";
 import { CandidateConsent } from "./CandidateConsent";
 import { isClientContact } from "./candidateProfile";
 
-export const ContactAside = ({ link = "edit" }: { link?: "edit" | "show" }) => {
+export const ContactAside = ({
+  link = "edit",
+  showActions = false,
+}: {
+  link?: "edit" | "show";
+  /** Export and merge links, shown on the record page */
+  showActions?: boolean;
+}) => {
   const record = useRecordContext<Contact>();
   const translate = useTranslate();
 
@@ -47,11 +54,11 @@ export const ContactAside = ({ link = "edit" }: { link?: "edit" | "show" }) => {
       {!isClientContact(record) && (
         <>
           <AsideSection
-            title={translate("resources.contacts.profile.resume", {
-              _: "Resume",
+            title={translate("resources.contacts.profile.documents", {
+              _: "Documents",
             })}
           >
-            <CandidateResume />
+            <CandidateDocuments />
           </AsideSection>
           <AsideSection
             title={translate("resources.contacts.profile.consent", {
@@ -89,19 +96,19 @@ export const ContactAside = ({ link = "edit" }: { link?: "edit" | "show" }) => {
         <AddTask />
       </AsideSection>
 
+      {(showActions || link !== "edit") && (
+        <div className="mt-6 pt-6 border-t hidden sm:flex flex-col gap-2 items-start">
+          <ExportVCardButton />
+          <ContactMergeButton />
+        </div>
+      )}
       {link !== "edit" && (
-        <>
-          <div className="mt-6 pt-6 border-t hidden sm:flex flex-col gap-2 items-start">
-            <ExportVCardButton />
-            <ContactMergeButton />
-          </div>
-          <div className="mt-6 pt-6 border-t hidden sm:flex flex-col gap-2 items-start">
-            <DeleteButton
-              className="h-6 cursor-pointer hover:bg-destructive/10! text-destructive! border-destructive! focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40"
-              size="sm"
-            />
-          </div>
-        </>
+        <div className="mt-6 pt-6 border-t hidden sm:flex flex-col gap-2 items-start">
+          <DeleteButton
+            className="h-6 cursor-pointer hover:bg-destructive/10! text-destructive! border-destructive! focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40"
+            size="sm"
+          />
+        </div>
       )}
     </div>
   );
