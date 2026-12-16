@@ -15,7 +15,7 @@ import { formatLocalizedDate } from "../misc/RelativeDate";
 import { useConfigurationContext } from "../root/ConfigurationContext";
 import type { Contact } from "../types";
 import { Avatar } from "./Avatar";
-import { getAge, getAvailability, isClientContact } from "./candidateProfile";
+import { getAge, getAvailability } from "./candidateProfile";
 import { contactGender, translateContactGenderLabel } from "./contactModel";
 
 /**
@@ -26,7 +26,6 @@ export const CandidateHeader = () => {
   const record = useRecordContext<Contact>();
   const translate = useTranslate();
   if (!record) return null;
-  const isHiringManager = isClientContact(record);
   const pronouns = contactGender.find(
     (option) => option.value === record.gender,
   );
@@ -39,7 +38,7 @@ export const CandidateHeader = () => {
           <h5 className="text-xl font-semibold">
             <RecordRepresentation />
           </h5>
-          {!isHiringManager && record.candidate_code && (
+          {record.candidate_code && (
             <span className="font-mono text-sm text-muted-foreground">
               {record.candidate_code}
             </span>
@@ -50,20 +49,14 @@ export const CandidateHeader = () => {
             </span>
           )}
         </div>
-        {isHiringManager ? (
-          <div className="inline-flex flex-wrap gap-x-1 text-sm text-muted-foreground">
-            <PositionLine record={record} />
-          </div>
-        ) : (
-          <CandidateSummaryLine record={record} />
-        )}
-        {(isHiringManager ? record.location : record.city) && (
+        <CandidateSummaryLine record={record} />
+        {record.city && (
           <div className="flex items-center gap-1 text-sm text-muted-foreground">
             <MapPin className="size-3.5" />
-            {isHiringManager ? record.location : record.city}
+            {record.city}
           </div>
         )}
-        {!isHiringManager && <CandidateChips record={record} />}
+        <CandidateChips record={record} />
       </div>
       {record.company_id != null && (
         <div>
@@ -106,7 +99,7 @@ const CandidateSummaryLine = ({ record }: { record: Contact }) => {
   );
 };
 
-/** "Title at Company": the client for a hiring manager, else current_company */
+/** "Title at Company": the unit, else current_company */
 export const PositionLine = ({ record }: { record: Contact }) => {
   const translate = useTranslate();
   if (record.company_id != null) {

@@ -26,7 +26,6 @@ import { getCompanyAvatar } from "../commons/getCompanyAvatar";
 import { getContactAvatar } from "../commons/getContactAvatar";
 import { mergeContacts } from "../commons/mergeContacts";
 import { createRecruitingMethods } from "../commons/recruiting";
-import { defaultConfiguration } from "../../root/defaultConfiguration";
 import { getSearchResults } from "./search";
 import type { CrmDataProvider } from "../types";
 import {
@@ -154,13 +153,10 @@ const preserveAttachmentMimeType = <
 const RECRUITING_COLLECTIONS = [
   "pipelines",
   "pipeline_stages",
-  "job_types",
   "jobs",
   "applications",
   "application_stage_changes",
   "interviews",
-  "offers",
-  "placements",
   "unit_contact_points",
   "recommendation_letters",
   "audit_log",
@@ -214,12 +210,6 @@ export const createDataProvider = ({
   const recruitingMethods = createRecruitingMethods({
     dataProvider: withSupabaseFilterAdapter(baseDataProvider),
     assertCanWorkVacancy: foundationRules.assertCanWorkVacancy,
-    getConfiguration: async () => {
-      const { data } = await baseDataProvider.getOne("configuration", {
-        id: 1,
-      });
-      return { ...defaultConfiguration, ...(data?.config ?? {}) };
-    },
     getCurrentSalesId: async () => (await getIdentity())?.id,
   });
 

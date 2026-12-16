@@ -8,9 +8,7 @@ import type {
   Contact,
   Interview,
   Job,
-  JobType,
   PipelineStage,
-  Placement,
   Sale,
   StageKind,
   UnitContactPoint,
@@ -20,7 +18,7 @@ import { withSupabaseFilterAdapter } from "./internal/supabaseAdapter";
 /**
  * Emulates the recruiting database views for the FakeRest provider, the way
  * Postgres computes them (supabase/schemas/03_views.sql): jobs_summary,
- * applications_summary, submissions, placements_summary, plus the computed
+ * applications_summary, submissions, plus the computed
  * columns contacts_summary and companies_summary gained (active_applications,
  * nb_open_jobs). Rows are rebuilt from the base tables on every read, then the
  * read itself (filters, sort, pagination) runs on an in-memory FakeRest
@@ -31,7 +29,6 @@ const VIEW_RESOURCES = [
   "jobs_summary",
   "applications_summary",
   "submissions",
-  "placements_summary",
 ] as const;
 
 type ViewResource = (typeof VIEW_RESOURCES)[number];
@@ -87,10 +84,8 @@ interface Tables {
   stages: Map<string, PipelineStage>;
   contacts: Map<string, Contact>;
   companies: Map<string, Company>;
-  jobTypes: Map<string, JobType>;
   sales: Map<string, Sale>;
   interviews: Interview[];
-  placements: Placement[];
   contactPoints: Map<string, UnitContactPoint>;
 }
 
@@ -101,10 +96,8 @@ const loadTables = async (dataProvider: DataProvider): Promise<Tables> => {
     stages,
     contacts,
     companies,
-    jobTypes,
     sales,
     interviews,
-    placements,
     contactPoints,
   ] = await Promise.all([
     getAll<Job>(dataProvider, "jobs"),
@@ -112,10 +105,8 @@ const loadTables = async (dataProvider: DataProvider): Promise<Tables> => {
     getAll<PipelineStage>(dataProvider, "pipeline_stages"),
     getAll<Contact>(dataProvider, "contacts"),
     getAll<Company>(dataProvider, "companies"),
-    getAll<JobType>(dataProvider, "job_types"),
     getAll<Sale>(dataProvider, "sales"),
     getAll<Interview>(dataProvider, "interviews"),
-    getAll<Placement>(dataProvider, "placements"),
     getAll<UnitContactPoint>(dataProvider, "unit_contact_points"),
   ]);
   return {
@@ -124,10 +115,8 @@ const loadTables = async (dataProvider: DataProvider): Promise<Tables> => {
     stages: byId(stages),
     contacts: byId(contacts),
     companies: byId(companies),
-    jobTypes: byId(jobTypes),
     sales: byId(sales),
     interviews,
-    placements,
     contactPoints: byId(contactPoints),
   };
 };
@@ -155,14 +144,9 @@ export const computeJobsSummary = (tables: Tables, now = new Date()) =>
     return {
       ...job,
       company_name: company?.name ?? null,
-      job_type_name: tables.jobTypes.get(String(job.job_type_id))?.name ?? null,
       recruiter_name:
         job.sales_id != null
           ? fullName(tables.sales.get(String(job.sales_id)))
-          : null,
-      hiring_manager_name:
-        job.hiring_manager_id != null
-          ? fullName(tables.contacts.get(String(job.hiring_manager_id)))
           : null,
       decision_maker_name:
         job.decision_maker_id != null
@@ -177,7 +161,6 @@ export const computeJobsSummary = (tables: Tables, now = new Date()) =>
         isRecommendedKind(stageKind(tables, application.stage_id)),
       ).length,
       days_open: Math.max(0, daysBetween(job.opened_at, closedAt)),
-      effective_fee_percent: job.fee_percent ?? company?.fee_percent ?? null,
       skills_text: (job.skills ?? []).join(" "),
     };
   });
@@ -267,25 +250,6 @@ export const computeSubmissions = (tables: Tables) => {
   });
 };
 
-export const computePlacementsSummary = (tables: Tables) => {
-  const jobs = byId(tables.jobs);
-  return tables.placements.map((placement) => {
-    const contact = tables.contacts.get(String(placement.contact_id));
-    return {
-      ...placement,
-      first_name: contact?.first_name ?? null,
-      last_name: contact?.last_name ?? null,
-      job_title: jobs.get(String(placement.job_id))?.title ?? null,
-      company_name:
-        tables.companies.get(String(placement.company_id))?.name ?? null,
-      recruiter_name:
-        placement.sales_id != null
-          ? fullName(tables.sales.get(String(placement.sales_id)))
-          : null,
-    };
-  });
-};
-
 const computeView = async (
   dataProvider: DataProvider,
   resource: ViewResource,
@@ -298,8 +262,6 @@ const computeView = async (
       return computeApplicationsSummary(tables);
     case "submissions":
       return computeSubmissions(tables);
-    case "placements_summary":
-      return computePlacementsSummary(tables);
   }
 };
 

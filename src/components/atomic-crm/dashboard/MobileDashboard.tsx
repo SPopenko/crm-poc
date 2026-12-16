@@ -51,7 +51,7 @@ const Loading = () => (
 );
 
 export const MobileDashboard = () => {
-  const { isPending, isNewAccount, hasClient, firstJobId } =
+  const { isPending, isNewAccount, hasUnit, firstJobId } =
     useDashboardOnboarding();
   const oneSecondHasPassed = useTimeout(1000);
 
@@ -62,7 +62,7 @@ export const MobileDashboard = () => {
   if (isNewAccount) {
     return (
       <Wrapper>
-        <DashboardStepper hasClient={hasClient} firstJobId={firstJobId} />
+        <DashboardStepper hasUnit={hasUnit} firstJobId={firstJobId} />
       </Wrapper>
     );
   }

@@ -7,7 +7,6 @@ const job = (overrides: Record<string, unknown>) => ({
   id: 1,
   title: "Logistics coordinator",
   company_id: 1,
-  job_type_id: 1,
   pipeline_id: 1,
   status: "active",
   openings: 1,

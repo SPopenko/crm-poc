@@ -74,7 +74,6 @@ export const flagPossibleDuplicate = async <
     document_number: record.document_number,
     phone_jsonb: record.phone_jsonb ?? undefined,
   };
-  if (record.contact_type === "client_contact") return record;
   const candidates = await fetchDuplicateCandidates(dataProvider);
   if (findDuplicateMatches(probe, candidates, record.id).length === 0) {
     return record;

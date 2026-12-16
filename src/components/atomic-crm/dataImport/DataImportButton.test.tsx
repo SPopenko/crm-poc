@@ -90,7 +90,7 @@ describe("DataImportButton", () => {
     const options = screen.getByRole("listbox");
 
     await expect.element(options.getByText("Candidates")).toBeVisible();
-    await expect.element(options.getByText("Clients")).toBeVisible();
+    await expect.element(options.getByText("Units")).toBeVisible();
   });
 
   it.each([

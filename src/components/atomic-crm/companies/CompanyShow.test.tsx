@@ -21,7 +21,6 @@ const daysAgo = (days: number) =>
 
 const vacancy = (overrides: Record<string, unknown>) => ({
   title: "Vacancy",
-  job_type_id: 1,
   pipeline_id: 1,
   status: "active",
   openings: 2,

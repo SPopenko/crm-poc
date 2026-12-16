@@ -1,16 +1,11 @@
-import type {
-  JobType,
-  Pipeline,
-  PipelineStage,
-  StageKind,
-} from "../../../types";
+import type { Pipeline, PipelineStage, StageKind } from "../../../types";
 import type { Db } from "./types";
 
 type StageSeed = [name: string, kind: StageKind, slaDays?: number];
 
 /**
  * The single v1.1 pipeline, identical to the one the v11_foundation migration
- * inserts in Supabase. Job types stay until story #86 and all use it.
+ * inserts in Supabase.
  */
 export const PIPELINE_SEEDS: Array<{
   name: string;
@@ -34,33 +29,6 @@ export const PIPELINE_SEEDS: Array<{
   },
 ];
 
-export const JOB_TYPE_SEEDS: Array<{
-  name: string;
-  pipeline: string;
-  default_employment_type: JobType["default_employment_type"];
-}> = [
-  {
-    name: "Tech – permanent",
-    pipeline: "Recruitment pipeline",
-    default_employment_type: "permanent",
-  },
-  {
-    name: "Contract / interim",
-    pipeline: "Recruitment pipeline",
-    default_employment_type: "contract",
-  },
-  {
-    name: "Executive search",
-    pipeline: "Recruitment pipeline",
-    default_employment_type: "permanent",
-  },
-  {
-    name: "In-house role",
-    pipeline: "Recruitment pipeline",
-    default_employment_type: "permanent",
-  },
-];
-
 const CREATED_AT = "2025-01-01T00:00:00.000Z";
 
 export const generatePipelines = (
@@ -68,7 +36,6 @@ export const generatePipelines = (
 ): {
   pipelines: Pipeline[];
   pipeline_stages: PipelineStage[];
-  job_types: JobType[];
 } => {
   const pipelines: Pipeline[] = [];
   const pipeline_stages: PipelineStage[] = [];
@@ -95,14 +62,5 @@ export const generatePipelines = (
       });
     });
   });
-  const job_types: JobType[] = JOB_TYPE_SEEDS.map((seed, index) => ({
-    id: index + 1,
-    name: seed.name,
-    pipeline_id: pipelines.find((pipeline) => pipeline.name === seed.pipeline)!
-      .id,
-    default_employment_type: seed.default_employment_type,
-    archived_at: null,
-    created_at: CREATED_AT,
-  }));
-  return { pipelines, pipeline_stages, job_types };
+  return { pipelines, pipeline_stages };
 };

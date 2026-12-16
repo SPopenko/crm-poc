@@ -5,7 +5,7 @@ import * as Papa from "papaparse";
 import type { ImportRow } from "../../dataImport/types";
 import { VACANCY_FILLED_CLOSURE_REASON } from "../../root/defaultConfiguration";
 import { useConfigurationContext } from "../../root/ConfigurationContext";
-import type { Company, Job, JobType, Pipeline, Sale } from "../../types";
+import type { Company, Job, Pipeline, Sale } from "../../types";
 import {
   parseVacancyRows,
   type RejectedRow,
@@ -45,34 +45,28 @@ export const useVacancyImport = () => {
   return useCallback(
     async (file: File): Promise<VacancyImportResult> => {
       const rows = await readCsv(file);
-      const [units, recruiters, existing, pipelines, jobTypes] =
-        await Promise.all([
-          dataProvider.getList<Company>("companies", {
-            pagination: PAGE,
-            sort: SORT,
-            filter: {},
-          }),
-          dataProvider.getList<Sale>("sales", {
-            pagination: PAGE,
-            sort: SORT,
-            filter: {},
-          }),
-          dataProvider.getList<Job>("jobs", {
-            pagination: PAGE,
-            sort: SORT,
-            filter: {},
-          }),
-          dataProvider.getList<Pipeline>("pipelines", {
-            pagination: { page: 1, perPage: 1 },
-            sort: SORT,
-            filter: {},
-          }),
-          dataProvider.getList<JobType>("job_types", {
-            pagination: { page: 1, perPage: 1 },
-            sort: SORT,
-            filter: {},
-          }),
-        ]);
+      const [units, recruiters, existing, pipelines] = await Promise.all([
+        dataProvider.getList<Company>("companies", {
+          pagination: PAGE,
+          sort: SORT,
+          filter: {},
+        }),
+        dataProvider.getList<Sale>("sales", {
+          pagination: PAGE,
+          sort: SORT,
+          filter: {},
+        }),
+        dataProvider.getList<Job>("jobs", {
+          pagination: PAGE,
+          sort: SORT,
+          filter: {},
+        }),
+        dataProvider.getList<Pipeline>("pipelines", {
+          pagination: { page: 1, perPage: 1 },
+          sort: SORT,
+          filter: {},
+        }),
+      ]);
       const { valid, rejected } = parseVacancyRows(rows, {
         units: units.data,
         recruiters: recruiters.data,
@@ -89,7 +83,6 @@ export const useVacancyImport = () => {
       const toData = (record: VacancyImportRecord) => ({
         ...record,
         pipeline_id: pipelines.data[0]?.id,
-        job_type_id: jobTypes.data[0]?.id,
         opened_at: today,
         created_at: new Date().toISOString(),
         ...(record.status === "active"

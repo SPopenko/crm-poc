@@ -101,14 +101,8 @@ interface ApplicationsTable {
   stage_id: number;
 }
 
-interface PlacementsTable {
-  id: Generated<number>;
-  contact_id: number;
-}
-
 interface JobsTable {
   id: Generated<number>;
-  hiring_manager_id: number | null;
 }
 
 interface Database {
@@ -116,7 +110,6 @@ interface Database {
   tasks: TasksTable;
   contact_notes: ContactNotesTable;
   applications: ApplicationsTable;
-  placements: PlacementsTable;
   jobs: JobsTable;
   candidate_id_aliases: CandidateIdAliasesTable;
   audit_log: AuditLogTable;

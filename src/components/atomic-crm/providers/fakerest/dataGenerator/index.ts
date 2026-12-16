@@ -20,13 +20,10 @@ export default (): Db => {
   db.contacts = generateContacts(db);
   db.unit_contact_points = generateUnitContactPoints(db);
   db.jobs = generateJobs(db);
-  const { applications, changes, interviews, offers, placements } =
-    generateApplications(db);
+  const { applications, changes, interviews } = generateApplications(db);
   db.applications = applications;
   db.application_stage_changes = changes;
   db.interviews = interviews;
-  db.offers = offers;
-  db.placements = placements;
   db.recommendation_letters = generateLetters(db);
   db.contact_notes = generateContactNotes(db);
   db.tasks = generateTasks(db);

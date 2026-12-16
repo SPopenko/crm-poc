@@ -18,7 +18,7 @@ export const useDashboardOnboarding = () => {
   return {
     isPending: contacts.isPending || jobs.isPending || companies.isPending,
     isNewAccount: !jobs.total && !contacts.total,
-    hasClient: !!companies.total,
+    hasUnit: !!companies.total,
     firstJobId: jobs.data?.[0]?.id,
   };
 };

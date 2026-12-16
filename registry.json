@@ -392,6 +392,10 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/providers/fakerest/dataGenerator/letters.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/providers/fakerest/dataGenerator/jobs.ts",
           "type": "registry:component"
         },
@@ -484,10 +488,6 @@
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/placements/placementFee.ts",
-          "type": "registry:component"
-        },
-        {
           "path": "src/components/atomic-crm/pipelines/stageKinds.ts",
           "type": "registry:component"
         },
@@ -501,10 +501,6 @@
         },
         {
           "path": "src/components/atomic-crm/pipelines/StageSettingsEditor.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/pipelines/StageMappingDialog.tsx",
           "type": "registry:component"
         },
         {
@@ -620,6 +616,14 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/misc/importRecordGuards.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/misc/importFileValidation.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/misc/fetchWithTimeout.ts",
           "type": "registry:component"
         },
@@ -709,6 +713,22 @@
         },
         {
           "path": "src/components/atomic-crm/login/ConfirmationRequired.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/letters/printLetter.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/letters/letterTemplate.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/letters/LetterViewDialog.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/letters/LetterDocument.tsx",
           "type": "registry:component"
         },
         {
@@ -956,7 +976,7 @@
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/dashboard/RecentPlacements.tsx",
+          "path": "src/components/atomic-crm/dashboard/RecentRecommendations.tsx",
           "type": "registry:component"
         },
         {
@@ -1037,10 +1057,6 @@
         },
         {
           "path": "src/components/atomic-crm/contacts/QuickActions.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/contacts/HiringManagerJobs.tsx",
           "type": "registry:component"
         },
         {
@@ -1324,6 +1340,10 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/applications/ApplicationLetterSection.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/applications/ApplicationInterviews.tsx",
           "type": "registry:component"
         },
@@ -1341,10 +1361,6 @@
         },
         {
           "path": "src/components/atomic-crm/applications/dialogs/registry.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/applications/dialogs/offerStatuses.ts",
           "type": "registry:component"
         },
         {
@@ -1368,23 +1384,11 @@
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/applications/dialogs/PlacementDialog.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/applications/dialogs/OfferFormDialog.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/applications/dialogs/OfferDialog.tsx",
+          "path": "src/components/atomic-crm/applications/dialogs/RecommendDialog.tsx",
           "type": "registry:component"
         },
         {
           "path": "src/components/atomic-crm/applications/dialogs/LogOutcomeDialog.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/applications/dialogs/JobFilledDialog.tsx",
           "type": "registry:component"
         },
         {

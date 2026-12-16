@@ -39,18 +39,17 @@ const buildDb = () =>
         id: SOURCED,
         pipeline_id: 1,
         name: "Sourced",
-        kind: "active",
+        kind: "in_progress",
         position: 0,
       },
       {
         id: PLACED,
         pipeline_id: 1,
         name: "Placed",
-        kind: "placed",
+        kind: "recommended",
         position: 1,
       },
     ],
-    job_types: [],
     companies: [{ id: 1, name: "Acme" }],
     contacts: [
       candidate({
@@ -98,16 +97,6 @@ const buildDb = () =>
         candidate_code: "UA-104417-c",
         skills: ["Go"],
       }),
-      {
-        id: 5,
-        first_name: "Harriet",
-        last_name: "Hiring",
-        contact_type: "client_contact",
-        location: "London, UK",
-        skills: ["React"],
-        tags: [],
-        company_id: 1,
-      },
     ],
     jobs: [
       {
@@ -135,8 +124,6 @@ const buildDb = () =>
     ],
     application_stage_changes: [],
     interviews: [],
-    offers: [],
-    placements: [],
     contact_notes: [
       {
         id: 1,
@@ -205,14 +192,6 @@ describe("candidates list search", () => {
     const dataProvider = setup();
 
     const results = await listCandidates(dataProvider, { search: "cobol" });
-
-    expect(results).toEqual([]);
-  });
-
-  it("never lists hiring managers, even when they match", async () => {
-    const dataProvider = setup();
-
-    const results = await listCandidates(dataProvider, { search: "harriet" });
 
     expect(results).toEqual([]);
   });
@@ -289,7 +268,7 @@ describe("candidates list filters", () => {
     const dataProvider = setup();
 
     const linkedin = await listCandidates(dataProvider, { source: "linkedin" });
-    // a placed application is not an active one
+    // a recommended application is not an active one
     const inPipeline = await listCandidates(dataProvider, PIPELINE_FILTERS.in);
     const notInPipeline = await listCandidates(
       dataProvider,

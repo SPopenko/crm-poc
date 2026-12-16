@@ -25,8 +25,6 @@ export interface ConfigurationContextValue {
   letterTemplate: LetterTemplate;
   workplaces: LabeledValue[];
   employmentTypes: LabeledValue[];
-  defaultFeePercent: number;
-  guaranteeDays: number;
   title: string;
   darkModeLogo: string;
   lightModeLogo: string;

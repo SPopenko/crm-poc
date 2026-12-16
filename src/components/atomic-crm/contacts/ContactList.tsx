@@ -34,8 +34,6 @@ import { MobileContent } from "../layout/MobileContent";
 import { CANDIDATE_SEARCH_FILTER } from "../providers/commons/candidateSearch";
 import { ContactListAddToJobButton } from "./ContactListAddToJobButton";
 
-// Hiring managers are contacts too (contact_type = client_contact): they are
-// listed on their client's page, not in the talent pool
 const CANDIDATES_ONLY = { contact_type: "candidate" };
 
 export const ContactList = () => {

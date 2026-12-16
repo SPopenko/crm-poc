@@ -18,11 +18,11 @@ const stage = (
 });
 
 const stages = [
-  stage(1, "active", 0),
-  stage(2, "active", 1),
+  stage(1, "in_progress", 0),
+  stage(2, "in_progress", 1),
   stage(3, "interview", 2),
-  stage(4, "placed", 3),
-  stage(5, "rejected", 4),
+  stage(4, "recommended", 3),
+  stage(5, "declined", 4),
 ];
 
 const change = (

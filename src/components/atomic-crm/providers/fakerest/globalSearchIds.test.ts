@@ -10,7 +10,6 @@ const buildDb = () =>
     sales: [{ id: 7, first_name: "Rita", last_name: "Recruiter" }],
     pipelines: [],
     pipeline_stages: [],
-    job_types: [],
     companies: [{ id: 1, name: "North unit" }],
     contacts: [
       {

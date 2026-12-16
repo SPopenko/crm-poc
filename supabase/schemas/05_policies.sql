@@ -15,13 +15,10 @@ alter table public.favicons_excluded_domains enable row level security;
 alter table public.user_invitations enable row level security;
 alter table public.pipelines enable row level security;
 alter table public.pipeline_stages enable row level security;
-alter table public.job_types enable row level security;
 alter table public.jobs enable row level security;
 alter table public.applications enable row level security;
 alter table public.application_stage_changes enable row level security;
 alter table public.interviews enable row level security;
-alter table public.offers enable row level security;
-alter table public.placements enable row level security;
 alter table public.unit_contact_points enable row level security;
 alter table public.recommendation_letters enable row level security;
 alter table public.candidate_id_aliases enable row level security;
@@ -74,12 +71,6 @@ create policy "Enable insert for authenticated users only" on public.pipeline_st
 create policy "Enable update for authenticated users only" on public.pipeline_stages for update to authenticated using (public.is_admin()) with check (public.is_admin());
 create policy "Enable delete for authenticated users only" on public.pipeline_stages for delete to authenticated using (public.is_admin());
 
--- job_types
-create policy "Enable read access for authenticated users" on public.job_types for select to authenticated using (true);
-create policy "Enable insert for authenticated users only" on public.job_types for insert to authenticated with check (public.is_admin());
-create policy "Enable update for authenticated users only" on public.job_types for update to authenticated using (public.is_admin()) with check (public.is_admin());
-create policy "Enable delete for authenticated users only" on public.job_types for delete to authenticated using (public.is_admin());
-
 -- jobs
 create policy "Enable read access for authenticated users" on public.jobs for select to authenticated using (true);
 create policy "Enable insert for authenticated users only" on public.jobs for insert to authenticated with check (true);
@@ -108,18 +99,6 @@ create policy "Interview insert: administrator or working recruiter" on public.i
 create policy "Interview update: administrator or working recruiter" on public.interviews for update to authenticated
     using (public.can_work_application(application_id)) with check (public.can_work_application(application_id));
 create policy "Interview delete: administrator or working recruiter" on public.interviews for delete to authenticated using (public.can_work_application(application_id));
-
--- offers
-create policy "Enable read access for authenticated users" on public.offers for select to authenticated using (true);
-create policy "Enable insert for authenticated users only" on public.offers for insert to authenticated with check (true);
-create policy "Enable update for authenticated users only" on public.offers for update to authenticated using (true) with check (true);
-create policy "Enable delete for authenticated users only" on public.offers for delete to authenticated using (true);
-
--- placements
-create policy "Enable read access for authenticated users" on public.placements for select to authenticated using (true);
-create policy "Enable insert for authenticated users only" on public.placements for insert to authenticated with check (true);
-create policy "Enable update for authenticated users only" on public.placements for update to authenticated using (true) with check (true);
-create policy "Enable delete for authenticated users only" on public.placements for delete to authenticated using (true);
 
 -- Configuration (admin-only for writes)
 create policy "Enable read for authenticated" on public.configuration for select to authenticated using (true);

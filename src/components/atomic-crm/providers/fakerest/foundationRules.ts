@@ -124,7 +124,6 @@ export const createFoundationRules = ({
     {
       resource: "contacts",
       beforeCreate: async (params) =>
-        params.data.contact_type === "client_contact" ||
         params.data.candidate_code
           ? params
           : {

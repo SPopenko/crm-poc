@@ -5,8 +5,8 @@ import type { CrmMessages } from "./englishCrmMessages";
 export const ukrainianCrmMessages = {
   resources: {
     companies: {
-      name: "Клієнт |||| Клієнти |||| Клієнтів",
-      forcedCaseName: "Клієнт",
+      name: "Підрозділ |||| Підрозділи |||| Підрозділів",
+      forcedCaseName: "Підрозділ",
       fields: {
         name: "Назва компанії",
         website: "Вебсайт",
@@ -199,8 +199,7 @@ export const ukrainianCrmMessages = {
       forcedCaseName: "Вакансія",
       fields: {
         title: "Назва",
-        company_id: "Клієнт",
-        job_type_id: "Тип вакансії",
+        company_id: "Підрозділ",
         pipeline_id: "Воронка",
         status: "Статус",
         openings: "Кількість позицій",
@@ -210,9 +209,6 @@ export const ukrainianCrmMessages = {
         salary: "Діапазон зарплати",
         salary_min: "Мінімальна зарплата",
         salary_max: "Максимальна зарплата",
-        fee_percent: "Комісія, %",
-        effective_fee_percent: "Комісія, %",
-        hiring_manager_id: "Менеджер з найму",
         recruiter: "Рекрутер",
         sales_id: "Рекрутер",
         skills: "Навички",
@@ -241,21 +237,14 @@ export const ukrainianCrmMessages = {
       action: {
         new: "Нова вакансія",
         edit: "Редагувати вакансію",
-        change_pipeline: "Змінити воронку",
       },
       sections: {
         job: "Вакансія",
         position: "Позиція",
-        commercial: "Комерційні умови",
       },
       form: {
         recruiter_help:
           "Залиште порожнім: працює той рекрутер, який візьме її першим",
-        client_fee_placeholder: "Комісія клієнта: %{fee}%",
-        create_hiring_manager: "Створити «%{item}»",
-        create_hiring_manager_label:
-          "Почніть вводити, щоб створити нового менеджера з найму",
-        hiring_manager_error: "Не вдалося створити менеджера з найму",
       },
       list: {
         search: "Пошук за назвою, кодом позиції, навичками",
@@ -263,7 +252,6 @@ export const ukrainianCrmMessages = {
         active_count: "активних: %{count}",
         all: "Усі",
         mine: "Мої",
-        any_job_type: "Будь-який тип вакансії",
       },
       facts: {
         position_code: "Позиція %{code}",
@@ -278,12 +266,6 @@ export const ukrainianCrmMessages = {
         public_note:
           "Показується на публічній формі та в API лише для читання, поки вакансія активна.",
         no_description: "Опису ще немає",
-        terms: "Умови",
-        fee_type: "Тип комісії",
-        guarantee: "Гарантія",
-        guarantee_days:
-          "%{smart_count} день |||| %{smart_count} дні |||| %{smart_count} днів",
-        client_terms: "умови клієнта",
       },
       activity: {
         moved: "переміщено на етап «%{stage}»",
@@ -371,12 +353,6 @@ export const ukrainianCrmMessages = {
         other_recruiter:
           "Воронка лише для читання: кандидатів переміщує тільки рекрутер цієї вакансії (або адміністратор).",
       },
-      pipeline_switch: {
-        title: "Змінити воронку",
-        description:
-          "Виберіть, куди в новій воронці потраплять кандидати з кожного етапу.",
-        done: "Воронку змінено",
-      },
     },
     applications: {
       name: "Заявка |||| Заявки |||| Заявок",
@@ -404,28 +380,12 @@ export const ukrainianCrmMessages = {
     interviews: {
       name: "Співбесіда |||| Співбесіди",
     },
-    offers: {
-      name: "Пропозиція |||| Пропозиції",
-    },
-    placements: {
-      name: "Працевлаштування |||| Працевлаштування",
-      fields: {
-        salary: "Зарплата",
-        start_date: "Дата виходу на роботу",
-        fee_percent: "Комісія, %",
-        fee_amount: "Комісія",
-        guarantee_end_date: "Гарантія діє до",
-      },
-    },
     pipelines: {
       name: "Воронка |||| Воронки",
       default: "Типова",
     },
     pipeline_stages: {
       name: "Етап |||| Етапи",
-    },
-    job_types: {
-      name: "Тип вакансії |||| Типи вакансій",
     },
     notes: {
       name: "Нотатка |||| Нотатки |||| Нотаток",
@@ -734,16 +694,11 @@ export const ukrainianCrmMessages = {
         note_types: "Типи нотаток",
         task_types: "Типи завдань",
       },
-      clients: {
+      units: {
         currency: "Валюта",
-        default_fee_percent: "Типова комісія, %",
-        guarantee_days: "Гарантійний період (днів)",
         rejection_reasons: "Причини відмови",
         industries: "Галузі",
         unit_types: "Типи підрозділів",
-        default_fee_percent_help: "Підставляється в комісію нових клієнтів",
-        guarantee_days_help:
-          "Визначає типову дату завершення гарантії для працевлаштувань",
         whole_days: "Введіть ціле число днів",
       },
       dark_mode_logo: "Логотип для темної теми",
@@ -799,7 +754,6 @@ export const ukrainianCrmMessages = {
         branding: "Брендинг",
         candidates: "Кандидати",
         activity: "Активність",
-        clients_placements: "Клієнти та працевлаштування",
       },
       validation: {
         duplicate: "Дублікат (%{display_name}): %{items}",
@@ -816,12 +770,7 @@ export const ukrainianCrmMessages = {
       in_progress: "У роботі",
       recommended: "Рекомендовано",
       declined: "Відхилено",
-      active: "Активний",
-      submitted: "Подано",
       interview: "Співбесіда",
-      offer: "Пропозиція",
-      placed: "Працевлаштовано",
-      rejected: "Відхилено",
     },
     pipelines: {
       validation: {
@@ -877,31 +826,6 @@ export const ukrainianCrmMessages = {
         confirm:
           "Перемістити %{smart_count} заявку |||| Перемістити %{smart_count} заявки |||| Перемістити %{smart_count} заявок",
       },
-      mapping: {
-        title: "Зміна воронки",
-        description:
-          "Виберіть, куди в новій воронці потрапить %{smart_count} заявка. |||| Виберіть, куди в новій воронці потраплять %{smart_count} заявки. |||| Виберіть, куди в новій воронці потраплять %{smart_count} заявок.",
-        target: "Новий етап для «%{name}»",
-        confirm: "Змінити воронку",
-        done: "Переміщено %{smart_count} заявку |||| Переміщено %{smart_count} заявки |||| Переміщено %{smart_count} заявок",
-      },
-    },
-    job_types: {
-      created: "Тип вакансії створено",
-      new_placeholder: "Новий тип вакансії",
-      fields: {
-        name: "Назва",
-        name_of: "Назва «%{name}»",
-        pipeline: "Воронка",
-        pipeline_of: "Воронка для «%{name}»",
-        default_employment_type: "Типовий тип зайнятості",
-        employment_type_of: "Типовий тип зайнятості для «%{name}»",
-      },
-      action: {
-        add: "Додати тип вакансії",
-        archive: "Архівувати «%{name}»",
-        restore: "Відновити «%{name}»",
-      },
     },
     stage_move: {
       skip: "Пропустити",
@@ -909,8 +833,6 @@ export const ukrainianCrmMessages = {
       rejection_reason: "Причина відмови",
       note: "Нотатка",
       interview_title: "Призначити співбесіду: %{name}",
-      offer_title: "Записати пропозицію для: %{name}",
-      placement_title: "Працевлаштувати: %{name}",
       move_to: "Перемістити",
       move_to_label: "Перемістити «%{name}» на інший етап",
     },

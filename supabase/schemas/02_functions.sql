@@ -362,8 +362,6 @@ BEGIN
   UPDATE applications SET contact_id = winner_id
   WHERE contact_id = loser_id
     AND job_id NOT IN (SELECT job_id FROM applications WHERE contact_id = winner_id);
-  UPDATE placements SET contact_id = winner_id WHERE contact_id = loser_id;
-  UPDATE jobs SET hiring_manager_id = winner_id WHERE hiring_manager_id = loser_id;
 
   -- 4. Merge contact data
 

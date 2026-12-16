@@ -4,7 +4,7 @@ import type {
   DraggableStateSnapshot,
 } from "@hello-pangea/dnd";
 import { Draggable } from "@hello-pangea/dnd";
-import { CalendarClock, HandCoins, Send } from "lucide-react";
+import { CalendarClock, Send } from "lucide-react";
 import { useLocaleState, useTranslate } from "ra-core";
 import { Link } from "react-router";
 import { Badge } from "@/components/ui/badge";
@@ -23,8 +23,6 @@ export interface ApplicationCardProps {
   application: ApplicationSummary;
   stage: PipelineStage;
   index: number;
-  /** Salary of the candidate's live offer, shown in offer stages */
-  offerSalary?: number;
   /** Drag disabled (e.g. while the board is filtered) */
   isDragDisabled: boolean;
   /** Mobile: a stage select replaces drag and drop */
@@ -56,13 +54,9 @@ const formatDate = (value: string, locale: string) =>
     day: "numeric",
   });
 
-const formatMoney = (value: number, locale: string) =>
-  value.toLocaleString(locale, { notation: "compact" });
-
 export const ApplicationCardContent = ({
   application,
   stage,
-  offerSalary,
   showStageSelect,
   pipelineId,
   onOpen,
@@ -119,7 +113,7 @@ export const ApplicationCardContent = ({
               <Send
                 className="size-3 shrink-0 text-muted-foreground"
                 aria-label={translate("crm.board.submitted", {
-                  _: "Submitted to the client",
+                  _: "Submitted to the unit",
                 })}
               />
             ) : null}
@@ -147,12 +141,6 @@ export const ApplicationCardContent = ({
           <Badge variant="outline" className="gap-1">
             <CalendarClock className="size-3" />
             {formatDate(application.next_interview_at, locale)}
-          </Badge>
-        ) : null}
-        {stage.kind === "offer" && offerSalary != null ? (
-          <Badge variant="outline" className="gap-1">
-            <HandCoins className="size-3" />
-            {formatMoney(offerSalary, locale)}
           </Badge>
         ) : null}
       </div>

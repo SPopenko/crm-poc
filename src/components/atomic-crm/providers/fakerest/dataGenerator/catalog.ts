@@ -84,16 +84,6 @@ export const CANDIDATE_TITLES = [
   "Sales Director",
 ];
 
-export const HIRING_MANAGER_TITLES = [
-  "CTO",
-  "VP Engineering",
-  "Head of Talent",
-  "Engineering Manager",
-  "Head of Product",
-  "HR Business Partner",
-  "Founder & CEO",
-];
-
 export const INTERVIEWERS = [
   "Trevor Kohler, VP Eng",
   "Amelia Hart, Engineering Manager",

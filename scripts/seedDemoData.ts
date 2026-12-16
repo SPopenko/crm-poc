@@ -207,12 +207,11 @@ const seedSales = async (supabase: SupabaseClient, db: Db): Promise<IdMap> => {
   return ids;
 };
 
-/** Generated pipelines, stages and job types, mapped by name onto the migration's. */
+/** Generated pipelines and stages, mapped by name onto the migration's. */
 const mapPipelines = async (supabase: SupabaseClient, db: Db) => {
-  const [pipelines, stages, jobTypes] = await Promise.all([
+  const [pipelines, stages] = await Promise.all([
     supabase.from("pipelines").select("id, name"),
     supabase.from("pipeline_stages").select("id, name, pipeline_id"),
-    supabase.from("job_types").select("id, name"),
   ]);
   const pipelineIdByName = new Map(
     (pipelines.data ?? []).map((row) => [row.name as string, row.id as number]),
@@ -238,17 +237,7 @@ const mapPipelines = async (supabase: SupabaseClient, db: Db) => {
       ) ?? fail(`stage "${stage.name}" is missing, run the migrations`),
     ]),
   );
-  const jobTypeIdByName = new Map(
-    (jobTypes.data ?? []).map((row) => [row.name as string, row.id as number]),
-  );
-  const jobTypeIds: IdMap = new Map(
-    db.job_types.map((jobType) => [
-      key(jobType.id),
-      jobTypeIdByName.get(jobType.name) ??
-        fail(`job type "${jobType.name}" is missing, run the migrations`),
-    ]),
-  );
-  return { pipelineIds, stageIds, jobTypeIds };
+  return { pipelineIds, stageIds };
 };
 
 const main = async () => {
@@ -274,10 +263,7 @@ const main = async () => {
     insertAll(supabase, columns, table, rows, transform);
 
   const salesIds = await seedSales(supabase, db);
-  const { pipelineIds, stageIds, jobTypeIds } = await mapPipelines(
-    supabase,
-    db,
-  );
+  const { pipelineIds, stageIds } = await mapPipelines(supabase, db);
   const sale = (id: unknown) => remap(salesIds, id, "sale");
   const stage = (id: unknown) => remap(stageIds, id, "stage");
 
@@ -317,9 +303,7 @@ const main = async () => {
   const jobIds = await insert("jobs", db.jobs as unknown as Row[], (row) => ({
     ...row,
     company_id: remap(companyIds, row.company_id, "company"),
-    job_type_id: remap(jobTypeIds, row.job_type_id, "job type"),
     pipeline_id: remap(pipelineIds, row.pipeline_id, "pipeline"),
-    hiring_manager_id: contact(row.hiring_manager_id),
     decision_maker_id: remap(
       contactPointIds,
       row.decision_maker_id,
@@ -355,24 +339,6 @@ const main = async () => {
     ...row,
     application_id: application(row.application_id),
     stage_id: stage(row.stage_id),
-    sales_id: sale(row.sales_id),
-  }));
-  const offerIds = await insert(
-    "offers",
-    db.offers as unknown as Row[],
-    (row) => ({
-      ...row,
-      application_id: application(row.application_id),
-      sales_id: sale(row.sales_id),
-    }),
-  );
-  await insert("placements", db.placements as unknown as Row[], (row) => ({
-    ...row,
-    application_id: application(row.application_id),
-    job_id: remap(jobIds, row.job_id, "job"),
-    contact_id: contact(row.contact_id),
-    company_id: remap(companyIds, row.company_id, "company"),
-    offer_id: remap(offerIds, row.offer_id, "offer"),
     sales_id: sale(row.sales_id),
   }));
   await insert(

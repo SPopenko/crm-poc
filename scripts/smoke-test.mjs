@@ -7,8 +7,8 @@
 //
 // On a fresh instance it creates the first (administrator) user with these
 // credentials; otherwise it signs in with them. It then creates, reads,
-// updates and deletes a contact, then opens every recruiting page (jobs,
-// candidates, clients, submissions, placements, settings) and fails if one of
+// updates and deletes a contact, then opens every recruiting page (vacancies,
+// candidates, units, submissions, settings) and fails if one of
 // them triggers an API error, which is how a frontend deployed ahead of its
 // database migration shows up. Screenshots go to SMOKE_OUTPUT_DIR.
 import { mkdir } from "node:fs/promises";
@@ -143,11 +143,10 @@ try {
     // A recruiter's main screens: each must load without an API error, even
     // on an instance with no data yet.
     const pages = [
-      ["jobs", "Jobs"],
+      ["jobs", "Vacancies"],
       ["contacts", "Candidates"],
-      ["companies", "Clients"],
+      ["companies", "Units"],
       ["submissions", "Submissions"],
-      ["placements", "Placements"],
       ["settings", "Settings"],
     ];
     for (const [route, name] of pages) {

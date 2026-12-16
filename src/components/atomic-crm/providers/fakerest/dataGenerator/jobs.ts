@@ -20,17 +20,10 @@ const STATUSES: JobStatus[] = [
 
 const toDateString = (date: Date) => date.toISOString().slice(0, 10);
 
-/** Jobs of every job type, at the clients, mostly open */
+/** Vacancies at the units, mostly open */
 export const generateJobs = (db: Db): Job[] =>
   STATUSES.map((status, index) => {
     const company = db.companies[index % db.companies.length];
-    const hiringManagers = db.contacts.filter(
-      (contact) =>
-        contact.contact_type === "client_contact" &&
-        contact.company_id === company.id,
-    );
-    // every job type is used: the first four jobs take one each
-    const jobType = db.job_types[index < 4 ? index : datatype.number(3)];
     const { title, skills } = random.arrayElement(JOB_TITLES);
     const salaryMin = datatype.number({ min: 50, max: 140 }) * 1000;
     const openedAt = new Date(
@@ -47,19 +40,18 @@ export const generateJobs = (db: Db): Job[] =>
       id: index + 1,
       title,
       company_id: company.id,
-      hiring_manager_id: hiringManagers.length
-        ? random.arrayElement(hiringManagers).id
-        : null,
-      job_type_id: jobType.id,
-      pipeline_id: jobType.pipeline_id,
+      pipeline_id: db.pipelines.find((pipeline) => pipeline.is_default)!.id,
       status,
       location: random.arrayElement(LOCATIONS),
       workplace: random.arrayElement(["on_site", "hybrid", "remote"]),
-      employment_type: jobType.default_employment_type ?? "permanent",
+      employment_type: random.arrayElement([
+        "permanent",
+        "contract",
+        "temporary",
+      ] as const),
       salary_min: salaryMin,
       salary_max: salaryMin + datatype.number({ min: 10, max: 40 }) * 1000,
-      fee_percent: datatype.number(4) === 0 ? 25 : null,
-      // a few jobs hire several people, so "filled" needs several placements
+      // a few jobs hire several people, so "filled" needs several recommendations
       openings: index % 7 === 0 ? 2 : 1,
       skills,
       description: lorem.paragraphs(2),

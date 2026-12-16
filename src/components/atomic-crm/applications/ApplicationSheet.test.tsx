@@ -11,13 +11,12 @@ import type {
 } from "../types";
 import { ApplicationSheet } from "./ApplicationSheet";
 
-// Seeded "Agency – tech" pipeline (generatePipelines): ids by position
-const SOURCED = 1;
+// The single recruitment pipeline (generatePipelines): ids by position
+const APPLIED = 1;
 const SCREENING = 2;
-const SUBMITTED = 4;
-const CLIENT_INTERVIEW = 5;
-const OFFER = 6;
-const REJECTED = 8;
+const TESTS = 4;
+const INTERVIEW = 5;
+const DECLINED = 7;
 
 const DAY_MS = 24 * 60 * 60 * 1000;
 const daysAgo = (days: number) =>
@@ -27,7 +26,6 @@ const job: Job = {
   id: 1,
   title: "Senior Frontend Engineer",
   company_id: 1,
-  job_type_id: 1,
   pipeline_id: 1,
   status: "active",
   workplace: "remote",
@@ -128,11 +126,11 @@ describe("ApplicationSheet", () => {
 
   it("lists every stage move in order with its date and user", async () => {
     const screen = await renderPanel({
-      application: buildApplication({ stage_id: SUBMITTED }),
+      application: buildApplication({ stage_id: TESTS }),
       changes: [
-        change(3, SCREENING, SUBMITTED, "Submitted to client", 1),
-        change(1, null, SOURCED, "Sourced", 10),
-        change(2, SOURCED, SCREENING, "Screening", 5),
+        change(3, SCREENING, TESTS, "Tests", 1),
+        change(1, null, APPLIED, "Applied", 10),
+        change(2, APPLIED, SCREENING, "Screening call", 5),
       ],
     });
 
@@ -141,15 +139,15 @@ describe("ApplicationSheet", () => {
     const items = history.getByRole("listitem").elements();
     expect(
       items.map((item) => item.querySelector(".font-medium")?.textContent),
-    ).toEqual(["Sourced", "Screening", "Submitted to client"]);
+    ).toEqual(["Applied", "Screening call", "Tests"]);
     await expect.poll(() => items[0].textContent).toContain(`by ${userName}`);
   });
 
   it("requires a reason to decline, shows it, and reopens when another stage is picked", async () => {
     const screen = await renderPanel({
       changes: [
-        change(1, null, SOURCED, "Sourced", 10),
-        change(2, SOURCED, SCREENING, "Screening", 5),
+        change(1, null, APPLIED, "Applied", 10),
+        change(2, APPLIED, SCREENING, "Screening call", 5),
       ],
     });
     const stageSelect = screen.getByRole("combobox", {
@@ -158,7 +156,7 @@ describe("ApplicationSheet", () => {
     });
     await expect.element(stageSelect).toBeVisible();
 
-    await stageSelect.selectOptions(String(REJECTED));
+    await stageSelect.selectOptions(String(DECLINED));
     const dialog = screen.getByRole("dialog", {
       name: "Decline Ada Lovelace for Senior Frontend Engineer",
     });
@@ -191,7 +189,7 @@ describe("ApplicationSheet", () => {
 
   it("schedules an interview from the panel", async () => {
     const screen = await renderPanel({
-      application: buildApplication({ stage_id: CLIENT_INTERVIEW }),
+      application: buildApplication({ stage_id: INTERVIEW }),
     });
 
     await screen.getByRole("button", { name: "Schedule interview" }).click();
@@ -208,14 +206,14 @@ describe("ApplicationSheet", () => {
     await expect.element(interviews.getByText("Scheduled")).toBeVisible();
   });
 
-  it("logs an outcome with rating and feedback, then offers the next stage", async () => {
+  it("logs an outcome with rating and feedback, then offers the Recommended stage", async () => {
     const screen = await renderPanel({
-      application: buildApplication({ stage_id: CLIENT_INTERVIEW }),
+      application: buildApplication({ stage_id: INTERVIEW }),
       interviews: [
         {
           id: 1,
           application_id: 9,
-          stage_id: CLIENT_INTERVIEW,
+          stage_id: INTERVIEW,
           scheduled_at: daysAgo(1),
           duration_minutes: 60,
           format: "video",
@@ -231,21 +229,15 @@ describe("ApplicationSheet", () => {
     await dialog.getByLabelText("Feedback").fill("Strong React skills");
     await dialog.getByRole("button", { name: "Log outcome" }).click();
 
-    const advance = screen.getByRole("dialog", {
-      name: "Move Ada Lovelace to Offer?",
-    });
-    await advance.getByRole("button", { name: "Move" }).click();
-    // Offer is an offer stage: its (skippable) dialog opens before the move
-    await screen.getByRole("button", { name: "Skip" }).click();
-
     await expect
       .element(
-        screen.getByRole("combobox", {
-          name: "Move Ada Lovelace to",
-          exact: false,
+        screen.getByRole("dialog", {
+          name: "Move Ada Lovelace to Recommended?",
         }),
       )
-      .toHaveValue(String(OFFER));
+      .toBeVisible();
+    await screen.getByRole("button", { name: "Cancel" }).click();
+
     const interviews = screen.getByRole("region", { name: "Interviews" });
     await expect
       .element(interviews.getByRole("img", { name: "4 out of 5" }))

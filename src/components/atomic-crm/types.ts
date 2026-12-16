@@ -68,11 +68,6 @@ export type Company = {
   tax_identifier: string;
   country: string;
   context_links?: string[];
-  fee_percent?: number | null;
-  fee_type?: FeeType;
-  retainer_amount?: number | null;
-  exclusive?: boolean;
-  guarantee_days?: number | null;
   nb_contacts?: number;
   nb_open_jobs?: number;
   /** v1.1: a company is a unit; the unit type comes from Settings */
@@ -84,8 +79,6 @@ export type Company = {
   open_recruiter_ids?: Identifier[];
   nb_unassigned_open_jobs?: number;
 } & Pick<RaRecord, "id">;
-
-export type FeeType = "contingency" | "retained";
 
 export type EmailAndType = {
   email: string;
@@ -116,7 +109,6 @@ export type Contact = {
   phone_jsonb: PhoneNumberAndType[];
   nb_tasks?: number;
   company_name?: string;
-  /** candidate (default) or client_contact (a hiring manager at a client) */
   contact_type?: ContactType;
   current_company?: string | null;
   location?: string | null;
@@ -141,11 +133,11 @@ export type Contact = {
   candidate_code?: string | null;
   /** Stamps and answers of the public application form; read-only */
   intake?: ContactIntake | null;
-  /** From contacts_summary: applications not in a placed or rejected stage */
+  /** From contacts_summary: applications not in a recommended or declined stage */
   active_applications?: number;
 } & Pick<RaRecord, "id">;
 
-export type ContactType = "candidate" | "client_contact";
+export type ContactType = "candidate";
 
 export type ConsentLegalBasis = "consent" | "legitimate_interest" | "contract";
 

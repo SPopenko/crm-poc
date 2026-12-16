@@ -16,7 +16,6 @@ const vacancy = (id: number, overrides: Partial<Job>): Job => ({
   id,
   title: `Vacancy ${id}`,
   company_id: 1,
-  job_type_id: 1,
   pipeline_id: 1,
   status: "active",
   workplace: "hybrid",
@@ -106,7 +105,7 @@ describe("Vacancies list", () => {
 
     await userEvent.fill(page.getByLabelText(/^Title/), "Combat medic");
     await userEvent.fill(page.getByLabelText(/^Position code/), "802070");
-    await page.getByRole("combobox", { name: /client|unit/i }).click();
+    await page.getByRole("combobox", { name: /unit/i }).click();
     await page.getByRole("option", { name: "Brigade 101" }).click();
     await page.getByRole("button", { name: "Save" }).click();
 

@@ -4,7 +4,6 @@ import {
   diffStages,
   moveItem,
   newPipelineStages,
-  prefillStageMapping,
   validateDraftStages,
 } from "./pipelineEditing";
 
@@ -17,16 +16,13 @@ const draft = (...kinds: StageKind[]): DraftStage[] =>
     sla_days: null,
   }));
 
-const stagesOf = (firstId: number, ...kinds: StageKind[]) =>
-  kinds.map((kind, position) => ({ id: firstId + position, kind, position }));
-
 const messages = (stages: DraftStage[]) =>
   validateDraftStages(stages).map((error) => error.message);
 
 describe("validateDraftStages", () => {
-  it("accepts a pipeline starting active with one placed and one rejected stage", () => {
+  it("accepts a pipeline starting in progress with one recommended and one declined stage", () => {
     expect(
-      messages(draft("active", "interview", "placed", "rejected")),
+      messages(draft("in_progress", "interview", "recommended", "declined")),
     ).toEqual([]);
   });
 
@@ -34,111 +30,38 @@ describe("validateDraftStages", () => {
     expect(messages(newPipelineStages())).toEqual([]);
   });
 
-  it("requires exactly one placed stage", () => {
-    expect(messages(draft("active", "rejected"))).toEqual([
+  it("requires exactly one recommended stage", () => {
+    expect(messages(draft("in_progress", "declined"))).toEqual([
       "crm.pipelines.validation.one_placed",
     ]);
-    expect(messages(draft("active", "placed", "placed", "rejected"))).toEqual([
-      "crm.pipelines.validation.one_placed",
-    ]);
+    expect(
+      messages(draft("in_progress", "recommended", "recommended", "declined")),
+    ).toEqual(["crm.pipelines.validation.one_placed"]);
   });
 
-  it("requires exactly one rejected stage", () => {
-    expect(messages(draft("active", "placed"))).toEqual([
+  it("requires exactly one declined stage", () => {
+    expect(messages(draft("in_progress", "recommended"))).toEqual([
       "crm.pipelines.validation.one_rejected",
     ]);
   });
 
   it("requires the first stage to be active", () => {
     expect(
-      messages(draft("interview", "active", "placed", "rejected")),
+      messages(draft("interview", "in_progress", "recommended", "declined")),
     ).toEqual(["crm.pipelines.validation.first_active"]);
   });
 
   it("requires at least one active stage", () => {
-    expect(messages(draft("interview", "placed", "rejected"))).toContain(
+    expect(messages(draft("interview", "recommended", "declined"))).toContain(
       "crm.pipelines.validation.one_active",
     );
   });
 
   it("requires a name on every stage", () => {
-    const stages = draft("active", "placed", "rejected");
+    const stages = draft("in_progress", "recommended", "declined");
     expect(
       messages([{ ...stages[0], name: "  " }, ...stages.slice(1)]),
     ).toEqual(["crm.pipelines.validation.stage_name"]);
-  });
-});
-
-describe("prefillStageMapping", () => {
-  it("maps each stage to the stage of the same kind, in order", () => {
-    // Executive search: Research, Longlist, Shortlist, First interview, Final interview, Offer, Placed, Rejected
-    const from = stagesOf(
-      1,
-      "active",
-      "active",
-      "submitted",
-      "interview",
-      "interview",
-      "offer",
-      "placed",
-      "rejected",
-    );
-    // Agency tech: Sourced, Screening, Tech test, Submitted, Client interview, Offer, Placed, Rejected
-    const to = stagesOf(
-      101,
-      "active",
-      "active",
-      "active",
-      "submitted",
-      "interview",
-      "offer",
-      "placed",
-      "rejected",
-    );
-
-    expect(prefillStageMapping(from, to)).toEqual({
-      "1": 101,
-      "2": 102,
-      "3": 104,
-      // both interviews land in the only interview stage
-      "4": 105,
-      "5": 105,
-      "6": 106,
-      "7": 107,
-      "8": 108,
-    });
-  });
-
-  it("falls back to the open stage at the same position when no stage shares the kind", () => {
-    const from = stagesOf(1, "active", "submitted", "placed", "rejected");
-    const to = stagesOf(101, "active", "interview", "placed", "rejected");
-
-    expect(prefillStageMapping(from, to)["2"]).toBe(102);
-  });
-
-  it("never falls back to the placed or rejected stage", () => {
-    const from = stagesOf(
-      1,
-      "active",
-      "active",
-      "active",
-      "submitted",
-      "placed",
-      "rejected",
-    );
-    const to = stagesOf(101, "active", "offer", "placed", "rejected");
-
-    expect(prefillStageMapping(from, to)["4"]).toBe(102);
-  });
-
-  it("orders stages by position, not by list order", () => {
-    const from = [
-      { id: 2, kind: "active" as const, position: 1 },
-      { id: 1, kind: "active" as const, position: 0 },
-    ];
-    const to = stagesOf(101, "active", "active");
-
-    expect(prefillStageMapping(from, to)).toEqual({ "1": 101, "2": 102 });
   });
 });
 
@@ -161,7 +84,7 @@ describe("diffStages", () => {
       id: 1,
       pipeline_id: 9,
       name: "A",
-      kind: "active",
+      kind: "in_progress",
       position: 0,
       color: "#000000",
       sla_days: null,
@@ -170,7 +93,7 @@ describe("diffStages", () => {
       id: 2,
       pipeline_id: 9,
       name: "B",
-      kind: "placed",
+      kind: "recommended",
       position: 1,
       color: "#000000",
       sla_days: null,
@@ -179,7 +102,7 @@ describe("diffStages", () => {
       id: 3,
       pipeline_id: 9,
       name: "C",
-      kind: "rejected",
+      kind: "declined",
       position: 2,
       color: "#000000",
       sla_days: null,

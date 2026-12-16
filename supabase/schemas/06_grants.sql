@@ -118,10 +118,6 @@ grant all on table public.pipeline_stages to anon;
 grant all on table public.pipeline_stages to authenticated;
 grant all on table public.pipeline_stages to service_role;
 
-grant all on table public.job_types to anon;
-grant all on table public.job_types to authenticated;
-grant all on table public.job_types to service_role;
-
 grant all on table public.jobs to anon;
 grant all on table public.jobs to authenticated;
 grant all on table public.jobs to service_role;
@@ -137,14 +133,6 @@ grant all on table public.application_stage_changes to service_role;
 grant all on table public.interviews to anon;
 grant all on table public.interviews to authenticated;
 grant all on table public.interviews to service_role;
-
-grant all on table public.offers to anon;
-grant all on table public.offers to authenticated;
-grant all on table public.offers to service_role;
-
-grant all on table public.placements to anon;
-grant all on table public.placements to authenticated;
-grant all on table public.placements to service_role;
 
 grant all on table public.recommendation_letters to anon;
 grant all on table public.recommendation_letters to authenticated;
@@ -174,10 +162,6 @@ grant all on table public.applications_summary to service_role;
 grant all on table public.submissions to anon;
 grant all on table public.submissions to authenticated;
 grant all on table public.submissions to service_role;
-
-grant all on table public.placements_summary to anon;
-grant all on table public.placements_summary to authenticated;
-grant all on table public.placements_summary to service_role;
 
 grant all on table public.contacts_summary to anon;
 grant all on table public.contacts_summary to authenticated;
@@ -276,10 +260,6 @@ grant all on sequence public.pipeline_stages_id_seq to anon;
 grant all on sequence public.pipeline_stages_id_seq to authenticated;
 grant all on sequence public.pipeline_stages_id_seq to service_role;
 
-grant all on sequence public.job_types_id_seq to anon;
-grant all on sequence public.job_types_id_seq to authenticated;
-grant all on sequence public.job_types_id_seq to service_role;
-
 grant all on sequence public.jobs_id_seq to anon;
 grant all on sequence public.jobs_id_seq to authenticated;
 grant all on sequence public.jobs_id_seq to service_role;
@@ -295,14 +275,6 @@ grant all on sequence public.application_stage_changes_id_seq to service_role;
 grant all on sequence public.interviews_id_seq to anon;
 grant all on sequence public.interviews_id_seq to authenticated;
 grant all on sequence public.interviews_id_seq to service_role;
-
-grant all on sequence public.offers_id_seq to anon;
-grant all on sequence public.offers_id_seq to authenticated;
-grant all on sequence public.offers_id_seq to service_role;
-
-grant all on sequence public.placements_id_seq to anon;
-grant all on sequence public.placements_id_seq to authenticated;
-grant all on sequence public.placements_id_seq to service_role;
 
 -- api_keys: service role only (the public vacancies edge function)
 revoke all on table public.api_keys from anon, authenticated;

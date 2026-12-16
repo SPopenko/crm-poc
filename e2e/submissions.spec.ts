@@ -1,7 +1,7 @@
 import { adminSupabase, expect, test } from "./fixtures";
 
-test.describe("client submissions", () => {
-  test("a submitted candidate shows on the Submissions page and the client page", async ({
+test.describe("unit submissions", () => {
+  test("a submitted candidate shows on the Submissions page and the unit page", async ({
     page,
     isMobile,
     createSales,
@@ -27,16 +27,15 @@ test.describe("client submissions", () => {
       sales_id: sales.id,
     });
 
-    const { data: jobType } = await adminSupabase
-      .from("job_types")
-      .select("id, pipeline_id")
-      .order("id")
-      .limit(1)
+    const { data: pipeline } = await adminSupabase
+      .from("pipelines")
+      .select("id")
+      .eq("is_default", true)
       .single();
     const { data: stages } = await adminSupabase
       .from("pipeline_stages")
       .select("id, kind")
-      .eq("pipeline_id", jobType!.pipeline_id)
+      .eq("pipeline_id", pipeline!.id)
       .order("position");
     const submittedStage = stages!.find((stage) => stage.kind === "interview");
     const { data: job, error: jobError } = await adminSupabase
@@ -44,14 +43,13 @@ test.describe("client submissions", () => {
       .insert({
         title: "Platform engineer",
         company_id: company.id,
-        job_type_id: jobType!.id,
-        pipeline_id: jobType!.pipeline_id,
+        pipeline_id: pipeline!.id,
         sales_id: sales.id,
       })
       .select("id")
       .single();
     expect(jobError).toBeNull();
-    // What moveApplication stamps when a card enters a submitted stage
+    // What moveApplication stamps when a card enters the interview stage
     const { error: applicationError } = await adminSupabase
       .from("applications")
       .insert({

@@ -4,8 +4,6 @@ import type { Job } from "../types";
 const COPIED_FIELDS = [
   "company_id",
   "decision_maker_id",
-  "hiring_manager_id",
-  "job_type_id",
   "pipeline_id",
   "position_code",
   "who_can_apply",
@@ -15,7 +13,6 @@ const COPIED_FIELDS = [
   "employment_type",
   "salary_min",
   "salary_max",
-  "fee_percent",
   "openings",
   "skills",
   "description",

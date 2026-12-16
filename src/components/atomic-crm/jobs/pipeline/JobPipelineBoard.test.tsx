@@ -27,31 +27,30 @@ describe("JobPipelineBoard", () => {
     page.viewport(1600, 900);
   });
 
-  it("shows one column per stage in pipeline order with the rejected stage collapsed last", async () => {
+  it("shows one column per stage in pipeline order with the declined stage collapsed last", async () => {
     const screen = await render(<Desktop />);
 
-    await expect.element(column(screen, "Sourced")).toBeVisible();
+    await expect.element(column(screen, "Applied")).toBeVisible();
     const names = Array.from(
       document.querySelectorAll("section[data-stage-id] h3"),
     ).map((heading) => heading.textContent);
     expect(names).toEqual([
-      "Sourced",
-      "Screening",
-      "Tech test",
-      "Submitted to client",
-      "Client interview",
-      "Offer",
-      "Placed",
+      "Applied",
+      "Screening call",
+      "Documents check",
+      "Tests",
+      "Interview",
+      "Recommended",
     ]);
     await expect
-      .element(screen.getByRole("button", { name: "Show Rejected (1)" }))
+      .element(screen.getByRole("button", { name: "Show Declined (1)" }))
       .toBeVisible();
   });
 
-  it("expands the rejected column with its reasons and collapses it again", async () => {
+  it("expands the declined column with its reasons and collapses it again", async () => {
     const screen = await render(<Desktop />);
 
-    await screen.getByRole("button", { name: "Show Rejected (1)" }).click();
+    await screen.getByRole("button", { name: "Show Declined (1)" }).click();
 
     await expect
       .element(screen.getByText("Salary expectations too high"))
@@ -62,7 +61,7 @@ describe("JobPipelineBoard", () => {
       .not.toBeInTheDocument();
   });
 
-  it("shows time in stage, the offer salary and the submitted icon", async () => {
+  it("shows time in stage and the submitted icon", async () => {
     const screen = await render(<Desktop />);
 
     await expect
@@ -73,15 +72,8 @@ describe("JobPipelineBoard", () => {
     await expect
       .element(
         screen
-          .getByRole("listitem", { name: "Margaret Hamilton" })
-          .getByText("125K"),
-      )
-      .toBeVisible();
-    await expect
-      .element(
-        screen
           .getByRole("listitem", { name: "Linus Torvalds" })
-          .getByLabelText("Submitted to the client"),
+          .getByLabelText("Submitted to the unit"),
       )
       .toBeInTheDocument();
     await expect.element(screen.getByText(/SLA/)).not.toBeInTheDocument();
@@ -90,16 +82,16 @@ describe("JobPipelineBoard", () => {
   it("moves a card to the next active stage right away", async () => {
     const screen = await render(<Desktop />);
     await expect
-      .element(column(screen, "Sourced").getByText("Ada Lovelace"))
+      .element(column(screen, "Applied").getByText("Ada Lovelace"))
       .toBeVisible();
 
     await dragWithKeyboard(screen, "Ada Lovelace", "{ArrowRight}");
 
     await expect
-      .element(column(screen, "Screening").getByText("Ada Lovelace"))
+      .element(column(screen, "Screening call").getByText("Ada Lovelace"))
       .toBeVisible();
     await expect
-      .element(column(screen, "Sourced").getByText("Ada Lovelace"))
+      .element(column(screen, "Applied").getByText("Ada Lovelace"))
       .not.toBeInTheDocument();
     await expect
       .element(
@@ -108,30 +100,30 @@ describe("JobPipelineBoard", () => {
       .toBeVisible();
   });
 
-  it("asks for a reason when a card is dropped on Rejected and restores it on cancel", async () => {
+  it("asks for a reason when a card is dropped on Declined and restores it on cancel", async () => {
     const screen = await render(<Desktop />);
-    await screen.getByRole("button", { name: "Show Rejected (1)" }).click();
+    await screen.getByRole("button", { name: "Show Declined (1)" }).click();
     await expect
-      .element(column(screen, "Sourced").getByText("Alan Turing"))
+      .element(column(screen, "Applied").getByText("Alan Turing"))
       .toBeVisible();
 
-    await dragWithKeyboard(screen, "Alan Turing", "{ArrowRight}", 7);
+    await dragWithKeyboard(screen, "Alan Turing", "{ArrowRight}", 6);
 
     await expect.element(screen.getByRole("dialog")).toBeVisible();
     await screen.getByRole("button", { name: "Cancel" }).click();
 
     await expect
-      .element(column(screen, "Sourced").getByText("Alan Turing"))
+      .element(column(screen, "Applied").getByText("Alan Turing"))
       .toBeVisible();
     await expect
-      .element(column(screen, "Rejected").getByText("Alan Turing"))
+      .element(column(screen, "Declined").getByText("Alan Turing"))
       .not.toBeInTheDocument();
   });
 
   it("keeps a reordered card in its new position", async () => {
     const screen = await render(<Desktop />);
     await expect
-      .element(column(screen, "Sourced").getByText("Ada Lovelace"))
+      .element(column(screen, "Applied").getByText("Ada Lovelace"))
       .toBeVisible();
 
     await dragWithKeyboard(screen, "Ada Lovelace", "{ArrowDown}");
@@ -140,7 +132,7 @@ describe("JobPipelineBoard", () => {
       .poll(() =>
         Array.from(
           document.querySelectorAll(
-            'section[aria-label="Sourced"] [role="listitem"]',
+            'section[aria-label="Applied"] [role="listitem"]',
           ),
         ).map((item) => item.getAttribute("aria-label")),
       )
@@ -188,10 +180,10 @@ describe("JobPipelineBoard on mobile", () => {
 
     await screen
       .getByRole("combobox", { name: /Ada Lovelace/ })
-      .selectOptions("Screening");
+      .selectOptions("Screening call");
 
     await expect
-      .element(column(screen, "Screening").getByText("Ada Lovelace"))
+      .element(column(screen, "Screening call").getByText("Ada Lovelace"))
       .toBeVisible();
   });
 });

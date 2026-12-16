@@ -19,7 +19,7 @@ const stage = (overrides: Partial<PipelineStage>): PipelineStage => ({
   id: 1,
   pipeline_id: 1,
   name: "Sourced",
-  kind: "active",
+  kind: "in_progress",
   position: 0,
   ...overrides,
 });
@@ -164,10 +164,10 @@ describe("computePipelineHealth", () => {
 describe("stageChips", () => {
   it("lists the job's non-empty stages in pipeline order without rejected", () => {
     const stages = [
-      stage({ id: 3, name: "Submitted", position: 2, kind: "submitted" }),
+      stage({ id: 3, name: "Submitted", position: 2, kind: "in_progress" }),
       stage({ id: 1, name: "Sourced", position: 0 }),
       stage({ id: 2, name: "Screening", position: 1 }),
-      stage({ id: 4, name: "Rejected", position: 3, kind: "rejected" }),
+      stage({ id: 4, name: "Rejected", position: 3, kind: "declined" }),
       stage({ id: 9, pipeline_id: 2, name: "Other", position: 0 }),
     ];
 

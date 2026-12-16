@@ -19,14 +19,12 @@ import {
   CIVILIAN_JOBS,
   DOCUMENT_TYPES,
   FOREIGN_CITIZENSHIPS,
-  HIRING_MANAGER_TITLES,
   LOCATIONS,
   SKILLS,
 } from "./catalog";
 import type { Db } from "./types";
 import { randomDate, weightedBoolean } from "./utils";
 
-const HIRING_MANAGERS_PER_CLIENT = 2;
 const NB_AVAILABLE_PICTURES = 223;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
@@ -36,9 +34,7 @@ const getRandomContactDetailsType = () =>
 const toDateString = (date: Date) => date.toISOString().slice(0, 10);
 
 /**
- * Hiring managers (client_contact, attached to a client) then candidates (no
- * client: their current employer is free text). Placed statuses are set later,
- * by the applications generator.
+ * Candidates: their current employer is free text, not a unit.
  */
 export const generateContacts = (
   db: Db,
@@ -76,9 +72,7 @@ export const generateContacts = (
       last_name,
       gender,
       pronouns: random.arrayElement(["she/her", "he/him", "they/them", null]),
-      title: isCandidate
-        ? random.arrayElement(CANDIDATE_TITLES)
-        : random.arrayElement(HIRING_MANAGER_TITLES),
+      title: isCandidate ? random.arrayElement(CANDIDATE_TITLES) : "",
       company_id: company?.id ?? null,
       company_name: company?.name ?? "",
       email_jsonb: [
@@ -98,11 +92,7 @@ export const generateContacts = (
       last_seen: first_seen,
       has_newsletter: weightedBoolean(30),
       status: isCandidate
-        ? random.arrayElement(
-            defaultCandidateStatuses.filter(
-              (status) => status.value !== "placed",
-            ),
-          ).value
+        ? random.arrayElement(defaultCandidateStatuses).value
         : "",
       tags: isCandidate
         ? random
@@ -174,18 +164,8 @@ export const generateContacts = (
     };
   };
 
-  const hiringManagers = db.companies.flatMap((company, index) =>
-    Array.from(Array(HIRING_MANAGERS_PER_CLIENT).keys()).map((offset) => {
-      company.nb_contacts = (company.nb_contacts ?? 0) + 1;
-      return buildContact(
-        index * HIRING_MANAGERS_PER_CLIENT + offset,
-        "client_contact",
-        company,
-      );
-    }),
-  );
   const candidates = Array.from(Array(nbCandidates).keys()).map((offset) =>
-    buildContact(hiringManagers.length + offset, "candidate", undefined),
+    buildContact(offset, "candidate", undefined),
   );
   // permanent IDs, issued in creation order from two sequences (UA- and FN-)
   const issued: string[] = [];
@@ -196,5 +176,5 @@ export const generateContacts = (
     );
     issued.push(candidate.candidate_code);
   });
-  return [...hiringManagers, ...candidates];
+  return candidates;
 };

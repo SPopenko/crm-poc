@@ -46,7 +46,7 @@ test.describe("recruiter opening a job", () => {
       .last()
       .fill("Head of Engineering");
     await page
-      .getByRole("combobox", { name: "Client", exact: true })
+      .getByRole("combobox", { name: "Unit", exact: true })
       .last()
       .click();
     await page.keyboard.type("Acme");

@@ -14,12 +14,12 @@ export default meta;
 
 export const FirstStep = () => (
   <StoryWrapper>
-    <DashboardStepper hasClient={false} />
+    <DashboardStepper hasUnit={false} />
   </StoryWrapper>
 );
 
 export const JobOpened = () => (
   <StoryWrapper>
-    <DashboardStepper hasClient firstJobId={3} />
+    <DashboardStepper hasUnit firstJobId={3} />
   </StoryWrapper>
 );

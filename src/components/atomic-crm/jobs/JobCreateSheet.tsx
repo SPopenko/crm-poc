@@ -2,7 +2,7 @@ import { useDataProvider, useTranslate } from "ra-core";
 import type { Identifier } from "ra-core";
 
 import { CreateSheet } from "../misc/CreateSheet";
-import type { Job, JobType, Pipeline } from "../types";
+import type { Job, Pipeline } from "../types";
 import { JobInputs } from "./JobInputs";
 import { getNewJobDefaults } from "./jobModel";
 
@@ -25,25 +25,19 @@ export const JobCreateSheet = ({
   const dataProvider = useDataProvider();
   if (!open) return null;
 
-  // v1 columns (job type, pipeline) stay required until story #86 drops them:
   // a vacancy always gets the single recruitment pipeline
   const withPipeline = async (data: Partial<Job>): Promise<Partial<Job>> => {
-    const [{ data: pipelines }, { data: jobTypes }] = await Promise.all([
-      dataProvider.getList<Pipeline>("pipelines", {
+    const { data: pipelines } = await dataProvider.getList<Pipeline>(
+      "pipelines",
+      {
         pagination: { page: 1, perPage: 1 },
         sort: { field: "id", order: "ASC" },
         filter: {},
-      }),
-      dataProvider.getList<JobType>("job_types", {
-        pagination: { page: 1, perPage: 1 },
-        sort: { field: "id", order: "ASC" },
-        filter: {},
-      }),
-    ]);
+      },
+    );
     return {
       ...data,
       pipeline_id: data.pipeline_id ?? pipelines[0]?.id,
-      job_type_id: data.job_type_id ?? jobTypes[0]?.id,
     };
   };
 

@@ -2,8 +2,6 @@ import type { Identifier } from "ra-core";
 
 import type { PipelineStage, StageKind } from "../types";
 import {
-  isDeclinedKind,
-  isRecommendedKind,
   type PipelineValidationError,
   validatePipelineStages,
 } from "./stageKinds";
@@ -135,45 +133,6 @@ export const diffStages = (
 
 export const hasStageChanges = ({ creates, updates, deletes }: StageChanges) =>
   creates.length + updates.length + deletes.length > 0;
-
-type MappableStage = Pick<PipelineStage, "id" | "kind" | "position">;
-
-/**
- * Prefills the stage mapping dialog (pipelines.md, "Changing a job's
- * pipeline"): each current stage maps to the stage of the new pipeline with
- * the same kind - the n-th stage of a kind maps to the n-th of that kind, or
- * the last one when the new pipeline has fewer - and, when no stage shares its
- * kind, to the stage at the same position among the new pipeline's open
- * stages (neither placed nor rejected, which need their own data), the last
- * one when the new pipeline is shorter.
- */
-export const prefillStageMapping = (
-  fromStages: MappableStage[],
-  toStages: MappableStage[],
-): Record<string, Identifier> => {
-  const byPosition = <T extends MappableStage>(stages: T[]) =>
-    [...stages].sort((a, b) => a.position - b.position);
-  const from = byPosition(fromStages);
-  const to = byPosition(toStages);
-  const open = to.filter(
-    (stage) => !isRecommendedKind(stage.kind) && !isDeclinedKind(stage.kind),
-  );
-  const fallback = open.length > 0 ? open : to;
-  if (to.length === 0) return {};
-  return Object.fromEntries(
-    from.map((stage, index) => {
-      const sameKindFrom = from.filter((other) => other.kind === stage.kind);
-      const sameKindTo = to.filter((other) => other.kind === stage.kind);
-      const target =
-        sameKindTo.length > 0
-          ? sameKindTo[
-              Math.min(sameKindFrom.indexOf(stage), sameKindTo.length - 1)
-            ]
-          : fallback[Math.min(index, fallback.length - 1)];
-      return [String(stage.id), target.id];
-    }),
-  );
-};
 
 /** Counts records per value of a field, keyed by the value as a string */
 export const countBy = <T>(records: T[] | undefined, field: keyof T) =>

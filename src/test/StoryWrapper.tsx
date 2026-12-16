@@ -9,7 +9,7 @@ import { createDataProvider } from "@/components/atomic-crm/providers/fakerest";
 import { DEFAULT_USER } from "@/components/atomic-crm/providers/fakerest/authProvider";
 import type { Db } from "@/components/atomic-crm/providers/fakerest/dataGenerator/types";
 import type { Company, Contact, Sale } from "@/components/atomic-crm/types";
-import { generateLegacyPipelines } from "./legacyPipelines";
+import { generatePipelines } from "@/components/atomic-crm/providers/fakerest/dataGenerator/pipelines";
 import { DataImportProvider } from "@/components/atomic-crm/dataImport/DataImportProvider";
 import { CRM } from "@/components/atomic-crm/root/CRM";
 import { testI18nProvider } from "@/components/atomic-crm/providers/commons/i18nProvider";
@@ -50,15 +50,12 @@ export const createCrmDb = (overrides: Partial<Db> = {}): Db =>
     sales: [baseSale],
     tags: [],
     tasks: [],
-    // the v1 pipelines and job types (see legacyPipelines.ts); v1.1 tests pass
-    // the single pipeline of generatePipelines in the overrides
-    ...generateLegacyPipelines({} as Db),
+    // the single v1.1 pipeline; tests may pass another
+    ...generatePipelines({} as Db),
     jobs: [],
     applications: [],
     application_stage_changes: [],
     interviews: [],
-    offers: [],
-    placements: [],
     ...overrides,
   }) as Db;
 

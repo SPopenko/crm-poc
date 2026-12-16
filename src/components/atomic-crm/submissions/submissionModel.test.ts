@@ -14,8 +14,8 @@ const buildSubmission = (overrides: Partial<Submission> = {}): Submission => ({
   company_id: 5,
   company_name: "Acme",
   submitted_by_name: "Jane Doe",
-  stage_name: "Client review",
-  stage_kind: "submitted",
+  stage_name: "Interview",
+  stage_kind: "in_progress",
   ...overrides,
 });
 
@@ -47,7 +47,7 @@ describe("toSubmissionCsvRows", () => {
       Vacancy: "Backend engineer",
       Unit: "Acme",
       "Submitted by": "Jane Doe",
-      "Current stage": "Client review",
+      "Current stage": "Interview",
     });
   });
 });

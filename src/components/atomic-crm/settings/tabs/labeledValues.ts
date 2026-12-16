@@ -1,7 +1,6 @@
 import { toSlug } from "@/lib/toSlug";
 
 import {
-  PLACED_CANDIDATE_STATUS,
   POSITION_FILLED_REASON,
   VACANCY_FILLED_CLOSURE_REASON,
 } from "../../root/defaultConfiguration";
@@ -21,13 +20,11 @@ type FormItem = { value?: string; label: string; color?: string };
 
 /**
  * Values the app relies on: they can be renamed (label) but not deleted.
- * - "placed" status: set by placeApplication
  * - "position-filled" reason: used by closeJobAsFilled
  * - note types backing the quick actions on the candidate profile
  * - "interview" task type: used to schedule interviews from the pipeline
  */
 export const LOCKED_VALUES: Partial<Record<LabeledValueSource, string[]>> = {
-  candidateStatuses: [PLACED_CANDIDATE_STATUS],
   rejectionReasons: [POSITION_FILLED_REASON],
   closureReasons: [VACANCY_FILLED_CLOSURE_REASON],
   noteTypes: ["note", "call", "email", "whatsapp", "meeting", "linkedin"],

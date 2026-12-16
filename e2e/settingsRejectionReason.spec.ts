@@ -49,19 +49,18 @@ const createJobWithApplication = async (salesId: number) => {
       .select("id")
       .single(),
   );
-  const jobType = unwrap(
+  const pipeline = unwrap(
     await adminSupabase
-      .from("job_types")
-      .select("id, pipeline_id")
-      .order("id")
-      .limit(1)
+      .from("pipelines")
+      .select("id")
+      .eq("is_default", true)
       .single(),
   );
   const firstStage = unwrap(
     await adminSupabase
       .from("pipeline_stages")
       .select("id")
-      .eq("pipeline_id", jobType.pipeline_id)
+      .eq("pipeline_id", pipeline.id)
       .order("position")
       .limit(1)
       .single(),
@@ -72,8 +71,7 @@ const createJobWithApplication = async (salesId: number) => {
       .insert({
         title: "Backend Engineer",
         company_id: company.id,
-        job_type_id: jobType.id,
-        pipeline_id: jobType.pipeline_id,
+        pipeline_id: pipeline.id,
         sales_id: salesId,
       })
       .select("id")

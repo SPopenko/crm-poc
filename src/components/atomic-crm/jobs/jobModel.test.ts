@@ -26,9 +26,9 @@ describe("getNewJobDefaults", () => {
 
 describe("getMiniBarSegments", () => {
   const stages = [
-    { id: 12, name: "Offer", kind: "offer", position: 2 },
-    { id: 10, name: "Applied", kind: "active", position: 0 },
-    { id: 13, name: "Rejected", kind: "rejected", position: 3 },
+    { id: 12, name: "Tests", kind: "interview", position: 2 },
+    { id: 10, name: "Applied", kind: "in_progress", position: 0 },
+    { id: 13, name: "Declined", kind: "declined", position: 3 },
     { id: 11, name: "Interview", kind: "interview", position: 1 },
   ] as const;
 
@@ -38,7 +38,7 @@ describe("getMiniBarSegments", () => {
     expect(segments.map((s) => [s.name, s.count])).toEqual([
       ["Applied", 4],
       ["Interview", 0],
-      ["Offer", 1],
+      ["Tests", 1],
     ]);
   });
 });

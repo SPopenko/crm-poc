@@ -23,7 +23,6 @@ import { config } from "../../root/config";
 import { getIsInitialized } from "./authProvider";
 import { withCandidateSearch } from "../commons/candidateSearch";
 import { createRecruitingMethods } from "../commons/recruiting";
-import { defaultConfiguration } from "../../root/defaultConfiguration";
 import { getSupabaseClient } from "./supabase";
 
 const getBaseDataProvider = () =>
@@ -65,13 +64,6 @@ const getDataProviderWithCustomMethods = () => {
   const baseDataProvider = getBaseDataProvider();
   const recruitingMethods = createRecruitingMethods({
     dataProvider: baseDataProvider,
-    getConfiguration: async () => {
-      // A fresh database has no configuration row yet: use the defaults
-      const { data } = await baseDataProvider
-        .getOne("configuration", { id: 1 })
-        .catch(() => ({ data: undefined }));
-      return { ...defaultConfiguration, ...(data?.config ?? {}) };
-    },
     getCurrentSalesId,
   });
 

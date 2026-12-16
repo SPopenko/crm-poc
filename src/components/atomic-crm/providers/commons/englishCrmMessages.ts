@@ -1,8 +1,8 @@
 export const englishCrmMessages = {
   resources: {
     companies: {
-      name: "Client |||| Clients",
-      forcedCaseName: "Client",
+      name: "Unit |||| Units",
+      forcedCaseName: "Unit",
       fields: {
         name: "Company name",
         website: "Website",
@@ -189,12 +189,11 @@ export const englishCrmMessages = {
       },
     },
     jobs: {
-      name: "Job |||| Jobs",
-      forcedCaseName: "Job",
+      name: "Vacancy |||| Vacancies",
+      forcedCaseName: "Vacancy",
       fields: {
         title: "Title",
-        company_id: "Client",
-        job_type_id: "Job type",
+        company_id: "Unit",
         pipeline_id: "Pipeline",
         status: "Status",
         openings: "Openings",
@@ -204,9 +203,6 @@ export const englishCrmMessages = {
         salary: "Salary range",
         salary_min: "Minimum salary",
         salary_max: "Maximum salary",
-        fee_percent: "Fee %",
-        effective_fee_percent: "Fee %",
-        hiring_manager_id: "Hiring manager",
         recruiter: "Recruiter",
         sales_id: "Recruiter",
         skills: "Skills",
@@ -235,21 +231,14 @@ export const englishCrmMessages = {
       action: {
         new: "New vacancy",
         edit: "Edit vacancy",
-        change_pipeline: "Change pipeline",
       },
       sections: {
-        job: "Job",
+        job: "Vacancy",
         position: "Position",
-        commercial: "Commercial",
       },
       form: {
         recruiter_help:
           "Leave empty: the first recruiter who takes it works it",
-        client_fee_placeholder: "Client's fee: %{fee}%",
-        create_hiring_manager: "Create %{item}",
-        create_hiring_manager_label:
-          "Start typing to create a new hiring manager",
-        hiring_manager_error: "Could not create the hiring manager",
       },
       list: {
         search: "Search title, position code, skills",
@@ -257,12 +246,11 @@ export const englishCrmMessages = {
         active_count: "%{count} active",
         all: "All",
         mine: "Mine",
-        any_job_type: "Any job type",
       },
       facts: {
         position_code: "Position %{code}",
         openings_filled: "%{filled} of %{openings} openings filled",
-        label: "Job facts",
+        label: "Vacancy facts",
         filled: "%{filled} of %{openings} filled",
         days_open: "%{smart_count} day open |||| %{smart_count} days open",
         days_open_label: "Days open",
@@ -271,11 +259,6 @@ export const englishCrmMessages = {
         public_note:
           "Shown on the public form and in the read-only API while the vacancy is Active.",
         no_description: "No description yet",
-        terms: "Terms",
-        fee_type: "Fee type",
-        guarantee: "Guarantee",
-        guarantee_days: "%{smart_count} day |||| %{smart_count} days",
-        client_terms: "client terms",
       },
       activity: {
         moved: "moved to %{stage}",
@@ -362,17 +345,11 @@ export const englishCrmMessages = {
         other_recruiter:
           "The pipeline is read-only: only the recruiter who works this vacancy (or an administrator) moves its candidates.",
       },
-      pipeline_switch: {
-        title: "Change pipeline",
-        description:
-          "Choose where the candidates of each stage go in the new pipeline.",
-        done: "Pipeline changed",
-      },
     },
     applications: {
       name: "Application |||| Applications",
       fields: {
-        job_id: "Job",
+        job_id: "Vacancy",
         contact_id: "Candidate",
         stage_id: "Stage",
         rejection_reason: "Rejection reason",
@@ -395,28 +372,12 @@ export const englishCrmMessages = {
     interviews: {
       name: "Interview |||| Interviews",
     },
-    offers: {
-      name: "Offer |||| Offers",
-    },
-    placements: {
-      name: "Placement |||| Placements",
-      fields: {
-        salary: "Salary",
-        start_date: "Start date",
-        fee_percent: "Fee %",
-        fee_amount: "Fee",
-        guarantee_end_date: "Guarantee ends",
-      },
-    },
     pipelines: {
       name: "Pipeline |||| Pipelines",
       default: "Default",
     },
     pipeline_stages: {
       name: "Stage |||| Stages",
-    },
-    job_types: {
-      name: "Job type |||| Job types",
     },
     notes: {
       name: "Note |||| Notes",
@@ -722,15 +683,11 @@ export const englishCrmMessages = {
         note_types: "Note types",
         task_types: "Task types",
       },
-      clients: {
+      units: {
         currency: "Currency",
-        default_fee_percent: "Default fee %",
-        guarantee_days: "Guarantee period (days)",
         rejection_reasons: "Rejection reasons",
         industries: "Industries",
         unit_types: "Unit types",
-        default_fee_percent_help: "Prefills the fee of new clients",
-        guarantee_days_help: "Sets the default guarantee end of placements",
         whole_days: "Enter a whole number of days",
       },
       dark_mode_logo: "Dark Mode Logo",
@@ -775,7 +732,6 @@ export const englishCrmMessages = {
         branding: "Branding",
         candidates: "Candidates",
         activity: "Activity",
-        clients_placements: "Clients & placements",
         pipeline: "Pipeline",
         units_vacancies: "Units & vacancies",
         tasks: "Tasks",
@@ -801,12 +757,7 @@ export const englishCrmMessages = {
       in_progress: "In progress",
       recommended: "Recommended",
       declined: "Declined",
-      active: "Active",
-      submitted: "Submitted",
       interview: "Interview",
-      offer: "Offer",
-      placed: "Placed",
-      rejected: "Rejected",
     },
     pipelines: {
       validation: {
@@ -860,31 +811,6 @@ export const englishCrmMessages = {
         confirm:
           "Move %{smart_count} application |||| Move %{smart_count} applications",
       },
-      mapping: {
-        title: "Switch pipeline",
-        description:
-          "Choose where the %{smart_count} application goes in the new pipeline. |||| Choose where the %{smart_count} applications go in the new pipeline.",
-        target: "New stage for %{name}",
-        confirm: "Switch pipeline",
-        done: "%{smart_count} application moved |||| %{smart_count} applications moved",
-      },
-    },
-    job_types: {
-      created: "Job type created",
-      new_placeholder: "New job type",
-      fields: {
-        name: "Name",
-        name_of: "Name of %{name}",
-        pipeline: "Pipeline",
-        pipeline_of: "Pipeline of %{name}",
-        default_employment_type: "Default employment type",
-        employment_type_of: "Default employment type of %{name}",
-      },
-      action: {
-        add: "Add job type",
-        archive: "Archive %{name}",
-        restore: "Restore %{name}",
-      },
     },
     stage_move: {
       skip: "Skip",
@@ -892,8 +818,6 @@ export const englishCrmMessages = {
       rejection_reason: "Rejection reason",
       note: "Note",
       interview_title: "Schedule an interview with %{name}",
-      offer_title: "Record an offer for %{name}",
-      placement_title: "Place %{name}",
       move_to: "Move",
       move_to_label: "Move %{name} to another stage",
     },

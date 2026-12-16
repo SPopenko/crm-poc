@@ -35,12 +35,6 @@ test.describe("application panel", () => {
       .eq("pipeline_id", pipeline!.id)
       .eq("kind", "interview")
       .single();
-    const { data: jobType } = await admin
-      .from("job_types")
-      .select("id")
-      .eq("pipeline_id", pipeline!.id)
-      .limit(1)
-      .single();
     const company = await insert<{ id: number }>("companies", {
       name: "Acme",
       sales_id: sales.id,
@@ -53,7 +47,6 @@ test.describe("application panel", () => {
     const job = await insert<{ id: number }>("jobs", {
       title: "Senior Frontend Engineer",
       company_id: company.id,
-      job_type_id: jobType!.id,
       pipeline_id: pipeline!.id,
       sales_id: sales.id,
     });

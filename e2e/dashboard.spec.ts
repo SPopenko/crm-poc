@@ -36,12 +36,6 @@ test.describe("recruiter dashboard", () => {
       .order("position");
     const entryStage = stages![0];
     const interviewStage = stages!.find(({ kind }) => kind === "interview")!;
-    const { data: jobType } = await admin
-      .from("job_types")
-      .select("id")
-      .eq("pipeline_id", pipeline!.id)
-      .limit(1)
-      .single();
     const company = await insert<{ id: number }>("companies", {
       name: "Acme",
       sales_id: john.id,
@@ -50,7 +44,6 @@ test.describe("recruiter dashboard", () => {
       insert<{ id: number }>("jobs", {
         title,
         company_id: company.id,
-        job_type_id: jobType!.id,
         pipeline_id: pipeline!.id,
         sales_id: salesId,
       });

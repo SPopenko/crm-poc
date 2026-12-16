@@ -13,7 +13,6 @@ export interface PipelineColumnProps {
   cards: ApplicationSummary[];
   /** Cards in the stage, unfiltered */
   total: number;
-  offerSalaries: Record<string, number>;
   isDragDisabled: boolean;
   showStageSelect: boolean;
   pipelineId: Job["pipeline_id"];
@@ -27,7 +26,6 @@ export const PipelineColumn = ({
   stage,
   cards,
   total,
-  offerSalaries,
   isDragDisabled,
   showStageSelect,
   pipelineId,
@@ -87,7 +85,6 @@ export const PipelineColumn = ({
                 application={application}
                 stage={stage}
                 index={index}
-                offerSalary={offerSalaries[String(application.id)]}
                 isDragDisabled={isDragDisabled}
                 showStageSelect={showStageSelect}
                 pipelineId={pipelineId}

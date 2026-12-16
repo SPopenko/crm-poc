@@ -22,14 +22,14 @@ interface Step {
 }
 
 /**
- * Empty state of the dashboard for a new account: Add a client → Open a job →
- * Add candidates. Shown while the account has no job and no candidate.
+ * Empty state of the dashboard for a new account: Add a unit → Open a vacancy →
+ * Add candidates. Shown while the account has no vacancy and no candidate.
  */
 export const DashboardStepper = ({
-  hasClient,
+  hasUnit,
   firstJobId,
 }: {
-  hasClient: boolean;
+  hasUnit: boolean;
   firstJobId?: Identifier;
 }) => {
   const translate = useTranslate();
@@ -38,32 +38,32 @@ export const DashboardStepper = ({
   const hasJob = firstJobId != null;
   const steps: Step[] = [
     {
-      key: "client",
-      title: translate("crm.dashboard.stepper.client", {
-        _: "Add your first client",
+      key: "unit",
+      title: translate("crm.dashboard.stepper.unit", {
+        _: "Add your first unit",
       }),
-      hint: translate("crm.dashboard.stepper.client_hint", {
-        _: "The company you recruit for",
+      hint: translate("crm.dashboard.stepper.unit_hint", {
+        _: "The unit you recruit for",
       }),
-      label: translate("crm.dashboard.stepper.client_action", {
-        _: "Add a client",
+      label: translate("crm.dashboard.stepper.unit_action", {
+        _: "Add a unit",
       }),
       to: "/companies/create",
-      isDone: hasClient,
+      isDone: hasUnit,
       isEnabled: true,
     },
     {
       key: "job",
-      title: translate("crm.dashboard.stepper.job", { _: "Open a job" }),
+      title: translate("crm.dashboard.stepper.job", { _: "Open a vacancy" }),
       hint: translate("crm.dashboard.stepper.job_hint", {
-        _: "A role your client asked you to fill",
+        _: "A position the unit asked you to fill",
       }),
       label: translate("crm.dashboard.stepper.job_action", {
-        _: "Open a job",
+        _: "Open a vacancy",
       }),
       to: "/jobs",
       isDone: hasJob,
-      isEnabled: hasClient,
+      isEnabled: hasUnit,
     },
     {
       key: "candidates",

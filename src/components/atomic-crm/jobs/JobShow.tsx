@@ -12,7 +12,7 @@ import { JobPipelineBoard } from "./pipeline/JobPipelineBoard";
 /**
  * Job page shell. Its slots belong to feature epics: JobHeader and JobDetails
  * (E04), JobPipelineBoard (E05, jobs/pipeline/), ApplicationSheet (E06). Reads
- * the jobs_summary view, which adds client, counts and the effective fee.
+ * the jobs_summary view, which adds the unit and counts.
  */
 export const JobShow = () => (
   <ShowBase resource="jobs_summary">

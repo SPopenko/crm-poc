@@ -32,16 +32,15 @@ test("recruiter searches the talent pool and adds candidates to a job", async ({
   ]) {
     await createContact({ first_name, last_name, sales_id: sales.id });
   }
-  const { data: jobType } = await adminSupabase
-    .from("job_types")
-    .select("id, pipeline_id")
-    .limit(1)
+  const { data: pipeline } = await adminSupabase
+    .from("pipelines")
+    .select("id")
+    .eq("is_default", true)
     .single();
   const { error } = await adminSupabase.from("jobs").insert({
     title: "Backend engineer",
     company_id: company.id,
-    job_type_id: jobType!.id,
-    pipeline_id: jobType!.pipeline_id,
+    pipeline_id: pipeline!.id,
     sales_id: sales.id,
   });
   expect(error).toBeNull();
