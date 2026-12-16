@@ -162,12 +162,12 @@ export type SearchResourceDescriptor = {
 /** Result groups, in the order they appear in the search dialog. */
 export const SEARCH_RESOURCES: SearchResourceDescriptor[] = [
   { name: "contacts", icon: User, labelKey: "crm.search.groups.contacts" },
+  { name: "jobs", icon: Briefcase, labelKey: "crm.search.groups.jobs" },
   {
     name: "companies",
     icon: Building2,
     labelKey: "crm.search.groups.companies",
   },
-  { name: "jobs", icon: Briefcase, labelKey: "crm.search.groups.jobs" },
   { name: "tasks", icon: ListTodo, labelKey: "crm.search.groups.tasks" },
   {
     name: "contact_notes",

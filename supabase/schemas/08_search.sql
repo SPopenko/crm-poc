@@ -58,14 +58,16 @@ alter table public.contacts add column fts tsvector generated always as (
             jsonb_path_query_array(phone_jsonb, '$[*]."number"')::text,
             current_company,
             location,
-            resume_text
+            resume_text,
+            candidate_code,
+            document_number
         ] || skills
     )
 ) stored;
 
 alter table public.jobs add column fts tsvector generated always as (
     setweight(public.search_document(title), 'A')
-    || public.search_document(variadic array[location, description] || skills)
+    || public.search_document(variadic array[position_code, location, description] || skills)
 ) stored;
 
 alter table public.tasks add column fts tsvector generated always as (
@@ -140,18 +142,23 @@ begin
         union all
         (select 'contacts', co.id, concat_ws(' ', co.first_name, co.last_name),
             (select cc.name from public.companies cc where cc.id = co.company_id), co.id, null::bigint, co.first_seen,
-            concat_ws(' · ', co.title, co.background,
+            concat_ws(' · ', co.candidate_code,
+                (select string_agg(a.alias_code, ' ') from public.candidate_id_aliases a where a.contact_id = co.id),
+                co.document_number, co.title, co.background,
                 (select string_agg(e ->> 'email', ' ') from jsonb_array_elements(co.email_jsonb) e),
                 (select string_agg(p ->> 'number', ' ') from jsonb_array_elements(co.phone_jsonb) p)),
             ts_rank(co.fts, tsq) as rank
         from public.contacts co
-        where (resources is null or 'contacts' = any(resources)) and co.fts @@ tsq
+        where (resources is null or 'contacts' = any(resources))
+            and (co.fts @@ tsq
+                -- a merged candidate stays findable by the ID it had before the merge
+                or co.id in (select a.contact_id from public.candidate_id_aliases a where public.search_document(a.alias_code) @@ tsq))
         order by rank desc, co.first_seen desc nulls last
         limit row_limit)
         union all
         (select 'jobs', j.id, j.title,
             (select jc.name from public.companies jc where jc.id = j.company_id), null::bigint, j.id, j.created_at,
-            concat_ws(' · ', variadic array[j.location, j.description] || j.skills),
+            concat_ws(' · ', variadic array[j.position_code, j.location, j.description] || j.skills),
             ts_rank(j.fts, tsq) as rank
         from public.jobs j
         where (resources is null or 'jobs' = any(resources)) and j.fts @@ tsq

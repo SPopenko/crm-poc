@@ -1,6 +1,7 @@
 import type { DataProvider, Identifier } from "ra-core";
 
 import type {
+  CandidateIdAlias,
   Company,
   Contact,
   ContactNote,
@@ -74,13 +75,22 @@ export async function getSearchResults(
     return [];
   }
 
-  const [companies, contacts, jobs, tasks, contactNotes] = await Promise.all([
-    getAll<Company>(dataProvider, "companies"),
-    getAll<Contact>(dataProvider, "contacts"),
-    getAll<Job>(dataProvider, "jobs"),
-    getAll<Task>(dataProvider, "tasks"),
-    getAll<ContactNote>(dataProvider, "contact_notes"),
-  ]);
+  const [companies, contacts, jobs, tasks, contactNotes, aliases] =
+    await Promise.all([
+      getAll<Company>(dataProvider, "companies"),
+      getAll<Contact>(dataProvider, "contacts"),
+      getAll<Job>(dataProvider, "jobs"),
+      getAll<Task>(dataProvider, "tasks"),
+      getAll<ContactNote>(dataProvider, "contact_notes"),
+      getAll<CandidateIdAlias>(dataProvider, "candidate_id_aliases"),
+    ]);
+  const aliasesByContact = new Map<Identifier, string[]>();
+  for (const { contact_id, alias_code } of aliases) {
+    aliasesByContact.set(contact_id, [
+      ...(aliasesByContact.get(contact_id) ?? []),
+      alias_code,
+    ]);
+  }
 
   const companiesById = new Map<Identifier, Company>(
     companies.map((company) => [company.id, company]),
@@ -125,6 +135,9 @@ export async function getSearchResults(
     contacts: () =>
       contacts.map((contact) => {
         const content = joinFields(
+          contact.candidate_code,
+          ...(aliasesByContact.get(contact.id) ?? []),
+          contact.document_number,
           contact.title,
           contact.background,
           contact.email_jsonb?.map(({ email }) => email).join(" "),
@@ -152,6 +165,7 @@ export async function getSearchResults(
     jobs: () =>
       jobs.map((job) => {
         const content = joinFields(
+          job.position_code,
           job.location,
           job.description,
           ...(job.skills ?? []),
