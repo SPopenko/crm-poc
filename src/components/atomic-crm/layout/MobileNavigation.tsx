@@ -7,8 +7,12 @@ import {
 } from "@/components/ui/dropdown-menu";
 import { cn } from "@/lib/utils";
 import {
+  Briefcase,
+  Building2,
+  FileText,
   Home,
   ListTodo,
+  MoreHorizontal,
   Plus,
   Settings,
   StickyNote,
@@ -16,7 +20,13 @@ import {
   Users,
 } from "lucide-react";
 import { useTranslate } from "ra-core";
-import { Link, matchPath, useLocation, useMatch } from "react-router";
+import {
+  Link,
+  matchPath,
+  useLocation,
+  useMatch,
+  useNavigate,
+} from "react-router";
 import { ContactCreateSheet } from "../contacts/ContactCreateSheet";
 import { useState } from "react";
 import { NoteCreateSheet } from "../notes/NoteCreateSheet";
@@ -33,6 +43,10 @@ export const MobileNavigation = () => {
     currentPath = "/contacts";
   } else if (matchPath("/companies/*", location.pathname)) {
     currentPath = "/companies";
+  } else if (matchPath("/jobs/*", location.pathname)) {
+    currentPath = "/jobs";
+  } else if (matchPath("/submissions/*", location.pathname)) {
+    currentPath = "/submissions";
   } else if (matchPath("/tasks/*", location.pathname)) {
     currentPath = "/tasks";
   } else {
@@ -63,24 +77,23 @@ export const MobileNavigation = () => {
           <NavigationButton
             href="/"
             Icon={Home}
-            label={translate("ra.page.dashboard")}
+            label={translate("crm.shell.menu.dashboard")}
             isActive={currentPath === "/"}
+          />
+          <NavigationButton
+            href="/jobs"
+            Icon={Briefcase}
+            label={translate("crm.shell.menu.vacancies")}
+            isActive={currentPath === "/jobs"}
           />
           <NavigationButton
             href="/contacts"
             Icon={Users}
-            label={translate("resources.contacts.name", {
-              smart_count: 2,
-            })}
+            label={translate("crm.shell.menu.candidates")}
             isActive={currentPath === "/contacts"}
           />
           <CreateButton />
-          <NavigationButton
-            href="/tasks"
-            Icon={ListTodo}
-            label={translate("resources.tasks.name", { smart_count: 2 })}
-            isActive={currentPath === "/tasks"}
-          />
+          <MoreMenu currentPath={currentPath} />
           <SettingsButton />
         </>
       </div>
@@ -111,6 +124,64 @@ const NavigationButton = ({
     <span className="text-[0.6rem] font-medium">{label}</span>
   </Link>
 );
+
+const MoreMenu = ({ currentPath }: { currentPath: string | boolean }) => {
+  const translate = useTranslate();
+  const navigate = useNavigate();
+  const isActive =
+    currentPath === "/companies" ||
+    currentPath === "/submissions" ||
+    currentPath === "/tasks";
+  const items = [
+    {
+      href: "/companies",
+      Icon: Building2,
+      label: translate("crm.shell.menu.units"),
+    },
+    {
+      href: "/submissions",
+      Icon: FileText,
+      label: translate("crm.shell.menu.submissions"),
+    },
+    {
+      href: "/tasks",
+      Icon: ListTodo,
+      label: translate("resources.tasks.name", { smart_count: 2 }),
+    },
+  ];
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger
+        render={
+          <Button
+            variant="ghost"
+            className={cn(
+              "flex-col gap-1 h-auto py-2 px-1 rounded-md w-16",
+              isActive ? null : "text-muted-foreground",
+            )}
+          />
+        }
+      >
+        <MoreHorizontal className="size-6" />
+        <span className="text-[0.6rem] font-medium">
+          {translate("crm.shell.menu.more", { _: "More" })}
+        </span>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end">
+        {items.map(({ href, Icon, label }) => (
+          <DropdownMenuItem
+            key={href}
+            className="h-12 gap-3 px-4 text-base"
+            onClick={() => navigate(href)}
+          >
+            <Icon className="size-5" />
+            {label}
+          </DropdownMenuItem>
+        ))}
+      </DropdownMenuContent>
+    </DropdownMenu>
+  );
+};
 
 const CreateButton = () => {
   const translate = useTranslate();

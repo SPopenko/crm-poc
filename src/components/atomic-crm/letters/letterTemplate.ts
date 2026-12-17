@@ -99,19 +99,37 @@ export const LETTER_FIELDS: LetterField[] = [
 export const DEFAULT_LETTER_TEMPLATE: LetterTemplate = {
   numberFormat: "RL-[year]-[sequence]",
   signer: "",
-  body: "[unit.name] recommends [candidate.full_name], born [candidate.date_of_birth], citizen of [candidate.citizenship], [candidate.id_document], for the position of [vacancy.title] (position code [vacancy.position_code]).\n\nThe candidate applied on [application.date], passed the screening, documents check and tests, and was interviewed by the unit on [interview.date]. The unit decided to recommend the candidate on [decision.date].\n\n[decision.comment]",
+  body: "[unit.name] рекомендує [candidate.full_name], дата народження [candidate.date_of_birth], громадянство: [candidate.citizenship], [candidate.id_document], на посаду «[vacancy.title]» (код посади [vacancy.position_code]).\n\nКандидат подав заявку [application.date], пройшов попередній відбір, перевірку документів і тести{ та співбесіду, що відбулася [interview.date]}. Підрозділ ухвалив рішення рекомендувати кандидата [decision.date].\n\n[decision.comment]",
 };
 
 export type LetterValues = Record<string, string>;
 
 const token = (key: string) => `[${key}]`;
 
-/** Replaces every known [field] with its value; unknown tokens stay as typed */
-export const renderLetterBody = (body: string, values: LetterValues): string =>
-  LETTER_FIELDS.reduce(
+/**
+ * Replaces every known [field] with its value; unknown tokens stay as typed.
+ * A {optional clause} is dropped when a field inside it has no value, and a
+ * period doubled by a date that already ends with one ("р.") is collapsed.
+ */
+export const renderLetterBody = (
+  body: string,
+  values: LetterValues,
+): string => {
+  const withClauses = body.replace(/\{([^{}]*)\}/g, (_match, clause: string) =>
+    LETTER_FIELDS.some(
+      (field) =>
+        clause.includes(token(field.key)) && !(values[field.key] ?? "").trim(),
+    )
+      ? ""
+      : clause,
+  );
+  return LETTER_FIELDS.reduce(
     (text, field) => text.split(token(field.key)).join(values[field.key] ?? ""),
-    body,
-  ).trim();
+    withClauses,
+  )
+    .replace(/\.\.(?!\.)/g, ".")
+    .trim();
+};
 
 /** Labels of the required fields the body uses and the record leaves empty */
 export const findMissingRequiredFields = (

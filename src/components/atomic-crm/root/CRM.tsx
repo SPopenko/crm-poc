@@ -343,11 +343,13 @@ const MobileAdmin = (
         >
           <Route path=":id/notes/:noteId" element={<NoteShowPage />} />
         </Resource>
-        <Resource name="companies" show={CompanyShow} />
+        <Resource name="companies" list={companies.list} show={CompanyShow} />
+        <Resource name="submissions" list={submissions.list} />
         <Resource name="tasks" list={MobileTasksList} />
         {/* the job page, so its board works on mobile (E05) */}
         <Resource
           name="jobs"
+          list={jobs.list}
           show={jobs.show}
           recordRepresentation={jobs.recordRepresentation}
         />

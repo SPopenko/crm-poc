@@ -85,8 +85,8 @@ const VacancyImportDialog = ({ onClose }: { onClose: () => void }) => {
             })}
           </DialogTitle>
           <DialogDescription className="sr-only">
-            {translate("resources.jobs.import.columns_hint", {
-              _: "Unit is matched by name; status is Active, Filled or Cancelled (empty means Active).",
+            {translate("resources.jobs.import.description", {
+              _: "Import vacancies from a CSV file.",
             })}
           </DialogDescription>
         </DialogHeader>

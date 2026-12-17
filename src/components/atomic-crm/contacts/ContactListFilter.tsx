@@ -3,7 +3,6 @@ import {
   Flag,
   CircleX,
   Code,
-  KanbanSquare,
   MapPin,
   Megaphone,
   Tag,
@@ -37,7 +36,6 @@ import {
   AVAILABILITY_FILTER,
   AVAILABILITY_WINDOWS,
   CITIZENSHIP_FILTERS,
-  PIPELINE_FILTERS,
   SKILLS_FILTER,
   availabilityFilter,
   getTopSkills,
@@ -181,7 +179,12 @@ export const ContactListFilter = () => {
         ))}
       </FilterCategory>
 
-      <FilterCategory label="Recruiter" icon={<Users />}>
+      <FilterCategory
+        label={translate("crm.candidates.filters.recruiter", {
+          _: "Recruiter",
+        })}
+        icon={<Users />}
+      >
         <ToggleFilterButton
           className="w-auto md:w-full max-w-full justify-between h-10 md:h-8"
           label="crm.common.me"
@@ -190,21 +193,6 @@ export const ContactListFilter = () => {
         />
         <AccountManagerFilter
           className="w-auto md:w-full max-w-full justify-between h-10 md:h-8"
-          size={size}
-        />
-      </FilterCategory>
-
-      <FilterCategory label="Pipelines" icon={<KanbanSquare />}>
-        <ToggleFilterButton
-          className={buttonClassName}
-          label="In a pipeline"
-          value={PIPELINE_FILTERS.in}
-          size={size}
-        />
-        <ToggleFilterButton
-          className={buttonClassName}
-          label="Not in any pipeline"
-          value={PIPELINE_FILTERS.out}
           size={size}
         />
       </FilterCategory>
@@ -377,16 +365,6 @@ export const ContactListFilterSummary = () => {
         className={className}
         label="resources.contacts.filters.managed_by_me"
         value={{ sales_id: identity?.id }}
-      />
-      <ActiveFilterButton
-        className={className}
-        label="In a pipeline"
-        value={PIPELINE_FILTERS.in}
-      />
-      <ActiveFilterButton
-        className={className}
-        label="Not in any pipeline"
-        value={PIPELINE_FILTERS.out}
       />
     </div>
   );

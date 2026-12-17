@@ -1,7 +1,9 @@
 import { ThumbsUp } from "lucide-react";
-import { useLocaleState, useTranslate } from "ra-core";
+import { useGetList, useLocaleState, useTranslate } from "ra-core";
 import { useMemo } from "react";
 import { Link } from "react-router";
+
+import type { RecommendationLetter } from "../types";
 
 import { applicationPath, recommendationsInWindow } from "./dashboardMetrics";
 import { DashboardSection } from "./DashboardSection";
@@ -17,6 +19,18 @@ export const RecentRecommendations = () => {
     () => recommendationsInWindow(data ?? [], now),
     [data, now],
   );
+  const { data: letters } = useGetList<RecommendationLetter>(
+    "recommendation_letters",
+    {
+      pagination: { page: 1, perPage: 1000 },
+      sort: { field: "issued_at", order: "DESC" },
+    },
+  );
+  const lettered = useMemo(
+    () =>
+      new Set((letters ?? []).map((letter) => String(letter.application_id))),
+    [letters],
+  );
   const date = new Intl.DateTimeFormat(locale, { dateStyle: "medium" });
 
   return (
@@ -26,6 +40,14 @@ export const RecentRecommendations = () => {
         _: "Recent recommendations (last 90 days)",
       })}
       className="p-0 gap-0"
+      action={
+        <Link
+          to="/submissions"
+          className="text-sm text-primary hover:underline"
+        >
+          {translate("crm.dashboard.view_all", { _: "View all" })}
+        </Link>
+      }
     >
       {isPending ? null : !recommendations.length ? (
         <p className="p-4 text-sm text-muted-foreground">
@@ -53,7 +75,17 @@ export const RecentRecommendations = () => {
                       .join(" · ")}
                   </div>
                 </div>
-                <div className="text-sm text-muted-foreground shrink-0">
+                <div className="text-sm text-muted-foreground shrink-0 text-right">
+                  {lettered.has(String(application.id)) ? (
+                    <span className="mr-2 text-green-700 dark:text-green-400">
+                      {translate(
+                        "crm.dashboard.recommendations.letter_issued",
+                        {
+                          _: "letter issued",
+                        },
+                      )}
+                    </span>
+                  ) : null}
                   {date.format(new Date(application.stage_entered_at))}
                 </div>
               </Link>

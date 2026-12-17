@@ -14,6 +14,7 @@ import { AutocompleteInput } from "@/components/admin/autocomplete-input";
 import { BulkActionsToolbar } from "@/components/admin/bulk-actions-toolbar";
 import { DataTable } from "@/components/admin/data-table";
 import { ExportButton } from "@/components/admin/export-button";
+import { FilterForm } from "@/components/admin/filter-form";
 import { List } from "@/components/admin/list";
 import { ReferenceInput } from "@/components/admin/reference-input";
 import { SearchInput } from "@/components/admin/search-input";
@@ -35,6 +36,7 @@ const getJobFilters = (translate: (key: string, o?: object) => string) => [
     key="q"
     source="q"
     alwaysOn
+    className="w-96 max-w-full"
     placeholder={translate("resources.jobs.list.search", {
       _: "Search title, position code, skills",
     })}
@@ -63,12 +65,15 @@ export const JobList = () => {
       sort={{ field: "opened_at", order: "DESC" }}
       filterDefaultValues={{ status: "active" }}
       perPage={25}
-      filters={getJobFilters(translate)}
       actions={<JobListActions />}
       exporter={exporter}
       title={translate("resources.jobs.name", { smart_count: 2 })}
     >
       <JobStatusTabs />
+      <div className="mb-3 flex flex-wrap items-end gap-x-4 gap-y-2">
+        <FilterForm filters={getJobFilters(translate)} />
+        <MineSwitch />
+      </div>
       <JobTable />
     </List>
   );
@@ -78,8 +83,7 @@ const JobListActions = () => {
   const translate = useTranslate();
   const [open, setOpen] = useState(false);
   return (
-    <div className="flex items-center gap-2">
-      <MineSwitch />
+    <div className="flex flex-wrap items-center gap-2">
       <VacancyImportButton />
       <ExportButton exporter={exporter} />
       <Button onClick={() => setOpen(true)}>
@@ -105,7 +109,7 @@ const MineSwitch = () => {
     );
   };
   return (
-    <label className="flex items-center gap-2 text-sm">
+    <label className="flex h-9 items-center gap-2 text-sm">
       <Switch checked={isOn} onCheckedChange={handleChange} />
       {translate("resources.jobs.list.mine", { _: "Mine" })}
     </label>

@@ -19,6 +19,23 @@ describe("letterTemplate", () => {
     expect(text).not.toMatch(/\[(candidate|vacancy|unit|decision)\./);
   });
 
+  it("drops the interview clause when there is no interview", () => {
+    const values = { ...sampleLetterValues(), "interview.date": "" };
+
+    const text = renderLetterBody(DEFAULT_LETTER_TEMPLATE.body, values);
+
+    expect(text).not.toContain("співбесід");
+    expect(text).toContain("тести. Підрозділ");
+  });
+
+  it("collapses a period doubled by a date that ends with one", () => {
+    const text = renderLetterBody("Decided on [decision.date].", {
+      "decision.date": "20 грудня 2026 р.",
+    });
+
+    expect(text).toBe("Decided on 20 грудня 2026 р.");
+  });
+
   it("reports required fields the record leaves empty", () => {
     const values = { ...sampleLetterValues(), "candidate.id_document": " " };
 
