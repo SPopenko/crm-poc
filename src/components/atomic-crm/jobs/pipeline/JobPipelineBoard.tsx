@@ -182,7 +182,7 @@ export const JobPipelineBoard = ({
           aria-label={translate("crm.board.filter_placeholder", {
             _: "Filter cards by name or skill…",
           })}
-          className="h-8 w-64"
+          className="h-8 w-full sm:w-80"
         />
       </div>
       {applications?.length === 0 ? (

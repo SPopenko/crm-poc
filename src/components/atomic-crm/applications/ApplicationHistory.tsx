@@ -1,5 +1,5 @@
 import { isDeclinedKind } from "../pipelines/stageKinds";
-import { useGetList, useGetMany } from "ra-core";
+import { useGetList, useGetMany, useLocaleState } from "ra-core";
 
 import { useConfigurationContext } from "../root/ConfigurationContext";
 import type {
@@ -21,6 +21,7 @@ export const ApplicationHistory = ({
   stages: PipelineStage[];
 }) => {
   const t = useApplicationTranslate();
+  const [locale = "en"] = useLocaleState();
   const { rejectionReasons } = useConfigurationContext();
   const { data: changes } = useGetList<ApplicationStageChange>(
     "application_stage_changes",
@@ -76,7 +77,7 @@ export const ApplicationHistory = ({
                 </div>
                 <div className="text-xs text-muted-foreground">
                   {t("history_by", {
-                    date: new Date(change.changed_at).toLocaleString(),
+                    date: new Date(change.changed_at).toLocaleString(locale),
                     name: salesName(sale) || "—",
                   })}
                 </div>

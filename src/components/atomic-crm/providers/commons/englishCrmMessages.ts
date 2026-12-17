@@ -4,7 +4,7 @@ export const englishCrmMessages = {
       name: "Unit |||| Units",
       forcedCaseName: "Unit",
       fields: {
-        name: "Company name",
+        name: "Name",
         website: "Website",
         linkedin_url: "LinkedIn URL",
         phone_number: "Phone number",
@@ -92,7 +92,7 @@ export const englishCrmMessages = {
         add: "Add contact",
         add_first: "Add your first contact",
         create: "Create candidate",
-        edit: "Edit contact",
+        edit: "Edit candidate",
         export_candidate: "Export candidate",
         export_vcard: "Export to vCard",
         new: "New Contact",
@@ -609,6 +609,7 @@ export const englishCrmMessages = {
         candidates: "Candidates",
         units: "Units",
         submissions: "Submissions",
+        more: "More",
       },
     },
     search: {

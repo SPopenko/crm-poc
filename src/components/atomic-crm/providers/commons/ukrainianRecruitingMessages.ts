@@ -25,6 +25,14 @@ const unflatten = (flat: Record<string, string>): Messages => {
  */
 const recruitingMessages: Record<string, string> = {
   "crm.board.add_candidates": "Додати кандидатів",
+  "resources.jobs.import.description": "Імпорт вакансій із CSV-файлу.",
+  "crm.board.no_candidates": "Немає кандидатів",
+  "crm.application_panel.interview_task": "Співбесіда",
+  "crm.application_panel.interview_task_with": "Співбесіда: %{name}",
+  "ra.navigation.breadcrumb_drawer_title": "Перейти до",
+  "ra.navigation.breadcrumb_drawer_instructions":
+    "Виберіть сторінку для переходу.",
+  "ra.action.clear_search": "Очистити пошук",
   "crm.board.collapse": "Згорнути",
   "crm.board.expand_stage": "Розгорнути «%{name}» (%{smart_count})",
   "crm.board.count":
@@ -111,6 +119,7 @@ const recruitingMessages: Record<string, string> = {
   "crm.dashboard.stepper.job_hint":
     "Позиція, яку підрозділ просить вас закрити",
   "crm.dashboard.view_all": "Переглянути всі",
+  "crm.dashboard.recommendations.letter_issued": "лист видано",
   "crm.data_import.duplicates":
     "%{smart_count} можливий дублікат позначено тегом «%{tag}» |||| %{smart_count} можливі дублікати позначено тегом «%{tag}» |||| %{smart_count} можливих дублікатів позначено тегом «%{tag}»",
 
@@ -194,6 +203,12 @@ const recruitingMessages: Record<string, string> = {
   "resources.contacts.fields.citizenship": "Громадянство",
   "resources.contacts.fields.civilian_job": "Цивільна професія",
   "resources.contacts.fields.city": "Місто",
+  "resources.contacts.fields.current_company": "Поточне місце роботи",
+  "resources.contacts.fields.skills": "Навички",
+  "resources.contacts.fields.available_from": "Доступний з",
+  "resources.contacts.fields.resume": "Резюме",
+  "resources.contacts.fields.resume_text": "Текст резюме",
+  "crm.candidates.filters.recruiter": "Рекрутер",
   "resources.contacts.fields.document_type": "Тип документа",
   "resources.contacts.fields.document_number": "Номер документа",
   "resources.contacts.field_categories.documents": "Документи",

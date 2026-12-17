@@ -8,7 +8,7 @@ export const ukrainianCrmMessages = {
       name: "Підрозділ |||| Підрозділи |||| Підрозділів",
       forcedCaseName: "Підрозділ",
       fields: {
-        name: "Назва компанії",
+        name: "Назва",
         website: "Вебсайт",
         linkedin_url: "Посилання на LinkedIn",
         phone_number: "Номер телефону",
@@ -98,7 +98,7 @@ export const ukrainianCrmMessages = {
         add: "Додати контакт",
         add_first: "Додайте свій перший контакт",
         create: "Створити кандидата",
-        edit: "Редагувати контакт",
+        edit: "Редагувати кандидата",
         export_candidate: "Експортувати кандидата",
         export_vcard: "Експортувати у vCard",
         new: "Новий контакт",
@@ -122,7 +122,7 @@ export const ukrainianCrmMessages = {
         title: "Контактів не знайдено",
       },
       import: {
-        title: "Імпорт контактів",
+        title: "Імпорт кандидатів",
       },
       inputs: {
         genders: {
@@ -374,7 +374,7 @@ export const ukrainianCrmMessages = {
         company_name: "Підрозділ",
         stage_name: "Поточний етап",
         submitted_at: "Дата подання",
-        submitted_by: "Подав",
+        submitted_by: "Хто подав",
       },
     },
     interviews: {
@@ -619,6 +619,7 @@ export const ukrainianCrmMessages = {
         candidates: "Кандидати",
         units: "Підрозділи",
         submissions: "Подання",
+        more: "Ще",
       },
     },
     search: {

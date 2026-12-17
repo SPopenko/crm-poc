@@ -1,3 +1,4 @@
+import { useLocaleState } from "ra-core";
 import { useConfigurationContext } from "../root/ConfigurationContext";
 import type { ApplicationSummary, Job, PipelineStage } from "../types";
 import { isDeclinedKind } from "../pipelines/stageKinds";
@@ -17,6 +18,7 @@ export const ApplicationStageSection = ({
   pipelineId: Job["pipeline_id"];
 }) => {
   const t = useApplicationTranslate();
+  const [locale = "en"] = useLocaleState();
   const { rejectionReasons, candidateSources } = useConfigurationContext();
   const isDeclined = isDeclinedKind(application.stage_kind);
   const reasonLabel =
@@ -29,7 +31,7 @@ export const ApplicationStageSection = ({
       : (candidateSources.find((item) => item.value === application.source)
           ?.label ?? application.source);
   const appliedOn = application.created_at
-    ? new Date(application.created_at).toLocaleDateString(undefined, {
+    ? new Date(application.created_at).toLocaleDateString(locale, {
         dateStyle: "medium",
       })
     : "";
