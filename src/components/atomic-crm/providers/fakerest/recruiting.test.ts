@@ -494,4 +494,38 @@ describe("mergeContacts", () => {
       { id: 2, contact_id: 1, application_id: 3 },
     ]);
   });
+
+  it("keeps the history and interviews of a dropped duplicate application", async () => {
+    const dataProvider = setup({
+      applications: [
+        { id: 1, job_id: 1, contact_id: 1, stage_id: SOURCED, index: 0 },
+        { id: 2, job_id: 1, contact_id: 2, stage_id: PLACED, index: 0 },
+      ],
+      application_stage_changes: [
+        { id: 1, application_id: 2, from_stage_id: null, to_stage_id: PLACED },
+      ],
+      interviews: [{ id: 1, application_id: 2, status: "scheduled" }],
+    });
+
+    await dataProvider.mergeContacts(2, 1);
+
+    const { data: interview } = await dataProvider.getOne("interviews", {
+      id: 1,
+    });
+    expect(interview.application_id).toBe(1);
+    expect(await getHistory(dataProvider)).toMatchObject([
+      { id: 1, application_id: 1 },
+    ]);
+  });
+
+  it("refuses to merge a candidate into itself", async () => {
+    const dataProvider = setup({ applications: [] });
+
+    await expect(dataProvider.mergeContacts(1, 1)).rejects.toThrow(
+      "Two different candidates",
+    );
+    await expect(
+      dataProvider.getOne("contacts", { id: 1 }),
+    ).resolves.toBeDefined();
+  });
 });

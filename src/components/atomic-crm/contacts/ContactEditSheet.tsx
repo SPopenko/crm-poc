@@ -16,6 +16,7 @@ import {
   defaultEmailJsonb,
   defaultPhoneJsonb,
 } from "./contactModel";
+import { useCanDeleteCandidate } from "./useCanDeleteCandidate";
 
 export interface ContactEditSheetProps {
   open: boolean;
@@ -53,6 +54,7 @@ const ContactEditMenuButton = ({
 }) => {
   const translate = useTranslate();
   const record = useRecordContext();
+  const canDelete = useCanDeleteCandidate();
   const { handleDelete } = useDeleteController({
     record,
     resource: "contacts",
@@ -64,6 +66,9 @@ const ContactEditMenuButton = ({
     onOpenChange(false);
     handleDelete();
   };
+
+  // Deletion is the only entry of this menu
+  if (!canDelete) return null;
 
   return (
     <DropdownMenu>

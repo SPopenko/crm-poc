@@ -10,6 +10,15 @@ import { fileURLToPath } from "url";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 dotenv.config({ path: path.resolve(__dirname, ".env.e2e") });
 
+// The specs wipe the database they point at, and dotenv does not override a
+// variable already set in the shell: refuse anything but a local instance
+const databaseUrl = process.env.VITE_SUPABASE_URL ?? "http://127.0.0.1:54341";
+if (!["127.0.0.1", "localhost"].includes(new URL(databaseUrl).hostname)) {
+  throw new Error(
+    `End-to-end tests only run against a local database, not ${new URL(databaseUrl).host}. Unset VITE_SUPABASE_URL.`,
+  );
+}
+
 /**
  * See https://playwright.dev/docs/test-configuration.
  */

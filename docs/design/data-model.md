@@ -56,6 +56,7 @@ The FakeRest provider emulates the same views in the browser (`providers/fakeres
 - `current_sales_id()`, `can_work_vacancy()` and `can_work_application()` gate who may move candidates (the vacancy's recruiter or an administrator).
 - The `merge_contacts` edge function moves applications, letters, notes, tasks and contact details to the kept record and stores the old ID as an alias.
 - Triggers write the audit log; the table has no update or delete policy.
+- Only an administrator deletes a candidate or a unit. The stage history is append-only.
 
 ## Edge functions
 

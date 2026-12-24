@@ -82,6 +82,7 @@ interface TasksTable {
   due_date: Date;
   done_date: Date | null;
   sales_id: number | null;
+  application_id: number | null;
 }
 
 interface ContactNotesTable {
@@ -92,6 +93,7 @@ interface ContactNotesTable {
   sales_id: number | null;
   status: string | null;
   attachments: unknown[] | null; // JSONB array
+  application_id: number | null;
 }
 
 interface ApplicationsTable {
@@ -99,6 +101,12 @@ interface ApplicationsTable {
   job_id: number;
   contact_id: number;
   stage_id: number;
+}
+
+/** Stage history and interviews of an application */
+interface ApplicationRecordsTable {
+  id: Generated<number>;
+  application_id: number;
 }
 
 interface RecommendationLettersTable {
@@ -116,6 +124,8 @@ interface Database {
   tasks: TasksTable;
   contact_notes: ContactNotesTable;
   applications: ApplicationsTable;
+  application_stage_changes: ApplicationRecordsTable;
+  interviews: ApplicationRecordsTable;
   jobs: JobsTable;
   recommendation_letters: RecommendationLettersTable;
   candidate_id_aliases: CandidateIdAliasesTable;

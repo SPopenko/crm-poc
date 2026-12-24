@@ -14,11 +14,11 @@ grant all on function public.cleanup_note_attachments() to anon;
 grant all on function public.cleanup_note_attachments() to authenticated;
 grant all on function public.cleanup_note_attachments() to service_role;
 
-grant all on function public.get_avatar_for_email(text) to anon;
+revoke all on function public.get_avatar_for_email(text) from public, anon;
 grant all on function public.get_avatar_for_email(text) to authenticated;
 grant all on function public.get_avatar_for_email(text) to service_role;
 
-grant all on function public.get_domain_favicon(text) to anon;
+revoke all on function public.get_domain_favicon(text) from public, anon;
 grant all on function public.get_domain_favicon(text) to authenticated;
 grant all on function public.get_domain_favicon(text) to service_role;
 
@@ -175,7 +175,7 @@ grant all on function public.candidate_check_char(text, bigint) to anon;
 grant all on function public.candidate_check_char(text, bigint) to authenticated;
 grant all on function public.candidate_check_char(text, bigint) to service_role;
 
-grant all on function public.issue_candidate_code(text) to anon;
+revoke all on function public.issue_candidate_code(text) from public, anon;
 grant all on function public.issue_candidate_code(text) to authenticated;
 grant all on function public.issue_candidate_code(text) to service_role;
 
@@ -212,11 +212,11 @@ grant all on sequence public.audit_log_id_seq to anon;
 grant all on sequence public.audit_log_id_seq to authenticated;
 grant all on sequence public.audit_log_id_seq to service_role;
 
-grant all on sequence public.candidate_ua_seq to anon;
+revoke all on sequence public.candidate_ua_seq from anon;
 grant all on sequence public.candidate_ua_seq to authenticated;
 grant all on sequence public.candidate_ua_seq to service_role;
 
-grant all on sequence public.candidate_fn_seq to anon;
+revoke all on sequence public.candidate_fn_seq from anon;
 grant all on sequence public.candidate_fn_seq to authenticated;
 grant all on sequence public.candidate_fn_seq to service_role;
 

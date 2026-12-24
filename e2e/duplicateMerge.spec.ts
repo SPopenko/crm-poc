@@ -66,6 +66,12 @@ test.describe("duplicate candidates", () => {
           body: "Recommended",
         });
       expect(error).toBeNull();
+      const interview = await adminSupabase.from("interviews").insert({
+        application_id: application!.id,
+        scheduled_at: "2026-12-20T10:00:00Z",
+        format: "phone",
+      });
+      expect(interview.error).toBeNull();
     }
     const { data: duplicateRow } = await adminSupabase
       .from("contacts")
@@ -86,11 +92,14 @@ test.describe("duplicate candidates", () => {
     const dialog = page.getByRole("dialog");
     await dialog.getByRole("combobox").click();
     await page.keyboard.type("Ada Lovelace");
-    // The option list re-renders while the search results arrive: retry the click
+    // The option list re-renders while the search results arrive, and may close:
+    // reopen it and retry the click
+    const option = page.getByRole("option", { name: /Ada Lovelace(?!-King)/ });
     await expect(async () => {
-      await page
-        .getByRole("option", { name: /Ada Lovelace(?!-King)/ })
-        .click({ timeout: 1000 });
+      if (!(await option.isVisible())) {
+        await dialog.getByRole("combobox").click();
+      }
+      await option.click({ timeout: 1000 });
     }).toPass();
     await expect(dialog.getByText(/stays as an alias/)).toContainText(
       mergedAwayCode,
@@ -110,6 +119,14 @@ test.describe("duplicate candidates", () => {
       .select("contact_id")
       .eq("job_id", job!.id);
     expect(letters).toEqual([{ contact_id: kept.id }, { contact_id: kept.id }]);
+
+    // Nor is the interview of the duplicate application
+    const { data: applications } = await adminSupabase
+      .from("applications")
+      .select("interviews(id)")
+      .eq("job_id", job!.id);
+    expect(applications).toHaveLength(1);
+    expect(applications![0].interviews).toHaveLength(2);
 
     // The old ID still finds the record that was kept
     await page.goto("/#/contacts");

@@ -221,6 +221,11 @@ begin
         return new;
     end if;
 
+    -- No third-party lookup for what an applicant typed into the public form
+    if new.intake is not null then
+        return new;
+    end if;
+
     if tg_op = 'UPDATE' and new.email_jsonb is not distinct from old.email_jsonb then
         return new;
     end if;

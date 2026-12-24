@@ -23,6 +23,7 @@ import { Input } from "@/components/ui/input";
 
 import type { CrmDataProvider } from "../providers/types";
 import { MANUAL_SOURCE } from "../jobs/jobModel";
+import { useWorkableJobsFilter } from "../jobs/useWorkableJobsFilter";
 import type { AddCandidatesToJobResult, Contact, JobSummary } from "../types";
 
 const MAX_JOBS = 100;
@@ -47,14 +48,15 @@ export const ContactListAddToJobButton = () => {
   const notify = useNotify();
   const refresh = useRefresh();
 
+  const { filter, isReady } = useWorkableJobsFilter();
   const { data: jobs = [], isPending: isPendingJobs } = useGetList<JobSummary>(
     "jobs_summary",
     {
-      filter: { status: "active" },
+      filter,
       pagination: { page: 1, perPage: MAX_JOBS },
       sort: { field: "opened_at", order: "DESC" },
     },
-    { enabled: open },
+    { enabled: open && isReady },
   );
 
   const { mutate: addToJob, isPending } = useMutation({
