@@ -1,40 +1,42 @@
 import { CalendarDays } from "lucide-react";
-import { useGetList, useLocaleState, useTranslate } from "ra-core";
+import { useLocaleState, useTranslate } from "ra-core";
 import { startOfDay } from "date-fns";
 import { useMemo } from "react";
 import { Link } from "react-router";
 
-import type { ApplicationSummary, Interview } from "../types";
+import type { InterviewSummary } from "../types";
 import { applicationPath, groupByLocalDay } from "./dashboardMetrics";
 import { DashboardSection } from "./DashboardSection";
-import { useScopedApplications } from "./useDashboardData";
+import { useScopedList } from "./useDashboardData";
 
-const MAX_INTERVIEWS = 200;
+const MAX_INTERVIEWS = 50;
 
-type Row = { interview: Interview; application: ApplicationSummary };
-
-/** Scheduled interviews of the applications in scope, by local day */
+/** Scheduled interviews of the vacancies in scope, by local day, soonest first */
 export const UpcomingInterviews = () => {
   const translate = useTranslate();
   const [locale] = useLocaleState();
   const now = useMemo(() => new Date(), []);
-  const { byId, isPending: isApplicationsPending } = useScopedApplications();
-  const { data: interviews, isPending } = useGetList<Interview>("interviews", {
-    pagination: { page: 1, perPage: MAX_INTERVIEWS },
-    sort: { field: "scheduled_at", order: "ASC" },
-    filter: {
-      status: "scheduled",
-      "scheduled_at@gte": startOfDay(now).toISOString(),
+  const { data: interviews, isPending } = useScopedList<InterviewSummary>(
+    "interviews_summary",
+    {
+      filter: {
+        status: "scheduled",
+        "scheduled_at@gte": startOfDay(now).toISOString(),
+      },
+      sort: { field: "scheduled_at", order: "ASC" },
+      perPage: MAX_INTERVIEWS,
     },
-  });
+  );
 
-  const groups = useMemo(() => {
-    const rows = (interviews ?? []).flatMap<Row>((interview) => {
-      const application = byId.get(String(interview.application_id));
-      return application ? [{ interview, application }] : [];
-    });
-    return groupByLocalDay(rows, (row) => row.interview.scheduled_at, now);
-  }, [interviews, byId, now]);
+  const groups = useMemo(
+    () =>
+      groupByLocalDay(
+        interviews ?? [],
+        (interview) => interview.scheduled_at,
+        now,
+      ),
+    [interviews, now],
+  );
 
   const time = new Intl.DateTimeFormat(locale, { timeStyle: "short" });
   const dayAndTime = new Intl.DateTimeFormat(locale, {
@@ -73,7 +75,7 @@ export const UpcomingInterviews = () => {
         _: "Upcoming interviews",
       })}
     >
-      {isPending || isApplicationsPending ? null : !sections.length ? (
+      {isPending ? null : !sections.length ? (
         <p className="text-sm text-muted-foreground">
           {translate("crm.dashboard.interviews.empty", {
             _: "No upcoming interviews",
@@ -87,10 +89,13 @@ export const UpcomingInterviews = () => {
                 {section.label}
               </h3>
               <ul aria-label={section.label} className="flex flex-col">
-                {section.rows.map(({ interview, application }) => (
+                {section.rows.map((interview) => (
                   <li key={interview.id}>
                     <Link
-                      to={applicationPath(application.job_id, application.id)}
+                      to={applicationPath(
+                        interview.job_id,
+                        interview.application_id,
+                      )}
                       className="flex gap-3 rounded-md px-1 py-1 text-sm hover:bg-muted"
                     >
                       <span className="w-24 shrink-0 text-muted-foreground">
@@ -100,12 +105,12 @@ export const UpcomingInterviews = () => {
                       </span>
                       <span className="min-w-0">
                         <span className="font-medium">
-                          {[application.first_name, application.last_name]
+                          {[interview.first_name, interview.last_name]
                             .filter(Boolean)
                             .join(" ")}
                         </span>
                         <span className="block text-muted-foreground truncate">
-                          {[application.job_title, application.company_name]
+                          {[interview.job_title, interview.company_name]
                             .filter(Boolean)
                             .join(" · ")}
                         </span>

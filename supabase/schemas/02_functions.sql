@@ -489,3 +489,23 @@ CREATE OR REPLACE FUNCTION "public"."can_work_application"("application_id" bigi
     where a.id = application_id and public.can_work_vacancy(a.job_id)
   );
 $$;
+
+CREATE OR REPLACE FUNCTION "public"."claim_apply_slot"("p_source_hash" "text", "p_max_per_source" integer, "p_max_total" integer) RETURNS boolean
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO 'public'
+    AS $$
+begin
+    -- Count and insert as one step, so parallel requests cannot all pass
+    perform pg_advisory_xact_lock(hashtext('apply_throttle'));
+
+    delete from public.apply_throttle where received_at < now() - interval '1 hour';
+
+    if (select count(*) from public.apply_throttle where source_hash = p_source_hash) >= p_max_per_source
+        or (select count(*) from public.apply_throttle) >= p_max_total then
+        return false;
+    end if;
+
+    insert into public.apply_throttle (source_hash) values (p_source_hash);
+    return true;
+end;
+$$;
