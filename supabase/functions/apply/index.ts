@@ -2,6 +2,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { corsHeaders, OptionsMiddleware } from "../_shared/cors.ts";
 import { supabaseAdmin } from "../_shared/supabaseAdmin.ts";
 import { createErrorResponse } from "../_shared/utils.ts";
+import { senderAddress } from "./source.ts";
 import { splitFullName, validateApplication } from "./validate.ts";
 
 /**
@@ -13,12 +14,12 @@ import { splitFullName, validateApplication } from "./validate.ts";
  *
  * Writes go through the service role, so the tables stay closed to anonymous
  * clients. Abuse protection: strict validation, a hidden honeypot field, a
- * per-source throttle (MAX_PER_HOUR submissions per hashed IP) and an overall
- * ceiling (MAX_TOTAL_PER_HOUR).
+ * per-sender limit (MAX_PER_HOUR submissions per hashed address) and an overall
+ * ceiling (MAX_TOTAL_PER_HOUR), both enforced by claim_apply_slot().
  */
 
 const MAX_PER_HOUR = 5;
-// The source comes from a request header, so the form also has an overall ceiling
+// Backstop against many senders at once
 const MAX_TOTAL_PER_HOUR = 100;
 const SOURCE = "Public form";
 
@@ -29,9 +30,7 @@ const json = (body: unknown, status = 200) =>
   });
 
 const hashSource = async (req: Request) => {
-  const address =
-    req.headers.get("x-forwarded-for")?.split(",")[0].trim() ?? "unknown";
-  const bytes = new TextEncoder().encode(address);
+  const bytes = new TextEncoder().encode(senderAddress(req.headers));
   const digest = await crypto.subtle.digest("SHA-256", bytes);
   return Array.from(new Uint8Array(digest))
     .map((byte) => byte.toString(16).padStart(2, "0"))
@@ -87,17 +86,19 @@ const handlePost = async (req: Request) => {
   if (!vacancy) return createErrorResponse(404, "Vacancy not found");
 
   const ipHash = await hashSource(req);
-  const since = new Date(Date.now() - 60 * 60 * 1000).toISOString();
-  const { count } = await supabaseAdmin
-    .from("contacts")
-    .select("id", { count: "exact", head: true })
-    .eq("intake->>ip_hash", ipHash)
-    .gte("intake->>received_at", since);
-  const { count: totalCount } = await supabaseAdmin
-    .from("contacts")
-    .select("id", { count: "exact", head: true })
-    .gte("intake->>received_at", since);
-  if ((count ?? 0) >= MAX_PER_HOUR || (totalCount ?? 0) >= MAX_TOTAL_PER_HOUR) {
+  const { data: hasSlot, error: slotError } = await supabaseAdmin.rpc(
+    "claim_apply_slot",
+    {
+      p_source_hash: ipHash,
+      p_max_per_source: MAX_PER_HOUR,
+      p_max_total: MAX_TOTAL_PER_HOUR,
+    },
+  );
+  if (slotError) {
+    console.error("apply: rate limit check failed", slotError);
+    return createErrorResponse(500, "Could not save the application");
+  }
+  if (!hasSlot) {
     return createErrorResponse(429, "Too many applications, try again later");
   }
 

@@ -3,28 +3,50 @@ import { useGetList, useLocaleState, useTranslate } from "ra-core";
 import { useMemo } from "react";
 import { Link } from "react-router";
 
-import type { RecommendationLetter } from "../types";
+import type { ApplicationSummary, RecommendationLetter } from "../types";
 
-import { applicationPath, recommendationsInWindow } from "./dashboardMetrics";
+import { applicationPath, recommendationWindowStart } from "./dashboardMetrics";
 import { DashboardSection } from "./DashboardSection";
-import { useScopedApplications } from "./useDashboardData";
+import { useScopedList } from "./useDashboardData";
+
+/** The footer counts them all; "View all" leads to the rest */
+const MAX_SHOWN = 50;
+const MAX_LETTERS = 1000;
 
 /** Candidates recommended in the last 90 days, newest first (no money anywhere) */
 export const RecentRecommendations = () => {
   const translate = useTranslate();
   const [locale] = useLocaleState();
-  const now = useMemo(() => new Date(), []);
-  const { data, isPending } = useScopedApplications();
-  const recommendations = useMemo(
-    () => recommendationsInWindow(data ?? [], now),
-    [data, now],
-  );
+  const range = useMemo(() => {
+    const now = new Date();
+    return {
+      from: recommendationWindowStart(now).toISOString(),
+      to: now.toISOString(),
+    };
+  }, []);
+  const {
+    data: recommendations,
+    total,
+    isPending,
+  } = useScopedList<ApplicationSummary>("applications_summary", {
+    filter: {
+      stage_kind: "recommended",
+      "stage_entered_at@gte": range.from,
+      "stage_entered_at@lte": range.to,
+    },
+    sort: { field: "stage_entered_at", order: "DESC" },
+    perPage: MAX_SHOWN,
+  });
+  const ids = (recommendations ?? []).map((application) => application.id);
   const { data: letters } = useGetList<RecommendationLetter>(
     "recommendation_letters",
     {
-      pagination: { page: 1, perPage: 1000 },
+      // an application may have several letters
+      pagination: { page: 1, perPage: MAX_LETTERS },
       sort: { field: "issued_at", order: "DESC" },
+      filter: { "application_id@in": `(${ids.join(",")})` },
     },
+    { enabled: ids.length > 0 },
   );
   const lettered = useMemo(
     () =>
@@ -49,7 +71,7 @@ export const RecentRecommendations = () => {
         </Link>
       }
     >
-      {isPending ? null : !recommendations.length ? (
+      {isPending ? null : !recommendations?.length ? (
         <p className="p-4 text-sm text-muted-foreground">
           {translate("crm.dashboard.recommendations.empty", {
             _: "No recommendations in the last 90 days",
@@ -93,7 +115,7 @@ export const RecentRecommendations = () => {
           ))}
         </ul>
       )}
-      {recommendations.length ? (
+      {recommendations?.length ? (
         <div
           className="flex justify-between border-t px-4 py-3 font-semibold"
           data-testid="recommendations-total"
@@ -103,7 +125,7 @@ export const RecentRecommendations = () => {
               _: "Recommended in 90 days",
             })}
           </span>
-          <span>{recommendations.length}</span>
+          <span>{total}</span>
         </div>
       ) : null}
     </DashboardSection>

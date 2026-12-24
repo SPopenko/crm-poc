@@ -9,7 +9,7 @@ export const isBeforeFriday = () => getDay(new Date()) < 5; // Friday is represe
 
 type Task = {
   due_date: string;
-  done_date: string | null;
+  done_date?: string | null;
 };
 
 export const isDone = (task: Task) => task.done_date != null;
@@ -18,7 +18,10 @@ export const isDone = (task: Task) => task.done_date != null;
 // useful to keep recently done tasks in the list to avoid flickering when a task is marked as done while the user is consulting the list of tasks. It gives a chance to the user to see that the task was marked as done and then it will disappear after 5 minutes.
 export const isRecentlyDone = (task: Task) =>
   task.done_date != null &&
-  isAfter(new Date(task.done_date), new Date(Date.now() - 5 * 60 * 1000));
+  isAfter(new Date(task.done_date), new Date(recentlyDoneSince()));
+
+export const recentlyDoneSince = () =>
+  new Date(Date.now() - 5 * 60 * 1000).toISOString();
 
 export const isOverdue = (dateString: string) => {
   return new Date(dateString) < startOfToday();

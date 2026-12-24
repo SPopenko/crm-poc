@@ -9,6 +9,7 @@ import type {
   Interview,
   Job,
   PipelineStage,
+  RecommendationLetter,
   Sale,
   StageKind,
   UnitContactPoint,
@@ -18,8 +19,8 @@ import { withSupabaseFilterAdapter } from "./internal/supabaseAdapter";
 /**
  * Emulates the recruiting database views for the FakeRest provider, the way
  * Postgres computes them (supabase/schemas/03_views.sql): jobs_summary,
- * applications_summary, submissions, plus the computed
- * columns contacts_summary and companies_summary gained (active_applications,
+ * applications_summary, interviews_summary, recommendation_letters_summary,
+ * submissions, plus the computed columns contacts_summary and companies_summary gained (active_applications,
  * nb_open_jobs). Rows are rebuilt from the base tables on every read, then the
  * read itself (filters, sort, pagination) runs on an in-memory FakeRest
  * provider holding them, so filter syntax behaves like every other resource.
@@ -29,6 +30,8 @@ const VIEW_RESOURCES = [
   "jobs_summary",
   "applications_summary",
   "submissions",
+  "interviews_summary",
+  "recommendation_letters_summary",
 ] as const;
 
 type ViewResource = (typeof VIEW_RESOURCES)[number];
@@ -250,6 +253,55 @@ export const computeSubmissions = (tables: Tables) => {
   });
 };
 
+export const computeInterviewsSummary = (tables: Tables) => {
+  const applications = byId(tables.applications);
+  const jobs = byId(tables.jobs);
+  return tables.interviews.flatMap((interview) => {
+    const application = applications.get(String(interview.application_id));
+    const contact = tables.contacts.get(String(application?.contact_id));
+    const job = jobs.get(String(application?.job_id));
+    if (!application || !contact || !job) return [];
+    return [
+      {
+        ...interview,
+        job_id: application.job_id,
+        contact_id: application.contact_id,
+        job_sales_id: job.sales_id ?? null,
+        first_name: contact.first_name,
+        last_name: contact.last_name,
+        job_title: job.title,
+        company_name:
+          tables.companies.get(String(job.company_id))?.name ?? null,
+      },
+    ];
+  });
+};
+
+const computeLettersSummary = async (
+  dataProvider: DataProvider,
+  tables: Tables,
+) => {
+  const letters = await getAll<RecommendationLetter>(
+    dataProvider,
+    "recommendation_letters",
+  );
+  const applications = byId(tables.applications);
+  const jobs = byId(tables.jobs);
+  return letters.flatMap((letter) => {
+    const application = applications.get(String(letter.application_id));
+    const job = jobs.get(String(application?.job_id));
+    if (!job) return [];
+    return [
+      {
+        id: letter.id,
+        application_id: letter.application_id,
+        issued_at: letter.issued_at,
+        job_sales_id: job.sales_id ?? null,
+      },
+    ];
+  });
+};
+
 const computeView = async (
   dataProvider: DataProvider,
   resource: ViewResource,
@@ -262,6 +314,10 @@ const computeView = async (
       return computeApplicationsSummary(tables);
     case "submissions":
       return computeSubmissions(tables);
+    case "interviews_summary":
+      return computeInterviewsSummary(tables);
+    case "recommendation_letters_summary":
+      return computeLettersSummary(dataProvider, tables);
   }
 };
 

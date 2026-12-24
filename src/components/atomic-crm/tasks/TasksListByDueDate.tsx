@@ -8,6 +8,7 @@ import {
 } from "ra-core";
 import { useIsMobile } from "@/hooks/use-mobile";
 
+import type { Task as TaskRecord } from "../types";
 import { TaskListFilter } from "./TasksListFilter";
 import {
   isBeforeFriday,
@@ -18,6 +19,7 @@ import {
   isDueTomorrow,
   isOverdue,
   isRecentlyDone,
+  recentlyDoneSince,
 } from "./tasksPredicate";
 
 export const TasksListByDueDate = ({
@@ -33,26 +35,45 @@ export const TasksListByDueDate = ({
   const isMobile = useIsMobile();
   const translate = useTranslate();
 
-  const { data: tasks, isPending } = useGetList(
+  // Open and just-completed tasks are asked for separately: completed ones pile
+  // up, and would push open tasks past the API row limit.
+  const recentSince = useMemo(recentlyDoneSince, []);
+  const ownerFilter =
+    filterByContact != null
+      ? { contact_id: filterByContact }
+      : { sales_id: identity?.id };
+  const listParams = (doneFilter: Record<string, unknown>) => ({
+    pagination: { page: 1, perPage: 1000 },
+    sort: { field: "due_date", order: "ASC" as const },
+    filter: { ...ownerFilter, ...doneFilter },
+  });
+  const enabled = filterByContact != null ? true : !!identity;
+  const open = useGetList<TaskRecord>(
     "tasks",
-    {
-      pagination: { page: 1, perPage: 1000 },
-      sort: { field: "due_date", order: "ASC" },
-      filter: {
-        ...(filterByContact != null
-          ? { contact_id: filterByContact }
-          : { sales_id: identity?.id }),
-      },
-    },
-    { enabled: filterByContact != null ? true : !!identity },
+    listParams({ "done_date@is": null }),
+    { enabled },
   );
+  const justDone = useGetList<TaskRecord>(
+    "tasks",
+    listParams({ "done_date@gt": recentSince }),
+    { enabled },
+  );
+  const isPending = open.isPending || justDone.isPending;
 
   const showContact = filterByContact == null;
 
-  const ongoingTasks = useMemo(
-    () => tasks?.filter((task) => !isDone(task) || isRecentlyDone(task)) || [],
-    [tasks],
-  );
+  const ongoingTasks = useMemo(() => {
+    // A task just ticked can still be in the open list: keep one copy
+    const byId = new Map(
+      [...(open.data ?? []), ...(justDone.data ?? [])].map((task) => [
+        task.id,
+        task,
+      ]),
+    );
+    return [...byId.values()]
+      .filter((task) => !isDone(task) || isRecentlyDone(task))
+      .sort((a, b) => a.due_date.localeCompare(b.due_date));
+  }, [open.data, justDone.data]);
 
   const overdueTasks = useMemo(
     () =>
