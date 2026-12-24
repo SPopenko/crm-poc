@@ -48,16 +48,22 @@ test.describe("attached files", () => {
     // Saving the record must not store the expiring link
     await page.getByRole("link", { name: /edit/i }).first().click();
     await page.getByLabel("Civilian job").fill("Designer");
+    await page.getByLabel("Date of birth").fill("1990-05-17"); // required
     await page.getByRole("button", { name: "Save" }).click();
     await expect(link).toBeVisible();
-    const { data } = await adminSupabase
-      .from("contacts")
-      .select("title, resume")
-      .eq("id", contact.id)
-      .single();
-    expect(data).toMatchObject({
-      title: "Designer",
-      resume: { src: publicUrl },
-    });
+    // Edits are saved after the undo delay
+    await expect
+      .poll(
+        async () =>
+          (
+            await adminSupabase
+              .from("contacts")
+              .select("civilian_job, resume")
+              .eq("id", contact.id)
+              .single()
+          ).data,
+        { timeout: 15000 },
+      )
+      .toMatchObject({ civilian_job: "Designer", resume: { src: publicUrl } });
   });
 });
