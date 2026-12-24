@@ -1,20 +1,24 @@
 import { Activity } from "lucide-react";
-import { useGetList, useTranslate } from "ra-core";
+import { useTranslate } from "ra-core";
 import { useMemo, useState } from "react";
 import { Link } from "react-router";
 import { cn } from "@/lib/utils";
 
-import type { Interview, RecommendationLetter } from "../types";
+import type {
+  ApplicationSummary,
+  InterviewSummary,
+  RecommendationLetter,
+} from "../types";
 import {
+  ACTIVE_STAGE_KINDS_FILTER,
   applicationPath,
-  computePipelineHealth,
-  interviewsInScope,
+  STUCK_DAYS,
+  weekRange,
 } from "./dashboardMetrics";
 import { DashboardSection } from "./DashboardSection";
-import { useScopedApplications } from "./useDashboardData";
-import { startOfWeek } from "date-fns";
+import { useScopedList } from "./useDashboardData";
 
-const MAX_INTERVIEWS = 1000;
+const MAX_STUCK_SHOWN = 50;
 
 const Kpi = ({
   label,
@@ -57,41 +61,43 @@ const Kpi = ({
   );
 };
 
-/** KPI row over the applications in scope; "stuck over 7 days" lists the stalled cards */
+/** KPI row over the vacancies in scope; "stuck over 7 days" lists the stalled cards */
 export const PipelineHealth = () => {
   const translate = useTranslate();
-  const now = useMemo(() => new Date(), []);
-  const { data: applications, byId, isPending } = useScopedApplications();
-  const { data: interviews } = useGetList<Interview>("interviews", {
-    pagination: { page: 1, perPage: MAX_INTERVIEWS },
-    sort: { field: "scheduled_at", order: "ASC" },
+  const week = useMemo(() => {
+    const { start, end } = weekRange(new Date());
+    return { from: start.toISOString(), to: end.toISOString() };
+  }, []);
+  const active = useScopedList<ApplicationSummary>("applications_summary", {
+    filter: { "stage_kind@in": ACTIVE_STAGE_KINDS_FILTER },
+  });
+  const submissions = useScopedList<ApplicationSummary>(
+    "applications_summary",
+    { filter: { "submitted_at@gte": week.from, "submitted_at@lte": week.to } },
+  );
+  const interviews = useScopedList<InterviewSummary>("interviews_summary", {
     filter: {
-      "scheduled_at@gte": startOfWeek(now, { weekStartsOn: 1 }).toISOString(),
+      "status@neq": "cancelled",
+      "scheduled_at@gte": week.from,
+      "scheduled_at@lte": week.to,
     },
   });
-  const { data: letters } = useGetList<RecommendationLetter>(
-    "recommendation_letters",
-    {
-      pagination: { page: 1, perPage: MAX_INTERVIEWS },
-      sort: { field: "issued_at", order: "DESC" },
-      filter: {
-        "issued_at@gte": startOfWeek(now, { weekStartsOn: 1 }).toISOString(),
-      },
-    },
+  const letters = useScopedList<RecommendationLetter>(
+    "recommendation_letters_summary",
+    { filter: { "issued_at@gte": week.from, "issued_at@lte": week.to } },
   );
+  const stuck = useScopedList<ApplicationSummary>("applications_summary", {
+    filter: {
+      "stage_kind@in": ACTIVE_STAGE_KINDS_FILTER,
+      "days_in_stage@gt": STUCK_DAYS,
+    },
+    sort: { field: "stage_entered_at", order: "ASC" },
+    perPage: MAX_STUCK_SHOWN,
+  });
   const [isShowingStuck, setIsShowingStuck] = useState(false);
-
-  const health = useMemo(
-    () =>
-      computePipelineHealth({
-        applications: applications ?? [],
-        interviews: interviewsInScope(interviews ?? [], new Set(byId.keys())),
-        letterDates: interviewsInScope(letters ?? [], new Set(byId.keys())).map(
-          (letter) => letter.issued_at,
-        ),
-        now,
-      }),
-    [applications, interviews, letters, byId, now],
+  const hiddenStuck = (stuck.total ?? 0) - (stuck.data?.length ?? 0);
+  const isPending = [active, submissions, interviews, letters, stuck].some(
+    (query) => query.isPending,
   );
 
   return (
@@ -106,45 +112,45 @@ export const PipelineHealth = () => {
               label={translate("crm.dashboard.health.active", {
                 _: "Active applications",
               })}
-              value={health.activeCount}
+              value={active.total ?? 0}
             />
             <Kpi
               label={translate("crm.dashboard.health.submissions", {
                 _: "Submissions this week",
               })}
-              value={health.submissionsThisWeek}
+              value={submissions.total ?? 0}
             />
             <Kpi
               label={translate("crm.dashboard.health.interviews", {
                 _: "Interviews this week",
               })}
-              value={health.interviewsThisWeek}
+              value={interviews.total ?? 0}
             />
             <Kpi
               label={translate("crm.dashboard.health.letters", {
                 _: "Letters issued this week",
               })}
-              value={health.lettersThisWeek}
+              value={letters.total ?? 0}
             />
             <Kpi
               label={translate("crm.dashboard.health.stuck", {
                 _: "Stuck over 7 days",
               })}
-              value={health.stuck.length}
+              value={stuck.total ?? 0}
               isWarning
               isPressed={isShowingStuck}
               onClick={() => setIsShowingStuck((value) => !value)}
             />
           </div>
           {isShowingStuck ? (
-            health.stuck.length ? (
+            stuck.data?.length ? (
               <ul
                 className="mt-2 divide-y border-t"
                 aria-label={translate("crm.dashboard.health.stuck", {
                   _: "Stuck over 7 days",
                 })}
               >
-                {health.stuck.map((application) => (
+                {stuck.data.map((application) => (
                   <li key={application.id}>
                     <Link
                       to={applicationPath(application.job_id, application.id)}
@@ -167,6 +173,14 @@ export const PipelineHealth = () => {
                     </Link>
                   </li>
                 ))}
+                {hiddenStuck > 0 ? (
+                  <li className="py-2 text-sm text-muted-foreground">
+                    {translate("crm.dashboard.health.more", {
+                      _: "and %{smart_count} more |||| and %{smart_count} more",
+                      smart_count: hiddenStuck,
+                    })}
+                  </li>
+                ) : null}
               </ul>
             ) : (
               <p className="mt-2 text-sm text-muted-foreground">

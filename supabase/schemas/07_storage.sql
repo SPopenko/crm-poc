@@ -1,6 +1,8 @@
 --
 -- Storage
 -- This file declares storage bucket policies.
+-- The bucket is private (migration 20261224130000): reading a file needs a
+-- signed URL, which only the roles below can create.
 --
 
 create policy "Attachments 1mt4rzk_0" on storage.objects for select to authenticated using (bucket_id = 'attachments');

@@ -234,6 +234,29 @@ describe("Dashboard", () => {
       .toHaveAttribute("href", "/jobs/1/show?application=2");
   });
 
+  it("counts every stuck card even when the list shows only the first ones", async () => {
+    // Arrange: 60 cards stalled on my vacancy, more than the list holds
+    const db = buildDb();
+    const ids = Array.from({ length: 60 }, (_, index) => 100 + index);
+    const screen = await renderDashboard({
+      ...db,
+      contacts: [...db.contacts!, ...ids.map((id) => buildContact({ id }))],
+      applications: ids.map((id) =>
+        application(id, 1, id, SCREENING, {
+          stage_entered_at: iso(subDays(now, 10)),
+        }),
+      ),
+    } as Partial<Db>);
+
+    // Act
+    const stuck = screen.getByRole("button", { name: /Stuck over 7 days/ });
+    await stuck.click();
+
+    // Assert
+    await expect.element(stuck).toHaveTextContent("60Stuck over 7 days");
+    await expect.element(screen.getByText("and 10 more")).toBeVisible();
+  });
+
   it("shows the onboarding stepper while no candidate is in a job", async () => {
     const screen = await renderDashboard({
       companies: [buildCompany({ id: 1 })],

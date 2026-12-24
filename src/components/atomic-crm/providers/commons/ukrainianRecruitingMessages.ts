@@ -82,6 +82,8 @@ const recruitingMessages: Record<string, string> = {
   "crm.dashboard.health.days": "%{count} д",
   "crm.dashboard.health.interviews": "Співбесіди цього тижня",
   "crm.dashboard.health.letters": "Листи цього тижня",
+  "crm.dashboard.health.more":
+    "і ще %{smart_count} |||| і ще %{smart_count} |||| і ще %{smart_count}",
   "crm.dashboard.health.no_stuck": "Жодна картка не застрягла понад 7 днів",
   "crm.dashboard.health.stuck": "Застрягли понад 7 днів",
   "crm.dashboard.health.submissions": "Подання цього тижня",
