@@ -1,3 +1,4 @@
+import { memoryStore } from "ra-core";
 import { render } from "vitest-browser-react";
 import {
   buildCompany,
@@ -145,6 +146,22 @@ describe("Submissions page", () => {
 
     await expect.element(screen.getByText("Bob Old")).not.toBeInTheDocument();
     await expect.element(screen.getByText("Ann Recent")).toBeVisible();
+  });
+});
+
+describe("Submissions period saved on an earlier day", () => {
+  it("shows the whole log instead of filtering behind the All tab", async () => {
+    const store = memoryStore();
+    store.setItem("submissions.listParams", {
+      filter: { "submitted_at@gte": daysAgo(10) },
+    });
+    const screen = await render(
+      <StoryWrapper data={buildData()} store={store}>
+        <SubmissionList />
+      </StoryWrapper>,
+    );
+
+    await expect.element(screen.getByText("Bob Old")).toBeVisible();
   });
 });
 

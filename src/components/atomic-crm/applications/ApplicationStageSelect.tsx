@@ -2,6 +2,7 @@ import { useGetList, useTranslate } from "ra-core";
 
 import { sortStagesForBoard } from "../pipelines/stageKinds";
 import type { ApplicationSummary, Job, PipelineStage } from "../types";
+import { useApplicationPermissions } from "./useApplicationPermissions";
 import { useStageMove } from "./useStageMove";
 
 /** Moves an application to another stage of its job's pipeline, through useStageMove */
@@ -14,6 +15,7 @@ export const ApplicationStageSelect = ({
 }) => {
   const translate = useTranslate();
   const { requestMove, dialog, isMoving } = useStageMove();
+  const { canWork } = useApplicationPermissions(application);
   const { data: stages } = useGetList<PipelineStage>("pipeline_stages", {
     filter: { pipeline_id: pipelineId },
     pagination: { page: 1, perPage: 100 },
@@ -29,7 +31,7 @@ export const ApplicationStageSelect = ({
         })}
         className="w-full rounded-md border bg-background px-2 py-1 text-xs"
         value={String(application.stage_id)}
-        disabled={isMoving}
+        disabled={isMoving || !canWork}
         onChange={(event) => {
           const toStage = stages?.find(
             (stage) => String(stage.id) === event.target.value,

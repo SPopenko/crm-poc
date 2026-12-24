@@ -1,4 +1,6 @@
 import { useRecordContext, useTranslate } from "ra-core";
+
+import { getDocumentTypeLabel } from "./candidateFields";
 import { CircleAlert } from "lucide-react";
 
 import type { Contact } from "../types";
@@ -22,7 +24,10 @@ export const CandidateDocuments = () => {
       <li>
         {hasIdentityDocument ? (
           <span>
-            {[record.document_type, record.document_number]
+            {[
+              getDocumentTypeLabel(record.document_type, translate),
+              record.document_number,
+            ]
               .filter(Boolean)
               .join(" ")}
           </span>

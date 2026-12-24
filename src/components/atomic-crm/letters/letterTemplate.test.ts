@@ -51,15 +51,34 @@ describe("letterTemplate", () => {
     );
   });
 
-  it("counts the sequence per year", () => {
-    const issued = [
-      "2026-01-03T10:00:00Z",
-      "2026-06-01T10:00:00Z",
-      "2025-12-30T10:00:00Z",
-    ];
+  it("follows the highest number of the year, even after a deletion", () => {
+    const format = "RL-[year]-[sequence]";
+    // 0002 was deleted: counting letters would hand out 0003 again
+    const issued = ["RL-2026-0003", "RL-2026-0001", "RL-2025-0009", "manual-7"];
 
-    expect(nextLetterSequence(issued, 2026)).toBe(3);
-    expect(nextLetterSequence(issued, 2027)).toBe(1);
+    expect(nextLetterSequence(issued, format, 2026)).toBe(4);
+    expect(nextLetterSequence(issued, format, 2027)).toBe(1);
+  });
+
+  it("prints the country name and the translated document type", () => {
+    const values = buildLetterValues({
+      contact: {
+        citizenship: "UA",
+        document_type: "ua_id",
+        document_number: "123",
+      },
+      job: { title: "Medic" },
+      application: {},
+      interviews: [],
+      decisionDate: "2026-12-24",
+      comment: "",
+      recruiterName: "",
+      documentTypeLabel: "Passport or ID card",
+      locale: "en",
+    } as unknown as Parameters<typeof buildLetterValues>[0]);
+
+    expect(values["candidate.citizenship"]).toBe("Ukraine");
+    expect(values["candidate.id_document"]).toBe("Passport or ID card 123");
   });
 
   it("uses the latest non-cancelled interview and joins the document", () => {

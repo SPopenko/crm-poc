@@ -116,7 +116,7 @@ const handlePost = async (req: Request) => {
       title: input.preferredRole,
       date_of_birth: input.dateOfBirth,
       citizenship: input.citizenship,
-      document_type: isUkrainian ? "ua_id" : "passport",
+      document_type: isUkrainian ? "ua_id" : "Passport",
       document_number: input.documentNumber,
       phone_jsonb: [{ number: input.phone, type: "Mobile" }],
       email_jsonb: input.email ? [{ email: input.email, type: "Home" }] : [],

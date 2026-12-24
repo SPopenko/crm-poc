@@ -1,5 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
-import { memoryStore, type AuthProvider } from "ra-core";
+import { memoryStore, type AuthProvider, type Store } from "ra-core";
 import { useEffect, useMemo, type ReactNode } from "react";
 import { MemoryRouter } from "react-router";
 import cloneDeep from "lodash/cloneDeep";
@@ -119,6 +119,7 @@ export const StoryWrapper = ({
   dataProvider: dataProviderOverrides,
   initialEntries,
   silent = import.meta.env.MODE === "test",
+  store: storeOverride,
 }: {
   authProvider?: Partial<AuthProvider>;
   children: ReactNode;
@@ -126,6 +127,8 @@ export const StoryWrapper = ({
   dataProvider?: Partial<ReturnType<typeof createDataProvider>>;
   initialEntries?: string[];
   silent?: boolean;
+  /** Preset UI state, e.g. saved list filters */
+  store?: Store;
 }) => {
   const authProvider = useMemo(
     () => ({ ...createTestAuthProvider(), ...authProviderOverrides }),
@@ -140,7 +143,11 @@ export const StoryWrapper = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
     [],
   );
-  const store = useMemo(() => memoryStore(), []);
+  const store = useMemo(
+    () => storeOverride ?? memoryStore(),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [],
+  );
 
   useEffect(() => {
     // Clear localStorage on mount to prevent data pollution from previous story / test, since we persist react-query cache in localStorage.
