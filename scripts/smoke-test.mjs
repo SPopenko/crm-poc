@@ -143,11 +143,25 @@ try {
 
   await step("delete contact", async () => {
     await page.getByRole("link", { name: "Edit" }).first().click();
+    // The delete is undoable: it is sent only once the "undo" toast closes, so
+    // wait for the request itself, or the run ends with the record still there.
+    const deleted = page.waitForResponse(
+      (response) =>
+        response.request().method() === "DELETE" &&
+        response.url().includes("/rest/v1/contacts"),
+    );
     await page.getByRole("button", { name: "Delete" }).first().click();
-    const confirm = page.getByRole("button", { name: "Confirm" });
-    if (await confirm.isVisible().catch(() => false)) await confirm.click();
+    // A pointer resting on the toast pauses its timer.
+    await page.mouse.move(0, 0);
+    const response = await deleted;
+    if (!response.ok()) {
+      throw new Error(`Delete failed with status ${response.status()}`);
+    }
+    // Reload so the list comes from the database, not the client cache.
     await page.goto(`${baseUrl}#/contacts`);
+    await page.reload();
     await page.getByRole("link", { name: "Create candidate" }).waitFor();
+    await page.waitForLoadState("networkidle");
     if (await page.getByText(firstName).count()) {
       throw new Error(`${firstName} is still listed after deletion`);
     }
