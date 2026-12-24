@@ -39,6 +39,7 @@ test.describe("recruiting flow", () => {
         title: "Systems technician",
         company_id: company.id,
         pipeline_id: pipeline!.id,
+        is_public: true,
       })
       .select("id")
       .single();

@@ -6,6 +6,7 @@ test.describe("duplicate candidates", () => {
     isMobile,
     createSales,
     createContact,
+    createCompany,
   }) => {
     test.skip(isMobile, "Merging is a desktop action");
     const sales = await createSales({
@@ -14,7 +15,7 @@ test.describe("duplicate candidates", () => {
       email: "rita@agency.test",
       password: "password",
     });
-    await createContact({
+    const kept = await createContact({
       first_name: "Ada",
       last_name: "Lovelace",
       sales_id: sales.id,
@@ -24,6 +25,48 @@ test.describe("duplicate candidates", () => {
       last_name: "Lovelace-King",
       sales_id: sales.id,
     });
+    // Both records applied to the same vacancy and both got a letter
+    const company = await createCompany({
+      name: "Globex Unit",
+      salesId: sales.id,
+    });
+    const { data: stage } = await adminSupabase
+      .from("pipeline_stages")
+      .select("id, pipeline_id")
+      .eq("kind", "recommended")
+      .limit(1)
+      .single();
+    const { data: job } = await adminSupabase
+      .from("jobs")
+      .insert({
+        title: "Systems technician",
+        company_id: company.id,
+        pipeline_id: stage!.pipeline_id,
+      })
+      .select("id")
+      .single();
+    for (const contact of [kept, duplicate]) {
+      const { data: application } = await adminSupabase
+        .from("applications")
+        .insert({
+          job_id: job!.id,
+          contact_id: contact.id,
+          stage_id: stage!.id,
+        })
+        .select("id")
+        .single();
+      const { error } = await adminSupabase
+        .from("recommendation_letters")
+        .insert({
+          application_id: application!.id,
+          contact_id: contact.id,
+          job_id: job!.id,
+          letter_number: `RL-${contact.id}`,
+          decision_date: "2026-12-01",
+          body: "Recommended",
+        });
+      expect(error).toBeNull();
+    }
     const { data: duplicateRow } = await adminSupabase
       .from("contacts")
       .select("candidate_code")
@@ -60,6 +103,13 @@ test.describe("duplicate candidates", () => {
       .select("id", { count: "exact", head: true })
       .eq("id", duplicate.id);
     expect(count).toBe(0);
+
+    // Neither letter is lost
+    const { data: letters } = await adminSupabase
+      .from("recommendation_letters")
+      .select("contact_id")
+      .eq("job_id", job!.id);
+    expect(letters).toEqual([{ contact_id: kept.id }, { contact_id: kept.id }]);
 
     // The old ID still finds the record that was kept
     await page.goto("/#/contacts");

@@ -6,6 +6,7 @@ import type {
   CandidateIdAlias,
   Contact,
   ContactNote,
+  RecommendationLetter,
   Task,
 } from "../../types";
 
@@ -13,7 +14,7 @@ import type {
  * Merge one contact (loser) into another contact (winner).
  *
  * This function copies properties from the loser to the winner contact,
- * transfers all associated data (tasks, notes, applications) from the loser to the winner,
+ * transfers all associated data (tasks, notes, applications, letters) from the loser to the winner,
  * and deletes the loser contact.
  */
 export const mergeContacts = async (
@@ -112,6 +113,28 @@ export const mergeContacts = async (
           previousData: application,
         }),
   );
+  // Issued letters outlive the merge: those of a dropped duplicate application
+  // join the winner's application for the same job
+  const { data: loserLetters } =
+    await dataProvider.getList<RecommendationLetter>("recommendation_letters", {
+      filter: { contact_id: loserId },
+      pagination: { page: 1, perPage: 1000 },
+      sort: { field: "id", order: "ASC" },
+    });
+  const letterUpdates = loserLetters.map((letter) => {
+    const kept = winnerApplications.find(
+      (application) => application.job_id === letter.job_id,
+    );
+    return dataProvider.update<RecommendationLetter>("recommendation_letters", {
+      id: letter.id,
+      data: {
+        contact_id: winnerId,
+        application_id: kept?.id ?? letter.application_id,
+      },
+      previousData: letter,
+    });
+  });
+
   // 4. Update winner contact with loser data
   const mergedEmails = mergeObjectArraysUnique(
     winnerContact.email_jsonb || [],
@@ -192,6 +215,7 @@ export const mergeContacts = async (
     ...taskUpdates,
     ...noteUpdates,
     ...applicationUpdates,
+    ...letterUpdates,
     winnerUpdate,
   ]);
 

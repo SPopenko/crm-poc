@@ -54,7 +54,7 @@ The FakeRest provider emulates the same views in the browser (`providers/fakeres
 
 - `handle_candidate_code` issues the permanent ID from separate UA and FN sequences.
 - `current_sales_id()`, `can_work_vacancy()` and `can_work_application()` gate who may move candidates (the vacancy's recruiter or an administrator).
-- `merge_contacts()` moves applications, notes, tasks and contact details to the kept record and stores the old ID as an alias.
+- The `merge_contacts` edge function moves applications, letters, notes, tasks and contact details to the kept record and stores the old ID as an alias.
 - Triggers write the audit log; the table has no update or delete policy.
 
 ## Edge functions
