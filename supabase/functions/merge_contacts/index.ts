@@ -4,6 +4,7 @@ import { db, type ContactsTable, CompiledQuery } from "../_shared/db.ts";
 import { corsHeaders, OptionsMiddleware } from "../_shared/cors.ts";
 import { createErrorResponse } from "../_shared/utils.ts";
 import { AuthMiddleware, UserMiddleware } from "../_shared/authentication.ts";
+import { parseMergeRequest } from "./validate.ts";
 
 type Contact = Selectable<ContactsTable>;
 
@@ -106,6 +107,15 @@ function mergeContactData(winner: Contact, loser: Contact) {
   };
 }
 
+/** Tables holding records that belong to an application */
+const APPLICATION_RECORDS = [
+  "application_stage_changes",
+  "interviews",
+  "contact_notes",
+  "tasks",
+  "recommendation_letters",
+] as const;
+
 async function mergeContacts(
   loserId: number,
   winnerId: number,
@@ -172,8 +182,9 @@ async function mergeContacts(
       }
       await applicationsToMove.execute();
 
-      // Issued letters outlive the merge: those of a duplicate application
-      // (deleted with the loser) join the winner's application for that job
+      // An application to a job the winner is already in is deleted with the
+      // loser: its history, interviews, notes, tasks and letters first move to
+      // the winner's application for that job
       const duplicateApplications = await trx
         .selectFrom("applications")
         .select(["id", "job_id"])
@@ -184,11 +195,13 @@ async function mergeContacts(
           (application) => application.job_id === duplicate.job_id,
         );
         if (!kept) continue;
-        await trx
-          .updateTable("recommendation_letters")
-          .set({ application_id: kept.id })
-          .where("application_id", "=", duplicate.id)
-          .execute();
+        for (const table of APPLICATION_RECORDS) {
+          await trx
+            .updateTable(table)
+            .set({ application_id: kept.id })
+            .where("application_id", "=", duplicate.id)
+            .execute();
+        }
       }
       await trx
         .updateTable("recommendation_letters")
@@ -255,11 +268,15 @@ Deno.serve(async (req: Request) =>
         // Handle POST request
         if (req.method === "POST") {
           try {
-            const { loserId, winnerId } = await req.json();
+            const request = parseMergeRequest(await req.json());
 
-            if (!loserId || !winnerId) {
-              return createErrorResponse(400, "Missing loserId or winnerId");
+            if (!request) {
+              return createErrorResponse(
+                400,
+                "Two different candidates are required",
+              );
             }
+            const { loserId, winnerId } = request;
 
             const result = await mergeContacts(loserId, winnerId, user.id);
 

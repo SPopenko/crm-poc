@@ -772,6 +772,10 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/jobs/useWorkableJobsFilter.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/jobs/useVacancyPermissions.ts",
           "type": "registry:component"
         },
@@ -1017,6 +1021,10 @@
         },
         {
           "path": "src/components/atomic-crm/contacts/useContactImport.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/contacts/useCanDeleteCandidate.ts",
           "type": "registry:component"
         },
         {

@@ -23,6 +23,11 @@ export const mergeContacts = async (
   dataProvider: DataProvider,
   salesId?: Identifier,
 ) => {
+  // Merging a record into itself would delete it
+  if (String(loserId) === String(winnerId)) {
+    throw new Error("Two different candidates are required");
+  }
+
   // Fetch both contacts using dataProvider to get fresh data
   const { data: winnerContact } = await dataProvider.getOne<Contact>(
     "contacts",
@@ -113,6 +118,34 @@ export const mergeContacts = async (
           previousData: application,
         }),
   );
+  // History, interviews and tasks of a dropped duplicate application move to
+  // the winner's application for the same job (notes follow in step 2)
+  const movedRecordUpdates = [];
+  for (const duplicate of loserApplications) {
+    const kept = winnerApplications.find(
+      (application) => application.job_id === duplicate.job_id,
+    );
+    if (!kept) continue;
+    for (const resource of [
+      "application_stage_changes",
+      "interviews",
+      "tasks",
+      "contact_notes",
+    ]) {
+      const { data: records } = await dataProvider.getList(resource, {
+        filter: { application_id: duplicate.id },
+        pagination: { page: 1, perPage: 1000 },
+        sort: { field: "id", order: "ASC" },
+      });
+      movedRecordUpdates.push(
+        ...records.map((record) => ({
+          resource,
+          record,
+          applicationId: kept.id,
+        })),
+      );
+    }
+  }
   // Issued letters outlive the merge: those of a dropped duplicate application
   // join the winner's application for the same job
   const { data: loserLetters } =
@@ -218,6 +251,14 @@ export const mergeContacts = async (
     ...letterUpdates,
     winnerUpdate,
   ]);
+  // After the updates above, so that neither write undoes the other
+  for (const { resource, record, applicationId } of movedRecordUpdates) {
+    await dataProvider.update(resource, {
+      id: record.id,
+      data: { application_id: applicationId },
+      previousData: record,
+    });
+  }
 
   // 5. The loser's permanent ID stays as an alias that resolves to the winner
   const { data: loserAliases } = await dataProvider.getList<CandidateIdAlias>(

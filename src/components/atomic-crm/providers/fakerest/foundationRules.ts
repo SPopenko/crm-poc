@@ -77,6 +77,13 @@ export const createFoundationRules = ({
     if (!canWorkVacancy(job, recruiter)) throw new VacancyOwnershipError();
   };
 
+  const assertCanWorkApplication = async (applicationId: Identifier) => {
+    const { data } = await dataProvider.getOne<Application>("applications", {
+      id: applicationId,
+    });
+    await assertCanWorkVacancy(data.job_id);
+  };
+
   const writeAudit = async (
     entity: AuditEntity,
     entityId: Identifier,
@@ -123,6 +130,13 @@ export const createFoundationRules = ({
   const callbacks: ResourceCallbacks<any>[] = [
     {
       resource: "contacts",
+      beforeDelete: async (params) => {
+        const recruiter = await getRecruiter();
+        if (recruiter && !recruiter.administrator) {
+          throw new Error("Only an administrator can delete a candidate");
+        }
+        return params;
+      },
       beforeCreate: async (params) =>
         params.data.candidate_code
           ? params
@@ -191,7 +205,18 @@ export const createFoundationRules = ({
       },
     },
     {
+      resource: "application_stage_changes",
+      beforeCreate: async (params) => {
+        await assertCanWorkApplication(params.data.application_id);
+        return params;
+      },
+    },
+    {
       resource: "applications",
+      beforeCreate: async (params) => {
+        await assertCanWorkVacancy(params.data.job_id);
+        return params;
+      },
       beforeDelete: async (params) => {
         const { data } = await dataProvider.getOne<Application>(
           "applications",

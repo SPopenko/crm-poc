@@ -33,6 +33,7 @@ import MobileHeader from "../layout/MobileHeader";
 import { MobileContent } from "../layout/MobileContent";
 import { CANDIDATE_SEARCH_FILTER } from "../providers/commons/candidateSearch";
 import { ContactListAddToJobButton } from "./ContactListAddToJobButton";
+import { useCanDeleteCandidate } from "./useCanDeleteCandidate";
 
 const CANDIDATES_ONLY = { contact_type: "candidate" };
 
@@ -79,15 +80,18 @@ const ContactListLayoutDesktop = () => {
   );
 };
 
-const ContactBulkActionButtons = () => (
-  <>
-    <SelectAllButton />
-    <ContactListAddToJobButton />
-    <BulkTagButton />
-    <BulkExportButton />
-    <BulkDeleteButton />
-  </>
-);
+const ContactBulkActionButtons = () => {
+  const canDelete = useCanDeleteCandidate();
+  return (
+    <>
+      <SelectAllButton />
+      <ContactListAddToJobButton />
+      <BulkTagButton />
+      <BulkExportButton />
+      {canDelete ? <BulkDeleteButton /> : null}
+    </>
+  );
+};
 
 const ContactListActions = () => (
   <TopToolbar>

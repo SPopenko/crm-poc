@@ -37,7 +37,8 @@ create policy "Company delete: administrator" on public.companies for delete to 
 create policy "Enable read access for authenticated users" on public.contacts for select to authenticated using (true);
 create policy "Enable insert for authenticated users only" on public.contacts for insert to authenticated with check (true);
 create policy "Enable update for authenticated users only" on public.contacts for update to authenticated using (true) with check (true);
-create policy "Contact Delete Policy" on public.contacts for delete to authenticated using (true);
+-- deleting a candidate cascades to applications and letters of any vacancy
+create policy "Contact delete: administrator" on public.contacts for delete to authenticated using (public.is_admin());
 
 -- Contact Notes
 create policy "Enable read access for authenticated users" on public.contact_notes for select to authenticated using (true);
@@ -83,16 +84,17 @@ create policy "Vacancy delete: administrator or working recruiter" on public.job
 
 -- applications
 create policy "Enable read access for authenticated users" on public.applications for select to authenticated using (true);
-create policy "Enable insert for authenticated users only" on public.applications for insert to authenticated with check (true);
+create policy "Application insert: administrator or working recruiter" on public.applications for insert to authenticated
+    with check (public.can_work_vacancy(job_id));
 create policy "Application update: administrator or working recruiter" on public.applications for update to authenticated
     using (public.can_work_vacancy(job_id)) with check (public.can_work_vacancy(job_id));
 create policy "Application delete: administrator or working recruiter" on public.applications for delete to authenticated using (public.can_work_vacancy(job_id));
 
 -- application_stage_changes
 create policy "Enable read access for authenticated users" on public.application_stage_changes for select to authenticated using (true);
-create policy "Enable insert for authenticated users only" on public.application_stage_changes for insert to authenticated with check (true);
-create policy "Enable update for authenticated users only" on public.application_stage_changes for update to authenticated using (true) with check (true);
-create policy "Enable delete for authenticated users only" on public.application_stage_changes for delete to authenticated using (true);
+-- the history is append-only: no update or delete policy
+create policy "Stage change insert: administrator or working recruiter" on public.application_stage_changes for insert to authenticated
+    with check (public.can_work_application(application_id));
 
 -- interviews
 create policy "Enable read access for authenticated users" on public.interviews for select to authenticated using (true);

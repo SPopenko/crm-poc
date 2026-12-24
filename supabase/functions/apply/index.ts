@@ -12,11 +12,14 @@ import { splitFullName, validateApplication } from "./validate.ts";
  *   POST { ...answers } -> { candidate_code }
  *
  * Writes go through the service role, so the tables stay closed to anonymous
- * clients. Abuse protection: strict validation, a hidden honeypot field and a
- * per-source throttle (MAX_PER_HOUR submissions per hashed IP).
+ * clients. Abuse protection: strict validation, a hidden honeypot field, a
+ * per-source throttle (MAX_PER_HOUR submissions per hashed IP) and an overall
+ * ceiling (MAX_TOTAL_PER_HOUR).
  */
 
 const MAX_PER_HOUR = 5;
+// The source comes from a request header, so the form also has an overall ceiling
+const MAX_TOTAL_PER_HOUR = 100;
 const SOURCE = "Public form";
 
 const json = (body: unknown, status = 200) =>
@@ -90,7 +93,11 @@ const handlePost = async (req: Request) => {
     .select("id", { count: "exact", head: true })
     .eq("intake->>ip_hash", ipHash)
     .gte("intake->>received_at", since);
-  if ((count ?? 0) >= MAX_PER_HOUR) {
+  const { count: totalCount } = await supabaseAdmin
+    .from("contacts")
+    .select("id", { count: "exact", head: true })
+    .gte("intake->>received_at", since);
+  if ((count ?? 0) >= MAX_PER_HOUR || (totalCount ?? 0) >= MAX_TOTAL_PER_HOUR) {
     return createErrorResponse(429, "Too many applications, try again later");
   }
 

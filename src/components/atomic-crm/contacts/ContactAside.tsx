@@ -16,6 +16,7 @@ import { ContactMergeButton } from "./ContactMergeButton";
 import { ExportCandidateButton } from "./ExportCandidateButton";
 import { CandidateDocuments } from "./CandidateDocuments";
 import { CandidateConsent } from "./CandidateConsent";
+import { useCanDeleteCandidate } from "./useCanDeleteCandidate";
 
 export const ContactAside = ({
   link = "edit",
@@ -25,6 +26,7 @@ export const ContactAside = ({
   /** Export and merge links, shown on the record page */
   showActions?: boolean;
 }) => {
+  const canDelete = useCanDeleteCandidate();
   const record = useRecordContext<Contact>();
   const translate = useTranslate();
 
@@ -97,7 +99,7 @@ export const ContactAside = ({
           <ContactMergeButton />
         </div>
       )}
-      {link !== "edit" && (
+      {link !== "edit" && canDelete && (
         <div className="mt-6 pt-6 border-t hidden sm:flex flex-col gap-2 items-start">
           <DeleteButton
             className="h-6 cursor-pointer hover:bg-destructive/10! text-destructive! border-destructive! focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40"

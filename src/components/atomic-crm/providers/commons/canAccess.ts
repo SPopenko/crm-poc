@@ -27,8 +27,11 @@ export const canAccess = <
     return false;
   }
 
-  // Deleting a unit also deletes its vacancies, applications and letters
-  if (params.resource === "companies" && params.action === "delete") {
+  // Deleting a unit or a candidate also deletes applications and letters
+  if (
+    (params.resource === "companies" || params.resource === "contacts") &&
+    params.action === "delete"
+  ) {
     return false;
   }
 

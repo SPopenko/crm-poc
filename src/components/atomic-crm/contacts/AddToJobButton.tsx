@@ -19,6 +19,7 @@ import {
 
 import type { CrmDataProvider } from "../providers/types";
 import { MANUAL_SOURCE } from "../jobs/jobModel";
+import { useWorkableJobsFilter } from "../jobs/useWorkableJobsFilter";
 import type { Contact, JobSummary } from "../types";
 
 /** "Add to vacancy": pick an open vacancy, then addCandidatesToJob puts the candidate in its entry stage */
@@ -66,13 +67,15 @@ const AddToJobDialog = ({
   const refresh = useRefresh();
   const [jobId, setJobId] = useState("");
   const [isSaving, setIsSaving] = useState(false);
+  const { filter, isReady } = useWorkableJobsFilter();
   const { data: jobs = [], isPending } = useGetList<JobSummary>(
     "jobs_summary",
     {
-      filter: { status: "active" },
+      filter,
       pagination: { page: 1, perPage: 500 },
       sort: { field: "title", order: "ASC" },
     },
+    { enabled: isReady },
   );
   const excluded = new Set(excludedJobIds.map(String));
   const choices = jobs.filter((job) => !excluded.has(String(job.id)));
