@@ -281,6 +281,9 @@ create table public.recommendation_letters (
     issued_by bigint
 );
 
+alter table public.recommendation_letters
+    add constraint recommendation_letters_letter_number_key unique (letter_number);
+
 create table public.candidate_id_aliases (
     alias_code text primary key,
     contact_id bigint not null,

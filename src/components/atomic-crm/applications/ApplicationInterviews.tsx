@@ -11,6 +11,7 @@ import { LogOutcomeDialog } from "./dialogs/LogOutcomeDialog";
 import { ScheduleInterviewDialog } from "./dialogs/ScheduleInterviewDialog";
 import { StageDialogFrame } from "./dialogs/StageDialogFrame";
 import { useApplicationTranslate } from "./useApplicationTranslate";
+import { useApplicationPermissions } from "./useApplicationPermissions";
 import { useStageMove } from "./useStageMove";
 
 /** Read-only stars for a 1-5 rating */
@@ -46,6 +47,7 @@ export const ApplicationInterviews = ({
   const [locale] = useLocaleState();
   const refresh = useRefresh();
   const { requestMove, dialog: moveDialog } = useStageMove();
+  const { canWork } = useApplicationPermissions(application);
   const [isScheduling, setIsScheduling] = useState(false);
   const [logging, setLogging] = useState<Interview | null>(null);
   const [advanceTo, setAdvanceTo] = useState<PipelineStage | null>(null);
@@ -80,15 +82,17 @@ export const ApplicationInterviews = ({
         <h3 id="application-interviews-title" className="font-medium">
           {t("interviews")}
         </h3>
-        <Button
-          type="button"
-          variant="outline"
-          size="sm"
-          onClick={() => setIsScheduling(true)}
-        >
-          <CalendarPlus className="h-4 w-4" />
-          {t("schedule_interview")}
-        </Button>
+        {canWork ? (
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            onClick={() => setIsScheduling(true)}
+          >
+            <CalendarPlus className="h-4 w-4" />
+            {t("schedule_interview")}
+          </Button>
+        ) : null}
       </div>
       {!interviews?.length ? (
         <p className="text-muted-foreground">{t("no_interviews")}</p>
@@ -137,7 +141,7 @@ export const ApplicationInterviews = ({
                     {interview.feedback}
                   </p>
                 ) : null}
-                {canLog || interview.status !== "scheduled" ? (
+                {canWork && (canLog || interview.status !== "scheduled") ? (
                   <Button
                     type="button"
                     variant={canLog ? "default" : "ghost"}

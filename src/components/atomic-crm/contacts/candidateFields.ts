@@ -36,8 +36,25 @@ export const documentTypes = [
     defaultLabel: "National ID",
   },
   {
+    // the public form asks Ukrainians for "passport or ID card"
+    id: "ua_id",
+    name: "resources.contacts.document_types.ua_id",
+    defaultLabel: "Passport or ID card",
+  },
+  {
     id: "Residence permit",
     name: "resources.contacts.document_types.residence_permit",
     defaultLabel: "Residence permit",
   },
 ];
+
+/** The translated label of a stored document type; free text is kept as typed */
+export const getDocumentTypeLabel = (
+  value: string | null | undefined,
+  translate: (key: string, options: { _: string }) => string,
+): string | undefined => {
+  const type = documentTypes.find((item) => item.id === value);
+  return type
+    ? translate(type.name, { _: type.defaultLabel })
+    : (value ?? undefined);
+};

@@ -214,6 +214,7 @@ const recruitingMessages: Record<string, string> = {
   "resources.contacts.field_categories.documents": "Документи",
   "resources.contacts.document_types.passport": "Паспорт",
   "resources.contacts.document_types.national_id": "Посвідчення особи",
+  "resources.contacts.document_types.ua_id": "Паспорт або ID-картка",
   "resources.contacts.document_types.residence_permit":
     "Посвідка на проживання",
   "crm.candidates.created": "Кандидата створено: %{code}",
@@ -396,6 +397,8 @@ const applicationPanel: Record<keyof typeof applicationPanelMessages, string> =
     decision_comment: "Коментар",
     letter_attached_note:
       "Лист %{number} буде додано до картки кандидата. Брак даних блокує видачу.",
+    letter_number_taken:
+      "Цей номер листа вже використано. Перевірте новий номер і підтвердьте ще раз.",
     letter_missing: "Лист неможливо видати: у картці бракує %{fields}.",
     mark_filled: "Позначити вакансію заповненою",
     mark_filled_help:

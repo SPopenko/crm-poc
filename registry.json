@@ -1304,6 +1304,10 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/applications/useApplicationPermissions.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/applications/salesName.ts",
           "type": "registry:component"
         },

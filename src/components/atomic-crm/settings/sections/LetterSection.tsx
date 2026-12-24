@@ -43,7 +43,8 @@ export const LetterSection = () => {
     template.numberFormat,
     year,
     nextLetterSequence(
-      letters.map((letter) => letter.issued_at),
+      letters.map((letter) => letter.letter_number),
+      template.numberFormat,
       year,
     ),
   );
