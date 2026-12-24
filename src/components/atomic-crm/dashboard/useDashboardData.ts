@@ -1,42 +1,44 @@
-import { useGetList } from "ra-core";
-import { useMemo } from "react";
+import { useGetList, type RaRecord, type SortPayload } from "ra-core";
 
-import type { ApplicationSummary, PipelineStage } from "../types";
+import type { PipelineStage } from "../types";
 import { scopeFilter, useDashboardScope } from "./useDashboardScope";
 
-const MAX_ROWS = 1000;
+const MAX_STAGES = 1000;
 
 /** Every pipeline stage, in position order (a small table) */
 export const usePipelineStages = () =>
   useGetList<PipelineStage>("pipeline_stages", {
-    pagination: { page: 1, perPage: MAX_ROWS },
+    pagination: { page: 1, perPage: MAX_STAGES },
     sort: { field: "position", order: "ASC" },
   });
 
 /**
- * Applications of the jobs in scope: "Mine" means the jobs I recruit for.
- * Widgets share this query (same key), so it is fetched once.
+ * Rows of the vacancies in scope ("Mine" means the vacancies I recruit for),
+ * from a view that carries job_sales_id. The database filters and counts, so
+ * `total` is right at any data size; `perPage` only limits the rows shown.
  */
-export const useScopedApplications = () => {
+export const useScopedList = <T extends RaRecord>(
+  resource: string,
+  {
+    filter,
+    sort = { field: "id", order: "ASC" },
+    perPage = 1,
+  }: {
+    filter: Record<string, unknown>;
+    sort?: SortPayload;
+    /** Leave out when only the count matters */
+    perPage?: number;
+  },
+) => {
   const { salesId, isReady } = useDashboardScope();
-  const result = useGetList<ApplicationSummary>(
-    "applications_summary",
+  const result = useGetList<T>(
+    resource,
     {
-      pagination: { page: 1, perPage: MAX_ROWS },
-      sort: { field: "id", order: "ASC" },
-      filter: scopeFilter("job_sales_id", salesId),
+      pagination: { page: 1, perPage },
+      sort,
+      filter: { ...filter, ...scopeFilter("job_sales_id", salesId) },
     },
     { enabled: isReady },
   );
-  const byId = useMemo(
-    () =>
-      new Map(
-        (result.data ?? []).map((application) => [
-          String(application.id),
-          application,
-        ]),
-      ),
-    [result.data],
-  );
-  return { ...result, isPending: result.isPending || !isReady, byId };
+  return { ...result, isPending: result.isPending || !isReady };
 };

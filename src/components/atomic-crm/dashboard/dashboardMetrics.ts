@@ -1,4 +1,8 @@
-import { isDeclinedKind, isRecommendedKind } from "../pipelines/stageKinds";
+import {
+  isClosedKind,
+  isDeclinedKind,
+  STAGE_KINDS,
+} from "../pipelines/stageKinds";
 import {
   addDays,
   endOfWeek,
@@ -9,17 +13,12 @@ import {
 } from "date-fns";
 import type { Identifier } from "ra-core";
 
-import type {
-  ApplicationSummary,
-  Interview,
-  PipelineStage,
-  StageKind,
-} from "../types";
+import type { PipelineStage } from "../types";
 
 /**
- * Pure computations behind the recruiter dashboard widgets. Widgets fetch
- * scoped rows (Mine / Everyone) and derive their numbers here, so the rules
- * live in one tested place whatever the data provider.
+ * Pure rules behind the recruiter dashboard widgets (date windows, grouping).
+ * Counting and filtering happen in the database, so figures stay right at any
+ * data size.
  */
 
 export const RECOMMENDATION_WINDOW_DAYS = 90;
@@ -31,30 +30,6 @@ const WEEK_OPTIONS = { weekStartsOn: 1 } as const;
 
 export const recommendationWindowStart = (now: Date): Date =>
   startOfDay(subDays(now, RECOMMENDATION_WINDOW_DAYS));
-
-/** Applications that reached a recommended stage in the last 90 days, newest first */
-export const recommendationsInWindow = <
-  T extends Pick<ApplicationSummary, "stage_kind" | "stage_entered_at">,
->(
-  applications: T[],
-  now: Date,
-): T[] => {
-  const start = recommendationWindowStart(now);
-  return applications
-    .filter((application) => {
-      const enteredAt = new Date(application.stage_entered_at);
-      return (
-        isRecommendedKind(application.stage_kind) &&
-        enteredAt >= start &&
-        enteredAt <= now
-      );
-    })
-    .sort(
-      (a, b) =>
-        new Date(b.stage_entered_at).getTime() -
-        new Date(a.stage_entered_at).getTime(),
-    );
-};
 
 export interface DayGroups<T> {
   today: T[];
@@ -89,67 +64,18 @@ export const groupByLocalDay = <T>(
   );
 };
 
-export const isActiveStageKind = (kind: StageKind | undefined): boolean =>
-  kind != null && !isRecommendedKind(kind) && !isDeclinedKind(kind);
+/** The current week, for the "this week" KPIs */
+export const weekRange = (now: Date) => ({
+  start: startOfWeek(now, WEEK_OPTIONS),
+  end: endOfWeek(now, WEEK_OPTIONS),
+});
 
-const isWithin = (value: string | null | undefined, from: Date, to: Date) => {
-  if (!value) return false;
-  const date = new Date(value);
-  return date >= from && date <= to;
-};
-
-export interface PipelineHealth {
-  activeCount: number;
-  submissionsThisWeek: number;
-  interviewsThisWeek: number;
-  lettersThisWeek: number;
-  stuck: ApplicationSummary[];
-}
-
-export const computePipelineHealth = ({
-  applications,
-  interviews,
-  letterDates = [],
-  now,
-}: {
-  applications: ApplicationSummary[];
-  interviews: Array<Pick<Interview, "scheduled_at" | "status">>;
-  /** Issue dates of the recommendation letters in scope (none until letters exist) */
-  letterDates?: string[];
-  now: Date;
-}): PipelineHealth => {
-  const weekStart = startOfWeek(now, WEEK_OPTIONS);
-  const weekEnd = endOfWeek(now, WEEK_OPTIONS);
-  const active = applications.filter((application) =>
-    isActiveStageKind(application.stage_kind),
-  );
-  return {
-    activeCount: active.length,
-    submissionsThisWeek: applications.filter((application) =>
-      isWithin(application.submitted_at, weekStart, weekEnd),
-    ).length,
-    interviewsThisWeek: interviews.filter(
-      (interview) =>
-        interview.status !== "cancelled" &&
-        isWithin(interview.scheduled_at, weekStart, weekEnd),
-    ).length,
-    lettersThisWeek: letterDates.filter((date) =>
-      isWithin(date, weekStart, weekEnd),
-    ).length,
-    stuck: active.filter(
-      (application) => application.days_in_stage > STUCK_DAYS,
-    ),
-  };
-};
-
-/** Keeps the interviews of the applications in scope */
-export const interviewsInScope = <T extends Pick<Interview, "application_id">>(
-  interviews: T[],
-  applicationIds: Set<string>,
-): T[] =>
-  interviews.filter((interview) =>
-    applicationIds.has(String(interview.application_id)),
-  );
+/** Stage kinds of an application that is neither recommended nor declined */
+export const ACTIVE_STAGE_KINDS_FILTER = `(${STAGE_KINDS.filter(
+  (kind) => !isClosedKind(kind),
+)
+  .map((kind) => `"${kind}"`)
+  .join(",")})`;
 
 /** Non-empty stage counts of a job, in pipeline order, rejected excluded */
 export const stageChips = (

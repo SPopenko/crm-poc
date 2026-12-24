@@ -130,3 +130,6 @@ create policy "Enable read access for authenticated users" on public.candidate_i
 
 -- audit_log (written by triggers and the merge_contacts edge function only, append-only)
 create policy "Enable read access for authenticated users" on public.audit_log for select to authenticated using (true);
+
+-- No policies: only the service role (apply function) reads and writes it
+alter table public.apply_throttle enable row level security;

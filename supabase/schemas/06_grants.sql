@@ -159,6 +159,19 @@ grant all on table public.submissions to anon;
 grant all on table public.submissions to authenticated;
 grant all on table public.submissions to service_role;
 
+grant all on table public.interviews_summary to anon;
+grant all on table public.interviews_summary to authenticated;
+grant all on table public.interviews_summary to service_role;
+grant all on table public.recommendation_letters_summary to anon;
+grant all on table public.recommendation_letters_summary to authenticated;
+grant all on table public.recommendation_letters_summary to service_role;
+
+-- Rate limit of the public application form: the apply function only
+revoke all on table public.apply_throttle from anon, authenticated;
+grant all on table public.apply_throttle to service_role;
+revoke all on function public.claim_apply_slot(text, integer, integer) from public, anon, authenticated;
+grant execute on function public.claim_apply_slot(text, integer, integer) to service_role;
+
 grant all on table public.contacts_summary to anon;
 grant all on table public.contacts_summary to authenticated;
 grant all on table public.contacts_summary to service_role;

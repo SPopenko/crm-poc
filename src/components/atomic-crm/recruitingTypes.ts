@@ -152,6 +152,17 @@ export type ApplicationStageChange = {
   created_at?: string;
 } & Pick<RaRecord, "id">;
 
+/** `interviews_summary` view: an interview with its candidate and vacancy */
+export type InterviewSummary = Interview & {
+  job_id: Identifier;
+  contact_id: Identifier;
+  job_sales_id?: Identifier | null;
+  first_name: string;
+  last_name: string;
+  job_title: string;
+  company_name?: string | null;
+};
+
 export type Interview = {
   application_id: Identifier;
   stage_id?: Identifier | null;

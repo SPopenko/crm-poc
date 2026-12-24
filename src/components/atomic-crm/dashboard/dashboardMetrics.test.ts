@@ -1,12 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import type { ApplicationSummary, PipelineStage } from "../types";
+import type { PipelineStage } from "../types";
 import {
   applicationPath,
-  computePipelineHealth,
   groupByLocalDay,
-  recommendationsInWindow,
   stageChips,
+  weekRange,
 } from "./dashboardMetrics";
 
 // Local dates: the dashboard reasons in the user's time zone
@@ -22,66 +21,6 @@ const stage = (overrides: Partial<PipelineStage>): PipelineStage => ({
   kind: "in_progress",
   position: 0,
   ...overrides,
-});
-
-const application = (
-  overrides: Partial<ApplicationSummary>,
-): ApplicationSummary =>
-  ({
-    id: 1,
-    job_id: 1,
-    contact_id: 1,
-    stage_id: 1,
-    stage_entered_at: NOW.toISOString(),
-    index: 0,
-    job_title: "Backend engineer",
-    job_status: "active",
-    company_id: 1,
-    stage_name: "Sourced",
-    stage_kind: "active",
-    stage_position: 0,
-    days_in_stage: 0,
-    ...overrides,
-  }) as ApplicationSummary;
-
-describe("recommendationsInWindow", () => {
-  it("keeps recommended applications of the last 90 days, newest first", () => {
-    // Arrange
-    const applications = [
-      application({
-        id: 1,
-        stage_kind: "recommended",
-        stage_entered_at: local(8).toISOString(),
-      }),
-      // 90 days before 9 Dec is 10 Sep: from local midnight it counts
-      application({
-        id: 2,
-        stage_kind: "recommended",
-        stage_entered_at: new Date(2026, 8, 10, 0, 30).toISOString(),
-      }),
-      application({
-        id: 3,
-        stage_kind: "recommended",
-        stage_entered_at: new Date(2026, 8, 9, 23, 0).toISOString(),
-      }),
-      application({
-        id: 4,
-        stage_kind: "in_progress",
-        stage_entered_at: local(8).toISOString(),
-      }),
-      application({
-        id: 5,
-        stage_kind: "recommended",
-        stage_entered_at: local(5).toISOString(),
-      }),
-    ];
-
-    // Act
-    const inWindow = recommendationsInWindow(applications, NOW);
-
-    // Assert
-    expect(inWindow.map((row) => row.id)).toEqual([1, 5, 2]);
-  });
 });
 
 describe("groupByLocalDay", () => {
@@ -108,56 +47,12 @@ describe("groupByLocalDay", () => {
   });
 });
 
-describe("computePipelineHealth", () => {
-  it("counts active applications, this week's submissions, interviews and letters, and cards stuck over 7 days", () => {
-    // Arrange
-    const applications = [
-      application({ id: 1, stage_kind: "in_progress", days_in_stage: 30 }),
-      application({ id: 2, stage_kind: "in_progress", days_in_stage: 8 }),
-      application({ id: 3, stage_kind: "in_progress", days_in_stage: 7 }),
-      application({
-        id: 4,
-        stage_kind: "in_progress",
-        submitted_at: local(7).toISOString(), // Monday of this week
-      }),
-      application({
-        id: 5,
-        stage_kind: "recommended",
-        days_in_stage: 40,
-        submitted_at: local(6).toISOString(), // last Sunday
-      }),
-    ];
-    const interviews = [
-      { scheduled_at: local(7, 9).toISOString(), status: "completed" as const },
-      {
-        scheduled_at: local(13, 9).toISOString(),
-        status: "scheduled" as const,
-      },
-      {
-        scheduled_at: local(10, 9).toISOString(),
-        status: "cancelled" as const,
-      },
-      {
-        scheduled_at: local(14, 9).toISOString(),
-        status: "scheduled" as const,
-      },
-    ];
-    const letterDates = [local(8).toISOString(), local(5).toISOString()];
+describe("weekRange", () => {
+  it("runs from Monday to Sunday in the user's time zone", () => {
+    const { start, end } = weekRange(NOW);
 
-    // Act
-    const health = computePipelineHealth({
-      applications,
-      interviews,
-      letterDates,
-      now: NOW,
-    });
-
-    // Assert
-    expect(health.activeCount).toBe(4);
-    expect(health.submissionsThisWeek).toBe(1);
-    expect(health.interviewsThisWeek).toBe(2);
-    expect(health.lettersThisWeek).toBe(1);
-    expect(health.stuck.map((row) => row.id)).toEqual([1, 2]);
+    expect(start).toEqual(local(7, 0, 0));
+    expect(end).toEqual(new Date(2026, 11, 13, 23, 59, 59, 999));
   });
 });
 
