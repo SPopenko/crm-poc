@@ -2,6 +2,7 @@ import type { AuthProvider } from "ra-core";
 import { supabaseAuthProvider } from "ra-supabase-core";
 
 import { canAccess } from "../commons/canAccess";
+import { signFileUrls } from "./signedFiles";
 import { getSupabaseClient } from "./supabase";
 
 const getBaseAuthProvider = () =>
@@ -16,7 +17,7 @@ const getBaseAuthProvider = () =>
       return {
         id: sale.id,
         fullName: `${sale.first_name} ${sale.last_name}`,
-        avatar: sale.avatar?.src,
+        avatar: await signFileUrls(sale.avatar?.src),
       };
     },
   });
