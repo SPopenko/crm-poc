@@ -23,6 +23,7 @@ import { config } from "../../root/config";
 import { getIsInitialized } from "./authProvider";
 import { withCandidateSearch } from "../commons/candidateSearch";
 import { createRecruitingMethods } from "../commons/recruiting";
+import { toStoredFileUrls, withSignedFiles } from "./signedFiles";
 import { getSupabaseClient } from "./supabase";
 
 const getBaseDataProvider = () =>
@@ -184,7 +185,7 @@ const getDataProviderWithCustomMethods = () => {
             last_name,
             administrator,
             disabled,
-            avatar,
+            avatar: toStoredFileUrls(avatar),
           },
         });
 
@@ -407,11 +408,13 @@ export const getDataProvider = () => {
       "Please set the VITE_SB_PUBLISHABLE_KEY environment variable (or supabasePublishableKey in config.js)",
     );
   }
-  return withCandidateSearch(
-    withLifecycleCallbacks(
-      getDataProviderWithCustomMethods(),
-      lifeCycleCallbacks,
-    ) as CrmDataProvider,
+  return withSignedFiles(
+    withCandidateSearch(
+      withLifecycleCallbacks(
+        getDataProviderWithCustomMethods(),
+        lifeCycleCallbacks,
+      ) as CrmDataProvider,
+    ),
   );
 };
 
