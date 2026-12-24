@@ -92,11 +92,14 @@ test.describe("duplicate candidates", () => {
     const dialog = page.getByRole("dialog");
     await dialog.getByRole("combobox").click();
     await page.keyboard.type("Ada Lovelace");
-    // The option list re-renders while the search results arrive: retry the click
+    // The option list re-renders while the search results arrive, and may close:
+    // reopen it and retry the click
+    const option = page.getByRole("option", { name: /Ada Lovelace(?!-King)/ });
     await expect(async () => {
-      await page
-        .getByRole("option", { name: /Ada Lovelace(?!-King)/ })
-        .click({ timeout: 1000 });
+      if (!(await option.isVisible())) {
+        await dialog.getByRole("combobox").click();
+      }
+      await option.click({ timeout: 1000 });
     }).toPass();
     await expect(dialog.getByText(/stays as an alias/)).toContainText(
       mergedAwayCode,
