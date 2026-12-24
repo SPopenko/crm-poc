@@ -23,7 +23,6 @@ import type {
 import type { ConfigurationContextValue } from "../../root/ConfigurationContext";
 import { getActivityLog } from "../commons/activity";
 import { getCompanyAvatar } from "../commons/getCompanyAvatar";
-import { getContactAvatar } from "../commons/getContactAvatar";
 import { mergeContacts } from "../commons/mergeContacts";
 import { createRecruitingMethods } from "../commons/recruiting";
 import { getSearchResults } from "./search";
@@ -62,29 +61,6 @@ const processCompanyLogo = async (params: any) => {
     },
   };
 };
-
-async function processContactAvatar(
-  params: UpdateParams<Contact>,
-): Promise<UpdateParams<Contact>>;
-
-async function processContactAvatar(
-  params: CreateParams<Contact>,
-): Promise<CreateParams<Contact>>;
-
-async function processContactAvatar(
-  params: CreateParams<Contact> | UpdateParams<Contact>,
-): Promise<CreateParams<Contact> | UpdateParams<Contact>> {
-  const { data } = params;
-  if (data.avatar?.src || !data.email_jsonb || !data.email_jsonb.length) {
-    return params;
-  }
-  const avatarUrl = await getContactAvatar(data);
-
-  // Clone the data and modify the clone
-  const newData = { ...data, avatar: { src: avatarUrl || undefined } };
-
-  return { ...params, data: newData };
-}
 
 async function fetchAndUpdateCompanyData(
   params: UpdateParams<Contact>,
@@ -492,8 +468,7 @@ export const createDataProvider = ({
                 createParams.data.last_seen ?? new Date().toISOString(),
             },
           };
-          const newParams = await processContactAvatar(params);
-          return fetchAndUpdateCompanyData(newParams, dataProvider);
+          return fetchAndUpdateCompanyData(params, dataProvider);
         },
         afterCreate: async (result) => {
           if (result.data.company_id != null) {
@@ -505,7 +480,6 @@ export const createDataProvider = ({
           return result;
         },
         beforeUpdate: async (params) => {
-          const newParams = await processContactAvatar(params);
           if (params.data.company_id != params.previousData.company_id) {
             companiesToUpdate = {};
             if (params.data.company_id != null) {
@@ -516,7 +490,7 @@ export const createDataProvider = ({
             }
           }
 
-          return fetchAndUpdateCompanyData(newParams, dataProvider);
+          return fetchAndUpdateCompanyData(params, dataProvider);
         },
         afterUpdate: async (result) => {
           if (companiesToUpdate != null) {

@@ -14,9 +14,6 @@ grant all on function public.cleanup_note_attachments() to anon;
 grant all on function public.cleanup_note_attachments() to authenticated;
 grant all on function public.cleanup_note_attachments() to service_role;
 
-revoke all on function public.get_avatar_for_email(text) from public, anon;
-grant all on function public.get_avatar_for_email(text) to authenticated;
-grant all on function public.get_avatar_for_email(text) to service_role;
 
 revoke all on function public.get_domain_favicon(text) from public, anon;
 grant all on function public.get_domain_favicon(text) to authenticated;
@@ -37,9 +34,6 @@ grant all on function public.handle_contact_note_created_or_updated() to anon;
 grant all on function public.handle_contact_note_created_or_updated() to authenticated;
 grant all on function public.handle_contact_note_created_or_updated() to service_role;
 
-grant all on function public.handle_contact_saved() to anon;
-grant all on function public.handle_contact_saved() to authenticated;
-grant all on function public.handle_contact_saved() to service_role;
 
 grant all on function public.handle_new_user() to anon;
 grant all on function public.handle_new_user() to authenticated;
