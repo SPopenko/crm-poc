@@ -260,6 +260,31 @@ export const createRecruitingMethods = ({
     return { added, skippedContactIds };
   };
 
+  const declineOpenApplications = async (
+    job: Job,
+    rejectionReason: string,
+    salesId: Identifier | undefined,
+  ): Promise<number> => {
+    const stages = await getPipelineStages(job.pipeline_id);
+    const kindByStageId = new Map(
+      stages.map((stage) => [String(stage.id), stage.kind]),
+    );
+    const rejectedStage = await getRejectedStage(job.pipeline_id);
+    const applications = await getAll<Application>(
+      dataProvider,
+      "applications",
+      { job_id: job.id },
+    );
+    const toReject = applications.filter((application) => {
+      const kind = kindByStageId.get(String(application.stage_id));
+      return !isRecommendedKind(kind) && !isDeclinedKind(kind);
+    });
+    for (const application of toReject) {
+      await writeMove(application, rejectedStage, { rejectionReason, salesId });
+    }
+    return toReject.length;
+  };
+
   const closeJobAsFilled = async ({
     jobId,
     rejectOthers = true,
@@ -275,6 +300,11 @@ export const createRecruitingMethods = ({
     if (job.status !== "active") {
       throw new Error("Only an active vacancy can be closed");
     }
+    // The candidates are declined first, the vacancy closes last: when a decline
+    // fails midway the vacancy is still active, so closing it again resumes
+    const rejectedCount = rejectOthers
+      ? await declineOpenApplications(job, rejectionReason, salesId)
+      : 0;
     const { data: updatedJob } = await dataProvider.update<Job>("jobs", {
       id: jobId,
       data: {
@@ -286,30 +316,7 @@ export const createRecruitingMethods = ({
       },
       previousData: job,
     });
-    if (!rejectOthers) {
-      return { job: updatedJob, rejectedCount: 0 };
-    }
-    const stages = await getPipelineStages(job.pipeline_id);
-    const kindByStageId = new Map(
-      stages.map((stage) => [String(stage.id), stage.kind]),
-    );
-    const rejectedStage = await getRejectedStage(job.pipeline_id);
-    const applications = await getAll<Application>(
-      dataProvider,
-      "applications",
-      { job_id: jobId },
-    );
-    const toReject = applications.filter((application) => {
-      const kind = kindByStageId.get(String(application.stage_id));
-      return !isRecommendedKind(kind) && !isDeclinedKind(kind);
-    });
-    for (const application of toReject) {
-      await writeMove(application, rejectedStage, {
-        rejectionReason,
-        salesId,
-      });
-    }
-    return { job: updatedJob, rejectedCount: toReject.length };
+    return { job: updatedJob, rejectedCount };
   };
 
   const replacePipelineStage = async ({

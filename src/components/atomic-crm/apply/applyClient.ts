@@ -82,7 +82,8 @@ export const fetchVacancy = async (
     .getOne<Job>("jobs", { id: vacancyId })
     .then(({ data }) => data)
     .catch(() => null);
-  if (!job || job.status !== "active") throw new ApplyError("not_found");
+  if (!job || job.status !== "active" || !job.is_public)
+    throw new ApplyError("not_found");
   const unit = await dataProvider
     .getOne<Company>("companies", { id: job.company_id })
     .then(({ data }) => data)
@@ -120,7 +121,8 @@ const submitInDemo = async (
     .getOne<Job>("jobs", { id: payload.vacancy_id })
     .then(({ data }) => data)
     .catch(() => null);
-  if (!job || job.status !== "active") throw new ApplyError("not_found");
+  if (!job || job.status !== "active" || !job.is_public)
+    throw new ApplyError("not_found");
   const { data: stages } = await dataProvider.getList<PipelineStage>(
     "pipeline_stages",
     {

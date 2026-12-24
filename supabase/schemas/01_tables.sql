@@ -278,8 +278,7 @@ create table public.recommendation_letters (
     unit_name text,
     signed_by text,
     prepared_by text,
-    issued_by bigint,
-    constraint recommendation_letters_application_id_key unique (application_id)
+    issued_by bigint
 );
 
 create table public.candidate_id_aliases (
@@ -425,6 +424,7 @@ create index applications_stage_id_idx on public.applications using btree (stage
 create index application_stage_changes_application_id_idx on public.application_stage_changes using btree (application_id);
 create index interviews_application_id_idx on public.interviews using btree (application_id);
 create index unit_contact_points_company_id_idx on public.unit_contact_points using btree (company_id);
+create index recommendation_letters_application_id_idx on public.recommendation_letters using btree (application_id);
 create index recommendation_letters_contact_id_idx on public.recommendation_letters using btree (contact_id);
 create index recommendation_letters_issued_at_idx on public.recommendation_letters using btree (issued_at desc);
 create index candidate_id_aliases_contact_id_idx on public.candidate_id_aliases using btree (contact_id);

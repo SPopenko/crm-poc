@@ -1,5 +1,5 @@
 import { Globe, Phone } from "lucide-react";
-import { useRecordContext, useTranslate } from "ra-core";
+import { useCanAccess, useRecordContext, useTranslate } from "ra-core";
 import { DeleteButton } from "@/components/admin/delete-button";
 import { ShowButton } from "@/components/admin/show-button";
 import { TextField } from "@/components/admin/text-field";
@@ -17,6 +17,11 @@ interface CompanyAsideProps {
 export const CompanyAside = ({ link = "edit" }: CompanyAsideProps) => {
   const record = useRecordContext<Company>();
   const translate = useTranslate();
+  // Deleting a unit cascades to its vacancies: administrators only
+  const { canAccess: canDelete } = useCanAccess({
+    resource: "companies",
+    action: "delete",
+  });
   if (!record) return null;
 
   return (
@@ -31,7 +36,7 @@ export const CompanyAside = ({ link = "edit" }: CompanyAsideProps) => {
 
       {link === "edit" ? <UnitQuarterPanel record={record} /> : null}
 
-      {link !== "edit" && (
+      {link !== "edit" && canDelete === true && (
         <div className="mt-6 pt-6 border-t hidden sm:flex flex-col gap-2 items-start">
           <DeleteButton
             className="h-6 cursor-pointer hover:bg-destructive/10! text-destructive! border-destructive! focus-visible:ring-destructive/20 dark:focus-visible:ring-destructive/40"

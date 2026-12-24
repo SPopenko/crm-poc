@@ -30,7 +30,8 @@ alter table public.api_keys enable row level security;
 create policy "Enable read access for authenticated users" on public.companies for select to authenticated using (true);
 create policy "Enable insert for authenticated users only" on public.companies for insert to authenticated with check (true);
 create policy "Enable update for authenticated users only" on public.companies for update to authenticated using (true) with check (true);
-create policy "Company Delete Policy" on public.companies for delete to authenticated using (true);
+-- deleting a unit cascades to every vacancy, application and letter it owns
+create policy "Company delete: administrator" on public.companies for delete to authenticated using (public.is_admin());
 
 -- Contacts
 create policy "Enable read access for authenticated users" on public.contacts for select to authenticated using (true);
@@ -77,7 +78,8 @@ create policy "Enable insert for authenticated users only" on public.jobs for in
 create policy "Vacancy update: administrator or working recruiter" on public.jobs for update to authenticated
     using (public.is_admin() or sales_id is null or sales_id = public.current_sales_id())
     with check (public.is_admin() or sales_id is null or sales_id = public.current_sales_id());
-create policy "Enable delete for authenticated users only" on public.jobs for delete to authenticated using (true);
+create policy "Vacancy delete: administrator or working recruiter" on public.jobs for delete to authenticated
+    using (public.is_admin() or sales_id = public.current_sales_id());
 
 -- applications
 create policy "Enable read access for authenticated users" on public.applications for select to authenticated using (true);
@@ -121,8 +123,8 @@ create policy "Enable insert for authenticated users only" on public.unit_contac
 create policy "Enable update for authenticated users only" on public.unit_contact_points for update to authenticated using (true) with check (true);
 create policy "Enable delete for authenticated users only" on public.unit_contact_points for delete to authenticated using (true);
 
--- candidate_id_aliases (written by merge_contacts only)
+-- candidate_id_aliases (written by the merge_contacts edge function only)
 create policy "Enable read access for authenticated users" on public.candidate_id_aliases for select to authenticated using (true);
 
--- audit_log (written by triggers and merge_contacts only, append-only)
+-- audit_log (written by triggers and the merge_contacts edge function only, append-only)
 create policy "Enable read access for authenticated users" on public.audit_log for select to authenticated using (true);

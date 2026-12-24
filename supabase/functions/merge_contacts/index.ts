@@ -172,6 +172,30 @@ async function mergeContacts(
       }
       await applicationsToMove.execute();
 
+      // Issued letters outlive the merge: those of a duplicate application
+      // (deleted with the loser) join the winner's application for that job
+      const duplicateApplications = await trx
+        .selectFrom("applications")
+        .select(["id", "job_id"])
+        .where("contact_id", "=", loserId)
+        .execute();
+      for (const duplicate of duplicateApplications) {
+        const kept = winnerApplications.find(
+          (application) => application.job_id === duplicate.job_id,
+        );
+        if (!kept) continue;
+        await trx
+          .updateTable("recommendation_letters")
+          .set({ application_id: kept.id })
+          .where("application_id", "=", duplicate.id)
+          .execute();
+      }
+      await trx
+        .updateTable("recommendation_letters")
+        .set({ contact_id: winnerId })
+        .where("contact_id", "=", loserId)
+        .execute();
+
       // 5. Merge and update winner contact
       const mergedData = mergeContactData(winner as Contact, loser as Contact);
       await trx

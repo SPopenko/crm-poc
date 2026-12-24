@@ -37,7 +37,7 @@ const application: Application = {
   index: 0,
 };
 
-const renderPanel = (contact: Partial<Contact>) =>
+const renderPanel = (contact: Partial<Contact>, letters: unknown[] = []) =>
   render(
     <StoryWrapper
       data={
@@ -49,7 +49,7 @@ const renderPanel = (contact: Partial<Contact>) =>
           applications: [application],
           application_stage_changes: [],
           interviews: [],
-          recommendation_letters: [],
+          recommendation_letters: letters,
         } as Partial<Db>
       }
     >
@@ -96,10 +96,42 @@ describe("Recommending a candidate from the panel", () => {
       .click();
 
     await expect
-      .element(screen.getByRole("button", { name: "Open letter" }))
+      .element(screen.getByRole("button", { name: /^Open letter/ }))
       .toBeVisible();
     await expect
       .element(screen.getByText("RL-", { exact: false }).first())
       .toBeVisible();
+  });
+
+  it("opens every letter issued for the application", async () => {
+    const letter = {
+      application_id: 9,
+      contact_id: 1,
+      job_id: 1,
+      decision_date: "2026-12-01",
+    };
+    const screen = await renderPanel({}, [
+      {
+        ...letter,
+        id: 1,
+        letter_number: "RL-1",
+        body: "First decision",
+        issued_at: daysAgo(9),
+      },
+      {
+        ...letter,
+        id: 2,
+        letter_number: "RL-2",
+        body: "Second decision",
+        issued_at: daysAgo(1),
+      },
+    ]);
+    await expect
+      .element(screen.getByRole("button", { name: "Open letter RL-2" }))
+      .toBeVisible();
+
+    await screen.getByRole("button", { name: "Open letter RL-1" }).click();
+
+    await expect.element(screen.getByText("First decision")).toBeVisible();
   });
 });

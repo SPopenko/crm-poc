@@ -7,7 +7,13 @@ import { LetterViewDialog } from "../letters/LetterViewDialog";
 import type { ApplicationSummary, RecommendationLetter } from "../types";
 import { useApplicationTranslate } from "./useApplicationTranslate";
 
-/** The issued recommendation letter of the application, opened to print or save as PDF */
+const MAX_LETTERS = 100;
+
+/**
+ * The recommendation letters issued for the application, newest first, each
+ * opened to print or save as PDF. There are several after a candidate was
+ * recommended again or a duplicate record was merged.
+ */
 export const ApplicationLetterSection = ({
   application,
 }: {
@@ -15,46 +21,56 @@ export const ApplicationLetterSection = ({
 }) => {
   const t = useApplicationTranslate();
   const [locale] = useLocaleState();
-  const [isOpen, setIsOpen] = useState(false);
+  const [openLetter, setOpenLetter] = useState<RecommendationLetter | null>(
+    null,
+  );
   const { data: letters = [] } = useGetList<RecommendationLetter>(
     "recommendation_letters",
     {
       filter: { application_id: application.id },
-      pagination: { page: 1, perPage: 1 },
+      pagination: { page: 1, perPage: MAX_LETTERS },
       sort: { field: "issued_at", order: "DESC" },
     },
   );
-  const letter = letters[0];
-  if (!letter) return null;
+  if (letters.length === 0) return null;
   return (
     <section
       aria-labelledby="application-letter-title"
-      className="flex items-center justify-between gap-2"
+      className="flex flex-col gap-1"
     >
-      <div>
-        <h3 id="application-letter-title" className="font-medium">
-          {t("letter_title")}
-        </h3>
-        <p className="text-xs text-muted-foreground">
-          {t("letter_issued", {
-            number: letter.letter_number,
-            date: new Date(letter.issued_at).toLocaleDateString(locale, {
-              dateStyle: "medium",
-            }),
-          })}
-        </p>
-      </div>
-      <Button
-        type="button"
-        variant="outline"
-        size="sm"
-        onClick={() => setIsOpen(true)}
-      >
-        <FileText className="h-4 w-4" />
-        {t("letter_open")}
-      </Button>
-      {isOpen ? (
-        <LetterViewDialog letter={letter} onClose={() => setIsOpen(false)} />
+      <h3 id="application-letter-title" className="font-medium">
+        {t("letter_title")}
+      </h3>
+      {letters.map((letter) => (
+        <div
+          key={letter.id}
+          className="flex items-center justify-between gap-2"
+        >
+          <p className="text-xs text-muted-foreground">
+            {t("letter_issued", {
+              number: letter.letter_number,
+              date: new Date(letter.issued_at).toLocaleDateString(locale, {
+                dateStyle: "medium",
+              }),
+            })}
+          </p>
+          <Button
+            type="button"
+            variant="outline"
+            size="sm"
+            aria-label={`${t("letter_open")} ${letter.letter_number}`}
+            onClick={() => setOpenLetter(letter)}
+          >
+            <FileText className="h-4 w-4" />
+            {t("letter_open")}
+          </Button>
+        </div>
+      ))}
+      {openLetter ? (
+        <LetterViewDialog
+          letter={openLetter}
+          onClose={() => setOpenLetter(null)}
+        />
       ) : null}
     </section>
   );

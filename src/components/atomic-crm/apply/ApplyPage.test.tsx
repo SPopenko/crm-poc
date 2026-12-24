@@ -12,6 +12,7 @@ const job = (overrides: Record<string, unknown>) => ({
   openings: 1,
   skills: [],
   opened_at: "2026-12-01",
+  is_public: true,
   sales_id: null,
   ...overrides,
 });
@@ -19,7 +20,11 @@ const job = (overrides: Record<string, unknown>) => ({
 const data = (): Partial<Db> =>
   ({
     companies: [buildCompany({ id: 1, name: "Unit North" })],
-    jobs: [job({}), job({ id: 2, title: "Closed one", status: "filled" })],
+    jobs: [
+      job({}),
+      job({ id: 2, title: "Closed one", status: "filled" }),
+      job({ id: 3, title: "Internal one", is_public: false }),
+    ],
   }) as unknown as Partial<Db>;
 
 const open = (query: string) =>
@@ -37,6 +42,17 @@ describe("public application form", () => {
       .element(screen.getByText("Logistics coordinator"))
       .toBeVisible();
     await expect.element(screen.getByText(/Unit North/)).toBeVisible();
+  });
+
+  it("does not open a vacancy that is not public", async () => {
+    const screen = await open("vacancy=3&lang=en");
+
+    await expect
+      .element(screen.getByText(/not open for applications/))
+      .toBeVisible();
+    await expect
+      .element(screen.getByText("Internal one"))
+      .not.toBeInTheDocument();
   });
 
   it("switches the labels to Spanish without losing the form", async () => {

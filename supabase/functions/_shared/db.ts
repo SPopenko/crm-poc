@@ -101,6 +101,12 @@ interface ApplicationsTable {
   stage_id: number;
 }
 
+interface RecommendationLettersTable {
+  id: Generated<number>;
+  application_id: number;
+  contact_id: number;
+}
+
 interface JobsTable {
   id: Generated<number>;
 }
@@ -111,6 +117,7 @@ interface Database {
   contact_notes: ContactNotesTable;
   applications: ApplicationsTable;
   jobs: JobsTable;
+  recommendation_letters: RecommendationLettersTable;
   candidate_id_aliases: CandidateIdAliasesTable;
   audit_log: AuditLogTable;
 }

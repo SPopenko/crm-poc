@@ -1,3 +1,4 @@
+import type { DataProvider } from "ra-core";
 import { describe, expect, it } from "vitest";
 
 import type {
@@ -7,6 +8,7 @@ import type {
   Job,
 } from "../../types";
 import type { Db } from "./dataGenerator/types";
+import { createRecruitingMethods } from "../commons/recruiting";
 import { createDataProvider } from "./dataProvider";
 
 const SOURCED = 1;
@@ -299,6 +301,38 @@ describe("closeJobAsFilled for a vacancy", () => {
     expect((await getApplication(dataProvider, 1)).stage_id).toBe(SOURCED);
   });
 
+  it("can be closed again after a decline failed midway", async () => {
+    const dataProvider = setup({
+      applications: [
+        openApplication,
+        { ...openApplication, id: 2, contact_id: 2 },
+      ],
+    });
+    const recruiting = createRecruitingMethods({
+      dataProvider: {
+        ...dataProvider,
+        update: async (resource: string, params: any) => {
+          if (resource === "applications" && params.id === 2) {
+            throw new Error("Network error");
+          }
+          return dataProvider.update(resource, params);
+        },
+      } as DataProvider,
+      getCurrentSalesId: async () => 7,
+    });
+
+    await expect(recruiting.closeJobAsFilled({ jobId: 1 })).rejects.toThrow(
+      "Network error",
+    );
+    const { data: job } = await dataProvider.getOne<Job>("jobs", { id: 1 });
+    expect(job.status).toBe("active");
+
+    const result = await dataProvider.closeJobAsFilled({ jobId: 1 });
+    expect(result.job.status).toBe("filled");
+    expect((await getApplication(dataProvider, 1)).stage_id).toBe(REJECTED);
+    expect((await getApplication(dataProvider, 2)).stage_id).toBe(REJECTED);
+  });
+
   it("refuses to close a vacancy that is already filled or cancelled", async () => {
     const dataProvider = setup({ applications: [openApplication] });
     await dataProvider.closeJobAsFilled({ jobId: 1 });
@@ -428,5 +462,36 @@ describe("mergeContacts", () => {
       },
     );
     expect(applications.map((application) => application.id)).toEqual([1]);
+  });
+
+  it("keeps the issued letters of the merged-away candidate", async () => {
+    const letter = { decision_date: "2026-12-01", body: "Recommended" };
+    const dataProvider = setup({
+      applications: [
+        { id: 1, job_id: 1, contact_id: 1, stage_id: SOURCED, index: 0 },
+        { id: 2, job_id: 1, contact_id: 2, stage_id: PLACED, index: 0 },
+        { id: 3, job_id: 2, contact_id: 2, stage_id: PLACED, index: 0 },
+      ],
+      recommendation_letters: [
+        { ...letter, id: 1, application_id: 2, contact_id: 2, job_id: 1 },
+        { ...letter, id: 2, application_id: 3, contact_id: 2, job_id: 2 },
+      ],
+    });
+
+    await dataProvider.mergeContacts(2, 1);
+
+    const { data: letters } = await dataProvider.getList(
+      "recommendation_letters",
+      {
+        pagination: { page: 1, perPage: 10 },
+        sort: { field: "id", order: "ASC" },
+        filter: {},
+      },
+    );
+    // The letter of the dropped duplicate application joins the kept one
+    expect(letters).toMatchObject([
+      { id: 1, contact_id: 1, application_id: 1 },
+      { id: 2, contact_id: 1, application_id: 3 },
+    ]);
   });
 });

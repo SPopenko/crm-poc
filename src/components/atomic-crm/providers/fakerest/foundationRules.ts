@@ -154,7 +154,21 @@ export const createFoundationRules = ({
   ];
   callbacks.push(
     {
+      resource: "companies",
+      beforeDelete: async (params) => {
+        const recruiter = await getRecruiter();
+        if (recruiter && !recruiter.administrator) {
+          throw new Error("Only an administrator can delete a unit");
+        }
+        return params;
+      },
+    },
+    {
       resource: "jobs",
+      beforeDelete: async (params) => {
+        await assertCanWorkVacancy(params.id);
+        return params;
+      },
       beforeUpdate: async (params) => {
         const recruiter = await getRecruiter();
         if (

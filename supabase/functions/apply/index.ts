@@ -8,7 +8,7 @@ import { splitFullName, validateApplication } from "./validate.ts";
  * Public application form backend (story #78). No authentication: the form is
  * opened by candidates from a unit website.
  *
- *   GET  ?vacancy=<id>  -> { id, title, unit_name, who_can_apply } (open vacancies only)
+ *   GET  ?vacancy=<id>  -> { id, title, unit_name, who_can_apply } (open public vacancies only)
  *   POST { ...answers } -> { candidate_code }
  *
  * Writes go through the service role, so the tables stay closed to anonymous
@@ -40,11 +40,11 @@ const findOpenVacancy = async (id: number) => {
   const { data } = await supabaseAdmin
     .from("jobs")
     .select(
-      "id, title, status, sales_id, pipeline_id, who_can_apply, companies(name)",
+      "id, title, status, is_public, sales_id, pipeline_id, who_can_apply, companies(name)",
     )
     .eq("id", id)
     .maybeSingle();
-  return data && data.status === "active" ? data : null;
+  return data && data.status === "active" && data.is_public ? data : null;
 };
 
 const handleGet = async (req: Request) => {
