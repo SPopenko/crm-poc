@@ -68,9 +68,15 @@ const renderPanel = (data: {
   application?: Application;
   changes?: ApplicationStageChange[];
   interviews?: Interview[];
+  /** Another recruiter's vacancy, seen without administrator rights */
+  readOnly?: boolean;
 }) =>
   render(
     <StoryWrapper
+      authProvider={{
+        canAccess: async ({ resource }) =>
+          !data.readOnly || resource !== "sales",
+      }}
       data={{
         companies: [buildCompany({ id: 1, name: "Acme" })],
         contacts: [
@@ -81,7 +87,7 @@ const renderPanel = (data: {
             phone_jsonb: [{ number: "+1 555 0100", type: "Work" }],
           }),
         ],
-        jobs: [job],
+        jobs: [data.readOnly ? { ...job, sales_id: 2 } : job],
         applications: [data.application ?? buildApplication()],
         application_stage_changes: data.changes ?? [],
         interviews: data.interviews ?? [],
@@ -97,6 +103,21 @@ const renderPanel = (data: {
 const userName = `${DEFAULT_USER.first_name} ${DEFAULT_USER.last_name}`;
 
 describe("ApplicationSheet", () => {
+  it("is read-only for a recruiter who does not work the vacancy", async () => {
+    const screen = await renderPanel({ readOnly: true });
+
+    await expect
+      .element(screen.getByRole("link", { name: "Ada Lovelace" }))
+      .toBeVisible();
+    await expect.element(screen.getByRole("combobox")).toBeDisabled();
+    await expect
+      .element(screen.getByRole("button", { name: /schedule interview/i }))
+      .not.toBeInTheDocument();
+    await expect
+      .element(screen.getByRole("button", { name: /remove from pipeline/i }))
+      .not.toBeInTheDocument();
+  });
+
   it("shows the candidate in this job with quick actions", async () => {
     const screen = await renderPanel({});
 

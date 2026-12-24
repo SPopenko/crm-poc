@@ -6,12 +6,15 @@ import {
   useGetOne,
   useLocaleState,
   useNotify,
+  useTranslate,
 } from "ra-core";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
+import { getDocumentTypeLabel } from "../../contacts/candidateFields";
+import { toLocalIsoDate } from "../../contacts/candidateProfile";
 import { closeVacancy } from "../../jobs/closeVacancy";
 import {
   buildLetterValues,
@@ -38,7 +41,7 @@ import { candidateName } from "./candidateName";
 import { StageDialogFrame } from "./StageDialogFrame";
 import type { StageDialogProps } from "./types";
 
-const today = () => new Date().toISOString().slice(0, 10);
+const today = () => toLocalIsoDate(new Date());
 
 /**
  * Recommend (D12, D21): decision date, comment and the letter generated from
@@ -53,6 +56,7 @@ export const RecommendDialog = ({
   onCancel,
 }: StageDialogProps) => {
   const t = useApplicationTranslate();
+  const translate = useTranslate();
   const notify = useNotify();
   const [locale] = useLocaleState();
   const dataProvider = useDataProvider<CrmDataProvider>();
@@ -78,13 +82,11 @@ export const RecommendDialog = ({
     pagination: { page: 1, perPage: 50 },
     sort: { field: "scheduled_at", order: "ASC" },
   });
-  const { data: letters = [] } = useGetList<RecommendationLetter>(
-    "recommendation_letters",
-    {
+  const { data: letters = [], refetch: refetchLetters } =
+    useGetList<RecommendationLetter>("recommendation_letters", {
       pagination: { page: 1, perPage: 1000 },
       sort: { field: "issued_at", order: "DESC" },
-    },
-  );
+    });
 
   const [decisionDate, setDecisionDate] = useState(today);
   const [comment, setComment] = useState("");
@@ -100,7 +102,8 @@ export const RecommendDialog = ({
     letterTemplate.numberFormat,
     year,
     nextLetterSequence(
-      letters.map((letter) => letter.issued_at),
+      letters.map((letter) => letter.letter_number),
+      letterTemplate.numberFormat,
       year,
     ),
   );
@@ -131,6 +134,10 @@ export const RecommendDialog = ({
             decisionDate,
             comment,
             recruiterName: identity?.fullName ?? "",
+            documentTypeLabel: getDocumentTypeLabel(
+              contact.document_type,
+              translate,
+            ),
             locale,
           })
         : null,
@@ -144,6 +151,7 @@ export const RecommendDialog = ({
       comment,
       identity?.fullName,
       locale,
+      translate,
     ],
   );
   const missing = values
@@ -192,10 +200,15 @@ export const RecommendDialog = ({
           .delete("recommendation_letters", { id: letterId })
           .catch(() => undefined);
       }
-      notify(
-        error instanceof Error ? error.message : "ra.notification.http_error",
-        { type: "error" },
-      );
+      const message = error instanceof Error ? error.message : "";
+      // someone else issued this number meanwhile: offer the next free one
+      if (message.includes("recommendation_letters_letter_number_key")) {
+        setNumberOverride(null);
+        await refetchLetters();
+        notify(t("letter_number_taken"), { type: "warning" });
+      } else {
+        notify(message || "ra.notification.http_error", { type: "error" });
+      }
       setIsSaving(false);
       return;
     }

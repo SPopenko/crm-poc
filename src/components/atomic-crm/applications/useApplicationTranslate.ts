@@ -113,6 +113,8 @@ export const applicationPanelMessages = {
   decision_comment: "Comment",
   letter_attached_note:
     "Letter %{number} will be attached to the candidate record. Missing data blocks issuing.",
+  letter_number_taken:
+    "This letter number is already used. Check the new number and confirm again.",
   letter_missing:
     "The letter cannot be issued: %{fields} missing on the record.",
   mark_filled: "Mark vacancy as filled",

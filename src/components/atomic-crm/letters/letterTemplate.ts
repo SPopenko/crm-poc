@@ -158,9 +158,37 @@ export const formatLetterNumber = (
     .split("[sequence]")
     .join(String(sequence).padStart(4, "0"));
 
-/** The next sequence of a year: one more than the letters already issued in it */
-export const nextLetterSequence = (issuedAt: string[], year: number): number =>
-  issuedAt.filter((date) => new Date(date).getFullYear() === year).length + 1;
+/**
+ * One more than the highest sequence the year has used. Read from the numbers
+ * themselves, so a deleted letter never makes a later number repeat.
+ */
+export const nextLetterSequence = (
+  numbers: string[],
+  format: string,
+  year: number,
+): number => {
+  const pattern = new RegExp(
+    `^${format
+      .replace(/[.*+?^${}()|[\]\\]/g, "\\$&")
+      .split("\\[year\\]")
+      .join(String(year))
+      .split("\\[sequence\\]")
+      .join("(\\d+)")}$`,
+  );
+  return (
+    numbers.reduce((max, number) => {
+      const sequence = Number(pattern.exec(number)?.[1] ?? 0);
+      return Math.max(max, sequence);
+    }, 0) + 1
+  );
+};
+
+/** "UA" becomes the country name; free text is kept as typed */
+const countryName = (code: string, locale: string) =>
+  /^[A-Z]{2}$/.test(code)
+    ? (new Intl.DisplayNames([locale, "en"], { type: "region" }).of(code) ??
+      code)
+    : code;
 
 const formatDate = (value: string | null | undefined, locale: string) =>
   value
@@ -177,6 +205,7 @@ export const buildLetterValues = ({
   decisionDate,
   comment,
   recruiterName,
+  documentTypeLabel,
   locale = "en",
 }: {
   contact: Pick<
@@ -195,6 +224,8 @@ export const buildLetterValues = ({
   decisionDate: string;
   comment: string;
   recruiterName: string;
+  /** The translated document type; the stored value when absent */
+  documentTypeLabel?: string;
   locale?: string;
 }): LetterValues => {
   const lastInterview = [...interviews]
@@ -203,7 +234,10 @@ export const buildLetterValues = ({
       (a, b) =>
         new Date(b.scheduled_at).getTime() - new Date(a.scheduled_at).getTime(),
     )[0];
-  const document = [contact.document_type, contact.document_number]
+  const document = [
+    documentTypeLabel ?? contact.document_type,
+    contact.document_number,
+  ]
     .filter(Boolean)
     .join(" ");
   return {
@@ -211,7 +245,7 @@ export const buildLetterValues = ({
       .filter(Boolean)
       .join(" "),
     "candidate.date_of_birth": formatDate(contact.date_of_birth, locale),
-    "candidate.citizenship": contact.citizenship ?? "",
+    "candidate.citizenship": countryName(contact.citizenship ?? "", locale),
     "candidate.id_document": document,
     "vacancy.title": job.title,
     "vacancy.position_code": job.position_code ?? "",

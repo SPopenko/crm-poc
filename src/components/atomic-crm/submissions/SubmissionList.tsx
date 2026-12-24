@@ -1,3 +1,4 @@
+import { useEffect } from "react";
 import jsonExport from "jsonexport/dist";
 import {
   downloadCSV,
@@ -117,6 +118,13 @@ const PeriodTabs = () => {
   const active = PERIODS.find(
     ({ period }) => filterValues["submitted_at@gte"] === getPeriodStart(period),
   );
+  // a period saved on an earlier day matches no tab: show All unfiltered
+  const isStale = filterValues["submitted_at@gte"] != null && !active;
+  useEffect(() => {
+    if (!isStale) return;
+    const { "submitted_at@gte": _from, ...rest } = filterValues;
+    setFilters(rest, displayedFilters);
+  }, [isStale, filterValues, setFilters, displayedFilters]);
   const handleChange = (value: unknown) => {
     const { "submitted_at@gte": _from, ...rest } = filterValues;
     const period = PERIODS.find((p) => p.period === value);

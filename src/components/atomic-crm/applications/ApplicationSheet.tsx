@@ -19,6 +19,7 @@ import { ApplicationInterviews } from "./ApplicationInterviews";
 import { ApplicationLetterSection } from "./ApplicationLetterSection";
 import { ApplicationPanelHeader } from "./ApplicationPanelHeader";
 import { ApplicationStageSection } from "./ApplicationStageSection";
+import { useApplicationPermissions } from "./useApplicationPermissions";
 import { candidateName } from "./dialogs/candidateName";
 import { useApplicationTranslate } from "./useApplicationTranslate";
 
@@ -115,6 +116,7 @@ const RemoveFromPipelineButton = ({
   const notify = useNotify();
   const [isOpen, setIsOpen] = useState(false);
   const [deleteOne, { isPending }] = useDelete();
+  const { canWork } = useApplicationPermissions(application);
   const handleConfirm = () =>
     deleteOne(
       "applications",
@@ -134,6 +136,7 @@ const RemoveFromPipelineButton = ({
           ),
       },
     );
+  if (!canWork) return null;
   return (
     <>
       <Button

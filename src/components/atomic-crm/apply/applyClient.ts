@@ -144,7 +144,7 @@ const submitInDemo = async (
       title: payload.preferred_role,
       date_of_birth: payload.date_of_birth,
       citizenship: isUkrainian ? "UA" : payload.country,
-      document_type: isUkrainian ? "ua_id" : "passport",
+      document_type: isUkrainian ? "ua_id" : "Passport",
       document_number: payload.document_number,
       phone_jsonb: [{ number: payload.phone, type: "Mobile" }],
       email_jsonb: payload.email
