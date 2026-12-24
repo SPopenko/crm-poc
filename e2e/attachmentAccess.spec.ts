@@ -49,7 +49,10 @@ test.describe("attached files", () => {
     await page.getByRole("link", { name: /edit/i }).first().click();
     await page.getByLabel("Civilian job").fill("Designer");
     await page.getByLabel("Date of birth").fill("1990-05-17"); // required
+    await page.getByRole("combobox", { name: "Citizenship" }).click(); // required
+    await page.getByRole("option").first().click();
     await page.getByRole("button", { name: "Save" }).click();
+    await page.mouse.move(0, 0); // a hovered undo toast never expires
     await expect(link).toBeVisible();
     // Edits are saved after the undo delay
     await expect
