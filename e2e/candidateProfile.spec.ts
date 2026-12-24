@@ -1,4 +1,4 @@
-import { expect, test } from "./fixtures";
+import { adminSupabase, expect, test } from "./fixtures";
 
 test.describe("candidate profile", () => {
   test.beforeEach(async ({ createSales, createContact }) => {
@@ -41,5 +41,20 @@ test.describe("candidate profile", () => {
 
     await expect(page.getByText("Call logged by you")).toBeVisible();
     await expect(page.getByText("Spoke about the new role")).toBeVisible();
+  });
+
+  test("saving an email does not look up a picture for the candidate", async () => {
+    const { data, error } = await adminSupabase
+      .from("contacts")
+      .insert({
+        first_name: "Nina",
+        last_name: "North",
+        email_jsonb: [{ email: "nina@example.com", type: "Work" }],
+      })
+      .select("avatar")
+      .single();
+
+    expect(error).toBeNull();
+    expect(data?.avatar).toBeNull();
   });
 });

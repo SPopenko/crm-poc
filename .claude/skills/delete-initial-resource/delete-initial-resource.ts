@@ -131,7 +131,6 @@ const dependentFiles: ResourceFiles = {
     "src/components/atomic-crm/misc/ImportPage.tsx",
     "src/components/atomic-crm/misc/import-sample.json",
     "src/components/atomic-crm/providers/commons/mergeContacts.ts",
-    "src/components/atomic-crm/providers/commons/getContactAvatar.ts",
     "src/components/atomic-crm/providers/fakerest/dataProvider.ts",
     "src/components/atomic-crm/providers/supabase/dataProvider.ts",
     "src/components/atomic-crm/providers/fakerest/dataGenerator/contacts.ts",
