@@ -431,6 +431,21 @@ const applicationPanel: Record<keyof typeof applicationPanelMessages, string> =
 
 export const ukrainianRecruitingMessages = unflatten({
   ...recruitingMessages,
+  "crm.letter_samples.candidate_full_name": "Денис Мороз",
+  "crm.letter_samples.candidate_date_of_birth": "2 квітня 1996 р.",
+  "crm.letter_samples.candidate_citizenship": "Україна",
+  "crm.letter_samples.candidate_id_document": "паспорт FE 482913",
+  "crm.letter_samples.vacancy_title": "Системний технік",
+  "crm.letter_samples.vacancy_position_code": "101093",
+  "crm.letter_samples.unit_name": "Підрозділ 101",
+  "crm.letter_samples.application_date": "2 грудня 2026 р.",
+  "crm.letter_samples.interview_date": "16 грудня 2026 р.",
+  "crm.letter_samples.decision_date": "18 грудня 2026 р.",
+  "crm.letter_samples.decision_comment":
+    "Добра базова підготовка, готовність до навчання з січня.",
+  "crm.letter_samples.recruiter_name": "Ірина Бондар",
+  "crm.letter_samples.signer": "Олександр Мельник",
+  "crm.tags.possible_duplicate": "Можливий дублікат",
   "crm.letter_fields.candidate_full_name": "Повне ім’я",
   "crm.letter_fields.candidate_date_of_birth": "Дата народження",
   "crm.letter_fields.candidate_citizenship": "Громадянство",

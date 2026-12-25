@@ -101,6 +101,10 @@ export const LETTER_FIELDS: LetterField[] = [
 export const letterFieldKey = (key: string) =>
   `crm.letter_fields.${key.replace(".", "_")}`;
 
+/** The catalog key of the value a field has in the Settings preview */
+export const letterSampleKey = (key: string) =>
+  `crm.letter_samples.${key.replace(".", "_")}`;
+
 export const DEFAULT_LETTER_TEMPLATE: LetterTemplate = {
   numberFormat: "RL-[year]-[sequence]",
   signer: "",
@@ -151,8 +155,16 @@ export const findMissingRequiredFields = (
       !(values[field.key] ?? "").trim(),
   );
 
-export const sampleLetterValues = (): LetterValues =>
-  Object.fromEntries(LETTER_FIELDS.map((field) => [field.key, field.sample]));
+export const sampleLetterValues = (
+  translate?: (key: string, options: { _: string }) => string,
+): LetterValues =>
+  Object.fromEntries(
+    LETTER_FIELDS.map((field) => [
+      field.key,
+      translate?.(letterSampleKey(field.key), { _: field.sample }) ??
+        field.sample,
+    ]),
+  );
 
 /** "RL-[year]-[sequence]" with the next sequence of the year */
 export const formatLetterNumber = (

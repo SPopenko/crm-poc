@@ -1,3 +1,4 @@
+import { tagLabel } from "../tags/tagLabel";
 import { Pencil, Plus } from "lucide-react";
 import { RecordContextProvider, useTranslate } from "ra-core";
 import { useState } from "react";
@@ -44,7 +45,7 @@ export const SettingsTags = () => {
               className="text-black px-2 py-1 text-sm rounded-md"
               style={{ backgroundColor: tag.color }}
             >
-              {tag.name}
+              {tagLabel(tag.name, translate)}
             </span>
             <div className="ml-auto flex gap-2">
               <Button

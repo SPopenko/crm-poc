@@ -47,9 +47,10 @@ export const LetterSection = () => {
         year,
       }),
   });
+  const samples = useMemo(() => sampleLetterValues(translate), [translate]);
   const preview = useMemo(
-    () => renderLetterBody(template.body, sampleLetterValues()),
-    [template.body],
+    () => renderLetterBody(template.body, samples),
+    [template.body, samples],
   );
   const set = (patch: Partial<LetterTemplate>) =>
     setValue(
@@ -136,12 +137,15 @@ export const LetterSection = () => {
           </h3>
           <div className="rounded-lg border bg-muted/40 p-4">
             <LetterDocument
-              unitName="Unit 101"
+              unitName={samples["unit.name"]}
               number={nextNumber}
-              date="December 18, 2026"
+              date={samples["decision.date"]}
               body={preview}
-              signedBy={template.signer?.trim() || "Alex Morgan"}
-              preparedBy="Iryna Bondar"
+              signedBy={
+                template.signer?.trim() ||
+                translate("crm.letter_samples.signer", { _: "Alex Morgan" })
+              }
+              preparedBy={samples["recruiter.name"]}
             />
           </div>
         </div>

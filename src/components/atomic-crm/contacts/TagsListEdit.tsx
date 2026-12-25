@@ -1,3 +1,4 @@
+import { tagLabel } from "../tags/tagLabel";
 import { Edit, Plus } from "lucide-react";
 import {
   useGetMany,
@@ -133,7 +134,7 @@ export const TagsListEdit = () => {
                     backgroundColor: tag.color,
                   }}
                 >
-                  {tag.name}
+                  {tagLabel(tag.name, translate)}
                 </Badge>
               </DropdownMenuItem>
             ))}

@@ -132,7 +132,7 @@ const ContactPersonalInformationInputs = () => {
             optionText="name"
             choices={personalInfoTypes}
             defaultValue="Work"
-            className="w-24 min-w-24"
+            className="w-36 min-w-36"
           />
         </SimpleFormIterator>
       </ArrayInput>
@@ -157,7 +157,7 @@ const ContactPersonalInformationInputs = () => {
             optionText="name"
             choices={personalInfoTypes}
             defaultValue="Work"
-            className="w-24 min-w-24"
+            className="w-36 min-w-36"
           />
         </SimpleFormIterator>
       </ArrayInput>

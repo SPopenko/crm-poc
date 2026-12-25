@@ -1,3 +1,4 @@
+import { tagLabel } from "../tags/tagLabel";
 import {
   CalendarClock,
   Flag,
@@ -197,15 +198,18 @@ export const ContactListFilter = () => {
   );
 };
 
-const TagBadge = ({ tag }: { tag: TagRecord }) => (
-  <Badge
-    variant="secondary"
-    className="text-black text-sm md:text-xs font-normal cursor-pointer"
-    style={{ backgroundColor: tag.color }}
-  >
-    {tag.name}
-  </Badge>
-);
+const TagBadge = ({ tag }: { tag: TagRecord }) => {
+  const translate = useTranslate();
+  return (
+    <Badge
+      variant="secondary"
+      className="text-black text-sm md:text-xs font-normal cursor-pointer"
+      style={{ backgroundColor: tag.color }}
+    >
+      {tagLabel(tag.name, translate)}
+    </Badge>
+  );
+};
 
 /**
  * Multi-select: the 10 most common skills, plus a search over every skill.
