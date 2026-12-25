@@ -1,3 +1,4 @@
+import { toWebUrl } from "@/lib/urls";
 import { useCallback } from "react";
 import { useDataProvider, useGetIdentity } from "ra-core";
 
@@ -25,8 +26,8 @@ export function useCompanyImport(): ProcessImportBatch {
               name: toText(row.name),
               sector: toConfiguredValue(row.sector, companySectors),
               size: sizeOf(row.size),
-              linkedin_url: toText(row.linkedin_url),
-              website: toText(row.website),
+              linkedin_url: toWebUrl(row.linkedin_url),
+              website: toWebUrl(row.website),
               phone_number: toText(row.phone_number),
               address: toText(row.address),
               zipcode: toText(row.zipcode),

@@ -1,7 +1,6 @@
+import { downloadSafeCsv } from "@/lib/csv";
 import { useEffect } from "react";
-import jsonExport from "jsonexport/dist";
 import {
-  downloadCSV,
   useGetIdentity,
   useListContext,
   useTranslate,
@@ -44,9 +43,7 @@ const PERIODS: { period: SubmissionPeriod; label: string; _: string }[] = [
 ];
 
 const exporter: Exporter<Submission> = (records) =>
-  jsonExport(toSubmissionCsvRows(records), {}, (_err: unknown, csv: string) =>
-    downloadCSV(csv, "submissions"),
-  );
+  downloadSafeCsv(toSubmissionCsvRows(records), "submissions");
 
 /** Submissions log (read-only): one row per candidate sent to a unit */
 export const SubmissionList = () => {

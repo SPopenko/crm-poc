@@ -1,5 +1,6 @@
-import jsonExport from "jsonexport/dist";
-import { downloadCSV, type Exporter } from "ra-core";
+import type { Exporter } from "ra-core";
+
+import { downloadSafeCsv } from "@/lib/csv";
 
 import type { Contact, Sale, Tag } from "../types";
 
@@ -69,7 +70,5 @@ export const contactsExporter: Exporter<Contact> = async (
   const rows = records.map((contact) =>
     toExportedCandidate(contact, sales, tags),
   );
-  return jsonExport(rows, {}, (_err: unknown, csv: string) => {
-    downloadCSV(csv, "candidates");
-  });
+  return downloadSafeCsv(rows, "candidates");
 };

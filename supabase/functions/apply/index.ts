@@ -2,7 +2,8 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { corsHeaders, OptionsMiddleware } from "../_shared/cors.ts";
 import { supabaseAdmin } from "../_shared/supabaseAdmin.ts";
 import { createErrorResponse } from "../_shared/utils.ts";
-import { senderAddress } from "./source.ts";
+import { newReference } from "./reference.ts";
+import { senderAddress, senderHeader, senderNetwork } from "./source.ts";
 import { splitFullName, validateApplication } from "./validate.ts";
 
 /**
@@ -10,17 +11,26 @@ import { splitFullName, validateApplication } from "./validate.ts";
  * opened by candidates from a unit website.
  *
  *   GET  ?vacancy=<id>  -> { id, title, unit_name, who_can_apply } (open public vacancies only)
- *   POST { ...answers } -> { candidate_code }
+ *   POST { ...answers } -> { reference }
  *
  * Writes go through the service role, so the tables stay closed to anonymous
- * clients. Abuse protection: strict validation, a hidden honeypot field, a
- * per-sender limit (MAX_PER_HOUR submissions per hashed address) and an overall
- * ceiling (MAX_TOTAL_PER_HOUR), both enforced by claim_apply_slot().
+ * clients. Abuse protection: strict validation, a hidden honeypot field, and
+ * hourly limits per sender, per sender network, per vacancy and overall, all
+ * enforced by claim_apply_slot(). The limits are layered so that one sender or
+ * network cannot use up what the others need.
  */
 
-const MAX_PER_HOUR = 5;
-// Backstop against many senders at once
-const MAX_TOTAL_PER_HOUR = 100;
+const LIMITS = {
+  p_max_per_source: 5,
+  p_max_per_network: 20,
+  p_max_per_vacancy: 60,
+  // Backstop against many networks at once
+  p_max_total: 300,
+};
+const SENDER_HEADER = senderHeader(
+  Deno.env.get("SUPABASE_URL"),
+  Deno.env.get("APPLY_SENDER_HEADER"),
+);
 const SOURCE = "Public form";
 
 const json = (body: unknown, status = 200) =>
@@ -29,9 +39,17 @@ const json = (body: unknown, status = 200) =>
     headers: { "Content-Type": "application/json", ...corsHeaders },
   });
 
-const hashSource = async (req: Request) => {
-  const bytes = new TextEncoder().encode(senderAddress(req.headers));
-  const digest = await crypto.subtle.digest("SHA-256", bytes);
+/** Keyed, so a stored value cannot be matched back to an address */
+const hashAddress = async (address: string) => {
+  const encoder = new TextEncoder();
+  const key = await crypto.subtle.importKey(
+    "raw",
+    encoder.encode(Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "apply"),
+    { name: "HMAC", hash: "SHA-256" },
+    false,
+    ["sign"],
+  );
+  const digest = await crypto.subtle.sign("HMAC", key, encoder.encode(address));
   return Array.from(new Uint8Array(digest))
     .map((byte) => byte.toString(16).padStart(2, "0"))
     .join("")
@@ -85,22 +103,28 @@ const handlePost = async (req: Request) => {
   const vacancy = await findOpenVacancy(input.vacancyId);
   if (!vacancy) return createErrorResponse(404, "Vacancy not found");
 
-  const ipHash = await hashSource(req);
-  const { data: hasSlot, error: slotError } = await supabaseAdmin.rpc(
+  const address = senderAddress(req.headers, SENDER_HEADER);
+  const { data: slot, error: slotError } = await supabaseAdmin.rpc(
     "claim_apply_slot",
     {
-      p_source_hash: ipHash,
-      p_max_per_source: MAX_PER_HOUR,
-      p_max_total: MAX_TOTAL_PER_HOUR,
+      p_source_hash: await hashAddress(address),
+      p_network_hash: await hashAddress(senderNetwork(address)),
+      p_vacancy_id: vacancy.id,
+      ...LIMITS,
     },
   );
   if (slotError) {
     console.error("apply: rate limit check failed", slotError);
     return createErrorResponse(500, "Could not save the application");
   }
-  if (!hasSlot) {
+  if (slot == null) {
     return createErrorResponse(429, "Too many applications, try again later");
   }
+  // A submission that could not be saved does not count against the limits
+  const fail = async (message: string) => {
+    await supabaseAdmin.from("apply_throttle").delete().eq("id", slot);
+    return createErrorResponse(500, message);
+  };
 
   const { data: stage } = await supabaseAdmin
     .from("pipeline_stages")
@@ -109,11 +133,12 @@ const handlePost = async (req: Request) => {
     .order("position", { ascending: true })
     .limit(1)
     .maybeSingle();
-  if (!stage) return createErrorResponse(500, "Vacancy has no pipeline");
+  if (!stage) return fail("Vacancy has no pipeline");
 
   const isUkrainian = input.citizenship === "UA";
   const receivedAt = new Date().toISOString();
   const { firstName, lastName } = splitFullName(input.fullName);
+  const reference = newReference();
 
   const { data: contact, error: contactError } = await supabaseAdmin
     .from("contacts")
@@ -142,7 +167,7 @@ const handlePost = async (req: Request) => {
         utm_campaign: input.utmCampaign,
         form_language: input.language,
         received_at: receivedAt,
-        ip_hash: ipHash,
+        reference,
         answers: {
           citizenship: isUkrainian ? "UA" : `foreign:${input.citizenship}`,
           preferred_role: input.preferredRole,
@@ -150,11 +175,11 @@ const handlePost = async (req: Request) => {
         },
       },
     })
-    .select("id, candidate_code")
+    .select("id")
     .single();
   if (contactError || !contact) {
     console.error("apply: contact insert failed", contactError);
-    return createErrorResponse(500, "Could not save the application");
+    return fail("Could not save the application");
   }
 
   const { error: applicationError } = await supabaseAdmin
@@ -169,10 +194,10 @@ const handlePost = async (req: Request) => {
   if (applicationError) {
     console.error("apply: application insert failed", applicationError);
     await supabaseAdmin.from("contacts").delete().eq("id", contact.id);
-    return createErrorResponse(500, "Could not save the application");
+    return fail("Could not save the application");
   }
 
-  return json({ candidate_code: contact.candidate_code }, 201);
+  return json({ reference }, 201);
 };
 
 Deno.serve((req) =>

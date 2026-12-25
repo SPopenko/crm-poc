@@ -1,6 +1,8 @@
 import { useDataProvider, useGetIdentity } from "ra-core";
 import { useCallback, useMemo } from "react";
 
+import { toWebUrl } from "@/lib/urls";
+
 import type { Tag } from "../types";
 import { createEachRowDetailed } from "../dataImport/createEachRow";
 import { fetchRecordsWithCache } from "../dataImport/fetchRecordsWithCache";
@@ -188,7 +190,7 @@ export function useContactImport() {
                 company_id: company?.id,
                 tags: tagList.map((tag) => tag.id),
                 sales_id: user?.identity?.id,
-                linkedin_url,
+                linkedin_url: toWebUrl(linkedin_url),
                 contact_type: "candidate",
                 current_company: toText(current_company),
                 location: toText(location),

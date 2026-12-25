@@ -45,6 +45,10 @@ export class ApplyError extends Error {
 
 const SOURCE = "Public form";
 
+// Same shape as the apply function's reference, for the demo build
+const newReference = () =>
+  `A-${crypto.randomUUID().replace(/-/g, "").slice(0, 8).toUpperCase()}`;
+
 // The demo build carries a placeholder Supabase URL: it has no backend
 const hasBackend = () => Boolean(config.supabaseUrl) && !config.isDemo;
 
@@ -99,7 +103,7 @@ export const fetchVacancy = async (
 export const submitApplication = async (
   dataProvider: DataProvider,
   payload: ApplicationPayload,
-): Promise<{ candidate_code: string }> => {
+): Promise<{ reference: string }> => {
   if (hasBackend()) {
     const response = await fetch(functionUrl(), {
       method: "POST",
@@ -134,6 +138,7 @@ const submitInDemo = async (
   if (stages.length === 0) throw new ApplyError("failed");
 
   const receivedAt = new Date().toISOString();
+  const reference = newReference();
   const isUkrainian = payload.citizenship === "UA";
   const { firstName, lastName } = splitFullName(payload.full_name);
   const { data: contact } = await dataProvider.create<Contact>("contacts", {
@@ -166,6 +171,7 @@ const submitInDemo = async (
         utm_campaign: payload.utm_campaign,
         form_language: payload.language,
         received_at: receivedAt,
+        reference,
         answers: {
           citizenship: isUkrainian ? "UA" : `foreign:${payload.country}`,
           preferred_role: payload.preferred_role,
@@ -186,5 +192,5 @@ const submitInDemo = async (
       index: 0,
     },
   });
-  return { candidate_code: contact.candidate_code as string };
+  return { reference };
 };

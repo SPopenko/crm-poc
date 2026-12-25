@@ -246,6 +246,7 @@ const recruitingMessages: Record<string, string> = {
   "resources.contacts.profile.available_now": "Доступний зараз",
   "resources.contacts.profile.consent": "Згода",
   "resources.contacts.profile.consent_missing": "Не зафіксовано",
+  "resources.contacts.intake.reference": "Номер звернення",
   "resources.contacts.intake.website": "Сайт",
   "resources.contacts.intake.channel": "Канал",
   "resources.contacts.intake.language": "Мова анкети",

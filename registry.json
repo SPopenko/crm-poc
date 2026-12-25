@@ -308,6 +308,10 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/providers/supabase/safeFilters.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/providers/supabase/index.ts",
           "type": "registry:component"
         },
@@ -612,6 +616,10 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/misc/useAllRecords.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/misc/isLinkedInUrl.ts",
           "type": "registry:component"
         },
@@ -781,6 +789,10 @@
         },
         {
           "path": "src/components/atomic-crm/jobs/useStagesByPipeline.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/jobs/useCandidateMatches.ts",
           "type": "registry:component"
         },
         {
@@ -1464,7 +1476,23 @@
           "type": "registry:hook"
         },
         {
+          "path": "src/lib/urls.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/lib/urls.test.ts",
+          "type": "registry:lib"
+        },
+        {
           "path": "src/lib/toSlug.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/lib/csv.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/lib/csv.test.ts",
           "type": "registry:lib"
         },
         {
