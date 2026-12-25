@@ -49,18 +49,12 @@ describe("validateReadOnly", () => {
     ["DROP in line comment", "SELECT * FROM contacts -- DROP TABLE contacts"],
     ["auth schema function", "SELECT * FROM tasks WHERE sales_id = auth.uid()"],
     ["pg_catalog schema function", "SELECT pg_catalog.now()"],
-    ["public schema function", "SELECT public.search_query('john')"],
+    ["public schema function", "SELECT public.is_admin()"],
     ["public schema table", "SELECT id FROM public.contacts"],
     ["pg_catalog table", "SELECT relname FROM pg_catalog.pg_class"],
     [
       "information_schema view",
       "SELECT table_name FROM information_schema.tables",
-    ],
-    [
-      // Not the validator's job: the transaction wrapper sets search_path to
-      // `public`, so this name does not resolve and Postgres rejects it.
-      "unqualified http extension function",
-      "SELECT * FROM http_get('http://127.0.0.1/')",
     ],
   ])("allows %s", (_label, sql) => {
     expect(validateReadOnly(sql)).toBeNull();
@@ -274,5 +268,45 @@ describe("validateWrite", () => {
     ],
   ])("rejects %s", (_label, sql) => {
     expect(validateWrite(sql)).not.toBeNull();
+  });
+});
+
+describe("checks that do not rely on the parser (FS-F2, BS-F1, BS-F2)", () => {
+  it.each([
+    ["a function outside the list", "SELECT ts_stat('SELECT 1')"],
+    ["a quoted function name", "SELECT \"ts_stat\"('SELECT 1')"],
+    [
+      "a qualified name behind a comment",
+      "SELECT pg_catalog./* a */ts_rewrite('a'::tsquery, 'SELECT 1')",
+    ],
+    ["a generator", "SELECT generate_series(1, 10)"],
+    ["a sleep", "SELECT pg_sleep(1)"],
+    ["a quote inside a comment", "SELECT 1 /* ' */, pg_sleep(1) --'"],
+    ["an escape string", "SELECT E'\\'' , 1"],
+    ["a Unicode-escaped name", 'SELECT U&"\\0061"()'],
+    ["dollar quoting", "SELECT $$a$$"],
+    ["a number glued to a word", "SELECT 1from contacts"],
+    ["an unterminated comment", "SELECT 1 /* a"],
+  ])("refuses %s", (_label, sql) => {
+    expect(validateReadOnly(sql)).not.toBeNull();
+  });
+
+  it.each([
+    ["comments", "SELECT /* it's /* nested */ */ 1 -- ts_stat("],
+    ["a function name inside a string", "SELECT 'ts_stat(' AS note"],
+    [
+      "aggregates, casts and keywords before parentheses",
+      "SELECT COUNT(*) FILTER (WHERE id IN (1, 2)), CAST(AVG(id) AS numeric(10, 2)) FROM contacts WHERE EXISTS (SELECT 1)",
+    ],
+  ])("accepts %s", (_label, sql) => {
+    expect(validateReadOnly(sql)).toBeNull();
+  });
+
+  it("accepts an insert with a column list", () => {
+    expect(
+      validateWrite(
+        "INSERT INTO public.contacts (first_name) VALUES (lower('A'))",
+      ),
+    ).toBeNull();
   });
 });
