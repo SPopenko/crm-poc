@@ -1,6 +1,5 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { sql } from "https://esm.sh/kysely@0.27.2";
-import { AuthMiddleware } from "../_shared/authentication.ts";
 import { db } from "../_shared/db.ts";
 import { supabaseAdmin } from "../_shared/supabaseAdmin.ts";
 import { getCandidateNames, type WebhookPayload } from "./candidateNames.ts";
@@ -8,16 +7,19 @@ import { getCandidateNames, type WebhookPayload } from "./candidateNames.ts";
 const ATTACHMENTS_BUCKET =
   Deno.env.get("VITE_ATTACHMENTS_BUCKET") || "attachments";
 
-// The note triggers call this function when a note is updated or deleted,
-// sending the note as it was before the change.
+// The note and candidate triggers call this function when files are dropped,
+// sending the files as they were before the change. Only the database can call
+// it: each request carries a secret that the triggers read from the vault.
 //
-// Any logged-in user can call this endpoint with a made-up payload, so the
-// payload is not trusted: its attachments are only files we *may* delete.
-// Each of them is deleted only if no row of the database still uses it.
-// At worst, a caller can delete files that nothing uses anymore.
+// The payload is still not trusted: its attachments are only files we *may*
+// delete. Each of them is deleted only if no row of the database still uses it.
 const deleteNoteAttachments = async (req: Request) => {
   if (req.method !== "POST") {
     return jsonResponse({ error: "Method Not Allowed" }, 405);
+  }
+
+  if (!(await isFromDatabase(req))) {
+    return jsonResponse({ error: "Unauthorized" }, 401);
   }
 
   let payload: WebhookPayload;
@@ -59,9 +61,19 @@ const deleteNoteAttachments = async (req: Request) => {
   return jsonResponse({ status: "ok", deleted: data.length });
 };
 
-Deno.serve(async (req: Request) =>
-  AuthMiddleware(req, async (req: Request) => deleteNoteAttachments(req)),
-);
+Deno.serve(deleteNoteAttachments);
+
+const isFromDatabase = async (req: Request): Promise<boolean> => {
+  const secret = req.headers.get("x-cleanup-secret");
+  if (!secret) return false;
+  const { rows } = await sql<{ ok: boolean }>`
+    select exists (
+      select 1 from vault.decrypted_secrets
+      where name = 'note_attachments_secret' and decrypted_secret = ${secret}
+    ) as ok
+  `.execute(db);
+  return rows[0]?.ok === true;
+};
 
 // Returns the files that no row uses anymore, among the given ones.
 //
@@ -77,7 +89,10 @@ Deno.serve(async (req: Request) =>
 // a file used both by a note and by that column gets deleted when the note
 // drops it.
 const getUnreferencedNames = async (names: string[]): Promise<string[]> => {
-  const { rows } = await sql<{ name: string }>`
+  // The search reads every referencing row: bound the time it may take
+  const rows = await db.transaction().execute(async (trx) => {
+    await sql`set local statement_timeout = '10s'`.execute(trx);
+    const result = await sql<{ name: string }>`
     with candidates as (
       select name, substring(name from '^0\\.[0-9]+') as stem
       from jsonb_array_elements_text(${JSON.stringify(names)}::jsonb) as name
@@ -95,7 +110,9 @@ const getUnreferencedNames = async (names: string[]): Promise<string[]> => {
     where not exists (
       select 1 from refs where strpos(refs.text, c.stem) > 0
     )
-  `.execute(db);
+  `.execute(trx);
+    return result.rows;
+  });
 
   return rows.map((row) => row.name);
 };

@@ -24,6 +24,7 @@ import { useDropzone } from "react-dropzone";
 import { XCircle } from "lucide-react";
 
 import { cn } from "@/lib/utils";
+import { createPreviewUrl } from "@/lib/filePreview";
 import { FormError, FormField, FormLabel } from "@/components/admin/form";
 import { InputHelperText } from "@/components/admin/input-helper-text";
 import { Button } from "@/components/ui/button";
@@ -103,7 +104,7 @@ export const FileInput = (props: FileInputProps) => {
       return file;
     }
 
-    const preview = URL.createObjectURL(file);
+    const preview = createPreviewUrl(file);
     const transformedFile: TransformedFile = {
       rawFile: file,
       src: preview,

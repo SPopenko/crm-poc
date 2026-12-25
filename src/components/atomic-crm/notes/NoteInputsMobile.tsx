@@ -1,3 +1,4 @@
+import { createPreviewUrl } from "@/lib/filePreview";
 import { useRef } from "react";
 import { Paperclip } from "lucide-react";
 import {
@@ -80,7 +81,7 @@ const AttachButton = () => {
 
     const newFiles = Array.from(fileList).map((file) => ({
       rawFile: file,
-      src: URL.createObjectURL(file),
+      src: createPreviewUrl(file),
       title: file.name,
     }));
 
