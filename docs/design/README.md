@@ -11,6 +11,7 @@ Implementation tracks the [v1.1 milestone](https://github.com/SPopenko/crm-poc/m
 |---|---|
 | [requirements.md](requirements.md) | The 31 requirements and decisions D1 to D24, mirrored from the canvas |
 | [data-model.md](data-model.md) | Tables, views, rules and edge functions of v1.1 |
+| [data-handling.md](data-handling.md) | Rules for files, personal data, the audit log and inbound email |
 | [../public-api.md](../public-api.md) | The public read-only API |
 | [../import-json-format.md](../import-json-format.md) | Format of "Import from JSON" |
 | [../v1/](../v1/README.md) | The first version (agency ATS with fees and placements), kept as history |

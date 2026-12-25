@@ -1,3 +1,4 @@
+import { toStoredType } from "../../../../../supabase/functions/_shared/storageTypes";
 import { supabaseDataProvider } from "ra-supabase-core";
 import {
   HttpError,
@@ -504,7 +505,18 @@ const uploadToBucket = async (fi: RAFile) => {
   const filePath = `${fileName}`;
   const { error: uploadError } = await getSupabaseClient()
     .storage.from(ATTACHMENTS_BUCKET)
-    .upload(filePath, dataContent);
+    // Stored with a type the bucket allows: anything else becomes a download.
+    // A preview blob: URL may have lost the file's own type.
+    .upload(
+      filePath,
+      new Blob([dataContent], {
+        type: toStoredType(
+          dataContent.type && dataContent.type !== "application/octet-stream"
+            ? dataContent.type
+            : file.type,
+        ),
+      }),
+    );
 
   if (uploadError) {
     console.error("uploadError", uploadError);

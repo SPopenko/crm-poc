@@ -88,3 +88,16 @@ describe("getCandidateNames", () => {
     expect(names[99]).toBe("0.100.pdf");
   });
 });
+
+describe("getCandidateNames length limits", () => {
+  it("ignores names longer than the app can produce", () => {
+    const attachments = [
+      { path: `0.${"1".repeat(26)}.pdf` },
+      { path: `0.1.${"a".repeat(21)}` },
+      { path: "0.8262106278726917.pdf" },
+    ];
+    expect(getCandidateNames({ old_record: { attachments } })).toEqual([
+      "0.8262106278726917.pdf",
+    ]);
+  });
+});
