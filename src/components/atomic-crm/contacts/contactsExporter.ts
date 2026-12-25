@@ -18,9 +18,9 @@ export const toExportedCandidate = (
   tags: Record<string, Tag>,
 ): ExportedCandidate => {
   const email = (type: string) =>
-    contact.email_jsonb?.find((item) => item.type === type)?.email;
+    contact.email_jsonb?.find((item) => item?.type === type)?.email;
   const phone = (type: string) =>
-    contact.phone_jsonb?.find((item) => item.type === type)?.number;
+    contact.phone_jsonb?.find((item) => item?.type === type)?.number;
   const recruiter =
     contact.sales_id != null ? sales[contact.sales_id] : undefined;
   return {

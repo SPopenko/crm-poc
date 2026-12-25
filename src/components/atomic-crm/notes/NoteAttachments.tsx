@@ -11,14 +11,15 @@ import type { AttachmentNote, ContactNote } from "../types";
  * @returns `null` when there are no attachments, otherwise attachment previews and links.
  */
 export const NoteAttachments = ({ note }: { note: ContactNote }) => {
-  if (!note.attachments || note.attachments.length === 0) {
+  const attachments = (note.attachments ?? []).filter(isDisplayable);
+  if (attachments.length === 0) {
     return null;
   }
 
-  const imageAttachments = note.attachments.filter(
-    (attachment: AttachmentNote) => isImageMimeType(attachment.type),
+  const imageAttachments = attachments.filter((attachment: AttachmentNote) =>
+    isImageMimeType(attachment.type),
   );
-  const otherAttachments = note.attachments.filter(
+  const otherAttachments = attachments.filter(
     (attachment: AttachmentNote) => !isImageMimeType(attachment.type),
   );
 
@@ -64,6 +65,17 @@ export const NoteAttachments = ({ note }: { note: ContactNote }) => {
     </div>
   );
 };
+
+const isOptionalText = (value: unknown) =>
+  value == null || typeof value === "string";
+
+/** Entries of any other shape cannot be rendered and are left out */
+const isDisplayable = (attachment: AttachmentNote | null) =>
+  typeof attachment === "object" &&
+  attachment !== null &&
+  isOptionalText(attachment.src) &&
+  isOptionalText(attachment.title) &&
+  isOptionalText(attachment.type);
 
 /**
  * Checks whether a mime type corresponds to an image.

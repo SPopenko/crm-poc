@@ -24,8 +24,15 @@ const NOTE_TYPE_ICONS: Record<string, LucideIcon> = {
 };
 
 /** The icon of a note type; custom types from settings get the note icon */
-export const getNoteTypeIcon = (type: string | null | undefined): LucideIcon =>
-  NOTE_TYPE_ICONS[type ?? DEFAULT_NOTE_TYPE] ?? StickyNote;
+export const getNoteTypeIcon = (
+  type: string | null | undefined,
+): LucideIcon => {
+  const key = type ?? DEFAULT_NOTE_TYPE;
+  // Own keys only: "constructor" and the like are not icons
+  return Object.hasOwn(NOTE_TYPE_ICONS, key)
+    ? NOTE_TYPE_ICONS[key]
+    : StickyNote;
+};
 
 /** The label of a note type from settings, falling back to the raw value */
 export const getNoteTypeLabel = (

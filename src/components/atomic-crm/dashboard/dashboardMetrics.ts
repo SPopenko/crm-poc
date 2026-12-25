@@ -51,7 +51,8 @@ export const groupByLocalDay = <T>(
   return items.reduce<DayGroups<T>>(
     (groups, item) => {
       const date = new Date(getDate(item));
-      if (date < today) return groups;
+      // Also drops dates that cannot be read
+      if (!(date >= today)) return groups;
       if (isSameDay(date, today)) {
         return { ...groups, today: [...groups.today, item] };
       }

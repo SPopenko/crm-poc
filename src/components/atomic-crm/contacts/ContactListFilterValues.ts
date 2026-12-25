@@ -71,6 +71,7 @@ export const getTopSkills = (
   const counts = new Map<string, number>();
   for (const candidate of candidates) {
     for (const skill of candidate.skills ?? []) {
+      if (typeof skill !== "string" || !skill) continue;
       counts.set(skill, (counts.get(skill) ?? 0) + 1);
     }
   }

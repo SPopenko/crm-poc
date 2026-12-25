@@ -28,7 +28,7 @@ const PHONE_SUFFIX_DIGITS = 9;
 const MIN_DOCUMENT_CHARS = 4;
 
 export const normalizePhone = (phone?: string | null): string => {
-  const digits = (phone ?? "").replace(/\D/g, "");
+  const digits = typeof phone === "string" ? phone.replace(/\D/g, "") : "";
   return digits.length < MIN_PHONE_DIGITS
     ? ""
     : digits.slice(-PHONE_SUFFIX_DIGITS);
@@ -41,8 +41,8 @@ export const normalizeDocumentNumber = (value?: string | null): string => {
 };
 
 const phonesOf = (record: DuplicateProbe): string[] =>
-  (record.phone_jsonb ?? [])
-    .map(({ number }) => normalizePhone(number))
+  (Array.isArray(record.phone_jsonb) ? record.phone_jsonb : [])
+    .map((phone) => normalizePhone(phone?.number))
     .filter(Boolean);
 
 /** Why `existing` may be the same person as `probe` (empty: it is not) */

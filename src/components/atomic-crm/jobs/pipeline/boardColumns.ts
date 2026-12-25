@@ -66,7 +66,10 @@ export const matchesBoardFilter = (
     application.title,
     application.location,
     ...skills,
-  ].some((value) => value?.toLowerCase().includes(needle));
+  ].some(
+    (value) =>
+      typeof value === "string" && value.toLowerCase().includes(needle),
+  );
 };
 
 /** True when the card has been in its stage longer than the stage's SLA */

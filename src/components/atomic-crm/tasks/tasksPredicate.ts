@@ -23,7 +23,9 @@ export const isRecentlyDone = (task: Task) =>
 export const recentlyDoneSince = () =>
   new Date(Date.now() - 5 * 60 * 1000).toISOString();
 
+// A task may have no due date: it counts as due later
 export const isOverdue = (dateString: string) => {
+  if (!dateString) return false;
   return new Date(dateString) < startOfToday();
 };
 
@@ -46,6 +48,7 @@ export const isDueThisWeek = (dateString: string) => {
 };
 
 export const isDueLater = (dateString: string) => {
+  if (!dateString) return true;
   const dueDate = new Date(dateString);
   return dueDate >= endOfWeek(new Date(), { weekStartsOn: 0 });
 };
