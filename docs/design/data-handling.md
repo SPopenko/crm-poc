@@ -25,7 +25,7 @@
 
 ## Audit log and deletes
 
-- Append-only. No foreign key to `sales`.
+- Append-only (one exception under Retention). No foreign key to `sales`.
 - Logs creations, changes and deletions of candidates, vacancies, applications,
   interviews, letters, notes and units; deletions of stage history; changes of a
   recruiter's role, status and email.
@@ -47,7 +47,16 @@
 - Limits: 10 recipients, 20 attachments, 100,000 characters of text.
 - Notes render only what Markdown produces: no styles, forms or images.
 
-## Retention (open)
+## Retention
 
-No record is erased automatically. Identity document numbers stay on the
-candidate as long as the candidate record does.
+No record is erased automatically. 12 months after a candidate's last closed
+application (recommended, declined, or its vacancy closed), an administrator can
+erase, in Settings, Data retention:
+
+- the identity document number and birth date on the candidate, and in the audit
+  log;
+- the text of that candidate's deleted letters in the audit log. For a letter of a
+  candidate with no applications, 12 months after the deletion.
+
+This is the only change allowed to audit rows: values are blanked, no row is
+removed. Candidates who never applied, issued letters and resume files are kept.

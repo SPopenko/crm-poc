@@ -738,6 +738,20 @@ export const englishCrmMessages = {
         units_vacancies: "Units & vacancies",
         tasks: "Tasks",
         letter: "Recommendation letter",
+        retention: "Data retention",
+      },
+      retention: {
+        description:
+          "12 months after a candidate's last closed application, their identity document number, birth date and deleted letters can be erased. Nothing is erased automatically. Letters that are still issued and resume files are kept.",
+        check: "Check what is due",
+        nothing: "Nothing is due.",
+        found:
+          "Due. Candidates with a document number or birth date: %{candidates}. Change history entries: %{logEntries}. Deleted letters: %{letters}.",
+        erase: "Erase",
+        confirm_title: "Erase this personal data?",
+        confirm_content: "This cannot be undone.",
+        done: "The personal data was erased",
+        error: "Could not complete the request",
       },
       pipeline: {
         stages_help:
