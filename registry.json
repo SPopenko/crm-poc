@@ -104,6 +104,10 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/tags/tagLabel.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/tags/colors.ts",
           "type": "registry:component"
         },
