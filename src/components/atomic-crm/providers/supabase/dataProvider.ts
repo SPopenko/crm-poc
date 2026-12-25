@@ -1,3 +1,4 @@
+import type { PurgeResult } from "../commons/retention";
 import { toStoredType } from "../../../../../supabase/functions/_shared/storageTypes";
 import { supabaseDataProvider } from "ra-supabase-core";
 import {
@@ -242,6 +243,17 @@ const getDataProviderWithCustomMethods = () => {
         throw new HttpError("Failed to search", status, error);
       }
       return data ?? [];
+    },
+    async purgeExpiredPersonalData(dryRun: boolean): Promise<PurgeResult> {
+      const { data, error } = await getSupabaseClient().rpc(
+        "purge_expired_personal_data",
+        { p_dry_run: dryRun },
+      );
+      if (error) {
+        console.error("purge_expired_personal_data.error", error);
+        throw new Error("Failed to purge personal data");
+      }
+      return data;
     },
     async mergeContacts(sourceId: Identifier, targetId: Identifier) {
       const { data, error } = await getSupabaseClient().functions.invoke(

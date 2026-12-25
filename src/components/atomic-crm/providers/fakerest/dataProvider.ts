@@ -25,6 +25,7 @@ import { getActivityLog } from "../commons/activity";
 import { getCompanyAvatar } from "../commons/getCompanyAvatar";
 import { mergeContacts } from "../commons/mergeContacts";
 import { createRecruitingMethods } from "./recruitingMethods";
+import { createRetentionPurge } from "./retentionPurge";
 import { getSearchResults } from "./search";
 import type { CrmDataProvider } from "../types";
 import {
@@ -213,6 +214,7 @@ export const createDataProvider = ({
   const dataProviderWithCustomMethod: CrmDataProvider = {
     ...baseDataProvider,
     ...recruitingMethods,
+    purgeExpiredPersonalData: createRetentionPurge(baseDataProvider),
     async getMany(resource: string, params: any) {
       if (resource === "tags" || resource === "contacts") {
         // like PostgREST, ignore unknown ids (a deleted tag may still be in cached contacts,

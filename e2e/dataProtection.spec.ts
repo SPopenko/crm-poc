@@ -107,4 +107,141 @@ test.describe("data protection rules", () => {
       )
       .toBe(0);
   });
+
+  test("an administrator erases personal data past the retention period", async ({
+    isMobile,
+    createSales,
+    createContact,
+  }) => {
+    test.skip(isMobile, "Access rules do not depend on the screen size");
+    const admin = await createSales({
+      first_name: "Ada",
+      last_name: "Admin",
+      email: "ada@doe.com",
+      password: "password",
+      administrator: true,
+    });
+    await createSales({
+      first_name: "Rita",
+      last_name: "Recruiter",
+      email: "rita@doe.com",
+      password: "password",
+    });
+    const insert = async (table: string, values: Record<string, unknown>) => {
+      const { data, error } = await adminSupabase
+        .from(table)
+        .insert(values)
+        .select()
+        .single();
+      expect(error).toBeNull();
+      return data;
+    };
+    const unit = await insert("companies", { name: "Unit One" });
+    const stages = await adminSupabase
+      .from("pipeline_stages")
+      .select("id, pipeline_id")
+      .eq("kind", "in_progress")
+      .limit(1)
+      .single();
+    // one vacancy closed long ago, one still open
+    const vacancy = (title: string, values: Record<string, unknown>) =>
+      insert("jobs", {
+        title,
+        company_id: unit.id,
+        pipeline_id: stages.data!.pipeline_id,
+        sales_id: admin.id,
+        ...values,
+      });
+    const old = await vacancy("Old", {
+      status: "cancelled",
+      opened_at: "2020-01-01",
+      closed_at: "2020-02-01",
+    });
+    const open = await vacancy("Open", {});
+    const candidate = async (name: string, jobIds: number[]) => {
+      const contact = await createContact({
+        first_name: name,
+        last_name: "Rice",
+        sales_id: admin.id,
+      });
+      await adminSupabase
+        .from("contacts")
+        .update({ document_number: "AB123456" })
+        .eq("id", contact.id);
+      const applications = [];
+      for (const job_id of jobIds) {
+        applications.push(
+          await insert("applications", {
+            job_id,
+            contact_id: contact.id,
+            stage_id: stages.data!.id,
+          }),
+        );
+      }
+      return { contact, applications };
+    };
+    const ended = await candidate("Ended", [old.id]);
+    const active = await candidate("Active", [old.id, open.id]);
+    const letter = await insert("recommendation_letters", {
+      application_id: ended.applications[0].id,
+      contact_id: ended.contact.id,
+      job_id: old.id,
+      letter_number: "T-1",
+      decision_date: "2020-01-15",
+      body: "Personal text",
+    });
+    await adminSupabase
+      .from("recommendation_letters")
+      .delete()
+      .eq("id", letter.id);
+
+    // an older history entry that still holds a whole record
+    await insert("audit_log", {
+      entity: "contact",
+      entity_id: ended.contact.id,
+      action: "merge",
+      field: "merged_contact",
+      old_value: { id: 0, document_number: "CD654321" },
+    });
+
+    const recruiter = await signedInClient("rita@doe.com");
+    const refused = await recruiter.rpc("purge_expired_personal_data", {
+      p_dry_run: false,
+    });
+    expect(refused.error).toBeTruthy();
+
+    const client = await signedInClient("ada@doe.com");
+    const counted = await client.rpc("purge_expired_personal_data");
+    expect(counted.data).toEqual({ candidates: 1, logEntries: 1, letters: 1 });
+    const erased = await client.rpc("purge_expired_personal_data", {
+      p_dry_run: false,
+    });
+    expect(erased.data).toEqual(counted.data);
+
+    const kept = await adminSupabase
+      .from("contacts")
+      .select("first_name, document_number")
+      .in("id", [ended.contact.id, active.contact.id])
+      .order("first_name");
+    expect(kept.data).toEqual([
+      { first_name: "Active", document_number: "AB123456" },
+      { first_name: "Ended", document_number: null },
+    ]);
+    const snapshot = await adminSupabase
+      .from("audit_log")
+      .select("old_value")
+      .eq("entity", "letter")
+      .eq("entity_id", letter.id)
+      .eq("action", "delete")
+      .single();
+    expect(snapshot.data!.old_value).toMatchObject({ purged: true });
+    expect(snapshot.data!.old_value).not.toHaveProperty("body");
+    const merged = await adminSupabase
+      .from("audit_log")
+      .select("old_value")
+      .eq("entity_id", ended.contact.id)
+      .eq("field", "merged_contact")
+      .single();
+    expect(merged.data!.old_value).toEqual({ id: 0 });
+  });
 });
