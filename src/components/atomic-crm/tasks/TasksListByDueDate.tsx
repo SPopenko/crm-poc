@@ -72,7 +72,9 @@ export const TasksListByDueDate = ({
     );
     return [...byId.values()]
       .filter((task) => !isDone(task) || isRecentlyDone(task))
-      .sort((a, b) => a.due_date.localeCompare(b.due_date));
+      .sort((a, b) =>
+        String(a.due_date ?? "").localeCompare(String(b.due_date ?? "")),
+      );
   }, [open.data, justDone.data]);
 
   const overdueTasks = useMemo(

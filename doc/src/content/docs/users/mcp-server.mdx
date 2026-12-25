@@ -9,6 +9,14 @@ You can interact with the data stored in your Atomic CRM instance using an AI as
 
 The Atomic CRM MCP server is powered by Supabase Edge Functions and Supabase OAuth, and requires no installation. Your administrator must first enable the OAuth server on the Supabase instance (see [Enabling The OAuth Server](../../developers/supabase-configuration#enabling-the-oauth-server)).
 
+## What A Connected Assistant Can Do
+
+An assistant you approve reads and changes CRM data with your permissions, through the MCP server only: the REST API and file storage refuse its token.
+
+Before approving, check the address the consent page shows. The application chooses its own name, and nobody verifies it.
+
+The query tools accept common aggregate, window, string, date, JSON and text search functions, return at most 1000 rows, and allow 60 statements a minute.
+
 ## Getting The MCP Server URL
 
 To get the MCP Server URL, follow these steps:
@@ -91,16 +99,19 @@ Note: Atomic CRM MCP works both on the web and mobile versions of Claude.You nee
 ### Claude Code
 
 1. Add the Atomic CRM MCP server to Claude Code by running the following command in your terminal:
+
     ```bash
     claude mcp add atomic-crm --transport http {MCP Server URL}
     ```
 
-2. Open Claude Code 
+2. Open Claude Code
+
     ```bash
     claude
     ```
 
 3. List the available MCP servers
+
     ```bash
     /mcp
     ```

@@ -274,7 +274,10 @@ BEGIN
   IF NEW.email_jsonb IS NOT NULL THEN
     NEW.email_jsonb = COALESCE((
       SELECT jsonb_agg(
-        jsonb_set(elem, '{email}', to_jsonb(LOWER(elem->>'email')))
+        CASE WHEN jsonb_typeof(elem->'email') = 'string'
+          THEN jsonb_set(elem, '{email}', to_jsonb(LOWER(elem->>'email')))
+          ELSE elem
+        END
       )
       FROM jsonb_array_elements(NEW.email_jsonb) AS elem
     ), '[]'::jsonb);

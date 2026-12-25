@@ -104,7 +104,9 @@ export const matchesCandidateSearch = (
     contact.last_name,
     contact.title,
     contact.candidate_code,
-    ...(contact.phone_jsonb ?? []).map((phone) => phone.number),
+    ...(Array.isArray(contact.phone_jsonb) ? contact.phone_jsonb : []).map(
+      (phone) => phone?.number,
+    ),
     ...tagNames,
     ...(contact.skills ?? []),
   ]

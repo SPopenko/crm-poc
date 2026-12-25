@@ -37,6 +37,16 @@
 - A recruiter deletes an own vacancy only while it is open and has no
   applications. Deleting a unit keeps the candidates linked to it.
 
+## Inbound email
+
+- A message is accepted only with a valid DKIM signature of the sender's own
+  domain (`DKIM_VALID_AU` in `X-Spam-Tests`). A sender domain without DKIM is
+  refused.
+- A forwarded message is filed under the address on its quoted `From` line, which
+  is kept in the note. Without one clear address the message is refused.
+- Limits: 10 recipients, 20 attachments, 100,000 characters of text.
+- Notes render only what Markdown produces: no styles, forms or images.
+
 ## Retention (open)
 
 No record is erased automatically. Identity document numbers stay on the

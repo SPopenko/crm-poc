@@ -27,16 +27,28 @@ CREATE OR REPLACE FUNCTION "public"."search_document"(VARIADIC "parts" "text"[])
         )
     $$;
 
+-- Only the first 10 words of the first 200 characters are searched: an
+-- unbounded query is very costly to plan.
 -- Every word of the query must match, each one as a prefix: "tho dup" finds
 -- "Thomas Dupont". Returns null (matching nothing) for a blank query.
 CREATE OR REPLACE FUNCTION "public"."search_query"("query" "text") RETURNS "tsquery"
     LANGUAGE "sql" IMMUTABLE STRICT PARALLEL SAFE
     SET "search_path" TO ''
     AS $$
-        select to_tsquery('simple'::regconfig, string_agg(word || ':*', ' & '))
-        from regexp_split_to_table(lower(public.search_unaccent(query)), '[^[:alnum:]]+') as word
-        where word <> ''
+        select to_tsquery('simple'::regconfig, string_agg(word || ':*', ' & ' order by position))
+        from (
+            select word, min(position) as position
+            from regexp_split_to_table(lower(public.search_unaccent(left(query, 200))), '[^[:alnum:]]+')
+                with ordinality as words(word, position)
+            where word <> ''
+            group by word
+            order by min(position)
+            limit 10
+        ) as limited
     $$;
+
+revoke execute on function public.search_query(text) from public, anon;
+grant execute on function public.search_query(text) to authenticated, service_role;
 
 CREATE OR REPLACE FUNCTION "public"."search_attachment_titles"("attachments" "jsonb"[]) RETURNS "text"
     LANGUAGE "sql" IMMUTABLE PARALLEL SAFE

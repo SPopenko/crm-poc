@@ -7,6 +7,7 @@ import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { addNoteToContact, findActiveSaleByEmail } from "./addNoteToContact.ts";
 import {
   getForwardedMailContent,
+  getForwardedSender,
   stripSubjectForwardingPrefix,
 } from "./forwardedParser.ts";
 import { extractMailContactData } from "./extractMailContactData.ts";
@@ -17,6 +18,7 @@ import {
   removeUploadedAttachments,
 } from "./extractAndUploadAttachments.ts";
 import { supabaseAdmin } from "../_shared/supabaseAdmin.ts";
+import { isSenderAuthenticated } from "./senderAuth.ts";
 
 const webhookUser = Deno.env.get("POSTMARK_WEBHOOK_USER");
 const webhookPassword = Deno.env.get("POSTMARK_WEBHOOK_PASSWORD");
@@ -26,6 +28,11 @@ if (!webhookUser || !webhookPassword) {
     "Missing POSTMARK_WEBHOOK_USER or POSTMARK_WEBHOOK_PASSWORD env variable",
   );
 }
+
+// One email writes a note per recipient: bound what one message can create
+const MAX_RECIPIENTS = 10;
+const MAX_ATTACHMENTS = 20;
+const MAX_BODY_LENGTH = 100_000;
 
 const rawAuthorizedIPs = Deno.env.get("POSTMARK_WEBHOOK_AUTHORIZED_IPS");
 if (!rawAuthorizedIPs) {
@@ -55,6 +62,12 @@ Deno.serve(async (req) => {
     );
   }
 
+  if (!isSenderAuthenticated(json.Headers)) {
+    return new Response("Sender could not be verified (DKIM)", {
+      status: 403,
+    });
+  }
+
   const allSales = await supabaseAdmin
     .from("sales")
     .select("email, secondary_emails");
@@ -82,23 +95,12 @@ Deno.serve(async (req) => {
     firstToEmail === INBOUND_EMAIL &&
     salesEmails.includes(salesEmail)
   ) {
-    const emailRegex = /[\w.+%-]+@[\w.-]+\.[a-zA-Z]{2,}/g;
-    const emailsInBody = TextBody.match(emailRegex) || [];
-
-    const candidateEmails = emailsInBody
-      .map((email: string) => email.toLowerCase())
-      .filter(
-        (email: string) =>
-          email !== INBOUND_EMAIL && !salesEmails?.includes(email),
-      );
-    if (candidateEmails.length > 0) {
-      ToFull = [
-        {
-          Email: candidateEmails[0],
-          Name: "",
-        },
-      ];
-    } else {
+    const sender = getForwardedSender(TextBody);
+    if (
+      !sender ||
+      sender.email === INBOUND_EMAIL ||
+      salesEmails.includes(sender.email)
+    ) {
       // Return a 403 to let Postmark know that it's no use to retry this request
       // https://postmarkapp.com/developer/webhooks/inbound-webhook#errors-and-retries
       return new Response(
@@ -106,7 +108,9 @@ Deno.serve(async (req) => {
         { status: 403 },
       );
     }
-    TextBody = getForwardedMailContent(TextBody);
+    ToFull = [{ Email: sender.email, Name: "" }];
+    // The note keeps the original From line, so staff see who really wrote it
+    TextBody = `${sender.line}\n\n${getForwardedMailContent(TextBody)}`;
     Subject = stripSubjectForwardingPrefix(Subject);
   }
 
@@ -227,7 +231,7 @@ const checkRequestTypeAndHeaders = (req: Request) => {
 
 // deno-lint-ignore no-explicit-any
 const checkBody = (json: any) => {
-  const { ToFull, FromFull, Subject, TextBody } = json;
+  const { ToFull, FromFull, Subject, TextBody, Attachments } = json;
 
   // In case of incorrect request data, we
   // return a 403 to let Postmark know that it's no use to retry this request
@@ -242,6 +246,12 @@ const checkBody = (json: any) => {
     return new Response("Missing parameter: TextBody", {
       status: 403,
     });
+  if (ToFull.length > MAX_RECIPIENTS)
+    return new Response("Too many recipients", { status: 403 });
+  if ((Attachments?.length ?? 0) > MAX_ATTACHMENTS)
+    return new Response("Too many attachments", { status: 403 });
+  if (TextBody.length > MAX_BODY_LENGTH)
+    return new Response("TextBody too long", { status: 403 });
 };
 
 /* To invoke locally:

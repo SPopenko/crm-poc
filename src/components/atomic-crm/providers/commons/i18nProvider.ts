@@ -23,6 +23,13 @@ const raSupabaseEnglishMessagesOverride = {
       approved: "Authorization Approved",
       close_tab: "You can now close this tab.",
       no_request: "No authorization request found",
+      unverified:
+        "The application chose this name itself. Nobody has verified it.",
+      sends_to: "Access is sent to",
+      userinfo_warning:
+        "This address is written to look like another site. Deny unless you are sure.",
+      account: "You are signed in as %{email}",
+      framed: "Open this page on its own to approve an application.",
     },
   },
 };
@@ -59,6 +66,12 @@ const raSupabaseUkrainianMessages = {
       approved: "Доступ надано",
       close_tab: "Тепер цю вкладку можна закрити.",
       no_request: "Запит на авторизацію не знайдено",
+      unverified: "Цю назву застосунок указав сам. Її ніхто не перевіряв.",
+      sends_to: "Доступ буде передано на",
+      userinfo_warning:
+        "Ця адреса написана так, щоб нагадувати інший сайт. Відхиліть, якщо не впевнені.",
+      account: "Ви ввійшли як %{email}",
+      framed: "Відкрийте цю сторінку окремо, щоб надати доступ застосунку.",
     },
   },
 };
