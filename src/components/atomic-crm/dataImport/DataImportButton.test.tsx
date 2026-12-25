@@ -122,7 +122,7 @@ describe("DataImportButton", () => {
       .toHaveAttribute("download", "crm_companies_sample.csv");
   });
 
-  it("imports companies, mapping sector labels and numeric columns", async () => {
+  it("imports companies, mapping sector labels and ignoring removed columns", async () => {
     const { dataProvider, screen } = await renderImport(useCompanyImport, [
       {
         name: "Acme",
@@ -143,26 +143,12 @@ describe("DataImportButton", () => {
       city: "New York",
       name: "Acme",
       sector: "information-technology",
-      // 50 employees falls in the "50-249 employees" bucket
-      size: 250,
       website: "https://acme.example",
     });
     // An unknown sector is dropped rather than stored as a free-text value
     expect(companies[1].sector).toBeUndefined();
-    expect(companies[1].size).toBeUndefined();
-  });
-
-  it("coerces an arbitrary company size into a renderable bucket", async () => {
-    const { dataProvider, screen } = await renderImport(useCompanyImport, [
-      { name: "Acme", size: 42 },
-    ]);
-
-    await screen.getByRole("button", { name: "run import" }).click();
-    await expect.element(screen.getByText("imported")).toBeVisible();
-
-    const { data: companies } = await listAll(dataProvider, "companies");
-    // 42 employees is not a bucket id; it belongs to "10-49 employees"
-    expect(companies[0].size).toBe(50);
+    // A column the unit form no longer has is not stored
+    expect(companies[0].size).toBeUndefined();
   });
 
   it("keeps the leading zero of the text columns of a company CSV", async () => {
@@ -181,10 +167,7 @@ describe("DataImportButton", () => {
     await screen
       .getByLabelText("CSV File")
       .upload(
-        csvFile("companies.csv", [
-          "name,zipcode,phone_number,tax_identifier",
-          "Acme,02134,0155123456,0123456789",
-        ]),
+        csvFile("companies.csv", ["name,phone_number", "Acme,0155123456"]),
       );
     await screen.getByRole("button", { name: "Start import" }).click();
 
@@ -193,8 +176,6 @@ describe("DataImportButton", () => {
     const { data: companies } = await listAll(dataProvider, "companies");
     expect(companies[0]).toMatchObject({
       phone_number: "0155123456",
-      tax_identifier: "0123456789",
-      zipcode: "02134",
     });
   });
 

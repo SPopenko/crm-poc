@@ -40,8 +40,8 @@ export function useImportableResources(): ImportableResource[] {
       name: "companies",
       sampleCsv: companiesSampleCsv,
       // These are text columns whose leading zero must survive the parsing:
-      // a "02134" zipcode would otherwise be stored as 2134.
-      textColumns: ["zipcode", "phone_number", "tax_identifier"],
+      // a "0155…" phone number would otherwise lose it.
+      textColumns: ["phone_number"],
       processBatch: processCompanies,
     },
   ];

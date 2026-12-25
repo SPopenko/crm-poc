@@ -415,5 +415,3 @@ const Field = ({
     ) : null}
   </label>
 );
-
-ApplyPage.path = "/apply";

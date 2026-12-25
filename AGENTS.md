@@ -2,7 +2,19 @@
 
 ## Project Overview
 
-Atomic CRM is a full-featured CRM built with React, shadcn-admin-kit, and Supabase. It provides contact management, task tracking, notes, email capture, and deal management with a Kanban board.
+Atomic CRM is a full-featured CRM built with React, shadcn-admin-kit, and Supabase. It provides contact management, task tracking, notes, email capture, and deal management with a Kanban board. This fork is a recruiting CRM.
+
+## Glossary
+
+The UI speaks about recruiting; tables, resources and much of the code still use the template's names.
+
+| UI | Code and database |
+| --- | --- |
+| Unit | `companies` |
+| Candidate | `contacts` |
+| Recruiter | `sales` |
+| Vacancy | `jobs` |
+| Candidate in a vacancy | `applications` |
 
 ## Development Commands
 
@@ -37,6 +49,8 @@ npx supabase db diff --local -f <name>  # Generate migration from schema changes
 npx supabase migration up --local       # Apply migrations locally
 npx supabase db push                    # Push migrations to remote
 npx supabase db reset --local           # Reset local database (destructive)
+npm run gen:types                       # Regenerate the database types (CI checks them)
+npm run check:schema-drift              # Schema files vs migrations (resets the local database)
 ```
 
 ### Registry (Shadcn Components)
@@ -116,7 +130,6 @@ The `src/App.tsx` file renders the `<CRM>` component, which accepts props for do
 - `taskTypes`: Task type options
 - `logo`, `title`: Branding
 - `lightTheme`, `darkTheme`: Theme customization
-- `disableTelemetry`: Opt-out of anonymous usage tracking
 
 #### Runtime Configuration
 

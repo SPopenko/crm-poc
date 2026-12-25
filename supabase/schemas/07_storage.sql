@@ -14,3 +14,9 @@ create policy "Attachments 1mt4rzk_1" on storage.objects for insert to authentic
 -- Disabled accounts cannot sign, read or upload files
 create policy "Active account required" on storage.objects as restrictive for all to authenticated
     using ((select public.is_active_user())) with check ((select public.is_active_user()));
+
+-- Connected applications work through the MCP server only (09_api_guard.sql)
+create policy "Connected applications cannot use storage" on storage.objects
+    as restrictive for all to authenticated
+    using ((select auth.jwt() ->> 'client_id') is null)
+    with check ((select auth.jwt() ->> 'client_id') is null);

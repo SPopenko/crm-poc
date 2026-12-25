@@ -59,3 +59,6 @@ node_modules/
 
 *.lock
  .vitest/
+
+# ANALYZE=1 build report
+bundle-stats.html

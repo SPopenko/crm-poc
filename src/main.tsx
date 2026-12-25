@@ -1,7 +1,7 @@
-import { StrictMode } from "react";
+import { lazy, StrictMode, Suspense } from "react";
 import { createRoot } from "react-dom/client";
 import "./index.css";
-import App from "./App.tsx";
+import { config } from "@/components/atomic-crm/root/config";
 
 // After a new deploy, the service worker may replace its pre-cache while
 // the page still holds old chunk references. A reload picks up the new
@@ -15,8 +15,27 @@ window.addEventListener("vite:preloadError", () => {
   }
 });
 
+// An applicant gets the public form alone. The demo build has no backend, so its
+// form needs the whole app's data provider.
+const isPublicForm =
+  /^#\/apply(\?|$)/.test(window.location.hash) &&
+  Boolean(config.supabaseUrl) &&
+  !config.isDemo;
+const Root = lazy(() =>
+  isPublicForm ? import("./PublicApply.tsx") : import("./App.tsx"),
+);
+
+if (isPublicForm) {
+  // Nothing else is mounted: leaving the form loads the app
+  window.addEventListener("hashchange", () => {
+    if (!/^#\/apply(\?|$)/.test(window.location.hash)) window.location.reload();
+  });
+}
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
-    <App />
+    <Suspense fallback={null}>
+      <Root />
+    </Suspense>
   </StrictMode>,
 );

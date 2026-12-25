@@ -1,13 +1,16 @@
-import { useState } from "react";
+import { lazy, Suspense, useState } from "react";
 import { useGetList, useLocaleState } from "ra-core";
 import { FileText } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
-import { LetterViewDialog } from "../letters/LetterViewDialog";
 import type { ApplicationSummary, RecommendationLetter } from "../types";
 import { useApplicationTranslate } from "./useApplicationTranslate";
 
 const MAX_LETTERS = 100;
+
+const LetterViewDialog = lazy(async () => ({
+  default: (await import("../letters/LetterViewDialog")).LetterViewDialog,
+}));
 
 /**
  * The recommendation letters issued for the application, newest first, each
@@ -67,10 +70,12 @@ export const ApplicationLetterSection = ({
         </div>
       ))}
       {openLetter ? (
-        <LetterViewDialog
-          letter={openLetter}
-          onClose={() => setOpenLetter(null)}
-        />
+        <Suspense fallback={null}>
+          <LetterViewDialog
+            letter={openLetter}
+            onClose={() => setOpenLetter(null)}
+          />
+        </Suspense>
       ) : null}
     </section>
   );

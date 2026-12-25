@@ -1,5 +1,10 @@
+import { createHash } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
-import { renderRuntimeConfig } from "./renderRuntimeConfig.ts";
+import {
+  renderDeployedConfig,
+  renderRuntimeConfig,
+} from "./renderRuntimeConfig.ts";
 
 // Runs the rendered config.js the way the browser does, against a fake window.
 const loadConfig = (env: Record<string, string | undefined>) => {
@@ -53,5 +58,45 @@ describe("renderRuntimeConfig", () => {
         VITE_DISABLE_EMAIL_PASSWORD_AUTHENTICATION: "false",
       }),
     ).toEqual({ isDemo: true, disableEmailPasswordAuthentication: false });
+  });
+});
+
+describe("renderDeployedConfig", () => {
+  const loadPolicy = (env: Record<string, string | undefined>) => {
+    const added: { content?: string }[] = [];
+    const fakeDocument = {
+      createElement: () => ({}),
+      head: { appendChild: (node: { content?: string }) => added.push(node) },
+    };
+    new Function("window", "document", renderDeployedConfig(env))(
+      {},
+      fakeDocument,
+    );
+    return added[0].content;
+  };
+
+  it("lets the app call its own Supabase instance and no other", () => {
+    expect(loadPolicy({ VITE_SUPABASE_URL: "https://acme.supabase.co/" })).toBe(
+      "connect-src 'self' data: blob: https://acme.supabase.co; img-src 'self' data: blob: https:",
+    );
+  });
+
+  it("allows pictures from a local Supabase instance served over http", () => {
+    expect(
+      loadPolicy({ VITE_SUPABASE_URL: "http://127.0.0.1:54321" }),
+    ).toContain("img-src 'self' data: blob: https: http://127.0.0.1:54321");
+  });
+});
+
+describe("auth-callback.html", () => {
+  it("allows its own inline script by hash", () => {
+    const page = readFileSync(
+      new URL("../public/auth-callback.html", import.meta.url),
+      "utf8",
+    );
+    const script = page.split("<script>")[1].split("</script>")[0];
+    const hash = createHash("sha256").update(script).digest("base64");
+
+    expect(page).toContain(`script-src 'sha256-${hash}'`);
   });
 });

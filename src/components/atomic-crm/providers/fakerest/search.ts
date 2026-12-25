@@ -113,9 +113,7 @@ export async function getSearchResults(
           company.description,
           company.website,
           company.phone_number,
-          company.zipcode,
           company.city,
-          company.state_abbr,
         );
         return {
           document: [company.name, content].join(" "),

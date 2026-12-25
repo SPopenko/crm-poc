@@ -203,3 +203,8 @@ $$;
 
 revoke execute on function public.global_search(text, text[], integer) from public, anon;
 grant execute on function public.global_search(text, text[], integer) to authenticated, service_role;
+
+-- Search helpers: not callable while signed out
+revoke all on function public.search_attachment_titles(jsonb[]) from public, anon;
+revoke all on function public.search_document(text[]) from public, anon;
+revoke all on function public.search_unaccent(text) from public, anon;

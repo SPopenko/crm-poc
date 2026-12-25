@@ -49,7 +49,8 @@ test.describe("user adding a task", () => {
     await expect(page.getByText("Latest Activity")).toBeVisible();
 
     await menu.goToContacts();
-    await page.waitForLoadState("networkidle");
+    // The dashboard names the candidate too: wait until the list replaced it
+    await expect(page.getByText("Latest Activity")).toBeHidden();
 
     await page.getByText("Jane Smith").click();
     await page.waitForLoadState("networkidle");

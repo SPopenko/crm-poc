@@ -7,7 +7,7 @@ import { UserMenu } from "@/components/admin/user-menu";
 import { DropdownMenuItem } from "@/components/ui/dropdown-menu";
 
 import { useConfigurationContext } from "../root/ConfigurationContext";
-import { ImportPage } from "../misc/ImportPage";
+import { ImportPage } from "../root/lazyPages";
 import { GlobalSearchButton } from "../search/GlobalSearchButton";
 
 const Header = () => {

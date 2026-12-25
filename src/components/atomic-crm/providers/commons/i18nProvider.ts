@@ -3,6 +3,7 @@ import polyglotI18nProvider from "ra-i18n-polyglot";
 import englishMessages from "ra-language-english";
 import { raSupabaseEnglishMessages } from "ra-supabase-language-english";
 import { englishCrmMessages } from "./englishCrmMessages";
+import { withServerErrors } from "./serverErrors";
 import {
   raUkrainianExtraMessages,
   raUkrainianMessages,
@@ -95,19 +96,21 @@ const ukrainianCatalog = mergeTranslations(
 /** Ukrainian unless the user already picked a language (kept in the store). */
 export const getInitialLocale = (): "en" | "uk" => "uk";
 
-export const i18nProvider = polyglotI18nProvider(
-  (locale) => {
-    if (locale === "uk") {
-      return ukrainianCatalog;
-    }
-    return englishCatalog;
-  },
-  getInitialLocale(),
-  [
-    { locale: "en", name: "English" },
-    { locale: "uk", name: "Українська" },
-  ],
-  { allowMissing: true },
+export const i18nProvider = withServerErrors(
+  polyglotI18nProvider(
+    (locale) => {
+      if (locale === "uk") {
+        return ukrainianCatalog;
+      }
+      return englishCatalog;
+    },
+    getInitialLocale(),
+    [
+      { locale: "en", name: "English" },
+      { locale: "uk", name: "Українська" },
+    ],
+    { allowMissing: true },
+  ),
 );
 
 export const testI18nProvider = polyglotI18nProvider(

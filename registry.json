@@ -152,26 +152,6 @@
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/simple-list/SimpleListLoading.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/simple-list/SimpleListItem.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/simple-list/SimpleList.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/simple-list/ListPlaceholder.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/simple-list/ListNoResults.tsx",
-          "type": "registry:component"
-        },
-        {
           "path": "src/components/atomic-crm/settings/stageEditorContext.ts",
           "type": "registry:component"
         },
@@ -288,6 +268,10 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/root/lazyPages.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/root/defaultConfiguration.ts",
           "type": "registry:component"
         },
@@ -325,6 +309,14 @@
         },
         {
           "path": "src/components/atomic-crm/providers/supabase/index.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/providers/supabase/databaseTypes.check.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/providers/supabase/database.types.ts",
           "type": "registry:component"
         },
         {
@@ -461,6 +453,10 @@
         },
         {
           "path": "src/components/atomic-crm/providers/commons/ukrainianCrmMessages.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/providers/commons/serverErrors.ts",
           "type": "registry:component"
         },
         {
@@ -837,10 +833,6 @@
         },
         {
           "path": "src/components/atomic-crm/jobs/VacancyCloseDialog.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/jobs/SimpleSelect.tsx",
           "type": "registry:component"
         },
         {
@@ -1240,15 +1232,7 @@
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/companies/sizes.ts",
-          "type": "registry:component"
-        },
-        {
           "path": "src/components/atomic-crm/companies/index.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/companies/getTranslatedCompanySizeLabel.ts",
           "type": "registry:component"
         },
         {

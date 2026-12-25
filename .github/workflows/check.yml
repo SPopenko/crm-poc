@@ -102,6 +102,33 @@ jobs:
             - name: 🔎 Unit Tests on scripts
               run: CI=1 npm run test:unit:scripts -- --run
 
+    database:
+        name: 🗄️ Schema and types
+        timeout-minutes: 15
+        runs-on: ubuntu-latest
+        if: ${{ !github.event.pull_request.draft || github.event_name == 'push' }}
+        steps:
+            - name: 📥 Checkout repo
+              uses: actions/checkout@v7
+
+            - name: ⚙️ Setup node
+              uses: actions/setup-node@v7
+              with:
+                  node-version: 24
+                  cache: npm
+
+            - name: 📥 Download deps
+              run: npm ci
+
+            - name: 🚀 Start supabase
+              run: npx supabase start
+
+            - name: 🧬 Schema files match migrations
+              run: npm run check:schema-drift
+
+            - name: 🧾 Database types are up to date
+              run: npm run gen:types && git diff --exit-code -- '*database.types.ts'
+
     e2e-test:
       timeout-minutes: 10
       runs-on: ubuntu-latest
@@ -147,7 +174,6 @@ jobs:
             - name: 📥 Download deps
               run: npm ci
 
-            # Before the app: its build empties dist/, where the demo build drops stats.html.
             - name: 🔨 Build (demo)
               run: npm run build:demo -- --outDir dist-demo
 
