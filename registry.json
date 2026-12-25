@@ -1508,6 +1508,14 @@
           "type": "registry:lib"
         },
         {
+          "path": "src/lib/getAllRecords.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/lib/getAllRecords.test.ts",
+          "type": "registry:lib"
+        },
+        {
           "path": "src/lib/filePreview.ts",
           "type": "registry:lib"
         },
