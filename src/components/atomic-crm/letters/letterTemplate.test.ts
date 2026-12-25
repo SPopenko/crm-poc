@@ -9,6 +9,15 @@ import {
 } from "./letterTemplate";
 
 describe("letterTemplate", () => {
+  it("prints a field token typed into a value as typed", () => {
+    expect(
+      renderLetterBody("[candidate.full_name]", {
+        "candidate.full_name": "Ana [decision.comment]",
+        "decision.comment": "internal",
+      }),
+    ).toBe("Ana [decision.comment]");
+  });
+
   it("fills every known placeholder of the default body", () => {
     const text = renderLetterBody(
       DEFAULT_LETTER_TEMPLATE.body,

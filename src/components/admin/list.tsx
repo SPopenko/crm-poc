@@ -1,3 +1,4 @@
+import { safeExporter } from "@/lib/csv";
 import {
   Breadcrumb,
   BreadcrumbItem,
@@ -57,7 +58,7 @@ export const List = <RecordType extends RaRecord = RaRecord>(
     debounce,
     disableAuthentication,
     disableSyncWithLocation,
-    exporter,
+    exporter = safeExporter,
     filter,
     filterDefaultValues,
     loading,

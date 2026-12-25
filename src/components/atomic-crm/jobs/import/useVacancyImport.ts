@@ -1,6 +1,7 @@
 import { useCallback } from "react";
 import { useDataProvider, useGetIdentity, useCanAccess } from "ra-core";
 import * as Papa from "papaparse";
+import { unescapeCsvCell } from "@/lib/csv";
 
 import type { ImportRow } from "../../dataImport/types";
 import { VACANCY_FILLED_CLOSURE_REASON } from "../../root/defaultConfiguration";
@@ -26,6 +27,7 @@ const readCsv = (file: File) =>
     Papa.parse<ImportRow>(file, {
       header: true,
       skipEmptyLines: true,
+      transform: unescapeCsvCell,
       transformHeader: (header) => header.trim().toLocaleLowerCase(),
       complete: (results) => resolve(results.data),
       error: reject,

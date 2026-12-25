@@ -1,3 +1,4 @@
+import { useAllRecords } from "../../misc/useAllRecords";
 import { isDeclinedKind } from "../../pipelines/stageKinds";
 import { useEffect, useMemo, useState } from "react";
 import { DragDropContext, type OnDragEndResponder } from "@hello-pangea/dnd";
@@ -76,14 +77,11 @@ export const JobPipelineBoard = ({
     },
     { enabled: job != null },
   );
-  const { data: applications, refetch } = useGetList<ApplicationSummary>(
+  // every application: a column that is cut short hides candidates
+  const { data: applications, refetch } = useAllRecords<ApplicationSummary>(
     "applications_summary",
-    {
-      filter: { job_id: job?.id },
-      pagination: { page: 1, perPage: 500 },
-      sort: { field: "index", order: "ASC" },
-    },
-    { enabled: job != null },
+    { job_id: job?.id },
+    job != null,
   );
   const { data: contacts } = useGetMany<Contact>(
     "contacts",

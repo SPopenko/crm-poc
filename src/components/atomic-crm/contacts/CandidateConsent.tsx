@@ -24,6 +24,13 @@ export const CandidateConsent = () => {
   const intakeRows = intake
     ? [
         {
+          key: "reference",
+          label: translate("resources.contacts.intake.reference", {
+            _: "Application reference",
+          }),
+          value: intake.reference,
+        },
+        {
           key: "website",
           label: translate("resources.contacts.intake.website", {
             _: "Website",

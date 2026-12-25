@@ -1,3 +1,4 @@
+import { buildMailtoHref } from "@/lib/urls";
 import { useGetOne } from "ra-core";
 import { Link } from "react-router";
 import { Mail, Phone } from "lucide-react";
@@ -80,7 +81,7 @@ export const ApplicationPanelHeader = ({
           icon={<Phone className="h-3 w-3" />}
         />
         <QuickAction
-          href={email ? `mailto:${email}` : undefined}
+          href={email ? buildMailtoHref(email) : undefined}
           label={t("email")}
           icon={<Mail className="h-3 w-3" />}
         />

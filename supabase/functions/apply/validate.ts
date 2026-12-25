@@ -74,6 +74,11 @@ export const validateApplication = (
 
   const fullName = text(input.full_name, 200);
   if (!fullName || fullName.length < 2) errors.full_name = "required";
+  // no control characters, and no spreadsheet formula as a name
+  // eslint-disable-next-line no-control-regex
+  else if (/^[=+\-@]|[\u0000-\u001f\u007f]/.test(fullName)) {
+    errors.full_name = "invalid";
+  }
 
   const dateOfBirth = text(input.date_of_birth, 10);
   if (!dateOfBirth || !isRealDate(dateOfBirth)) {
