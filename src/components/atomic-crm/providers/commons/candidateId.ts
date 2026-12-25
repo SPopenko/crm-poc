@@ -1,7 +1,8 @@
 /**
  * Permanent candidate IDs (story #49).
  *
- * - Ukrainian citizens: `UA-######-c`, c is a Luhn check digit of the six digits.
+ * - Ukrainian citizens: `UA-######-c`, c is a Luhn check digit of the six digits (more
+ *   once the sequence outgrows them).
  * - Any other citizenship: `FN-######-L`, L is a check letter: the six digits
  *   weighted 1..6 left to right, summed, modulo 23, mapped onto a 23-letter
  *   alphabet (no I, O or Q).
@@ -19,6 +20,7 @@ const SERIAL_LENGTH = 6;
 const UKRAINIAN_CITIZENSHIPS = ["", "UA", "UKR", "UKRAINE", "UKRAINIAN"];
 
 const toDigits = (serial: number): string =>
+  // six digits at least; a longer serial is kept whole, never cut
   String(serial).padStart(SERIAL_LENGTH, "0");
 
 /** Missing citizenship counts as Ukrainian, like the database function */
@@ -36,8 +38,8 @@ export const getCandidateCheckChar = (
   const digits = toDigits(serial);
   if (prefix === "UA") {
     let total = 0;
-    for (let position = 1; position <= SERIAL_LENGTH; position++) {
-      let digit = Number(digits[SERIAL_LENGTH - position]);
+    for (let position = 1; position <= digits.length; position++) {
+      let digit = Number(digits[digits.length - position]);
       if (position % 2 === 1) {
         digit *= 2;
         if (digit > 9) digit -= 9;
@@ -59,7 +61,7 @@ export const formatCandidateId = (
 ): string =>
   `${prefix}-${toDigits(serial)}-${getCandidateCheckChar(prefix, serial)}`;
 
-const CANDIDATE_ID_PATTERN = /^(UA|FN)-(\d{6})-([0-9A-Z])$/;
+const CANDIDATE_ID_PATTERN = /^(UA|FN)-(\d{6,})-([0-9A-Z])$/;
 
 /** True when the ID has a known shape and its check character matches */
 export const isValidCandidateId = (code: string): boolean => {

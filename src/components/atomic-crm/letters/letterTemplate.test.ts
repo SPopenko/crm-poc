@@ -117,3 +117,9 @@ describe("letterTemplate", () => {
     expect(values["decision.comment"]).toBe("ok");
   });
 });
+
+it("ignores a number typed far out of range", () => {
+  const format = "RL-[year]-[sequence]";
+  const issued = ["RL-2026-0003", "RL-2026-9007199254740992"];
+  expect(nextLetterSequence(issued, format, 2026)).toBe(4);
+});
