@@ -103,6 +103,9 @@ export const englishCrmMessages = {
         description: "It seems your contact list is empty.",
         title: "No contacts found",
       },
+      placeholders: {
+        skills: "Electronics, First aid...",
+      },
       import: {
         title: "Import contacts",
       },
@@ -116,6 +119,7 @@ export const englishCrmMessages = {
           work: "Work",
           home: "Home",
           other: "Other",
+          mobile: "Mobile",
         },
       },
       list: {
@@ -149,6 +153,14 @@ export const englishCrmMessages = {
         error: "Failed to merge contacts",
         merging: "Merging...",
         no_additional_data: "No additional data to merge",
+        notes_reassigned:
+          "%{smart_count} note will be reassigned |||| %{smart_count} notes will be reassigned",
+        tasks_reassigned:
+          "%{smart_count} task will be reassigned |||| %{smart_count} tasks will be reassigned",
+        applications_moved:
+          "%{smart_count} application will be moved |||| %{smart_count} applications will be moved",
+        phones_added:
+          "%{smart_count} phone number will be added |||| %{smart_count} phone numbers will be added",
         select_target: "Please select a contact to merge with",
         success: "Contacts merged successfully",
         target_contact: "Record to keep",
@@ -502,7 +514,13 @@ export const englishCrmMessages = {
     },
   },
   crm: {
+    who_can_apply: {
+      any: "Ukrainian and foreign citizens",
+      ukrainian: "Ukrainian citizens",
+      foreign: "Foreign citizens",
+    },
     errors: {
+      invalid_credentials: "Invalid login credentials",
       vacancy_closed: "The vacancy is closed",
       vacancy_not_active: "Only an active vacancy can be closed",
       vacancy_outcome: "A vacancy is closed as filled or cancelled",
@@ -645,6 +663,7 @@ export const englishCrmMessages = {
       update_image: "Update Image",
     },
     import: {
+      file: "File",
       action: {
         download_error_report: "Download the error report",
         import: "Import",

@@ -1,3 +1,4 @@
+import { translateWhoCanApply } from "./jobModel";
 import { useEffect, useRef } from "react";
 import { required, useCanAccess, useGetIdentity, useTranslate } from "ra-core";
 import { useFormContext, useWatch } from "react-hook-form";
@@ -64,7 +65,7 @@ export const JobInputs = ({ showStatus = true }: JobInputsProps) => {
           helperText={false}
           choices={WHO_CAN_APPLY_CHOICES.map((choice) => ({
             id: choice,
-            name: choice,
+            name: translateWhoCanApply(choice, translate),
           }))}
           translateChoice={false}
         />

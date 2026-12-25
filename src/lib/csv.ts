@@ -31,7 +31,8 @@ export const downloadSafeCsv = (rows: object[], filename: string) =>
   jsonExport(
     rows.map(escapeCsvRecord) as object[],
     {},
-    (_err: unknown, csv: string) => downloadCSV(csv, filename),
+    // the byte order mark makes spreadsheets read the file as UTF-8
+    (_err: unknown, csv: string) => downloadCSV(`\uFEFF${csv}`, filename),
   );
 
 /** Replaces ra-core's defaultExporter, which writes cells as they are */

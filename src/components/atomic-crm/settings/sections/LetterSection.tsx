@@ -1,5 +1,5 @@
 import { useMemo } from "react";
-import { useDataProvider } from "ra-core";
+import { useDataProvider, useTranslate } from "ra-core";
 import { useQuery } from "@tanstack/react-query";
 import { useFormContext, useWatch } from "react-hook-form";
 import { RotateCcw } from "lucide-react";
@@ -13,6 +13,7 @@ import { LetterDocument } from "../../letters/LetterDocument";
 import {
   DEFAULT_LETTER_TEMPLATE,
   LETTER_FIELDS,
+  letterFieldKey,
   renderLetterBody,
   sampleLetterValues,
   type LetterTemplate,
@@ -27,6 +28,7 @@ import { SettingsSection } from "../tabs/SettingsSection";
  */
 export const LetterSection = () => {
   const t = useApplicationTranslate();
+  const translate = useTranslate();
   const { setValue } = useFormContext();
   const template: LetterTemplate =
     useWatch({ name: "letterTemplate" }) ?? DEFAULT_LETTER_TEMPLATE;
@@ -119,7 +121,7 @@ export const LetterSection = () => {
                   set({ body: `${template.body} [${field.key}]`.trimStart() })
                 }
               >
-                {field.label}
+                {translate(letterFieldKey(field.key), { _: field.label })}
                 {field.required ? " *" : ""}
               </Button>
             ))}

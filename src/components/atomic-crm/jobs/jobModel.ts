@@ -28,6 +28,17 @@ export const WHO_CAN_APPLY_CHOICES = [
   "Foreign citizens",
 ];
 
+const WHO_CAN_APPLY_KEYS = ["any", "ukrainian", "foreign"];
+
+/** The shown name of a stored "who can apply" value; free text stays as typed */
+export const translateWhoCanApply = (
+  value: string,
+  translate: (key: string, options?: { _: string }) => string,
+): string => {
+  const key = WHO_CAN_APPLY_KEYS[WHO_CAN_APPLY_CHOICES.indexOf(value)];
+  return key ? translate(`crm.who_can_apply.${key}`, { _: value }) : value;
+};
+
 /** Default values of a new vacancy (status Active, recruiter left empty) */
 export const getNewJobDefaults = (companyId?: Identifier): Partial<Job> => ({
   status: "active",

@@ -1,3 +1,4 @@
+import { getCountryName } from "./countries";
 import { useState } from "react";
 import {
   useLocaleState,
@@ -83,7 +84,7 @@ export const ContactPersonalInfo = () => {
       {record.citizenship && (
         <PersonalInfoRow
           icon={<Flag className="w-4 h-4 text-muted-foreground" />}
-          primary={<div>{record.citizenship}</div>}
+          primary={<div>{getCountryName(record.citizenship, locale)}</div>}
         />
       )}
       {record.date_of_birth && (

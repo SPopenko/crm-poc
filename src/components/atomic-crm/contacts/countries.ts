@@ -6,6 +6,13 @@ const ISO_COUNTRY_CODES =
 
 export type CountryChoice = { id: string; name: string };
 
+/** The name of a country code in the given language; other text stays as typed */
+export const getCountryName = (code: string, locale: string): string =>
+  /^[A-Z]{2}$/.test(code)
+    ? (new Intl.DisplayNames([locale, "en"], { type: "region" }).of(code) ??
+      code)
+    : code;
+
 /** Country choices sorted by their name in the given language */
 export const getCountryChoices = (locale: string): CountryChoice[] => {
   let names: Intl.DisplayNames | undefined;

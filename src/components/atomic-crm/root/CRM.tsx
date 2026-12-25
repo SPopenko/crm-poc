@@ -1,3 +1,4 @@
+import { MobilePage } from "../layout/MobileContent";
 import type {
   CoreAdminProps,
   AuthProvider,
@@ -5,7 +6,7 @@ import type {
   LayoutComponent,
 } from "ra-core";
 import { CustomRoutes, localStorageStore, Resource } from "ra-core";
-import { useEffect, useMemo } from "react";
+import { useEffect, useMemo, type ComponentType } from "react";
 import { Route } from "react-router";
 import { QueryClient } from "@tanstack/react-query";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
@@ -250,6 +251,16 @@ const DesktopAdmin = (
 // Earlier versions saved every query there, candidate data included
 localStorage.removeItem("REACT_QUERY_OFFLINE_CACHE");
 
+const mobilePage = (Screen: ComponentType) => () => (
+  <MobilePage>
+    <Screen />
+  </MobilePage>
+);
+const MobileCompanyList = mobilePage(companies.list);
+const MobileSubmissionList = mobilePage(submissions.list);
+const MobileJobList = mobilePage(jobs.list);
+const MobileJobShow = mobilePage(jobs.show);
+
 const MobileAdmin = (
   props: CoreAdminProps & {
     dashboard?: DashboardComponent;
@@ -317,14 +328,18 @@ const MobileAdmin = (
         >
           <Route path=":id/notes/:noteId" element={<NoteShowPage />} />
         </Resource>
-        <Resource name="companies" list={companies.list} show={CompanyShow} />
-        <Resource name="submissions" list={submissions.list} />
+        <Resource
+          name="companies"
+          list={MobileCompanyList}
+          show={CompanyShow}
+        />
+        <Resource name="submissions" list={MobileSubmissionList} />
         <Resource name="tasks" list={MobileTasksList} />
         {/* the job page, so its board works on mobile (E05) */}
         <Resource
           name="jobs"
-          list={jobs.list}
-          show={jobs.show}
+          list={MobileJobList}
+          show={MobileJobShow}
           recordRepresentation={jobs.recordRepresentation}
         />
       </Admin>

@@ -8,3 +8,10 @@ export const MobileContent = ({ children }: { children: ReactNode }) => (
     {children}
   </main>
 );
+
+/** A screen shared with the desktop that has no mobile header of its own */
+export const MobilePage = ({ children }: { children: ReactNode }) => (
+  <main className="px-4 pt-4 pb-24" id="main-content">
+    {children}
+  </main>
+);

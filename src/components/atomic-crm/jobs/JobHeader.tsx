@@ -1,3 +1,4 @@
+import { translateWhoCanApply } from "./jobModel";
 import { Briefcase, Globe, Pencil, User, UserCheck, Users } from "lucide-react";
 import { useState } from "react";
 import {
@@ -99,7 +100,7 @@ const VacancyMeta = ({ job }: { job: JobSummary }) => {
       ) : null}
       {job.who_can_apply ? (
         <MetaItem icon={<Globe />} title="who_can_apply">
-          {job.who_can_apply}
+          {translateWhoCanApply(job.who_can_apply, translate)}
         </MetaItem>
       ) : null}
       <MetaItem icon={<Users />} title="openings">

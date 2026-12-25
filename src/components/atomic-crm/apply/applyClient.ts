@@ -43,7 +43,8 @@ export class ApplyError extends Error {
   }
 }
 
-const SOURCE = "Public form";
+// A value of the configured candidate sources, so the list filter finds it
+const SOURCE = "public-form";
 
 // Same shape as the apply function's reference, for the demo build
 const newReference = () =>

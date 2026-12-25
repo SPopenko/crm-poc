@@ -255,27 +255,37 @@ const ContactMergeDialog = ({ open, onClose }: ContactMergeDialogProps) => {
                 <ul className="text-sm text-muted-foreground space-y-1 ml-4">
                   {notesCount != null && notesCount > 0 && (
                     <li>
-                      • {notesCount} note
-                      {notesCount !== 1 ? "s" : ""} will be reassigned
+                      •{" "}
+                      {translate("resources.contacts.merge.notes_reassigned", {
+                        smart_count: notesCount,
+                      })}
                     </li>
                   )}
                   {tasksCount != null && tasksCount > 0 && (
                     <li>
-                      • {tasksCount} task
-                      {tasksCount !== 1 ? "s" : ""} will be reassigned
+                      •{" "}
+                      {translate("resources.contacts.merge.tasks_reassigned", {
+                        smart_count: tasksCount,
+                      })}
                     </li>
                   )}
                   {applicationsCount != null && applicationsCount > 0 && (
                     <li>
-                      • {applicationsCount} application
-                      {applicationsCount !== 1 ? "s" : ""} will be moved
+                      •{" "}
+                      {translate(
+                        "resources.contacts.merge.applications_moved",
+                        {
+                          smart_count: applicationsCount,
+                        },
+                      )}
                     </li>
                   )}
                   {loserContact.phone_jsonb?.length > 0 && (
                     <li>
-                      • {loserContact.phone_jsonb.length} phone number
-                      {loserContact.phone_jsonb.length !== 1 ? "s" : ""} will be
-                      added
+                      •{" "}
+                      {translate("resources.contacts.merge.phones_added", {
+                        smart_count: loserContact.phone_jsonb.length,
+                      })}
                     </li>
                   )}
                   {loserContact.candidate_code && (

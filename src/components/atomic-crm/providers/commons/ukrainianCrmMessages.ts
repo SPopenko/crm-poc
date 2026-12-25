@@ -23,11 +23,11 @@ export const ukrainianCrmMessages = {
         sales_id: "Менеджер акаунта",
       },
       empty: {
-        description: "Схоже, список компаній порожній.",
-        title: "Компаній не знайдено",
+        description: "Схоже, список підрозділів порожній.",
+        title: "Підрозділів не знайдено",
       },
       import: {
-        title: "Імпорт компаній",
+        title: "Імпорт підрозділів",
       },
       field_categories: {
         contact: "Контактні дані",
@@ -36,10 +36,10 @@ export const ukrainianCrmMessages = {
         context: "Контекст",
       },
       action: {
-        create: "Створити компанію",
-        edit: "Редагувати компанію",
-        new: "Нова компанія",
-        show: "Переглянути компанію",
+        create: "Створити підрозділ",
+        edit: "Редагувати підрозділ",
+        new: "Новий підрозділ",
+        show: "Переглянути підрозділ",
       },
       added_on: "Додано %{date}",
       followed_by: "Веде %{name}",
@@ -51,9 +51,9 @@ export const ukrainianCrmMessages = {
         "відкрита вакансія |||| відкриті вакансії |||| відкритих вакансій",
       contacts: "Контакти",
       autocomplete: {
-        create_error: "Не вдалося створити компанію",
+        create_error: "Не вдалося створити підрозділ",
         create_item: "Створити «%{item}»",
-        create_label: "Почніть вводити, щоб створити нову компанію",
+        create_label: "Почніть вводити, щоб створити новий підрозділ",
       },
     },
     contacts: {
@@ -71,7 +71,7 @@ export const ukrainianCrmMessages = {
         last_name: "Прізвище",
         last_seen: "Остання активність",
         title: "Посада",
-        company_id: "Компанія",
+        company_id: "Підрозділ",
         email_jsonb: "Адреси електронної пошти",
         email: "Електронна пошта",
         phone_jsonb: "Номери телефонів",
@@ -109,6 +109,9 @@ export const ukrainianCrmMessages = {
         description: "Схоже, список контактів порожній.",
         title: "Контактів не знайдено",
       },
+      placeholders: {
+        skills: "Електроніка, домедична допомога...",
+      },
       import: {
         title: "Імпорт кандидатів",
       },
@@ -122,6 +125,7 @@ export const ukrainianCrmMessages = {
           work: "Робочий",
           home: "Домашній",
           other: "Інший",
+          mobile: "Мобільний",
         },
       },
       list: {
@@ -155,6 +159,14 @@ export const ukrainianCrmMessages = {
         error: "Не вдалося об’єднати контакти",
         merging: "Об’єднання…",
         no_additional_data: "Немає додаткових даних для об’єднання",
+        notes_reassigned:
+          "Буде перенесено %{smart_count} нотатку |||| Буде перенесено %{smart_count} нотатки |||| Буде перенесено %{smart_count} нотаток",
+        tasks_reassigned:
+          "Буде перенесено %{smart_count} завдання |||| Буде перенесено %{smart_count} завдання |||| Буде перенесено %{smart_count} завдань",
+        applications_moved:
+          "Буде перенесено %{smart_count} заявку |||| Буде перенесено %{smart_count} заявки |||| Буде перенесено %{smart_count} заявок",
+        phones_added:
+          "Буде додано %{smart_count} номер телефону |||| Буде додано %{smart_count} номери телефону |||| Буде додано %{smart_count} номерів телефону",
         select_target: "Виберіть контакт, з яким потрібно об’єднати",
         success: "Контакти успішно об’єднано",
         target_contact: "Запис, який залишити",
@@ -169,7 +181,7 @@ export const ukrainianCrmMessages = {
         before_this_month: "До цього місяця",
         before_this_week: "До цього тижня",
         managed_by_me: "Мої",
-        search: "Пошук за іменем, компанією…",
+        search: "Пошук за іменем, підрозділом…",
         this_week: "Цього тижня",
         today: "Сьогодні",
         tags: "Теги",
@@ -511,7 +523,13 @@ export const ukrainianCrmMessages = {
     },
   },
   crm: {
+    who_can_apply: {
+      any: "Громадяни України та іноземці",
+      ukrainian: "Громадяни України",
+      foreign: "Іноземні громадяни",
+    },
     errors: {
+      invalid_credentials: "Неправильна електронна пошта або пароль",
       vacancy_closed: "Вакансію закрито",
       vacancy_not_active: "Закрити можна лише активну вакансію",
       vacancy_outcome: "Вакансію закривають як заповнену або скасовану",
@@ -578,8 +596,8 @@ export const ukrainianCrmMessages = {
       title: "Журнал змін",
     },
     activity: {
-      added_company: "%{name} додає компанію",
-      you_added_company: "Ви додали компанію",
+      added_company: "%{name} додає підрозділ",
+      you_added_company: "Ви додали підрозділ",
       added_contact: "%{name} додає",
       you_added_contact: "Ви додали",
       added_note: "%{name} додає нотатку про",
@@ -658,6 +676,7 @@ export const ukrainianCrmMessages = {
       update_image: "Оновити зображення",
     },
     import: {
+      file: "Файл",
       action: {
         download_error_report: "Завантажити звіт про помилки",
         import: "Імпортувати",

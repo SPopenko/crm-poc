@@ -432,6 +432,19 @@ describe("replacePipelineStage", () => {
 });
 
 describe("mergeContacts", () => {
+  it("keeps the further stage when both records are on one vacancy", async () => {
+    const dataProvider = setup({
+      applications: [
+        { id: 1, job_id: 1, contact_id: 1, stage_id: SOURCED, index: 0 },
+        { id: 2, job_id: 1, contact_id: 2, stage_id: PLACED, index: 0 },
+      ],
+    });
+
+    await dataProvider.mergeContacts(2, 1);
+
+    expect((await getApplication(dataProvider, 1)).stage_id).toBe(PLACED);
+  });
+
   it("drops the loser's duplicate application and keeps the winner's", async () => {
     const dataProvider = setup({
       jobs: [

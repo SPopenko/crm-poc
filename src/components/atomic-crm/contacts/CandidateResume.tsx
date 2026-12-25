@@ -9,6 +9,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 
+import { namedDownloadUrl } from "../providers/commons/attachments";
 import type { Contact } from "../types";
 
 /** Aside "Resume": link to the uploaded file and the pasted resume text */
@@ -31,7 +32,7 @@ export const CandidateResume = () => {
     <div className="flex flex-col items-start gap-1">
       {resume && (
         <a
-          href={resume.src}
+          href={namedDownloadUrl(resume.src!, resume.title, resume.type)}
           target="_blank"
           rel="noopener noreferrer"
           className="inline-flex items-center gap-1 text-sm underline hover:no-underline"
