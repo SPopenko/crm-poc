@@ -19,6 +19,7 @@ import { toLocalIsoDate } from "../../contacts/candidateProfile";
 import {
   buildLetterValues,
   findMissingRequiredFields,
+  letterFieldKey,
   renderLetterBody,
 } from "../../letters/letterTemplate";
 import { isClosedKind } from "../../pipelines/stageKinds";
@@ -256,7 +257,13 @@ export const RecommendDialog = ({
             role="alert"
             className="rounded-md bg-destructive/10 p-2 text-sm text-destructive"
           >
-            {t("letter_missing", { fields: missing.join(", ") })}
+            {t("letter_missing", {
+              fields: missing
+                .map((field) =>
+                  translate(letterFieldKey(field.key), { _: field.label }),
+                )
+                .join(", "),
+            })}
           </p>
         ) : (
           <p className="rounded-md bg-muted p-2 text-sm text-muted-foreground">

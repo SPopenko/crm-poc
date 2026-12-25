@@ -40,6 +40,7 @@ const personalInfoTypeMap: Record<string, string> = {
   Work: "work",
   Home: "home",
   Other: "other",
+  Mobile: "mobile",
 };
 
 export const contactGender: ContactGender[] = [

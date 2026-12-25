@@ -35,7 +35,7 @@ const getJobFilters = (translate: (key: string, o?: object) => string) => [
     key="q"
     source="q"
     alwaysOn
-    className="w-96 max-w-full"
+    className="w-96 max-w-[calc(100vw-2rem)]"
     placeholder={translate("resources.jobs.list.search", {
       _: "Search title, position code, skills",
     })}
@@ -126,7 +126,7 @@ const JobStatusTabs = () => {
   };
   return (
     <Tabs value={current} onValueChange={handleChange} className="mb-2">
-      <TabsList>
+      <TabsList className="max-w-full justify-start overflow-x-auto">
         {JOB_STATUSES.map((status) => (
           <TabsTrigger key={status} value={status}>
             {translate(`resources.jobs.statuses.${status}`, { _: status })}

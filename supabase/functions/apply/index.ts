@@ -31,7 +31,8 @@ const SENDER_HEADER = senderHeader(
   Deno.env.get("SUPABASE_URL"),
   Deno.env.get("APPLY_SENDER_HEADER"),
 );
-const SOURCE = "Public form";
+// A value of the configured candidate sources, so the list filter finds it
+const SOURCE = "public-form";
 
 const json = (body: unknown, status = 200) =>
   new Response(JSON.stringify(body), {

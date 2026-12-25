@@ -1,3 +1,4 @@
+import { getCountryName } from "./countries";
 import {
   RecordRepresentation,
   useLocaleState,
@@ -77,13 +78,14 @@ export const CandidateHeader = () => {
 /** "Civilian job · citizen of X · 32 years": the parts that are known */
 const CandidateSummaryLine = ({ record }: { record: Contact }) => {
   const translate = useTranslate();
+  const [locale = "en"] = useLocaleState();
   const age = getAge(record.date_of_birth);
   const parts = [
     record.civilian_job,
     record.citizenship
       ? translate("resources.contacts.profile.citizen_of", {
           _: "citizen of %{country}",
-          country: record.citizenship,
+          country: getCountryName(record.citizenship, locale),
         })
       : null,
     age != null

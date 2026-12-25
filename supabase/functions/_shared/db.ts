@@ -101,6 +101,17 @@ interface ApplicationsTable {
   job_id: number;
   contact_id: number;
   stage_id: number;
+  stage_entered_at: Date;
+  rejection_reason: string | null;
+  rejected_at: Date | null;
+  submitted_at: Date | null;
+  submitted_by: number | null;
+}
+
+interface PipelineStagesTable {
+  id: Generated<number>;
+  kind: string;
+  position: number;
 }
 
 /** Stage history and interviews of an application */
@@ -124,6 +135,7 @@ interface Database {
   tasks: TasksTable;
   contact_notes: ContactNotesTable;
   applications: ApplicationsTable;
+  pipeline_stages: PipelineStagesTable;
   application_stage_changes: ApplicationRecordsTable;
   interviews: ApplicationRecordsTable;
   jobs: JobsTable;

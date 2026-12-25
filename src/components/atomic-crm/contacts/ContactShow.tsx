@@ -84,7 +84,7 @@ const ContactShowContentMobile = () => {
   const requestedTab = searchParams.get("tab");
   const activeTab =
     requestedTab && MOBILE_TABS.includes(requestedTab) ? requestedTab : "notes";
-  const { defaultTitle, record, isPending, error } = useShowContext<Contact>();
+  const { record, isPending, error } = useShowContext<Contact>();
   const [noteCreateOpen, setNoteCreateOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   useTrackRecentContact();
@@ -113,7 +113,9 @@ const ContactShowContentMobile = () => {
         <MobileBackButton />
         <div className="flex flex-1 min-w-0">
           <Link to="/contacts" className="flex-1 min-w-0">
-            <h1 className="truncate text-xl font-semibold">{defaultTitle}</h1>
+            <h1 className="truncate text-xl font-semibold">
+              <RecordRepresentation />
+            </h1>
           </Link>
         </div>
         <Button

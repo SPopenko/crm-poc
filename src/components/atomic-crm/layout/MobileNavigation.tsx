@@ -72,7 +72,7 @@ export const MobileNavigation = () => {
           "calc(var(--spacing)) * 6" + (isPwa && isWebiOS ? " + 15px" : ""),
       }}
     >
-      <div className="flex justify-center">
+      <div className="flex justify-center max-w-lg mx-auto">
         <>
           <NavigationButton
             href="/"
@@ -116,12 +116,12 @@ const NavigationButton = ({
     to={href}
     className={cn(
       buttonVariants({ variant: "ghost" }),
-      "flex-col gap-1 h-auto py-2 px-1 rounded-md w-16",
+      "flex-col gap-1 h-auto py-2 px-0 rounded-md flex-1 min-w-0 shrink",
       isActive ? null : "text-muted-foreground",
     )}
   >
     <Icon className="size-6" />
-    <span className="text-[0.6rem] font-medium">{label}</span>
+    <span className="text-[0.55rem] tracking-tight font-medium">{label}</span>
   </Link>
 );
 
@@ -156,14 +156,14 @@ const MoreMenu = ({ currentPath }: { currentPath: string | boolean }) => {
           <Button
             variant="ghost"
             className={cn(
-              "flex-col gap-1 h-auto py-2 px-1 rounded-md w-16",
+              "flex-col gap-1 h-auto py-2 px-0 rounded-md flex-1 min-w-0 shrink",
               isActive ? null : "text-muted-foreground",
             )}
           />
         }
       >
         <MoreHorizontal className="size-6" />
-        <span className="text-[0.6rem] font-medium">
+        <span className="text-[0.55rem] tracking-tight font-medium">
           {translate("crm.shell.menu.more", { _: "More" })}
         </span>
       </DropdownMenuTrigger>

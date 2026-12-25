@@ -74,23 +74,28 @@ export const CandidateIdentityInputs = () => {
   );
 };
 
-export const CandidateProfileInputs = () => (
-  <div className="flex flex-col gap-4">
-    <SectionTitle
-      i18nKey="resources.contacts.field_categories.profile"
-      label="Profile"
-    />
-    <TextInput source="civilian_job" helperText={false} />
-    <TextInput source="current_company" helperText={false} />
-    <TextInput source="city" helperText={false} />
-    <TextArrayInput
-      source="skills"
-      helperText={false}
-      placeholder="Electronics, First aid..."
-    />
-    <DateInput source="available_from" helperText={false} />
-  </div>
-);
+export const CandidateProfileInputs = () => {
+  const translate = useTranslate();
+  return (
+    <div className="flex flex-col gap-4">
+      <SectionTitle
+        i18nKey="resources.contacts.field_categories.profile"
+        label="Profile"
+      />
+      <TextInput source="civilian_job" helperText={false} />
+      <TextInput source="current_company" helperText={false} />
+      <TextInput source="city" helperText={false} />
+      <TextArrayInput
+        source="skills"
+        helperText={false}
+        placeholder={translate("resources.contacts.placeholders.skills", {
+          _: "Electronics, First aid...",
+        })}
+      />
+      <DateInput source="available_from" helperText={false} />
+    </div>
+  );
+};
 
 export const CandidateDocumentInputs = () => {
   const translate = useTranslate();
@@ -103,6 +108,8 @@ export const CandidateDocumentInputs = () => {
       <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
         <SelectInput
           source="document_type"
+          // lets the column shrink to its half of the grid
+          className="min-w-0 grid-cols-1"
           choices={documentTypes.map((type) => ({
             id: type.id,
             name: translate(type.name, { _: type.defaultLabel }),

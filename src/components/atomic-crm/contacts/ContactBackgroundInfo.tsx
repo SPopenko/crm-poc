@@ -54,14 +54,16 @@ export const ContactBackgroundInfo = () => {
         </span>
       </div>
 
-      <div className="inline-flex text-muted-foreground text-sm md:py-0.5">
-        {translate(
-          isCurrentUser
-            ? "resources.contacts.background.followed_by_you"
-            : "resources.contacts.background.followed_by",
-          { name: salesName },
-        )}
-      </div>
+      {record.sales_id != null ? (
+        <div className="inline-flex text-muted-foreground text-sm md:py-0.5">
+          {translate(
+            isCurrentUser
+              ? "resources.contacts.background.followed_by_you"
+              : "resources.contacts.background.followed_by",
+            { name: salesName },
+          )}
+        </div>
+      ) : null}
     </div>
   );
 };

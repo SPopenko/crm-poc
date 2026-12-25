@@ -1,6 +1,7 @@
 import { useFieldValue, useRecordContext, useTranslate } from "ra-core";
 import type { FileFieldProps } from "@/components/admin";
 import { cn } from "@/lib/utils";
+import { namedDownloadUrl } from "../providers/commons/attachments";
 
 /**
  * Displays a preview for a single attachment record.
@@ -70,7 +71,7 @@ export const AttachmentField = (props: FileFieldProps) => {
         </a>
       ) : (
         <a
-          href={srcValue}
+          href={namedDownloadUrl(srcValue, titleValue, type)}
           title={titleValue}
           target={target}
           rel="noopener noreferrer"

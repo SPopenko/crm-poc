@@ -431,6 +431,18 @@ const applicationPanel: Record<keyof typeof applicationPanelMessages, string> =
 
 export const ukrainianRecruitingMessages = unflatten({
   ...recruitingMessages,
+  "crm.letter_fields.candidate_full_name": "Повне ім’я",
+  "crm.letter_fields.candidate_date_of_birth": "Дата народження",
+  "crm.letter_fields.candidate_citizenship": "Громадянство",
+  "crm.letter_fields.candidate_id_document": "Документ",
+  "crm.letter_fields.vacancy_title": "Вакансія",
+  "crm.letter_fields.vacancy_position_code": "Код позиції",
+  "crm.letter_fields.unit_name": "Підрозділ",
+  "crm.letter_fields.application_date": "Дата заявки",
+  "crm.letter_fields.interview_date": "Дата співбесіди",
+  "crm.letter_fields.decision_date": "Дата рішення",
+  "crm.letter_fields.decision_comment": "Коментар до рішення",
+  "crm.letter_fields.recruiter_name": "Рекрутер",
   ...Object.fromEntries(
     Object.entries(applicationPanel).map(([key, value]) => [
       `crm.application_panel.${key}`,

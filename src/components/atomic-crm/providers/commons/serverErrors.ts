@@ -4,6 +4,7 @@ import type { I18nProvider } from "ra-core";
 // English. Screens pass that message to `notify`, which translates it: these
 // patterns turn it into a catalog key, under `crm.errors`.
 const SERVER_ERRORS: [RegExp, string][] = [
+  [/^Invalid login credentials$/, "invalid_credentials"],
   [/^The vacancy is closed$/, "vacancy_closed"],
   [/^Only an active vacancy can be closed$/, "vacancy_not_active"],
   [/^A vacancy is closed as filled or cancelled$/, "vacancy_outcome"],

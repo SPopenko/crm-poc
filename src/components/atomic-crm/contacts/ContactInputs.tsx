@@ -1,6 +1,5 @@
 import {
   email,
-  required,
   useRecordContext,
   useTranslate,
   useUpdate,
@@ -71,6 +70,10 @@ const ContactPersonalInformationInputs = () => {
     {
       id: "Other",
       name: translatePersonalInfoTypeLabel("Other", translate),
+    },
+    {
+      id: "Mobile",
+      name: translatePersonalInfoTypeLabel("Mobile", translate),
     },
   ];
 
@@ -182,7 +185,6 @@ const ContactMiscInputs = () => {
           label="resources.contacts.fields.recruiter"
           helperText={false}
           optionText={saleOptionRenderer}
-          validate={required()}
         />
       </ReferenceInput>
     </div>

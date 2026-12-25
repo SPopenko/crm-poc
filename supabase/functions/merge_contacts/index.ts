@@ -114,6 +114,14 @@ const toJson = (value: unknown) =>
     typeof item === "bigint" ? Number(item) : item,
   );
 
+/** How far a stage is: Declined, then the board order, then Recommended */
+const stageRank = (stage: { kind: string; position: number }) =>
+  stage.kind === "declined"
+    ? -1
+    : stage.kind === "recommended"
+      ? Number.MAX_SAFE_INTEGER
+      : stage.position;
+
 /** Tables holding records that belong to an application */
 const APPLICATION_RECORDS = [
   "application_stage_changes",
@@ -204,6 +212,40 @@ async function mergeContacts(
           (application) => application.job_id === duplicate.job_id,
         );
         if (!kept) continue;
+        // The kept application takes the stage of the one that got further
+        const [keptRow, droppedRow] = await Promise.all(
+          [kept.id, duplicate.id].map((id) =>
+            trx
+              .selectFrom("applications as a")
+              .innerJoin("pipeline_stages as s", "s.id", "a.stage_id")
+              .select([
+                "a.stage_id",
+                "a.stage_entered_at",
+                "a.rejection_reason",
+                "a.rejected_at",
+                "a.submitted_at",
+                "a.submitted_by",
+                "s.kind",
+                "s.position",
+              ])
+              .where("a.id", "=", id)
+              .executeTakeFirstOrThrow(),
+          ),
+        );
+        if (stageRank(droppedRow) > stageRank(keptRow)) {
+          await trx
+            .updateTable("applications")
+            .set({
+              stage_id: droppedRow.stage_id,
+              stage_entered_at: droppedRow.stage_entered_at,
+              rejection_reason: droppedRow.rejection_reason,
+              rejected_at: droppedRow.rejected_at,
+              submitted_at: keptRow.submitted_at ?? droppedRow.submitted_at,
+              submitted_by: keptRow.submitted_by ?? droppedRow.submitted_by,
+            })
+            .where("id", "=", kept.id)
+            .execute();
+        }
         for (const table of APPLICATION_RECORDS) {
           await trx
             .updateTable(table)

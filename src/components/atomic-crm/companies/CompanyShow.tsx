@@ -114,7 +114,7 @@ const UnitTabs = () => {
 
   return (
     <Tabs value={currentTab} onValueChange={handleTabChange}>
-      <TabsList className="grid w-full grid-cols-4">
+      <TabsList className="w-full justify-start overflow-x-auto md:grid md:grid-cols-4">
         {COMPANY_TABS.map((tab) => (
           <TabsTrigger key={tab} value={tab}>
             {tabLabels[tab]}

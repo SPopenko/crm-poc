@@ -29,7 +29,7 @@ export const CompanyListFilter = () => {
     filter: { "disabled@neq": true, "id@neq": identity?.id },
   });
   return (
-    <div className="w-52 min-w-52 flex flex-col gap-8">
+    <div className="w-full md:w-52 md:min-w-52 flex flex-col gap-8">
       <FilterLiveForm>
         <SearchInput source="q" />
       </FilterLiveForm>

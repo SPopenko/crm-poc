@@ -6,9 +6,11 @@ import type {
   CandidateIdAlias,
   Contact,
   ContactNote,
+  PipelineStage,
   RecommendationLetter,
   Task,
 } from "../../types";
+import { isDeclinedKind, isRecommendedKind } from "../../pipelines/stageKinds";
 
 /**
  * Merge one contact (loser) into another contact (winner).
@@ -105,6 +107,42 @@ export const mergeContacts = async (
       sort: { field: "id", order: "ASC" },
     },
   );
+  // The kept application takes the stage of the duplicate that got further
+  const { data: stages } = await dataProvider.getList<PipelineStage>(
+    "pipeline_stages",
+    {
+      filter: {},
+      pagination: { page: 1, perPage: 1000 },
+      sort: { field: "id", order: "ASC" },
+    },
+  );
+  const rankOf = (application: Application) => {
+    const stage = stages.find((item) => item.id === application.stage_id);
+    if (!stage) return -Infinity;
+    if (isDeclinedKind(stage.kind)) return -1;
+    return isRecommendedKind(stage.kind)
+      ? Number.MAX_SAFE_INTEGER
+      : stage.position;
+  };
+  for (const duplicate of loserApplications) {
+    const kept = winnerApplications.find(
+      (application) => application.job_id === duplicate.job_id,
+    );
+    if (!kept || rankOf(duplicate) <= rankOf(kept)) continue;
+    await dataProvider.update<Application>("applications", {
+      id: kept.id,
+      data: {
+        stage_id: duplicate.stage_id,
+        stage_entered_at: duplicate.stage_entered_at,
+        rejection_reason: duplicate.rejection_reason ?? null,
+        rejected_at: duplicate.rejected_at ?? null,
+        submitted_at: kept.submitted_at ?? duplicate.submitted_at,
+        submitted_by: kept.submitted_by ?? duplicate.submitted_by,
+      },
+      previousData: kept,
+    });
+  }
+
   const applicationUpdates = loserApplications.map((application) =>
     winnerJobIds.has(application.job_id)
       ? // FakeRest has no cascade: drop the duplicate the database would delete

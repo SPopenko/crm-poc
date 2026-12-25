@@ -1,3 +1,4 @@
+import { toLocalIsoDate } from "../contacts/candidateProfile";
 import type {
   Application,
   Company,
@@ -96,6 +97,10 @@ export const LETTER_FIELDS: LetterField[] = [
   },
 ];
 
+/** The catalog key of a field's name */
+export const letterFieldKey = (key: string) =>
+  `crm.letter_fields.${key.replace(".", "_")}`;
+
 export const DEFAULT_LETTER_TEMPLATE: LetterTemplate = {
   numberFormat: "RL-[year]-[sequence]",
   signer: "",
@@ -138,13 +143,13 @@ export const renderLetterBody = (
 export const findMissingRequiredFields = (
   body: string,
   values: LetterValues,
-): string[] =>
+): LetterField[] =>
   LETTER_FIELDS.filter(
     (field) =>
       field.required &&
       body.includes(token(field.key)) &&
       !(values[field.key] ?? "").trim(),
-  ).map((field) => field.label);
+  );
 
 export const sampleLetterValues = (): LetterValues =>
   Object.fromEntries(LETTER_FIELDS.map((field) => [field.key, field.sample]));
@@ -234,8 +239,13 @@ export const buildLetterValues = ({
   documentTypeLabel?: string;
   locale?: string;
 }): LetterValues => {
+  // The letter words the interview as held: a later one is not mentioned
   const lastInterview = [...interviews]
-    .filter((interview) => interview.status !== "cancelled")
+    .filter(
+      (interview) =>
+        interview.status !== "cancelled" &&
+        toLocalIsoDate(new Date(interview.scheduled_at)) <= decisionDate,
+    )
     .sort(
       (a, b) =>
         new Date(b.scheduled_at).getTime() - new Date(a.scheduled_at).getTime(),

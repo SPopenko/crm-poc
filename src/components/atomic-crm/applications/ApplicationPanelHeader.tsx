@@ -46,7 +46,8 @@ export const ApplicationPanelHeader = ({
     .join(" · ");
   return (
     <div className="space-y-2">
-      <div className="flex items-center gap-3">
+      {/* clear of the close button of the sheet */}
+      <div className="flex items-center gap-3 pr-8">
         <Avatar
           record={
             {

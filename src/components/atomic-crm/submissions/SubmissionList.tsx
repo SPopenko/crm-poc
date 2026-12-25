@@ -138,7 +138,7 @@ const PeriodTabs = () => {
       onValueChange={handleChange}
       className="mb-2"
     >
-      <TabsList>
+      <TabsList className="max-w-full justify-start overflow-x-auto">
         <TabsTrigger value={ALL}>
           {translate("resources.submissions.periods.all", { _: "All" })}
         </TabsTrigger>

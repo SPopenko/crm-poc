@@ -49,7 +49,9 @@ describe("letterTemplate", () => {
     const values = { ...sampleLetterValues(), "candidate.id_document": " " };
 
     expect(
-      findMissingRequiredFields("Doc: [candidate.id_document]", values),
+      findMissingRequiredFields("Doc: [candidate.id_document]", values).map(
+        (field) => field.label,
+      ),
     ).toEqual(["ID document"]);
     expect(findMissingRequiredFields("No fields here", values)).toEqual([]);
   });
@@ -106,6 +108,8 @@ describe("letterTemplate", () => {
       interviews: [
         { scheduled_at: "2026-12-05T10:00:00Z", status: "completed" },
         { scheduled_at: "2026-12-09T10:00:00Z", status: "cancelled" },
+        // not held yet on the decision date
+        { scheduled_at: "2026-12-20T10:00:00Z", status: "scheduled" },
       ],
       decisionDate: "2026-12-10",
       comment: " ok ",
