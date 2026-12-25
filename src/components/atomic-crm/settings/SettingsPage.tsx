@@ -19,6 +19,7 @@ import type { StageEditorHandle } from "../pipelines/StageSettingsEditor";
 import { CandidatesSection } from "./sections/CandidatesSection";
 import { LetterSection } from "./sections/LetterSection";
 import { PipelineSection } from "./sections/PipelineSection";
+import { RetentionSection } from "./sections/RetentionSection";
 import { TagsSection } from "./sections/TagsSection";
 import { TasksSection } from "./sections/TasksSection";
 import { UnitsVacanciesSection } from "./sections/UnitsVacanciesSection";
@@ -57,6 +58,11 @@ const SECTIONS = [
     id: "letter",
     label: "crm.settings.sections.letter",
     component: LetterSection,
+  },
+  {
+    id: "retention",
+    label: "crm.settings.sections.retention",
+    component: RetentionSection,
   },
 ];
 

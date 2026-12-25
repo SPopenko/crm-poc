@@ -246,3 +246,9 @@ grant all on table public.pipeline_stage_counts to service_role;
 revoke all on table public.candidate_skills from anon, authenticated;
 grant select on table public.candidate_skills to authenticated;
 grant all on table public.candidate_skills to service_role;
+
+-- retention purge: the function itself lets only administrators through
+revoke all on function public.purge_expired_personal_data(boolean) from public;
+revoke all on function public.purge_expired_personal_data(boolean) from anon;
+grant execute on function public.purge_expired_personal_data(boolean) to authenticated;
+grant execute on function public.purge_expired_personal_data(boolean) to service_role;
