@@ -1,6 +1,8 @@
 import { useState } from "react";
 import {
+  useCanAccess,
   useDelete,
+  useGetIdentity,
   useGetList,
   useNotify,
   useRecordContext,
@@ -46,6 +48,7 @@ export const UnitContactPointsTab = () => {
     id: Identifier;
     title: string;
     decision_maker_id?: Identifier | null;
+    sales_id?: Identifier | null;
   }>(
     "jobs",
     {
@@ -56,12 +59,27 @@ export const UnitContactPointsTab = () => {
     { enabled: company != null },
   );
   const [deleteOne] = useDelete();
+  const { identity } = useGetIdentity();
+  const { canAccess: isAdministrator } = useCanAccess({
+    resource: "sales",
+    action: "list",
+  });
   if (!company) return null;
 
   const decidesOn = (contactPointId: Identifier) =>
     vacancies
       .filter((vacancy) => vacancy.decision_maker_id === contactPointId)
       .map((vacancy) => vacancy.title);
+
+  // Changing a decision-maker changes their vacancies: not another recruiter's
+  const canChange = (contactPointId: Identifier) =>
+    isAdministrator === true ||
+    !vacancies.some(
+      (vacancy) =>
+        vacancy.decision_maker_id === contactPointId &&
+        vacancy.sales_id != null &&
+        String(vacancy.sales_id) !== String(identity?.id),
+    );
 
   const remove = (contactPoint: UnitContactPoint) =>
     deleteOne(
@@ -117,30 +135,39 @@ export const UnitContactPointsTab = () => {
                       })
                     : null}
                 </div>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label={translate("units.contact_points.edit_named", {
-                    name: contactPoint.name,
-                    _: "Edit %{name}",
-                  })}
-                  onClick={() => setDialog({ contactPointId: contactPoint.id })}
-                >
-                  <Pencil className="h-4 w-4" />
-                </Button>
-                <Button
-                  type="button"
-                  variant="ghost"
-                  size="icon"
-                  aria-label={translate("units.contact_points.delete_named", {
-                    name: contactPoint.name,
-                    _: "Delete %{name}",
-                  })}
-                  onClick={() => remove(contactPoint)}
-                >
-                  <Trash2 className="h-4 w-4" />
-                </Button>
+                {canChange(contactPoint.id) && (
+                  <>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label={translate("units.contact_points.edit_named", {
+                        name: contactPoint.name,
+                        _: "Edit %{name}",
+                      })}
+                      onClick={() =>
+                        setDialog({ contactPointId: contactPoint.id })
+                      }
+                    >
+                      <Pencil className="h-4 w-4" />
+                    </Button>
+                    <Button
+                      type="button"
+                      variant="ghost"
+                      size="icon"
+                      aria-label={translate(
+                        "units.contact_points.delete_named",
+                        {
+                          name: contactPoint.name,
+                          _: "Delete %{name}",
+                        },
+                      )}
+                      onClick={() => remove(contactPoint)}
+                    >
+                      <Trash2 className="h-4 w-4" />
+                    </Button>
+                  </>
+                )}
               </li>
             );
           })}

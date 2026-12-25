@@ -19,6 +19,7 @@ import { RelativeDate } from "../misc/RelativeDate";
 import { Status } from "../misc/Status";
 import type { ContactNote } from "../types";
 import { NoteAttachments } from "./NoteAttachments";
+import { useIsAuthorOrAdmin } from "../misc/useIsAuthorOrAdmin";
 import { NoteEditSheet } from "./NoteEditSheet";
 import { useGetSalesName } from "../sales/useGetSalesName";
 
@@ -39,6 +40,8 @@ export const NoteShowPage = () => {
   const salesName = useGetSalesName(note?.sales_id, {
     enabled: note && !isCurrentUser,
   });
+
+  const canChange = useIsAuthorOrAdmin(note?.sales_id);
 
   if (isPending || !note) return null;
 
@@ -73,18 +76,20 @@ export const NoteShowPage = () => {
             </h1>
           </Link>
         </div>
-        <Button
-          type="button"
-          variant="ghost"
-          size="icon"
-          className="rounded-full"
-          onClick={() => setEditOpen(true)}
-        >
-          <Pencil className="size-5" />
-          <span className="sr-only">
-            {translate("resources.notes.action.edit")}
-          </span>
-        </Button>
+        {canChange && (
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            className="rounded-full"
+            onClick={() => setEditOpen(true)}
+          >
+            <Pencil className="size-5" />
+            <span className="sr-only">
+              {translate("resources.notes.action.edit")}
+            </span>
+          </Button>
+        )}
       </MobileHeader>
       <MobileContent>
         <div className="mb-4">
