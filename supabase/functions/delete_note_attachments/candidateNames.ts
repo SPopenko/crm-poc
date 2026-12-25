@@ -2,7 +2,8 @@ const MAX_CANDIDATES_PER_CALL = 100;
 
 // The app uploads every file at the root of the bucket, named
 // `${Math.random()}${extension}`, e.g. `0.8262106278726917.pdf`.
-const UPLOADED_FILE_NAME = /^0\.[0-9]+(\.[^./]*)?$/;
+// The limits keep the reference search cheap.
+const UPLOADED_FILE_NAME = /^0\.[0-9]{1,25}(\.[^./]{0,20})?$/;
 
 type NoteAttachment = {
   path?: string | null;

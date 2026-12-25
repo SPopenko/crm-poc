@@ -79,8 +79,13 @@ create policy "Enable insert for authenticated users only" on public.jobs for in
 create policy "Vacancy update: administrator or working recruiter" on public.jobs for update to authenticated
     using (public.is_admin() or sales_id is null or sales_id = public.current_sales_id())
     with check (public.is_admin() or sales_id is null or sales_id = public.current_sales_id());
+-- a recruiter's delete must not cascade to applications, history and letters
 create policy "Vacancy delete: administrator or working recruiter" on public.jobs for delete to authenticated
-    using (public.is_admin() or sales_id = public.current_sales_id());
+    using (public.is_admin() or (
+        sales_id = public.current_sales_id()
+        and status = 'active'
+        and not exists (select 1 from public.applications a where a.job_id = jobs.id)
+    ));
 
 -- applications
 create policy "Enable read access for authenticated users" on public.applications for select to authenticated using (true);
@@ -129,7 +134,17 @@ create policy "Enable delete for authenticated users only" on public.unit_contac
 create policy "Enable read access for authenticated users" on public.candidate_id_aliases for select to authenticated using (true);
 
 -- audit_log (written by triggers and the merge_contacts edge function only, append-only)
-create policy "Enable read access for authenticated users" on public.audit_log for select to authenticated using (true);
+-- everyone reads the change history of candidates, vacancies and applications;
+-- creations, deletions, other records and identity fields are for administrators
+create policy "Enable read access for authenticated users" on public.audit_log for select to authenticated
+    using (public.is_admin() or (
+        entity in ('contact', 'job', 'application')
+        and action in ('update', 'merge', 'assign')
+        and coalesce(field, '') not in ('document_number', 'date_of_birth', 'intake', 'merged_contact', 'merged_into')
+    ));
+
+-- No policies: only the service role reads it
+alter table public.applicant_source_archive enable row level security;
 
 -- No policies: only the service role (apply function) reads and writes it
 alter table public.apply_throttle enable row level security;

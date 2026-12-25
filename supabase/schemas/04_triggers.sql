@@ -62,6 +62,17 @@ create or replace trigger on_contact_notes_deleted_delete_note_attachments
     after delete on public.contact_notes
     for each row execute function public.cleanup_note_attachments();
 
+-- Cleanup the resume and picture of a candidate that is deleted or given new files
+create or replace trigger on_contacts_files_updated_delete_files
+    after update on public.contacts
+    for each row
+    when (old.resume is distinct from new.resume or old.avatar is distinct from new.avatar)
+    execute function public.cleanup_contact_files();
+
+create or replace trigger on_contacts_deleted_delete_files
+    after delete on public.contacts
+    for each row execute function public.cleanup_contact_files();
+
 -- Remove a deleted tag from every contact that references it
 create or replace trigger on_tag_deleted
     after delete on public.tags
@@ -81,14 +92,42 @@ create or replace trigger "05_candidate_code"
     before insert or update on public.contacts
     for each row execute function public.handle_candidate_code();
 
--- Append-only audit log: field-level changes of candidates and vacancies
+-- Append-only audit log: creations, field-level changes and deletions
 create or replace trigger audit_contacts_changes
-    after update on public.contacts
+    after insert or update or delete on public.contacts
     for each row execute function public.handle_audit_log('contact');
 
 create or replace trigger audit_jobs_changes
-    after update on public.jobs
+    after insert or update or delete on public.jobs
     for each row execute function public.handle_audit_log('job');
+
+create or replace trigger audit_applications_changes
+    after insert or update or delete on public.applications
+    for each row execute function public.handle_audit_log('application');
+
+create or replace trigger audit_interviews_changes
+    after insert or update or delete on public.interviews
+    for each row execute function public.handle_audit_log('interview');
+
+create or replace trigger audit_letters_changes
+    after insert or update or delete on public.recommendation_letters
+    for each row execute function public.handle_audit_log('letter');
+
+create or replace trigger audit_notes_changes
+    after insert or update or delete on public.contact_notes
+    for each row execute function public.handle_audit_log('note');
+
+create or replace trigger audit_companies_changes
+    after insert or update or delete on public.companies
+    for each row execute function public.handle_audit_log('unit');
+
+create or replace trigger audit_stage_changes_deletes
+    after delete on public.application_stage_changes
+    for each row execute function public.handle_audit_log('stage_change');
+
+create or replace trigger audit_sales_changes
+    after update on public.sales
+    for each row execute function public.handle_audit_log('recruiter', 'administrator,disabled,email');
 
 create or replace trigger audit_log_no_update_or_delete
     before update or delete on public.audit_log

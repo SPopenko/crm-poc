@@ -3,55 +3,57 @@
 -- This file declares all PL/pgSQL functions in the public schema.
 --
 
+CREATE OR REPLACE FUNCTION "public"."request_attachments_cleanup"("files" "jsonb") RETURNS "void"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+begin
+  -- Only changes made through the API by a signed-in request clean up files:
+  -- direct SQL (merges, migrations, maintenance) leaves them in place
+  if coalesce(
+    (nullif(current_setting('request.headers', true), '')::jsonb) ->> 'authorization',
+    ''
+  ) = '' then
+    return;
+  end if;
+
+  perform net.http_post(
+    url := public.get_note_attachments_function_url(),
+    body := jsonb_build_object('old_record', jsonb_build_object('attachments', files)),
+    params := '{}'::jsonb,
+    headers := jsonb_build_object(
+      'Content-Type', 'application/json',
+      'x-cleanup-secret', (
+        select s.decrypted_secret from vault.decrypted_secrets s
+        where s.name = 'note_attachments_secret'
+      )
+    ),
+    timeout_milliseconds := 10000
+  );
+end;
+$$;
+
 CREATE OR REPLACE FUNCTION "public"."cleanup_note_attachments"() RETURNS "trigger"
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO ''
     AS $$
-    DECLARE
-      payload jsonb;
-      request_headers jsonb;
-      auth_header text;
-    BEGIN
-      request_headers := coalesce(
-        nullif(current_setting('request.headers', true), '')::jsonb,
-        '{}'::jsonb
-      );
-      auth_header := request_headers ->> 'authorization';
+begin
+  perform public.request_attachments_cleanup(to_jsonb(old.attachments));
+  return coalesce(new, old);
+end;
+$$;
 
-      IF auth_header IS NULL OR auth_header = '' THEN
-        IF TG_OP = 'DELETE' THEN
-          RETURN OLD;
-        END IF;
-
-        RETURN NEW;
-      END IF;
-
-      payload := jsonb_build_object(
-        'old_record', OLD,
-        'record', NEW,
-        'type', TG_OP
-      );
-
-      PERFORM net.http_post(
-        url := public.get_note_attachments_function_url(),
-        body := payload,
-        params := '{}'::jsonb,
-        headers := jsonb_build_object(
-          'Content-Type',
-          'application/json',
-          'Authorization',
-          auth_header
-        ),
-        timeout_milliseconds := 10000
-      );
-
-      IF TG_OP = 'DELETE' THEN
-        RETURN OLD;
-      END IF;
-
-      RETURN NEW;
-    END;
-    $$;
+CREATE OR REPLACE FUNCTION "public"."cleanup_contact_files"() RETURNS "trigger"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+begin
+  if old.resume is not null or old.avatar is not null then
+    perform public.request_attachments_cleanup(jsonb_build_array(old.resume, old.avatar));
+  end if;
+  return coalesce(new, old);
+end;
+$$;
 
 CREATE OR REPLACE FUNCTION "public"."get_domain_favicon"("domain_name" "text") RETURNS "text"
     LANGUAGE "plpgsql"
@@ -366,21 +368,54 @@ CREATE OR REPLACE FUNCTION "public"."handle_audit_log"() RETURNS "trigger"
     AS $$
 declare
   entity_name constant text := tg_argv[0];
+  -- Changes of these columns are not edits
+  ignored constant text[] := array['fts', 'last_seen', 'candidate_code', 'updated_at', 'index'];
+  -- Identity data and free text: the change is logged, the value is not
+  masked constant text[] := array['document_number', 'date_of_birth', 'intake', 'resume_text', 'text', 'body'];
+  old_row jsonb := case when tg_op <> 'INSERT' then to_jsonb(old) end;
+  new_row jsonb := case when tg_op <> 'DELETE' then to_jsonb(new) end;
+  row_id bigint := (coalesce(new_row, old_row) ->> 'id')::bigint;
+  snapshot jsonb;
   changed record;
 begin
+  if tg_op = 'INSERT' then
+    insert into public.audit_log (entity, entity_id, action, sales_id)
+    values (entity_name, row_id, 'create', public.current_sales_id());
+    return new;
+  end if;
+
+  if tg_op = 'DELETE' then
+    snapshot := case entity_name
+      -- a deleted candidate or note keeps its references, not its content
+      when 'contact' then jsonb_build_object('id', old_row -> 'id', 'candidate_code', old_row -> 'candidate_code')
+      when 'note' then jsonb_build_object('id', old_row -> 'id', 'contact_id', old_row -> 'contact_id', 'sales_id', old_row -> 'sales_id')
+      -- an issued letter is an official document: kept whole (administrators only)
+      when 'letter' then old_row
+      else old_row - ignored - masked
+    end;
+    insert into public.audit_log (entity, entity_id, action, old_value, sales_id)
+    values (entity_name, row_id, 'delete', snapshot, public.current_sales_id());
+    return old;
+  end if;
+
   for changed in
     select n.key as field, o.value as old_value, n.value as new_value
-    from jsonb_each(to_jsonb(new)) n
-      join jsonb_each(to_jsonb(old)) o on o.key = n.key
+    from jsonb_each(new_row) n
+      join jsonb_each(old_row) o on o.key = n.key
     where n.value is distinct from o.value
-      and n.key not in ('fts', 'last_seen', 'candidate_code')
+      and n.key <> all (ignored)
+      -- an optional second argument limits the logged columns
+      and (tg_nargs < 2 or n.key = any (string_to_array(tg_argv[1], ',')))
       and not (o.value = 'null'::jsonb and n.value = '[]'::jsonb)
   loop
     insert into public.audit_log (entity, entity_id, action, field, old_value, new_value, sales_id)
     values (
-      entity_name, new.id,
+      entity_name, row_id,
       case when changed.field = 'sales_id' then 'assign' else 'update' end,
-      changed.field, changed.old_value, changed.new_value, public.current_sales_id()
+      changed.field,
+      case when changed.field <> all (masked) then changed.old_value end,
+      case when changed.field <> all (masked) then changed.new_value end,
+      public.current_sales_id()
     );
   end loop;
   return new;
