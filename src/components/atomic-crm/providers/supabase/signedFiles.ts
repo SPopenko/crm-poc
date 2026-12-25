@@ -18,9 +18,22 @@ const FILE_URL = new RegExp(
 // downloaded again on every refetch.
 const signedUrls = new Map<string, { url: string; reuseUntil: number }>();
 
+// Far above any real file URL, signed ones included. Longer text is not a file
+// URL, and matching it against FILE_URL can take very long
+const MAX_URL_LENGTH = 2048;
+
+const isFileUrl = (value: string) =>
+  value.length <= MAX_URL_LENGTH && FILE_URL.test(value);
+
+/** Never throws: any stored text goes through here, whoever wrote it */
 const getFileName = (value: string) => {
-  const match = FILE_URL.exec(value);
-  return match ? decodeURIComponent(match[1]) : undefined;
+  if (!isFileUrl(value)) return undefined;
+  try {
+    return decodeURIComponent(FILE_URL.exec(value)![1]);
+  } catch {
+    // Not a valid URL encoding, so not one of our files
+    return undefined;
+  }
 };
 
 /** Copies arrays and plain objects, leaving files, dates, etc. untouched */
@@ -81,7 +94,7 @@ export const signFileUrls = async <T>(data: T): Promise<T> => {
 /** Removes signatures, so that expiring URLs are never stored */
 export const toStoredFileUrls = <T>(data: T): T =>
   mapStrings(data, (text) =>
-    FILE_URL.test(text)
+    isFileUrl(text)
       ? text.replace("/object/sign/", "/object/public/").split("?")[0]
       : text,
   );
