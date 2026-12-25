@@ -1,3 +1,4 @@
+import { tagLabel } from "../tags/tagLabel";
 import { Plus, Tag as TagIcon } from "lucide-react";
 import { useCallback, useEffect, useState } from "react";
 import {
@@ -172,7 +173,7 @@ export function BulkTagButton() {
                         className="font-normal text-black cursor-pointer hover:opacity-80 transition-opacity"
                         style={{ backgroundColor: tag.color }}
                       >
-                        {tag.name}
+                        {tagLabel(tag.name, translate)}
                       </Badge>
                     </Button>
                   ))

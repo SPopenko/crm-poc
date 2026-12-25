@@ -1,4 +1,5 @@
-import { useRecordContext } from "ra-core";
+import { tagLabel } from "../tags/tagLabel";
+import { useRecordContext, useTranslate } from "ra-core";
 import { ReferenceArrayField } from "@/components/admin/reference-array-field";
 import { SingleFieldList } from "@/components/admin/single-field-list";
 import { Badge } from "@/components/ui/badge";
@@ -6,6 +7,7 @@ import { cn } from "@/lib/utils";
 
 const ColoredBadge = (props: any) => {
   const record = useRecordContext();
+  const translate = useTranslate();
   if (!record) return null;
   return (
     <Badge
@@ -14,7 +16,7 @@ const ColoredBadge = (props: any) => {
       variant="outline"
       className={cn("text-black font-normal", props.className)}
     >
-      {record.name}
+      {tagLabel(record.name, translate)}
     </Badge>
   );
 };

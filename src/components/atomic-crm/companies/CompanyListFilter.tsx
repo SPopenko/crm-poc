@@ -1,14 +1,9 @@
 import { Briefcase, Building, Users } from "lucide-react";
-import {
-  FilterLiveForm,
-  useGetIdentity,
-  useGetList,
-  useTranslate,
-} from "ra-core";
+import { useGetIdentity, useGetList, useTranslate } from "ra-core";
 import { ToggleFilterButton } from "@/components/admin/toggle-filter-button";
-import { SearchInput } from "@/components/admin/search-input";
 
 import { FilterCategory } from "../filters/FilterCategory";
+import { ResponsiveFilters } from "../misc/ResponsiveFilters";
 import { useConfigurationContext } from "../root/ConfigurationContext";
 import type { Sale } from "../types";
 
@@ -29,11 +24,7 @@ export const CompanyListFilter = () => {
     filter: { "disabled@neq": true, "id@neq": identity?.id },
   });
   return (
-    <div className="w-full md:w-52 md:min-w-52 flex flex-col gap-8">
-      <FilterLiveForm>
-        <SearchInput source="q" />
-      </FilterLiveForm>
-
+    <ResponsiveFilters searchInput={{ source: "q" }}>
       <FilterCategory
         icon={<Briefcase className="h-4 w-4" />}
         label={translate("units.filters.vacancies", { _: "Vacancies" })}
@@ -90,6 +81,6 @@ export const CompanyListFilter = () => {
           value={{ "nb_unassigned_open_jobs@gt": 0 }}
         />
       </FilterCategory>
-    </div>
+    </ResponsiveFilters>
   );
 };

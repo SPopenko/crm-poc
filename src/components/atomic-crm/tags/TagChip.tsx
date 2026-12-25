@@ -1,4 +1,6 @@
+import { tagLabel } from "./tagLabel";
 import { X } from "lucide-react";
+import { useTranslate } from "ra-core";
 import { useState } from "react";
 
 import type { Tag } from "../types";
@@ -11,6 +13,7 @@ type TagChipProps = {
 };
 
 export function TagChip({ tag, onUnlink }: TagChipProps) {
+  const translate = useTranslate();
   const [open, setOpen] = useState(false);
 
   const handleClose = () => {
@@ -28,7 +31,7 @@ export function TagChip({ tag, onUnlink }: TagChipProps) {
         style={{ backgroundColor: tag.color }}
         onClick={handleClick}
       >
-        {tag.name}
+        {tagLabel(tag.name, translate)}
         <button
           onClick={(e) => {
             e.stopPropagation();

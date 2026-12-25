@@ -275,7 +275,7 @@ export const SelectInput = (props: SelectInputProps) => {
             >
               <SelectValue
                 placeholder={renderEmptyItemOption()}
-                className={cn(isClearable && "pr-6")}
+                className={cn(isClearable && "mr-6")}
               >
                 {(value: string | null) => {
                   if (!value || value === emptyValue) {
