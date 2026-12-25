@@ -1,4 +1,9 @@
 import { parse, type Statement } from "npm:pgsql-ast-parser@^12";
+import {
+  ALLOWED_FUNCTIONS,
+  KEYWORDS_BEFORE_PAREN,
+} from "./allowedFunctions.ts";
+import { tokenizeSql, type SqlToken } from "./sqlTokens.ts";
 
 const ALLOWED_READ_TYPES = new Set(["select", "with"]);
 const ALLOWED_WRITE_TYPES = new Set(["insert", "update", "delete", "with"]);
@@ -145,24 +150,64 @@ function parseSingleStatement(
   return { stmts };
 }
 
-export function validateReadOnly(sql: string): string | null {
-  const parsed = parseSingleStatement(sql);
+// True when the name at `index` follows INTO (a target table and its column
+// list) or AS (an alias and its column list), so "(" does not call it.
+function namesRelation(tokens: SqlToken[], index: number): boolean {
+  let start = index;
+  if (tokens[start - 1]?.value === ".") start -= 2;
+  return ["into", "as"].includes(tokens[start - 1]?.value.toLowerCase() ?? "");
+}
+
+// Function calls are found on our own tokens, not on the parser's tree: what
+// the parser does not see the way Postgres does must not get past this.
+function findDisallowedCall(tokens: SqlToken[]): string | null {
+  for (let index = 0; index < tokens.length - 1; index += 1) {
+    const { kind, value } = tokens[index];
+    if (kind !== "word" && kind !== "quoted") continue;
+    if (tokens[index + 1].value !== "(") continue;
+    const name = value.toLowerCase();
+    if (kind === "word" && KEYWORDS_BEFORE_PAREN.has(name)) continue;
+    if (ALLOWED_FUNCTIONS.has(name) || namesRelation(tokens, index)) continue;
+    return `Function "${value}" is not allowed.`;
+  }
+  return null;
+}
+
+function validate(
+  sql: string,
+  allowedTypes: Set<string>,
+  typeError: (type: string) => string,
+): string | null {
+  const tokenized = tokenizeSql(sql);
+  if ("error" in tokenized) return tokenized.error;
+  const parsed = parseSingleStatement(tokenized.text);
   if ("error" in parsed) return parsed.error;
   for (const type of collectStatementTypes(parsed.stmts)) {
-    if (!ALLOWED_READ_TYPES.has(type)) {
-      return `Statement type "${type}" is not allowed in read-only queries. Use the mutate tool for data modifications.`;
-    }
+    if (!allowedTypes.has(type)) return typeError(type);
   }
-  return findForbiddenReference(parsed.stmts);
+  // The first word decides what Postgres runs, however the parser read it.
+  const first = tokenized.tokens.find(({ value }) => value !== "(");
+  const verb = first?.value.toLowerCase() ?? "";
+  if (!allowedTypes.has(verb)) return typeError(verb);
+  return (
+    findForbiddenReference(parsed.stmts) ?? findDisallowedCall(tokenized.tokens)
+  );
+}
+
+export function validateReadOnly(sql: string): string | null {
+  return validate(
+    sql,
+    ALLOWED_READ_TYPES,
+    (type) =>
+      `Statement type "${type}" is not allowed in read-only queries. Use the mutate tool for data modifications.`,
+  );
 }
 
 export function validateWrite(sql: string): string | null {
-  const parsed = parseSingleStatement(sql);
-  if ("error" in parsed) return parsed.error;
-  for (const type of collectStatementTypes(parsed.stmts)) {
-    if (!ALLOWED_WRITE_TYPES.has(type)) {
-      return `Statement type "${type}" is not allowed. Only INSERT, UPDATE, and DELETE statements are supported.`;
-    }
-  }
-  return findForbiddenReference(parsed.stmts);
+  return validate(
+    sql,
+    ALLOWED_WRITE_TYPES,
+    (type) =>
+      `Statement type "${type}" is not allowed. Only INSERT, UPDATE, and DELETE statements are supported.`,
+  );
 }

@@ -11,17 +11,15 @@
 // 2. Identity and RLS: every statement runs in its own transaction (see
 //    rlsPostgres.ts) that injects the caller's claims and drops to the
 //    `authenticated` role, exactly like PostgREST. Row Level Security and
-//    table grants then apply as they do in the application. No other role is
-//    ever assumed: a token naming another role is refused before any query.
+//    table grants then apply as they do in the application. The connection
+//    logs in as `mcp_authenticator` (mcpLogin.ts), which can become no other
+//    role, and a token naming another role is refused before any query.
 //
 // 3. SQL validator (validateSql.ts): a single statement per call, SELECT/WITH
-//    for `query`, INSERT/UPDATE/DELETE for `mutate`, no `set_config()` (it
-//    could rewrite the claims or the role mid-statement), none of the
-//    pg_catalog `*_to_xml` functions (they execute SQL or resolve object names
-//    passed as strings, which the AST cannot see), and every schema-qualified
-//    reference (table, function, type) restricted to `public`, `pg_catalog`,
-//    `auth` and `information_schema`. It walks the raw AST so no syntactic
-//    position escapes it (DISTINCT ON and OVER once did).
+//    for `query`, INSERT/UPDATE/DELETE for `mutate`, only the functions listed
+//    in allowedFunctions.ts (found on a tokenizer that reads SQL as Postgres
+//    does), and every schema-qualified reference restricted to `public`,
+//    `pg_catalog`, `auth` and `information_schema`.
 //
 // 4. Postgres as the backstop for what the validator cannot know:
 //    - `SET LOCAL search_path = public`: the `http` (extensions schema) and
@@ -33,9 +31,9 @@
 //      `http_request_queue` does not resolve, whatever the validator did.
 //    - `SET TRANSACTION READ ONLY` for `query`: a SELECT that calls a volatile
 //      function (merge_contacts, the pg_net request queue...) cannot write.
-//    - `SET LOCAL statement_timeout`: the connection logs in as `postgres`,
-//      so the `authenticated` role's own timeout does not apply; a
-//      `pg_sleep()` cannot hold a pooled connection for long.
+//    - `SET LOCAL statement_timeout`: the `authenticated` role's own timeout
+//      does not apply to a connection logged in as another role; a slow query
+//      cannot hold a pooled connection for long.
 //    - `DISCARD ALL` after every transaction: session state that outlives a
 //      COMMIT (session-level advisory locks, LISTEN, temp objects) is dropped
 //      before the pooled connection serves the next request.
@@ -60,6 +58,7 @@ import {
 import pg from "npm:pg@8.23.1";
 import { z } from "npm:zod@^4.3.6";
 import { validateReadOnly, validateWrite } from "./validateSql.ts";
+import { mcpLogin } from "./mcpLogin.ts";
 import { createRlsPostgres, type RlsPostgres } from "./rlsPostgres.ts";
 import { TASK_LIST_HTML, TASK_LIST_UI_URI } from "./taskListUi.ts";
 
@@ -71,23 +70,50 @@ pg.types.setTypeParser(pg.types.builtins.INT8, Number);
 
 // One pool per isolate, created on first use so a missing SUPABASE_DB_URL is
 // reported as a request error rather than crashing the function at boot.
-let pool: pg.Pool | undefined;
-function getPool(): pg.Pool {
-  if (!pool) {
-    const connectionString = Deno.env.get("SUPABASE_DB_URL");
-    if (!connectionString) {
-      throw new Error("SUPABASE_DB_URL is not set");
-    }
-    // Local Supabase names the database host supabase_db_<project>, which the
-    // node:dns resolver used by pg rejects (underscores are not valid in DNS
-    // labels). The same container also answers to `db`.
-    const url = new URL(connectionString);
-    if (url.hostname.includes("_")) {
-      url.hostname = "db";
-    }
-    pool = new pg.Pool({ connectionString: url.toString(), max: 4 });
-  }
+let pool: Promise<pg.Pool> | undefined;
+function getPool(): Promise<pg.Pool> {
+  pool ??= openPool().catch((error) => {
+    pool = undefined;
+    throw error;
+  });
   return pool;
+}
+
+const INVALID_PASSWORD = "28P01";
+
+async function openPool(): Promise<pg.Pool> {
+  const adminUrl = Deno.env.get("SUPABASE_DB_URL");
+  if (!adminUrl) {
+    throw new Error("SUPABASE_DB_URL is not set");
+  }
+  // Local Supabase names the database host supabase_db_<project>, which the
+  // node:dns resolver used by pg rejects (underscores are not valid in DNS
+  // labels). The same container also answers to `db`.
+  const url = new URL(adminUrl);
+  if (url.hostname.includes("_")) {
+    url.hostname = "db";
+  }
+  const login = mcpLogin(url.toString());
+  const mcpPool = new pg.Pool({
+    connectionString: login.connectionString,
+    max: 4,
+    connectionTimeoutMillis: 10_000,
+  });
+  try {
+    (await mcpPool.connect()).release();
+  } catch (error) {
+    if ((error as { code?: string }).code !== INVALID_PASSWORD) throw error;
+    // First start, or the database password changed: set the role's password.
+    const admin = new pg.Client({ connectionString: url.toString() });
+    await admin.connect();
+    try {
+      await admin.query(login.setPasswordSql);
+    } finally {
+      await admin.end();
+    }
+    (await mcpPool.connect()).release();
+  }
+  return mcpPool;
 }
 
 // --- Database: get_schema ---
@@ -322,6 +348,8 @@ Use the *_summary views (contacts_summary, companies_summary) for queries that n
 To filter by the current user, if the table has a sales_id column, add a WHERE sales_id = auth.uid() clause to your query.
 
 String comparisons are case-sensitive in this tool, including on citext columns (companies.website, sales.email): use ILIKE or lower() for case-insensitive matching.
+
+Only common aggregate, window, string, date, JSON and text search functions can be called.
 
 This tool only supports SELECT queries, executed in a read-only transaction. For INSERT, UPDATE, or DELETE operations, use the mutate tool.
 
@@ -562,11 +590,11 @@ Deno.serve(
       withOAuthProtectedResource(),
       withSupabase({ auth: "user" }),
     ],
-    (req, { jwtClaims }) => {
+    async (req, { jwtClaims }) => {
       const userId = String(jwtClaims?.sub);
       let postgres: RlsPostgres;
       try {
-        postgres = createRlsPostgres(getPool(), jwtClaims ?? {});
+        postgres = createRlsPostgres(await getPool(), jwtClaims ?? {});
       } catch (error) {
         console.error(
           `[MCP] cannot open database access: ${errorMessage(error)}`,

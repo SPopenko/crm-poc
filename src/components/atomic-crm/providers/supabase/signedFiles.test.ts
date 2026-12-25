@@ -50,6 +50,20 @@ describe("signFileUrls", () => {
     expect(await signFileUrls(record)).toEqual(record);
     expect(createSignedUrls).not.toHaveBeenCalled();
   });
+
+  it("leaves text it cannot read as a file name, without failing the other records", async () => {
+    const records = [
+      { website: stored("%") },
+      { website: stored("a".repeat(5000)) },
+      { resume: { src: stored("0.6.pdf") } },
+    ];
+
+    const result = await signFileUrls(records);
+
+    expect(result[0]).toEqual(records[0]);
+    expect(result[1]).toEqual(records[1]);
+    expect(result[2].resume!.src).toBe(signed("0.6.pdf"));
+  });
 });
 
 describe("toStoredFileUrls", () => {
