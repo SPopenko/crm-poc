@@ -123,10 +123,13 @@ export const renderLetterBody = (
       ? ""
       : clause,
   );
-  return LETTER_FIELDS.reduce(
-    (text, field) => text.split(token(field.key)).join(values[field.key] ?? ""),
-    withClauses,
-  )
+  // One pass, so a field token typed into a value is printed as typed
+  return withClauses
+    .replace(/\[([a-z_.]+)\]/g, (match, key: string) =>
+      LETTER_FIELDS.some((field) => field.key === key)
+        ? (values[key] ?? "")
+        : match,
+    )
     .replace(/\.\.(?!\.)/g, ".")
     .trim();
 };

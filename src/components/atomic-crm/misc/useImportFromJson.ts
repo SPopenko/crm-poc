@@ -1,3 +1,4 @@
+import { toWebUrl } from "@/lib/urls";
 import { useState } from "react";
 import {
   type Identifier,
@@ -293,8 +294,8 @@ export const useImportFromJson = (): [
             size: dataToImport.size
               ? mapSizeToCategory(dataToImport.size)
               : undefined,
-            linkedin_url: dataToImport.linkedin_url?.trim(),
-            website: dataToImport.website?.trim(),
+            linkedin_url: toWebUrl(dataToImport.linkedin_url),
+            website: toWebUrl(dataToImport.website),
             phone_number: dataToImport.phone_number?.trim(),
             revenue: dataToImport.revenue?.trim(),
             tax_identifier: dataToImport.tax_identifier?.trim(),
@@ -302,7 +303,7 @@ export const useImportFromJson = (): [
             region: dataToImport.region?.trim(),
             notes: dataToImport.notes?.trim(),
             context_links: Array.isArray(dataToImport.context_links)
-              ? dataToImport.context_links
+              ? dataToImport.context_links.filter(toWebUrl)
               : undefined,
             sales_id: dataToImport.sales_id
               ? idsMaps.sales[dataToImport.sales_id]
@@ -467,7 +468,7 @@ export const useImportFromJson = (): [
             first_name: dataToImport.first_name.trim(),
             title: dataToImport.title?.trim(),
             background: dataToImport.background?.trim(),
-            linkedin_url: dataToImport.linkedin_url?.trim(),
+            linkedin_url: toWebUrl(dataToImport.linkedin_url),
             gender: gender || undefined,
             has_newsletter: !!dataToImport.has_newsletter,
             company_id: dataToImport.company_id
@@ -563,6 +564,7 @@ export const useImportFromJson = (): [
         > = [];
         if (Array.isArray(dataToImport.attachments)) {
           for (const file of dataToImport.attachments) {
+            if (!toWebUrl(file.url)) continue;
             attachments.push({
               src: file.url,
               title: file.name,

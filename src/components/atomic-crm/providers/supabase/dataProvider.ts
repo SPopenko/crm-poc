@@ -23,6 +23,7 @@ import { config } from "../../root/config";
 import { getIsInitialized } from "./authProvider";
 import { withCandidateSearch } from "../commons/candidateSearch";
 import { createRecruitingMethods } from "../commons/recruiting";
+import { toSafeFilter } from "./safeFilters";
 import { toStoredFileUrls, withSignedFiles } from "./signedFiles";
 import { getSupabaseClient } from "./supabase";
 
@@ -71,7 +72,11 @@ const getDataProviderWithCustomMethods = () => {
   return {
     ...baseDataProvider,
     ...recruitingMethods,
-    async getList(resource: string, params: GetListParams) {
+    async getList(resource: string, listParams: GetListParams) {
+      const params = {
+        ...listParams,
+        filter: toSafeFilter(listParams.filter),
+      };
       if (resource === "companies") {
         return baseDataProvider.getList("companies_summary", params);
       }
@@ -95,6 +100,12 @@ const getDataProviderWithCustomMethods = () => {
       }
 
       return baseDataProvider.getList(resource, params);
+    },
+    async getManyReference(resource: string, params: any) {
+      return baseDataProvider.getManyReference(resource, {
+        ...params,
+        filter: toSafeFilter(params.filter),
+      });
     },
     async getOne(resource: string, params: any) {
       if (resource === "companies") {
@@ -422,7 +433,12 @@ const applyFullTextSearch = (columns: string[]) => (params: GetListParams) => {
   if (!params.filter?.q) {
     return params;
   }
-  const { q, ...filter } = params.filter;
+  const { q: search, ...filter } = params.filter;
+  // these characters are part of the syntax of an "or" filter
+  const q = String(search)
+    .replace(/[,()"\\]/g, " ")
+    .trim();
+  if (!q) return { ...params, filter };
   return {
     ...params,
     filter: {

@@ -248,5 +248,7 @@ export type ContactIntake = {
   utm_campaign?: string | null;
   form_language?: string;
   received_at?: string;
+  /** The random number the applicant was given */
+  reference?: string;
   answers?: Record<string, unknown>;
 };

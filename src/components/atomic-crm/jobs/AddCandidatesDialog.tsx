@@ -23,10 +23,11 @@ import { Input } from "@/components/ui/input";
 
 import { Avatar } from "../contacts/Avatar";
 import type { CrmDataProvider } from "../providers/types";
-import type { Application, Contact, Tag } from "../types";
-import { MANUAL_SOURCE, matchesCandidateSearch } from "./jobModel";
+import type { Application, Tag } from "../types";
+import { MANUAL_SOURCE } from "./jobModel";
+import { useCandidateMatches } from "./useCandidateMatches";
 
-const MAX_CANDIDATES = 2000;
+const MAX_APPLICATIONS = 1000;
 const MAX_DISPLAYED = 50;
 
 export interface AddCandidatesDialogProps {
@@ -84,14 +85,9 @@ const AddCandidatesForm = ({
   const [selected, setSelected] = useState<Identifier[]>([]);
   const [isSaving, setIsSaving] = useState(false);
 
-  const { data: candidates, isPending } = useGetList<Contact>("contacts", {
-    filter: { contact_type: "candidate" },
-    pagination: { page: 1, perPage: MAX_CANDIDATES },
-    sort: { field: "last_name", order: "ASC" },
-  });
   const { data: applications } = useGetList<Application>("applications", {
     filter: { job_id: jobId },
-    pagination: { page: 1, perPage: MAX_CANDIDATES },
+    pagination: { page: 1, perPage: MAX_APPLICATIONS },
     sort: { field: "id", order: "ASC" },
   });
 
@@ -108,20 +104,13 @@ const AddCandidatesForm = ({
       ),
     [applications],
   );
-  const matches = useMemo(
-    () =>
-      (candidates ?? []).filter((contact) =>
-        matchesCandidateSearch(
-          contact,
-          search,
-          (contact.tags ?? []).map(
-            (tagId) =>
-              tags?.find((tag) => String(tag.id) === String(tagId))?.name ?? "",
-          ),
-        ),
-      ),
-    [candidates, search, tags],
+  const { data: found, isPending } = useCandidateMatches(
+    search,
+    tags,
+    MAX_DISPLAYED,
   );
+  const matches = found?.matches ?? [];
+  const total = found?.total ?? 0;
   const isSelected = (id: Identifier) =>
     selected.some((item) => String(item) === String(id));
   const toggle = (id: Identifier) =>
@@ -234,10 +223,10 @@ const AddCandidatesForm = ({
           })
         )}
       </ul>
-      {matches.length > MAX_DISPLAYED ? (
+      {total > MAX_DISPLAYED ? (
         <p className="text-xs text-muted-foreground">
           {translate("resources.jobs.add_candidates.refine", {
-            count: matches.length,
+            count: total,
             _: "%{count} matches, refine the search to see more",
           })}
         </p>

@@ -1,9 +1,8 @@
+import { downloadSafeCsv } from "@/lib/csv";
 import { useState } from "react";
-import jsonExport from "jsonexport/dist";
 import { Plus } from "lucide-react";
 import type { Exporter } from "ra-core";
 import {
-  downloadCSV,
   useGetIdentity,
   useListContext,
   useLocaleState,
@@ -228,5 +227,5 @@ const exporter: Exporter<JobSummary> = (records) => {
     active_candidates: job.active_count,
     created: job.opened_at,
   }));
-  return jsonExport(rows, {}, (_err, csv) => downloadCSV(csv, "vacancies"));
+  return downloadSafeCsv(rows, "vacancies");
 };

@@ -81,21 +81,38 @@ const findCandidatesByCode = async (
   const code = query.trim();
   if (!looksLikeCandidateCode(code)) return [];
   const wanted = code.toLowerCase();
-  const [{ data }, { data: aliases }] = await Promise.all([
-    dataProvider.getList("contacts", {
-      filter: { "candidate_code@ilike": code },
-      pagination: { page: 1, perPage: CANDIDATE_SEARCH_MAX_RESULTS },
-      sort: { field: "id", order: "ASC" },
-    }),
-    // the ID of a merged-away record still opens the record that was kept
-    dataProvider.getList("candidate_id_aliases", {
-      filter: { "alias_code@ilike": code },
-      pagination: { page: 1, perPage: CANDIDATE_SEARCH_MAX_RESULTS },
-      sort: { field: "alias_code", order: "ASC" },
-    }),
-  ]);
+  const [{ data }, { data: aliases }, { data: applicants }] = await Promise.all(
+    [
+      dataProvider.getList("contacts", {
+        filter: { "candidate_code@ilike": code },
+        pagination: { page: 1, perPage: CANDIDATE_SEARCH_MAX_RESULTS },
+        sort: { field: "id", order: "ASC" },
+      }),
+      // the ID of a merged-away record still opens the record that was kept
+      dataProvider.getList("candidate_id_aliases", {
+        filter: { "alias_code@ilike": code },
+        pagination: { page: 1, perPage: CANDIDATE_SEARCH_MAX_RESULTS },
+        sort: { field: "alias_code", order: "ASC" },
+      }),
+      // the number the public form gave the applicant
+      /^a-/i.test(code)
+        ? dataProvider.getList("contacts", {
+            filter: { "intake->>reference@ilike": code },
+            pagination: { page: 1, perPage: CANDIDATE_SEARCH_MAX_RESULTS },
+            sort: { field: "id", order: "ASC" },
+          })
+        : { data: [] },
+    ],
+  );
   // FakeRest also matches records that have no ID: keep the real matches
   return [
+    ...applicants
+      .filter((record) =>
+        String(record.intake?.reference ?? "")
+          .toLowerCase()
+          .includes(wanted),
+      )
+      .map((record) => record.id),
     ...data
       .filter((record) =>
         String(record.candidate_code ?? "")
