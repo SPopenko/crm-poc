@@ -1,5 +1,5 @@
 /* eslint-disable react-refresh/only-export-components */
-import { differenceInDays, formatRelative } from "date-fns";
+import { differenceInDays, formatRelative, isValid } from "date-fns";
 import { enUS, fr, uk } from "date-fns/locale";
 import { useLocaleState } from "ra-core";
 
@@ -28,15 +28,21 @@ const getDateFnsLocale = (locale: string) => {
   return enUS;
 };
 
-export const formatLocalizedDate = (date: string, locale = "en") =>
-  new Intl.DateTimeFormat(locale, {
+// Both formatters return "" for a date they cannot read: formatting it throws,
+// which would take down the whole page for one bad record.
+export const formatLocalizedDate = (date: string, locale = "en") => {
+  const dateObj = new Date(date);
+  if (!isValid(dateObj)) return "";
+  return new Intl.DateTimeFormat(locale, {
     year: "numeric",
     month: "long",
     day: "numeric",
-  }).format(new Date(date));
+  }).format(dateObj);
+};
 
 export const formatRelativeDate = (date: string, locale = "en") => {
   const dateObj = new Date(date);
+  if (!isValid(dateObj)) return "";
   const now = new Date();
   const dateFnsLocale = getDateFnsLocale(locale);
 

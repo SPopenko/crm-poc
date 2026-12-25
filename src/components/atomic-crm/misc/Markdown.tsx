@@ -57,8 +57,22 @@ type MarkdownProps = {
   className?: string;
 };
 
+const parseMarkdown = (text: string): string | null => {
+  try {
+    return marked.parse(text) as string;
+  } catch {
+    // Too deeply nested, for example: shown as plain text instead
+    return null;
+  }
+};
+
 export function Markdown({ children, className }: MarkdownProps) {
-  const html = marked.parse(children) as string;
+  const html = parseMarkdown(children);
+  if (html === null) {
+    return (
+      <div className={cn("whitespace-pre-wrap", className)}>{children}</div>
+    );
+  }
 
   return (
     <div

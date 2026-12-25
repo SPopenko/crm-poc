@@ -17,7 +17,7 @@ export const CompanyAvatar = (props: {
   return (
     <Avatar className={sizeClass}>
       <AvatarImage
-        src={record.logo?.src}
+        src={typeof record.logo?.src === "string" ? record.logo.src : undefined}
         alt={record.name}
         className="object-contain"
       />
