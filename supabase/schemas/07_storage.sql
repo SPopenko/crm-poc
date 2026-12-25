@@ -10,3 +10,7 @@ create policy "Attachments 1mt4rzk_1" on storage.objects for insert to authentic
 -- No delete policy: files are removed by the delete_note_attachments function
 -- (service role), and only when no record uses them any more.
 -- The bucket's size limit and allowed MIME types are set by migration.
+
+-- Disabled accounts cannot sign, read or upload files
+create policy "Active account required" on storage.objects as restrictive for all to authenticated
+    using ((select public.is_active_user())) with check ((select public.is_active_user()));

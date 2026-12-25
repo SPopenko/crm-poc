@@ -20,6 +20,8 @@ revoke all on function public.current_sales_id() from public, anon;
 grant execute on function public.current_sales_id() to authenticated, service_role;
 revoke all on function public.is_admin() from public, anon;
 grant execute on function public.is_admin() to authenticated, service_role;
+revoke all on function public.is_active_user() from public, anon;
+grant execute on function public.is_active_user() to authenticated, service_role;
 revoke all on function public.get_domain_favicon(text) from public, anon;
 grant execute on function public.get_domain_favicon(text) to authenticated, service_role;
 revoke all on function public.candidate_check_char(text, bigint) from public, anon, authenticated;

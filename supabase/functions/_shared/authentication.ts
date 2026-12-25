@@ -2,6 +2,7 @@
 import * as jose from "jsr:@panva/jose@6";
 import { createClient, type User } from "jsr:@supabase/supabase-js@2";
 import { createErrorResponse } from "./utils.ts";
+import { getUserSale } from "./getUserSale.ts";
 
 const SUPABASE_JWT_ISSUER =
   Deno.env.get("SB_JWT_ISSUER") ?? Deno.env.get("SUPABASE_URL") + "/auth/v1";
@@ -61,6 +62,12 @@ export const UserMiddleware = async (
   if (req.method === "OPTIONS") return await next(req);
 
   try {
+    // Connected apps (OAuth clients, such as AI assistants) work through the
+    // mcp function only. AuthMiddleware has verified the signature.
+    if (jose.decodeJwt(getAuthToken(req)).client_id) {
+      return createErrorResponse(403, "Not Authorized");
+    }
+
     const authHeader = req.headers.get("Authorization")!;
     const localClient = createClient(
       Deno.env.get("SUPABASE_URL") ?? "",
@@ -70,6 +77,12 @@ export const UserMiddleware = async (
 
     const { data, error: authError } = await localClient.auth.getUser();
     if (!data?.user || authError) {
+      return createErrorResponse(401, "Unauthorized");
+    }
+
+    // The access token stays valid for a while after an account is disabled
+    const sale = await getUserSale(data.user);
+    if (!sale || sale.disabled) {
       return createErrorResponse(401, "Unauthorized");
     }
 

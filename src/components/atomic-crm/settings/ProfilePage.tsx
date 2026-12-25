@@ -85,8 +85,16 @@ export const ProfilePage = () => {
 
   if (!identity) return null;
 
+  // Only the fields this form shows: values planted in the page URL are merged
+  // into the form and must not be saved
   const handleOnSubmit = async (values: any) => {
-    mutate(values);
+    const { first_name, last_name, email, secondary_emails } = values;
+    mutate({
+      first_name,
+      last_name,
+      email,
+      secondary_emails,
+    } as SalesFormData);
   };
 
   return (
@@ -174,7 +182,7 @@ const ProfileForm = ({
   };
 
   const handleAvatarUpdate = async (values: any) => {
-    mutateSale(values);
+    mutateSale({ avatar: values.avatar } as SalesFormData);
   };
 
   return (
@@ -198,8 +206,14 @@ const ProfileForm = ({
               <TextRender source="first_name" isEditMode={isEditMode} />
               <TextRender source="last_name" isEditMode={isEditMode} />
             </div>
-            <TextRender source="email" isEditMode={isEditMode} />
-            <SecondaryEmailsRender isEditMode={isEditMode} />
+            <TextRender
+              source="email"
+              isEditMode={isEditMode && !!record?.administrator}
+            />
+            <SecondaryEmailsRender
+              isEditMode={isEditMode}
+              canAdd={!!record?.administrator}
+            />
             <LanguageSelector />
           </div>
 
@@ -342,7 +356,13 @@ const TextRender = ({
   );
 };
 
-const SecondaryEmailsRender = ({ isEditMode }: { isEditMode: boolean }) => {
+const SecondaryEmailsRender = ({
+  isEditMode,
+  canAdd,
+}: {
+  isEditMode: boolean;
+  canAdd: boolean;
+}) => {
   const translate = useTranslate();
   const label = "resources.sales.fields.secondary_emails";
 
@@ -352,6 +372,7 @@ const SecondaryEmailsRender = ({ isEditMode }: { isEditMode: boolean }) => {
         <SimpleFormIterator
           resource="sales"
           disableReordering
+          disableAdd={!canAdd}
           fullWidth
           getItemLabel={false}
         >

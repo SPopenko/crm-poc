@@ -163,3 +163,44 @@ alter table public.applicant_source_archive enable row level security;
 
 -- No policies: only the service role (apply function) reads and writes it
 alter table public.apply_throttle enable row level security;
+
+-- A disabled account keeps a valid access token until it expires: restrictive
+-- policies apply on top of every other policy. Add one for each new table.
+create policy "Active account required" on public.companies as restrictive for all to authenticated
+    using ((select public.is_active_user())) with check ((select public.is_active_user()));
+create policy "Active account required" on public.contacts as restrictive for all to authenticated
+    using ((select public.is_active_user())) with check ((select public.is_active_user()));
+create policy "Active account required" on public.contact_notes as restrictive for all to authenticated
+    using ((select public.is_active_user())) with check ((select public.is_active_user()));
+create policy "Active account required" on public.sales as restrictive for all to authenticated
+    using ((select public.is_active_user())) with check ((select public.is_active_user()));
+create policy "Active account required" on public.tags as restrictive for all to authenticated
+    using ((select public.is_active_user())) with check ((select public.is_active_user()));
+create policy "Active account required" on public.tasks as restrictive for all to authenticated
+    using ((select public.is_active_user())) with check ((select public.is_active_user()));
+create policy "Active account required" on public.configuration as restrictive for all to authenticated
+    using ((select public.is_active_user())) with check ((select public.is_active_user()));
+create policy "Active account required" on public.favicons_excluded_domains as restrictive for all to authenticated
+    using ((select public.is_active_user())) with check ((select public.is_active_user()));
+create policy "Active account required" on public.user_invitations as restrictive for all to authenticated
+    using ((select public.is_active_user())) with check ((select public.is_active_user()));
+create policy "Active account required" on public.pipelines as restrictive for all to authenticated
+    using ((select public.is_active_user())) with check ((select public.is_active_user()));
+create policy "Active account required" on public.pipeline_stages as restrictive for all to authenticated
+    using ((select public.is_active_user())) with check ((select public.is_active_user()));
+create policy "Active account required" on public.jobs as restrictive for all to authenticated
+    using ((select public.is_active_user())) with check ((select public.is_active_user()));
+create policy "Active account required" on public.applications as restrictive for all to authenticated
+    using ((select public.is_active_user())) with check ((select public.is_active_user()));
+create policy "Active account required" on public.application_stage_changes as restrictive for all to authenticated
+    using ((select public.is_active_user())) with check ((select public.is_active_user()));
+create policy "Active account required" on public.interviews as restrictive for all to authenticated
+    using ((select public.is_active_user())) with check ((select public.is_active_user()));
+create policy "Active account required" on public.unit_contact_points as restrictive for all to authenticated
+    using ((select public.is_active_user())) with check ((select public.is_active_user()));
+create policy "Active account required" on public.recommendation_letters as restrictive for all to authenticated
+    using ((select public.is_active_user())) with check ((select public.is_active_user()));
+create policy "Active account required" on public.candidate_id_aliases as restrictive for all to authenticated
+    using ((select public.is_active_user())) with check ((select public.is_active_user()));
+create policy "Active account required" on public.audit_log as restrictive for all to authenticated
+    using ((select public.is_active_user())) with check ((select public.is_active_user()));

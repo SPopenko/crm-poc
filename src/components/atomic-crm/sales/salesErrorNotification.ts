@@ -9,6 +9,9 @@ const MESSAGE_BY_CODE: Record<string, string> = {
   secondary_email_is_primary: "crm.profile.secondary_email_is_primary",
   invalid_secondary_email: "crm.profile.secondary_email_invalid",
   too_many_secondary_emails: "crm.profile.too_many_secondary_emails",
+  email_change_forbidden: "crm.profile.email_change_forbidden",
+  secondary_email_change_forbidden:
+    "crm.profile.secondary_email_change_forbidden",
 };
 
 export const getSalesErrorNotification = (

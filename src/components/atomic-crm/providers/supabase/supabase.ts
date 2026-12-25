@@ -9,6 +9,14 @@ export const getSupabaseClient = () => {
     supabaseClient = createClient(
       config.supabaseUrl!,
       config.supabasePublishableKey!,
+      {
+        // Only single sign-on returns a session in the app URL. Invitation and
+        // recovery links go through auth-callback.html, so tokens found in any
+        // other link must not replace the current session.
+        auth: {
+          detectSessionInUrl: Boolean(config.googleWorkplaceDomain),
+        },
+      },
     );
   }
   return supabaseClient;

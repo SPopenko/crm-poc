@@ -834,6 +834,9 @@ export const englishCrmMessages = {
     },
     profile: {
       add_secondary_email: "Add an email",
+      email_change_forbidden: "Only an administrator can change a login email",
+      secondary_email_change_forbidden:
+        "Only an administrator can add a secondary email",
       email_taken: "%{email} is already used by another user",
       no_secondary_emails: "None",
       secondary_email_invalid: "%{email} is not a valid email address",

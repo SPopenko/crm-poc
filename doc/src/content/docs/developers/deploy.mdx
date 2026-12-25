@@ -126,6 +126,8 @@ The deploy action skips the deployment until Supabase is configured. To enable i
 
 5. The deploy action sets the Site URL (`<frontend URL>auth-callback.html`) and the redirect allow-list of your Supabase instance through the Management API (see [Setting The Login Callback](../supabase-configuration#setting-the-login-callback)). It defaults to the GitHub Pages URL; set the `APP_URL` variable (**Variables** tab) if the frontend is served elsewhere, e.g. a custom domain.
 
+6. The same step applies the sign-up rules. While the project has no user, sign-up is open so that the first administrator can be created. From the next deploy on, the auth server refuses every sign-up (invitations still work), except when a [SSO](../sso/) workplace domain is set, and email addresses must be confirmed. **Re-run the deploy action once the first administrator exists.** Setting the `VITE_DISABLE_EMAIL_PASSWORD_AUTHENTICATION` variable to `true` also turns off password sign-in on the auth server.
+
 The CRM will be available at `https://<username>.github.io/<repository>/`.
 
 ## Smoke Testing The Deployment

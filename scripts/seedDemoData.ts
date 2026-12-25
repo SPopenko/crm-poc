@@ -190,7 +190,10 @@ const seedSales = async (supabase: SupabaseClient, db: Db): Promise<IdMap> => {
       const password =
         env("SEED_ADMIN_PASSWORD") ??
         (isLocal ? "password" : fail("set SEED_ADMIN_PASSWORD"));
-      const email = env("SEED_ADMIN_EMAIL") ?? sale.email;
+      // The generated address is on a real domain: only fine on a local stack
+      const email =
+        env("SEED_ADMIN_EMAIL") ??
+        (isLocal ? sale.email : fail("set SEED_ADMIN_EMAIL"));
       ids.set(key(sale.id), await createUser(supabase, sale, email, password));
       continue;
     }

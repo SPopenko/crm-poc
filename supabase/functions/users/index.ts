@@ -9,6 +9,9 @@ import {
   MAX_SECONDARY_EMAILS,
   normalizeSecondaryEmails,
 } from "./secondaryEmails.ts";
+import { findForbiddenChange } from "./profileRules.ts";
+
+const BAN_DURATION = "87600h";
 
 async function updateSaleDisabled(user_id: string, disabled: boolean) {
   return await supabaseAdmin
@@ -160,6 +163,7 @@ async function inviteUser(req: Request, currentUserSale: any) {
     email,
     password,
     user_metadata: { first_name, last_name },
+    ...(disabled && { ban_duration: BAN_DURATION }),
   });
 
   let user = data?.user;
@@ -194,6 +198,17 @@ async function inviteUser(req: Request, currentUserSale: any) {
           400,
           "A sales for this email already exists",
         );
+      }
+
+      if (disabled) {
+        const { error: banError } =
+          await supabaseAdmin.auth.admin.updateUserById(user.id, {
+            ban_duration: BAN_DURATION,
+          });
+        if (banError) {
+          console.error("Error disabling user:", banError);
+          return createErrorResponse(500, "Internal Server Error");
+        }
       }
 
       const sale = await createSale(user.id, {
@@ -233,12 +248,16 @@ async function inviteUser(req: Request, currentUserSale: any) {
       console.error("Error inviting user: undefined user");
       return createErrorResponse(500, "Internal Server Error");
     }
-    const { error: emailError } =
-      await supabaseAdmin.auth.admin.inviteUserByEmail(email);
+    // No invitation for an account created disabled: once enabled, its owner
+    // sets a password with "Forgot password"
+    if (!disabled) {
+      const { error: emailError } =
+        await supabaseAdmin.auth.admin.inviteUserByEmail(email);
 
-    if (emailError) {
-      console.error(`Error inviting user, email_error=${emailError}`);
-      return createErrorResponse(500, "Failed to send invitation mail");
+      if (emailError) {
+        console.error(`Error inviting user, email_error=${emailError}`);
+        return createErrorResponse(500, "Failed to send invitation mail");
+      }
     }
   }
 
@@ -286,7 +305,22 @@ async function patchUser(req: Request, currentUserSale: any) {
     return createErrorResponse(401, "Not Authorized");
   }
 
-  if (email && email.trim().toLowerCase() !== sale.email.toLowerCase()) {
+  const emailChanged = Boolean(
+    email && email.trim().toLowerCase() !== sale.email.toLowerCase(),
+  );
+  const forbidden = findForbiddenChange({
+    isAdministrator: currentUserSale.administrator,
+    emailChanged,
+    secondaryEmails: normalizeSecondaryEmails(secondary_emails),
+    currentSecondaryEmails: sale.secondary_emails,
+  });
+  if (forbidden) {
+    return createErrorResponse(403, forbidden.message, {
+      code: forbidden.code,
+    });
+  }
+
+  if (emailChanged) {
     const takenEmail = await findEmailUsedByAnotherSale(
       [email.trim().toLowerCase()],
       sales_id,
@@ -354,10 +388,11 @@ async function patchUser(req: Request, currentUserSale: any) {
 
   const { data, error: userError } =
     await supabaseAdmin.auth.admin.updateUserById(sale.user_id, {
-      email,
-      ...(currentUserSale.administrator && {
-        ban_duration: disabled ? "87600h" : "none",
-      }),
+      ...(emailChanged && { email }),
+      ...(currentUserSale.administrator &&
+        typeof disabled === "boolean" && {
+          ban_duration: disabled ? BAN_DURATION : "none",
+        }),
       user_metadata: { first_name, last_name },
     });
 
@@ -399,12 +434,20 @@ async function patchUser(req: Request, currentUserSale: any) {
     );
   }
 
+  // A partial update, such as a new avatar, leaves both flags as they are
+  const isAdministratorAfter =
+    typeof administrator === "boolean" ? administrator : sale.administrator;
   try {
-    await updateSaleDisabled(data.user.id, disabled);
-    const sale = await updateSaleAdministrator(data.user.id, administrator);
+    if (typeof disabled === "boolean") {
+      await updateSaleDisabled(data.user.id, disabled);
+    }
+    const updatedSale = await updateSaleAdministrator(
+      data.user.id,
+      isAdministratorAfter,
+    );
     return new Response(
       JSON.stringify({
-        data: sale,
+        data: updatedSale,
       }),
       {
         headers: {
