@@ -14,6 +14,8 @@ test.describe("duplicate candidates", () => {
       last_name: "Recruiter",
       email: "rita@agency.test",
       password: "password",
+      // only an administrator merges candidates
+      administrator: true,
     });
     const kept = await createContact({
       first_name: "Ada",

@@ -160,6 +160,16 @@ export const createDataProvider = ({
     { increment?: Identifier; decrement?: Identifier } | undefined = undefined;
   const getIdentity = async () =>
     authProvider?.getIdentity?.() ?? defaultAuthProvider.getIdentity?.();
+  /** Same rule as the merge_contacts edge function */
+  const assertAdministrator = async (salesId?: Identifier) => {
+    if (salesId == null) return;
+    const { data } = await baseDataProvider
+      .getOne("sales", { id: salesId })
+      .catch(() => ({ data: undefined }));
+    if (data && data.administrator !== true) {
+      throw new Error("Only an administrator can merge candidates");
+    }
+  };
 
   const updateCompany = async (
     companyId: Identifier,
@@ -318,12 +328,9 @@ export const createDataProvider = ({
       );
     },
     mergeContacts: async (sourceId: Identifier, targetId: Identifier) => {
-      return mergeContacts(
-        sourceId,
-        targetId,
-        baseDataProvider,
-        (await getIdentity())?.id,
-      );
+      const salesId = (await getIdentity())?.id;
+      await assertAdministrator(salesId);
+      return mergeContacts(sourceId, targetId, baseDataProvider, salesId);
     },
     getConfiguration: async (): Promise<ConfigurationContextValue> => {
       const { data } = await baseDataProvider.getOne("configuration", {

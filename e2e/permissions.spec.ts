@@ -123,3 +123,154 @@ test("a recruiter cannot change what another recruiter works on", async ({
     expect(call.error?.code).toBe("42501");
   }
 });
+
+test("the database applies the recruiter rules to authorship, closed vacancies and shared records", async ({
+  isMobile,
+  createSales,
+  createCompany,
+  createContact,
+}) => {
+  test.skip(isMobile, "No user interface involved");
+  const admin = await createSales({
+    administrator: true,
+    first_name: "Ada",
+    last_name: "Admin",
+    email: "ada@agency.test",
+    password: "password",
+  });
+  const owner = await createSales({
+    first_name: "Olga",
+    last_name: "Owner",
+    email: "olga@agency.test",
+    password: "password",
+  });
+  const other = await createSales({
+    first_name: "Rita",
+    last_name: "Recruiter",
+    email: "rita@agency.test",
+    password: "password",
+  });
+  const company = await createCompany({ name: "Acme", salesId: admin.id });
+  const candidate = await createContact({
+    first_name: "Grace",
+    last_name: "Hopper",
+    sales_id: owner.id,
+  });
+  const duplicate = await createContact({
+    first_name: "Grace",
+    last_name: "Hopper",
+    sales_id: owner.id,
+  });
+  const { data: stages } = await adminSupabase
+    .from("pipeline_stages")
+    .select("id, kind, pipeline_id, pipelines!inner(is_default)")
+    .eq("pipelines.is_default", true)
+    .order("position");
+  const interview = stages!.find((stage) => stage.kind === "interview")!;
+  const { data: contactPoint } = await adminSupabase
+    .from("unit_contact_points")
+    .insert({ company_id: company.id, name: "Dana Decider" })
+    .select("id")
+    .single();
+  const vacancy = {
+    title: "Systems technician",
+    company_id: company.id,
+    pipeline_id: interview.pipeline_id,
+    sales_id: owner.id,
+    decision_maker_id: contactPoint!.id,
+  };
+  const { data: job } = await adminSupabase
+    .from("jobs")
+    .insert(vacancy)
+    .select("id")
+    .single();
+
+  const signIn = async (email: string) => {
+    const supabase = client();
+    await supabase.auth.signInWithPassword({ email, password: "password" });
+    return supabase;
+  };
+  const working = await signIn(owner.email);
+  const recruiter = await signIn(other.email);
+
+  // authorship and stamps come from the database, not from the request
+  const note = await working
+    .from("contact_notes")
+    .insert({ contact_id: candidate.id, text: "Called", sales_id: other.id })
+    .select("id, sales_id")
+    .single();
+  expect(note.data?.sales_id).toBe(owner.id);
+  const application = await working
+    .from("applications")
+    .insert({
+      job_id: job!.id,
+      contact_id: candidate.id,
+      stage_id: interview.id,
+      submitted_by: other.id,
+      submitted_at: "2001-01-01T00:00:00Z",
+    })
+    .select("id, submitted_by, submitted_at")
+    .single();
+  expect(application.data?.submitted_by).toBe(owner.id);
+  expect(application.data?.submitted_at).not.toContain("2001");
+  const letter = await working
+    .from("recommendation_letters")
+    .insert({
+      application_id: application.data!.id,
+      contact_id: duplicate.id,
+      job_id: job!.id,
+      letter_number: "RL-2026-0001",
+      decision_date: "2026-01-01",
+      body: "Letter",
+      issued_by: other.id,
+    })
+    .select("contact_id, issued_by")
+    .single();
+  expect(letter.data).toEqual({
+    contact_id: candidate.id,
+    issued_by: owner.id,
+  });
+
+  // another recruiter cannot take over what is not theirs
+  const edited = await recruiter
+    .from("contact_notes")
+    .update({ text: "Changed" })
+    .eq("id", note.data!.id)
+    .select("id");
+  expect(edited.data).toEqual([]);
+  const assigned = await recruiter
+    .from("jobs")
+    .insert({ ...vacancy, decision_maker_id: null });
+  expect(assigned.error?.code).toBe("42501");
+  const removed = await recruiter
+    .from("unit_contact_points")
+    .delete()
+    .eq("id", contactPoint!.id)
+    .select("id");
+  expect(removed.data).toEqual([]);
+
+  // merging deletes a candidate: administrators only
+  const refused = await recruiter.functions.invoke("merge_contacts", {
+    body: { loserId: duplicate.id, winnerId: candidate.id },
+  });
+  expect(refused.error?.context.status).toBe(403);
+  const kept = await adminSupabase
+    .from("contacts")
+    .select("id")
+    .eq("id", duplicate.id);
+  expect(kept.data).toHaveLength(1);
+
+  // a closed vacancy stays closed
+  await working.from("jobs").update({ status: "filled" }).eq("id", job!.id);
+  for (const change of [{ status: "active" }, { title: "Renamed" }]) {
+    const result = await working.from("jobs").update(change).eq("id", job!.id);
+    expect(result.error?.code).toBe("42501");
+  }
+
+  // signed-out callers reach no table, only the initialisation flag
+  const anonymous = client();
+  const contacts = await anonymous.from("contacts").select("id");
+  expect(contacts.error?.code).toBe("42501");
+  const state = await anonymous.from("init_state").select("*");
+  expect(state.error).toBeNull();
+});

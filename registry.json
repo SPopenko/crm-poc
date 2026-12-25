@@ -280,6 +280,10 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/root/offlineCache.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/root/defaultConfiguration.ts",
           "type": "registry:component"
         },
@@ -601,6 +605,10 @@
         },
         {
           "path": "src/components/atomic-crm/misc/usePapaParse.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/misc/useIsAuthorOrAdmin.ts",
           "type": "registry:component"
         },
         {
@@ -1481,6 +1489,14 @@
         },
         {
           "path": "src/lib/toSlug.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/lib/filePreview.ts",
+          "type": "registry:lib"
+        },
+        {
+          "path": "src/lib/filePreview.test.ts",
           "type": "registry:lib"
         },
         {

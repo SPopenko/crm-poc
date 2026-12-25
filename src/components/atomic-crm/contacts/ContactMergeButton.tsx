@@ -26,6 +26,7 @@ import { ReferenceInput } from "@/components/admin/reference-input";
 import { AutocompleteInput } from "@/components/admin/autocomplete-input";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import type { Contact } from "../types";
+import { useCanDeleteCandidate } from "./useCanDeleteCandidate";
 import { contactOptionText } from "../misc/ContactOption";
 import { findDuplicateMatches } from "./duplicates/duplicateMatching";
 import { fetchDuplicateCandidates } from "./duplicates/fetchDuplicateCandidates";
@@ -33,6 +34,9 @@ import { fetchDuplicateCandidates } from "./duplicates/fetchDuplicateCandidates"
 export const ContactMergeButton = () => {
   const translate = useTranslate();
   const [mergeDialogOpen, setMergeDialogOpen] = useState(false);
+  // A merge deletes a candidate: an administrator's action
+  const canMerge = useCanDeleteCandidate();
+  if (!canMerge) return null;
   return (
     <>
       <Button
