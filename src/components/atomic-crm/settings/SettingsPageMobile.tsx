@@ -207,7 +207,11 @@ const ProfileSection = () => {
     async (values: SalesFormData) => {
       if (!data) return;
       try {
-        await dataProvider.salesUpdate(data.id, values);
+        // Only the picture: values planted in the page URL are merged into
+        // the form and must not be saved
+        await dataProvider.salesUpdate(data.id, {
+          avatar: values.avatar,
+        } as SalesFormData);
         refetchIdentity();
         refetchUser();
       } catch {
@@ -264,9 +268,11 @@ const ProfileSection = () => {
           value={data.email ?? ""}
           onSave={(v) => saveField("email", v)}
           type="email"
+          readOnly={!data.administrator}
         />
 
         <SecondaryEmailRows
+          canAdd={!!data.administrator}
           emails={data.secondary_emails ?? []}
           onSave={(emails) => saveField("secondary_emails", emails)}
         />
@@ -282,8 +288,10 @@ const validateEmail = email();
 
 const SecondaryEmailRows = ({
   emails,
+  canAdd,
   onSave,
 }: {
+  canAdd: boolean;
   emails: string[];
   onSave: (emails: string[]) => void;
 }) => {
@@ -325,14 +333,18 @@ const SecondaryEmailRows = ({
           />
         </Fragment>
       ))}
-      <ItemSeparator />
-      <InlineEditRow
-        key={`add-${emails.length}`}
-        label={translate("crm.profile.add_secondary_email")}
-        value=""
-        type="email"
-        onSave={(value) => saveValidated(value, [...emails, value])}
-      />
+      {canAdd && (
+        <>
+          <ItemSeparator />
+          <InlineEditRow
+            key={`add-${emails.length}`}
+            label={translate("crm.profile.add_secondary_email")}
+            value=""
+            type="email"
+            onSave={(value) => saveValidated(value, [...emails, value])}
+          />
+        </>
+      )}
     </>
   );
 };
@@ -342,7 +354,9 @@ const InlineEditRow = ({
   value,
   onSave,
   type = "text",
+  readOnly = false,
 }: {
+  readOnly?: boolean;
   label: string;
   value: string;
   onSave: (value: string) => void;
@@ -415,8 +429,8 @@ const InlineEditRow = ({
   return (
     <Item
       size="sm"
-      className="cursor-pointer"
-      onClick={() => setIsEditing(true)}
+      className={readOnly ? undefined : "cursor-pointer"}
+      onClick={readOnly ? undefined : () => setIsEditing(true)}
     >
       <ItemContent>
         <ItemTitle className="font-normal text-muted-foreground">

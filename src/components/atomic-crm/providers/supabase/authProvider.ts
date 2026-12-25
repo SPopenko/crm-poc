@@ -22,8 +22,8 @@ const getBaseAuthProvider = () =>
     },
   });
 
-// To speed up checks, we cache the initialization state
-// and the current sale in the local storage. They are cleared on logout.
+// To speed up checks, we cache the initialization state in the local storage.
+// It is cleared on logout.
 const IS_INITIALIZED_CACHE_KEY = "RaStore.auth.is_initialized";
 const CURRENT_SALE_CACHE_KEY = "RaStore.auth.current_sale";
 
@@ -53,39 +53,49 @@ export async function getIsInitialized() {
   return isInitialized;
 }
 
-const getSale = async () => {
-  const storage = getLocalStorage();
-  const cachedValue = storage?.getItem(CURRENT_SALE_CACHE_KEY);
-  if (cachedValue != null) {
-    return JSON.parse(cachedValue);
-  }
+// The sale is kept in memory only, and briefly, so that a change of role or a
+// disabled account takes effect without signing out.
+const CURRENT_SALE_TTL_MS = 60_000;
+let cachedSale: { userId: string; sale: any; expiresAt: number } | null = null;
 
+const getSale = async () => {
   const { data: dataSession, error: errorSession } =
     await getSupabaseClient().auth.getSession();
 
   // Shouldn't happen after login but just in case
-  if (dataSession?.session?.user == null || errorSession) {
+  const userId = dataSession?.session?.user?.id;
+  if (userId == null || errorSession) {
     return undefined;
+  }
+
+  if (cachedSale?.userId === userId && cachedSale.expiresAt > Date.now()) {
+    return cachedSale.sale;
   }
 
   const { data: dataSale, error: errorSale } = await getSupabaseClient()
     .from("sales")
     .select("id, first_name, last_name, avatar, administrator")
-    .match({ user_id: dataSession?.session?.user.id })
+    .match({ user_id: userId })
     .single();
 
-  // Shouldn't happen either as all users are sales but just in case
+  // A disabled account reads no rows
   if (dataSale == null || errorSale) {
     return undefined;
   }
 
-  storage?.setItem(CURRENT_SALE_CACHE_KEY, JSON.stringify(dataSale));
+  cachedSale = {
+    userId,
+    sale: dataSale,
+    expiresAt: Date.now() + CURRENT_SALE_TTL_MS,
+  };
   return dataSale;
 };
 
 function clearCache() {
+  cachedSale = null;
   const storage = getLocalStorage();
   storage?.removeItem(IS_INITIALIZED_CACHE_KEY);
+  // Written by earlier versions
   storage?.removeItem(CURRENT_SALE_CACHE_KEY);
 }
 

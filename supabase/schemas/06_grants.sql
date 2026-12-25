@@ -43,6 +43,10 @@ grant all on function public.handle_update_user() to anon;
 grant all on function public.handle_update_user() to authenticated;
 grant all on function public.handle_update_user() to service_role;
 
+revoke all on function public.is_active_user() from public, anon;
+grant all on function public.is_active_user() to authenticated;
+grant all on function public.is_active_user() to service_role;
+
 grant all on function public.is_admin() to anon;
 grant all on function public.is_admin() to authenticated;
 grant all on function public.is_admin() to service_role;

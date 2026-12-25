@@ -849,6 +849,10 @@ export const ukrainianCrmMessages = {
     },
     profile: {
       add_secondary_email: "Додати адресу",
+      email_change_forbidden:
+        "Змінити адресу для входу може лише адміністратор",
+      secondary_email_change_forbidden:
+        "Додати додаткову адресу може лише адміністратор",
       email_taken: "Адресу %{email} уже використовує інший користувач",
       no_secondary_emails: "Немає",
       secondary_email_invalid: "%{email} — недійсна адреса електронної пошти",

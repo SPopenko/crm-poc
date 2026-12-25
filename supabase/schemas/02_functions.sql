@@ -185,11 +185,23 @@ CREATE OR REPLACE FUNCTION "public"."handle_new_user"() RETURNS "trigger"
 declare
   sales_count int;
 begin
+  -- Only one of several simultaneous sign-ups can be the first user
+  perform pg_advisory_xact_lock(hashtext('handle_new_user'));
+
   select count(id) into sales_count
   from public.sales;
 
   delete from public.user_invitations where user_id = new.id;
   if sales_count > 0 and not found and not new.is_sso_user then
+    raise exception 'Sign up is not allowed';
+  end if;
+
+  -- A disabled person must not come back through single sign-on
+  if new.is_sso_user and exists (
+    select 1 from public.sales
+    where disabled
+      and (lower(email) = lower(new.email) or secondary_emails ? lower(new.email))
+  ) then
     raise exception 'Sign up is not allowed';
   end if;
 
@@ -231,13 +243,22 @@ begin
 end;
 $$;
 
+CREATE OR REPLACE FUNCTION "public"."is_active_user"() RETURNS boolean
+    LANGUAGE "sql" STABLE SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+  select exists (
+    select 1 from public.sales where user_id = auth.uid() and not disabled
+  );
+$$;
+
 CREATE OR REPLACE FUNCTION "public"."is_admin"() RETURNS boolean
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO ''
     AS $$
 begin
   return exists (
-    select 1 from public.sales where user_id = auth.uid() and administrator = true
+    select 1 from public.sales where user_id = auth.uid() and administrator = true and not disabled
   );
 end;
 $$;
@@ -291,7 +312,7 @@ CREATE OR REPLACE FUNCTION "public"."current_sales_id"() RETURNS bigint
     LANGUAGE "sql" STABLE SECURITY DEFINER
     SET "search_path" TO ''
     AS $$
-  select id from public.sales where user_id = auth.uid();
+  select id from public.sales where user_id = auth.uid() and not disabled;
 $$;
 
 CREATE OR REPLACE FUNCTION "public"."candidate_check_char"("prefix" "text", "serial" bigint) RETURNS "text"

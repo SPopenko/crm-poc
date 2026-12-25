@@ -8,3 +8,7 @@
 create policy "Attachments 1mt4rzk_0" on storage.objects for select to authenticated using (bucket_id = 'attachments');
 create policy "Attachments 1mt4rzk_1" on storage.objects for insert to authenticated with check (bucket_id = 'attachments');
 create policy "Attachments 1mt4rzk_3" on storage.objects for delete to authenticated using (bucket_id = 'attachments');
+
+-- Disabled accounts cannot sign, read or upload files
+create policy "Active account required" on storage.objects as restrictive for all to authenticated
+    using ((select public.is_active_user())) with check ((select public.is_active_user()));

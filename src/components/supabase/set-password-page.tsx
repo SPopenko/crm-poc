@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Form, required, useNotify, useTranslate } from "ra-core";
 import { useSetPassword, useSupabaseAccessToken } from "ra-supabase-core";
 import { Button } from "@/components/ui/button";
@@ -13,10 +13,26 @@ interface SetPasswordFormData {
 export const SetPasswordPage = () => {
   const [loading, setLoading] = useState(false);
 
-  const access_token = useSupabaseAccessToken();
-  const refresh_token = useSupabaseAccessToken({
+  const urlAccessToken = useSupabaseAccessToken({ redirectTo: false });
+  const urlRefreshToken = useSupabaseAccessToken({
     parameterName: "refresh_token",
+    redirectTo: false,
   });
+  // Keep the tokens in memory only, and take them out of the address bar and
+  // the browser history
+  const [{ access_token, refresh_token }] = useState(() => ({
+    access_token: urlAccessToken,
+    refresh_token: urlRefreshToken,
+  }));
+  useEffect(() => {
+    if (window.location.hash.includes("access_token=")) {
+      window.history.replaceState(
+        window.history.state,
+        "",
+        window.location.hash.split("?")[0],
+      );
+    }
+  }, []);
 
   const notify = useNotify();
   const translate = useTranslate();
