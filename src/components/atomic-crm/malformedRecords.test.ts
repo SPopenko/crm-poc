@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 
-import { getTopSkills } from "./contacts/ContactListFilterValues";
 import { toExportedCandidate } from "./contacts/contactsExporter";
 import { findDuplicateMatches } from "./contacts/duplicates/duplicateMatching";
 import { groupByLocalDay } from "./dashboard/dashboardMetrics";
@@ -41,7 +40,6 @@ describe("shared screens with unexpected stored values", () => {
   it("ignores skills that are not text", () => {
     const skills = [null, ["a"], "SQL"] as any;
 
-    expect(getTopSkills([{ skills }])).toEqual(["SQL"]);
     expect(matchesBoardFilter({} as any, "sql", skills)).toBe(true);
   });
 

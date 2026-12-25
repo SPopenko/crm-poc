@@ -18,11 +18,10 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 
 import type { CrmDataProvider } from "../providers/types";
-import type { Application, Pipeline, PipelineStage, StageKind } from "../types";
+import type { Pipeline, PipelineStage, StageKind } from "../types";
 import { MoveApplicationsDialog } from "./MoveApplicationsDialog";
 import { savePipeline } from "./pipelineActions";
 import {
-  countBy,
   DEFAULT_STAGE_COLOR,
   type DraftStage,
   diffStages,
@@ -94,17 +93,22 @@ export const StageSettingsEditor = ({
   const [showErrors, setShowErrors] = useState(false);
 
   const stageIds = stages.map((stage) => stage.id).join(",");
-  const { data: applications } = useGetList<Application>(
-    "applications",
+  // counted in the database: one row per stage, however many applications
+  const { data: stageCounts } = useGetList<{ id: number; nb: number }>(
+    "pipeline_stage_counts",
     {
-      filter: { "stage_id@in": `(${stageIds})` },
-      pagination: { page: 1, perPage: 10000 },
+      filter: { "id@in": `(${stageIds})` },
+      pagination: { page: 1, perPage: 100 },
+      sort: { field: "id", order: "ASC" },
     },
     { enabled: stageIds.length > 0 },
   );
   const countsByStage = useMemo(
-    () => countBy(applications, "stage_id"),
-    [applications],
+    () =>
+      Object.fromEntries(
+        (stageCounts ?? []).map(({ id, nb }) => [String(id), nb]),
+      ) as Record<string, number>,
+    [stageCounts],
   );
   /** Candidates in a stage, including those already set to move into it */
   const countFor = (stage: DraftStage) =>

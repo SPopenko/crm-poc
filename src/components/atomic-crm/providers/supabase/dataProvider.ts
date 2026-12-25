@@ -23,7 +23,7 @@ import { ATTACHMENTS_BUCKET } from "../commons/attachments";
 import { config } from "../../root/config";
 import { getIsInitialized } from "./authProvider";
 import { withCandidateSearch } from "../commons/candidateSearch";
-import { createRecruitingMethods } from "../commons/recruiting";
+import { createRpcRecruitingMethods } from "./recruitingRpc";
 import { toSafeFilter } from "./safeFilters";
 import { toStoredFileUrls, withSignedFiles } from "./signedFiles";
 import { getSupabaseClient } from "./supabase";
@@ -52,23 +52,11 @@ const processCompanyLogo = async (params: any) => {
   };
 };
 
-const getCurrentSalesId = async (): Promise<Identifier | undefined> => {
-  const { data } = await getSupabaseClient().auth.getUser();
-  if (!data?.user) return undefined;
-  const { data: sale } = await getSupabaseClient()
-    .from("sales")
-    .select("id")
-    .eq("user_id", data.user.id)
-    .maybeSingle();
-  return sale?.id;
-};
-
 const getDataProviderWithCustomMethods = () => {
   const baseDataProvider = getBaseDataProvider();
-  const recruitingMethods = createRecruitingMethods({
-    dataProvider: baseDataProvider,
-    getCurrentSalesId,
-  });
+  const recruitingMethods = createRpcRecruitingMethods((fn, args) =>
+    getSupabaseClient().rpc(fn, args),
+  );
 
   return {
     ...baseDataProvider,

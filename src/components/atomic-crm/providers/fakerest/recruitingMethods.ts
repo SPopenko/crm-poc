@@ -3,6 +3,10 @@ import {
   isRecommendedKind,
   isInProgressKind,
 } from "../../pipelines/stageKinds";
+import {
+  formatLetterNumber,
+  nextLetterSequence,
+} from "../../letters/letterTemplate";
 import type { DataProvider, Identifier, RaRecord } from "ra-core";
 
 import { POSITION_FILLED_REASON } from "../../root/defaultConfiguration";
@@ -12,28 +16,31 @@ import type {
   Application,
   CloseJobAsFilledParams,
   CloseJobAsFilledResult,
+  ApplicationPosition,
   Contact,
+  IssueRecommendationLetterParams,
   Job,
   MoveApplicationParams,
+  NextLetterNumberParams,
   PipelineStage,
+  RecommendationLetter,
   ReplacePipelineStageParams,
 } from "../../types";
 
 /**
- * The recruiting business rules of docs/v1/design/flows.md, written once against
- * the standard dataProvider CRUD methods so that the Supabase and FakeRest
- * providers behave identically. Each provider passes its base dataProvider (no
- * lifecycle callbacks needed) and the id of
- * the signed-in user.
+ * The recruiting steps of the demo provider. In Supabase each one is a database
+ * function (supabase/schemas/02_functions.sql) running in one transaction; the
+ * scenarios of e2e/recruitingScenarios.ts keep both behaving the same.
  */
 export interface RecruitingDependencies {
   dataProvider: DataProvider;
   getCurrentSalesId: () => Promise<Identifier | undefined>;
   /**
    * Throws when the signed-in user may not work the vacancy (story #52).
-   * Supabase enforces this with RLS, so only the FakeRest provider passes it.
    */
   assertCanWorkVacancy?: (jobId: Identifier) => Promise<void>;
+  /** Throws when the signed-in user is not an administrator */
+  assertAdministrator?: () => Promise<void>;
   /** Injectable clock, for tests */
   now?: () => Date;
 }
@@ -60,8 +67,13 @@ export const createRecruitingMethods = ({
   dataProvider,
   getCurrentSalesId,
   assertCanWorkVacancy,
+  assertAdministrator,
   now = () => new Date(),
 }: RecruitingDependencies) => {
+  const assertActive = (job: Job) => {
+    if (job.status !== "active") throw new Error("The vacancy is closed");
+  };
+
   const getStage = async (id: Identifier) =>
     (await dataProvider.getOne<PipelineStage>("pipeline_stages", { id })).data;
 
@@ -177,6 +189,14 @@ export const createRecruitingMethods = ({
       getStage(toStageId),
       getCurrentSalesId(),
     ]);
+    await assertCanWorkVacancy?.(application.job_id);
+    const { data: job } = await dataProvider.getOne<Job>("jobs", {
+      id: application.job_id,
+    });
+    assertActive(job);
+    if (String(toStage.pipeline_id) !== String(job.pipeline_id)) {
+      throw new Error("The target stage must belong to the same pipeline");
+    }
     const updated = await writeMove(application, toStage, {
       index,
       rejectionReason,
@@ -206,6 +226,8 @@ export const createRecruitingMethods = ({
       dataProvider.getOne<Job>("jobs", { id: jobId }),
       getCurrentSalesId(),
     ]);
+    await assertCanWorkVacancy?.(jobId);
+    assertActive(job);
     const [entryStage, existing] = await Promise.all([
       getEntryStage(job.pipeline_id),
       getAll<Application>(dataProvider, "applications", { job_id: jobId }),
@@ -323,6 +345,7 @@ export const createRecruitingMethods = ({
     stageId,
     targetStageId,
   }: ReplacePipelineStageParams): Promise<{ movedCount: number }> => {
+    await assertAdministrator?.();
     const [stage, targetStage, salesId] = await Promise.all([
       getStage(stageId),
       getStage(targetStageId),
@@ -351,7 +374,115 @@ export const createRecruitingMethods = ({
     return { movedCount: applications.length };
   };
 
+  const nextLetterNumber = async ({
+    numberFormat,
+    year,
+  }: NextLetterNumberParams): Promise<string> => {
+    const letters = await getAll<RecommendationLetter>(
+      dataProvider,
+      "recommendation_letters",
+      {},
+    );
+    return formatLetterNumber(
+      numberFormat,
+      year,
+      nextLetterSequence(
+        letters.map((letter) => letter.letter_number),
+        numberFormat,
+        year,
+      ),
+    );
+  };
+
+  const issueRecommendationLetter = async ({
+    applicationId,
+    toStageId,
+    decisionDate,
+    body,
+    comment,
+    unitName,
+    signedBy,
+    letterNumber,
+    numberFormat,
+    closeVacancy,
+  }: IssueRecommendationLetterParams): Promise<{
+    letter: RecommendationLetter;
+  }> => {
+    const [{ data: application }, toStage, salesId] = await Promise.all([
+      dataProvider.getOne<Application>("applications", { id: applicationId }),
+      getStage(toStageId),
+      getCurrentSalesId(),
+    ]);
+    if (!isRecommendedKind(toStage.kind)) {
+      throw new Error("A letter is issued for a move to Recommended");
+    }
+    const number =
+      letterNumber?.trim() ||
+      (await nextLetterNumber({
+        numberFormat,
+        year: new Date(decisionDate).getFullYear(),
+      }));
+    const { total } = await dataProvider.getList("recommendation_letters", {
+      filter: { letter_number: number },
+      pagination: { page: 1, perPage: 1 },
+      sort: { field: "id", order: "ASC" },
+    });
+    if (total) {
+      // the message of the database constraint, which the dialog recognizes
+      throw new Error("recommendation_letters_letter_number_key");
+    }
+    await moveApplication({ applicationId, toStageId });
+    const issuedBy =
+      salesId != null
+        ? (await dataProvider.getOne("sales", { id: salesId })).data
+        : null;
+    const { data: letter } = await dataProvider.create<RecommendationLetter>(
+      "recommendation_letters",
+      {
+        data: {
+          application_id: application.id,
+          contact_id: application.contact_id,
+          job_id: application.job_id,
+          letter_number: number,
+          issued_at: now().toISOString(),
+          decision_date: decisionDate,
+          comment: comment ?? null,
+          body,
+          unit_name: unitName ?? null,
+          signed_by: signedBy ?? null,
+          prepared_by: issuedBy
+            ? `${issuedBy.first_name} ${issuedBy.last_name}`
+            : null,
+          issued_by: salesId ?? null,
+        },
+      },
+    );
+    if (closeVacancy) {
+      await closeJobAsFilled({
+        jobId: application.job_id,
+        status: "filled",
+        closureReason: closeVacancy.closureReason,
+        rejectOthers: closeVacancy.declineRest,
+        rejectionReason: closeVacancy.rejectionReason,
+      });
+    }
+    return { letter };
+  };
+
+  const reorderApplications = async (positions: ApplicationPosition[]) => {
+    for (const { id, index } of positions) {
+      await dataProvider.update("applications", {
+        id,
+        data: { index },
+        previousData: { id },
+      });
+    }
+  };
+
   return {
+    issueRecommendationLetter,
+    nextLetterNumber,
+    reorderApplications,
     moveApplication,
     addCandidatesToJob,
     closeJobAsFilled,

@@ -225,3 +225,24 @@ revoke all on function public.request_attachments_cleanup(jsonb) from public, an
 grant execute on function public.request_attachments_cleanup(jsonb) to service_role;
 revoke all on function public.cleanup_contact_files() from public, anon, authenticated;
 grant execute on function public.cleanup_contact_files() to service_role;
+
+revoke all on function public.move_application(bigint, bigint, integer, text, text, text) from public, anon;
+grant execute on function public.move_application(bigint, bigint, integer, text, text, text) to authenticated, service_role;
+revoke all on function public.add_candidates_to_job(bigint, bigint[], text) from public, anon;
+grant execute on function public.add_candidates_to_job(bigint, bigint[], text) to authenticated, service_role;
+revoke all on function public.close_vacancy(bigint, text, text, boolean, text) from public, anon;
+grant execute on function public.close_vacancy(bigint, text, text, boolean, text) to authenticated, service_role;
+revoke all on function public.replace_pipeline_stage(bigint, bigint) from public, anon;
+grant execute on function public.replace_pipeline_stage(bigint, bigint) to authenticated, service_role;
+revoke all on function public.next_letter_number(text, integer) from public, anon;
+grant execute on function public.next_letter_number(text, integer) to authenticated, service_role;
+revoke all on function public.issue_recommendation_letter(bigint, bigint, date, text, text, text, text, text, text, boolean, boolean, text, text) from public, anon;
+grant execute on function public.issue_recommendation_letter(bigint, bigint, date, text, text, text, text, text, text, boolean, boolean, text, text) to authenticated, service_role;
+revoke all on function public.reorder_applications(bigint[], integer[]) from public, anon;
+grant execute on function public.reorder_applications(bigint[], integer[]) to authenticated, service_role;
+revoke all on table public.pipeline_stage_counts from anon, authenticated;
+grant select on table public.pipeline_stage_counts to authenticated;
+grant all on table public.pipeline_stage_counts to service_role;
+revoke all on table public.candidate_skills from anon, authenticated;
+grant select on table public.candidate_skills to authenticated;
+grant all on table public.candidate_skills to service_role;

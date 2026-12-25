@@ -537,6 +537,7 @@ export const englishCrmMessages = {
       welcome_title: "Welcome to Atomic CRM",
     },
     common: {
+      list_truncated: "Only the first %{shown} of %{total} are shown",
       account_manager: "Account manager",
       activity: "Activity",
       added: "added",

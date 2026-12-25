@@ -11,6 +11,7 @@ import { ContactStatusSelector } from "./ContactInputs";
 import { ContactPersonalInfo } from "./ContactPersonalInfo";
 import { ContactBackgroundInfo } from "./ContactBackgroundInfo";
 import { AsideSection } from "../misc/AsideSection";
+import { TruncatedListContextNotice } from "../misc/TruncatedListNotice";
 import type { Contact } from "../types";
 import { ContactMergeButton } from "./ContactMergeButton";
 import { ExportCandidateButton } from "./ExportCandidateButton";
@@ -89,6 +90,7 @@ export const ContactAside = ({
           perPage={1000}
         >
           <TasksIterator />
+          <TruncatedListContextNotice />
         </ReferenceManyField>
         <AddTask />
       </AsideSection>

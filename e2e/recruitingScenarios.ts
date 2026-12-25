@@ -1,0 +1,296 @@
+/**
+ * The recruiting steps as scenarios both data providers must pass: the database
+ * functions (e2e/recruitingSteps.spec.ts) and the demo provider
+ * (src/components/atomic-crm/providers/fakerest/recruitingParity.test.ts).
+ * Each returns what it observed, to compare with what it expects.
+ */
+
+type Id = number;
+
+export interface Steps {
+  addCandidatesToJob(params: {
+    jobId: Id;
+    contactIds: Id[];
+  }): Promise<{ added: unknown[]; skippedContactIds: unknown[] }>;
+  moveApplication(params: {
+    applicationId: Id;
+    toStageId: Id;
+    rejectionReason?: string;
+  }): Promise<unknown>;
+  closeJobAsFilled(params: { jobId: Id }): Promise<{ rejectedCount: number }>;
+  replacePipelineStage(params: {
+    stageId: Id;
+    targetStageId: Id;
+  }): Promise<{ movedCount: number }>;
+  issueRecommendationLetter(params: {
+    applicationId: Id;
+    toStageId: Id;
+    decisionDate: string;
+    body: string;
+    numberFormat: string;
+    letterNumber?: string;
+    closeVacancy?: {
+      declineRest: boolean;
+      closureReason: string;
+      rejectionReason: string;
+    };
+  }): Promise<{ letter: { letter_number: string } }>;
+  nextLetterNumber(params: {
+    numberFormat: string;
+    year: number;
+  }): Promise<string>;
+}
+
+export interface World {
+  /** The steps as the vacancy's recruiter, another recruiter, or an administrator */
+  owner: Steps;
+  other: Steps;
+  admin: Steps;
+  jobId: Id;
+  candidates: [Id, Id, Id];
+  stages: { applied: Id; interview: Id; recommended: Id; declined: Id };
+  read(
+    resource:
+      | "applications"
+      | "application_stage_changes"
+      | "jobs"
+      | "recommendation_letters",
+  ): Promise<any[]>;
+}
+
+const NOT_YOURS = "Only the working recruiter or an administrator can do this";
+const FORMAT = "RL-[year]-[sequence]";
+
+const errorOf = async (step: Promise<unknown>) => {
+  try {
+    await step;
+    return "no error";
+  } catch (error) {
+    return (error as Error).message;
+  }
+};
+
+const stageName = (world: World, id: unknown) =>
+  Object.entries(world.stages).find(
+    ([, stageId]) => String(stageId) === String(id),
+  )?.[0];
+
+/** The applications of the vacancy, in the order of the candidates */
+const board = async (world: World) => {
+  const applications = await world.read("applications");
+  return world.candidates.flatMap((contactId) =>
+    applications
+      .filter((row) => String(row.contact_id) === String(contactId))
+      .map((row) => ({
+        stage: stageName(world, row.stage_id),
+        reason: row.rejection_reason ?? null,
+        submitted: row.submitted_at != null,
+      })),
+  );
+};
+
+const applicationOf = async (world: World, candidate: number) =>
+  (await world.read("applications")).find(
+    (row) => String(row.contact_id) === String(world.candidates[candidate]),
+  )!.id as Id;
+
+const card = (stage: string, reason: string | null = null) => ({
+  stage,
+  reason,
+  submitted: false,
+});
+
+export const SCENARIOS: {
+  name: string;
+  run: (world: World) => Promise<unknown>;
+  expected: unknown;
+}[] = [
+  {
+    name: "adds candidates once and moves them with their history",
+    run: async (world) => {
+      const [ann, bob] = world.candidates;
+      const first = await world.owner.addCandidatesToJob({
+        jobId: world.jobId,
+        contactIds: [ann, bob, ann],
+      });
+      const again = await world.owner.addCandidatesToJob({
+        jobId: world.jobId,
+        contactIds: [ann],
+      });
+      await world.owner.moveApplication({
+        applicationId: await applicationOf(world, 0),
+        toStageId: world.stages.interview,
+      });
+      const noReason = await errorOf(
+        world.owner.moveApplication({
+          applicationId: await applicationOf(world, 1),
+          toStageId: world.stages.declined,
+        }),
+      );
+      return {
+        added: [first.added.length, again.added.length],
+        skipped: again.skippedContactIds.map(String).length,
+        noReason,
+        board: await board(world),
+        history: (await world.read("application_stage_changes")).length,
+      };
+    },
+    expected: {
+      added: [2, 0],
+      skipped: 1,
+      noReason: "A rejection reason is required",
+      board: [{ ...card("interview"), submitted: true }, card("applied")],
+      history: 3,
+    },
+  },
+  {
+    name: "refuses another recruiter, and leaves everything as it was",
+    run: async (world) => {
+      const [ann, bob] = world.candidates;
+      await world.owner.addCandidatesToJob({
+        jobId: world.jobId,
+        contactIds: [ann],
+      });
+      const applicationId = await applicationOf(world, 0);
+      return {
+        add: await errorOf(
+          world.other.addCandidatesToJob({
+            jobId: world.jobId,
+            contactIds: [bob],
+          }),
+        ),
+        move: await errorOf(
+          world.other.moveApplication({
+            applicationId,
+            toStageId: world.stages.interview,
+          }),
+        ),
+        replace: await errorOf(
+          world.owner.replacePipelineStage({
+            stageId: world.stages.applied,
+            targetStageId: world.stages.interview,
+          }),
+        ),
+        board: await board(world),
+      };
+    },
+    expected: {
+      add: NOT_YOURS,
+      move: NOT_YOURS,
+      replace: "Only an administrator can replace a stage",
+      board: [card("applied")],
+    },
+  },
+  {
+    name: "issues the letter, closes the vacancy and keeps it closed",
+    run: async (world) => {
+      const [ann, bob, cid] = world.candidates;
+      await world.owner.addCandidatesToJob({
+        jobId: world.jobId,
+        contactIds: [ann, bob],
+      });
+      const { letter } = await world.owner.issueRecommendationLetter({
+        applicationId: await applicationOf(world, 0),
+        toStageId: world.stages.recommended,
+        decisionDate: "2031-03-04",
+        body: "Recommended",
+        numberFormat: FORMAT,
+        closeVacancy: {
+          declineRest: true,
+          closureReason: "candidate-recommended",
+          rejectionReason: "position-filled",
+        },
+      });
+      const [job] = await world.read("jobs");
+      return {
+        number: letter.letter_number,
+        next: await world.owner.nextLetterNumber({
+          numberFormat: FORMAT,
+          year: 2031,
+        }),
+        status: job.status,
+        board: await board(world),
+        add: await errorOf(
+          world.owner.addCandidatesToJob({
+            jobId: world.jobId,
+            contactIds: [cid],
+          }),
+        ),
+        move: await errorOf(
+          world.owner.moveApplication({
+            applicationId: await applicationOf(world, 1),
+            toStageId: world.stages.applied,
+          }),
+        ),
+        close: await errorOf(
+          world.owner.closeJobAsFilled({ jobId: world.jobId }),
+        ),
+      };
+    },
+    expected: {
+      number: "RL-2031-0001",
+      next: "RL-2031-0002",
+      status: "filled",
+      board: [card("recommended"), card("declined", "position-filled")],
+      add: "The vacancy is closed",
+      move: "The vacancy is closed",
+      close: "Only an active vacancy can be closed",
+    },
+  },
+  {
+    name: "moves nobody when the letter number is taken",
+    run: async (world) => {
+      const [ann, bob] = world.candidates;
+      await world.owner.addCandidatesToJob({
+        jobId: world.jobId,
+        contactIds: [ann, bob],
+      });
+      const issue = async (candidate: number) =>
+        world.owner.issueRecommendationLetter({
+          applicationId: await applicationOf(world, candidate),
+          toStageId: world.stages.recommended,
+          decisionDate: "2031-03-04",
+          body: "Recommended",
+          numberFormat: FORMAT,
+          letterNumber: "RL-2031-0042",
+        });
+      await issue(0);
+      const taken = await errorOf(issue(1));
+      return {
+        taken: taken.includes("recommendation_letters_letter_number_key"),
+        board: await board(world),
+        letters: (await world.read("recommendation_letters")).length,
+      };
+    },
+    expected: {
+      taken: true,
+      board: [card("recommended"), card("applied")],
+      letters: 1,
+    },
+  },
+  {
+    name: "replaces a stage, moving its candidates",
+    run: async (world) => {
+      const [ann, bob] = world.candidates;
+      await world.owner.addCandidatesToJob({
+        jobId: world.jobId,
+        contactIds: [ann, bob],
+      });
+      const { movedCount } = await world.admin.replacePipelineStage({
+        stageId: world.stages.applied,
+        targetStageId: world.stages.declined,
+      });
+      const applications = await world.read("applications");
+      return {
+        movedCount,
+        reasons: applications.map((row) => row.rejection_reason),
+        stages: applications.map((row) => stageName(world, row.stage_id)),
+      };
+    },
+    expected: {
+      movedCount: 2,
+      reasons: ["other", "other"],
+      stages: ["declined", "declined"],
+    },
+  },
+];

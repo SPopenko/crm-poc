@@ -249,3 +249,18 @@ select
 from public.recommendation_letters l
     join public.applications a on a.id = l.application_id
     join public.jobs j on j.id = a.job_id;
+
+-- Candidates per stage, counted in the database whatever the number of rows
+create or replace view public.pipeline_stage_counts with (security_invoker = on) as
+select a.stage_id as id, count(*) as nb
+from public.applications a
+group by a.stage_id;
+
+-- Every skill of the talent pool, with the number of candidates who have it
+create or replace view public.candidate_skills with (security_invoker = on) as
+select s.skill as id, count(*) as nb,
+    row_number() over (order by count(*) desc, s.skill) as rank
+from public.contacts co
+    cross join lateral unnest(co.skills) as s(skill)
+where co.contact_type = 'candidate' and s.skill <> ''
+group by s.skill;

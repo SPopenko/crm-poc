@@ -17,8 +17,8 @@ export interface VacancyImportResult {
   imported: number;
   rejected: RejectedRow[];
 }
+import { getAllRecords } from "../../misc/useAllRecords";
 
-const PAGE = { page: 1, perPage: 1000 };
 const SORT = { field: "id", order: "ASC" } as const;
 const BATCH_SIZE = 10;
 
@@ -48,21 +48,9 @@ export const useVacancyImport = () => {
     async (file: File): Promise<VacancyImportResult> => {
       const rows = await readCsv(file);
       const [units, recruiters, existing, pipelines] = await Promise.all([
-        dataProvider.getList<Company>("companies", {
-          pagination: PAGE,
-          sort: SORT,
-          filter: {},
-        }),
-        dataProvider.getList<Sale>("sales", {
-          pagination: PAGE,
-          sort: SORT,
-          filter: {},
-        }),
-        dataProvider.getList<Job>("jobs", {
-          pagination: PAGE,
-          sort: SORT,
-          filter: {},
-        }),
+        getAllRecords<Company>(dataProvider, "companies", {}),
+        getAllRecords<Sale>(dataProvider, "sales", {}),
+        getAllRecords<Job>(dataProvider, "jobs", {}),
         dataProvider.getList<Pipeline>("pipelines", {
           pagination: { page: 1, perPage: 1 },
           sort: SORT,
@@ -70,9 +58,9 @@ export const useVacancyImport = () => {
         }),
       ]);
       const { valid, rejected } = parseVacancyRows(rows, {
-        units: units.data,
-        recruiters: recruiters.data,
-        existing: existing.data,
+        units,
+        recruiters,
+        existing,
         signedIn: identity
           ? { id: identity.id, administrator: canAccess === true }
           : null,

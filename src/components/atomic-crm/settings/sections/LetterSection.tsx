@@ -1,5 +1,6 @@
 import { useMemo } from "react";
-import { useGetList } from "ra-core";
+import { useDataProvider } from "ra-core";
+import { useQuery } from "@tanstack/react-query";
 import { useFormContext, useWatch } from "react-hook-form";
 import { RotateCcw } from "lucide-react";
 import { Button } from "@/components/ui/button";
@@ -11,14 +12,12 @@ import { useApplicationTranslate } from "../../applications/useApplicationTransl
 import { LetterDocument } from "../../letters/LetterDocument";
 import {
   DEFAULT_LETTER_TEMPLATE,
-  formatLetterNumber,
   LETTER_FIELDS,
-  nextLetterSequence,
   renderLetterBody,
   sampleLetterValues,
   type LetterTemplate,
 } from "../../letters/letterTemplate";
-import type { RecommendationLetter } from "../../types";
+import type { CrmDataProvider } from "../../providers/types";
 import { SettingsSection } from "../tabs/SettingsSection";
 
 /**
@@ -31,23 +30,21 @@ export const LetterSection = () => {
   const { setValue } = useFormContext();
   const template: LetterTemplate =
     useWatch({ name: "letterTemplate" }) ?? DEFAULT_LETTER_TEMPLATE;
-  const { data: letters = [] } = useGetList<RecommendationLetter>(
-    "recommendation_letters",
-    {
-      pagination: { page: 1, perPage: 1000 },
-      sort: { field: "issued_at", order: "DESC" },
-    },
-  );
+  const dataProvider = useDataProvider<CrmDataProvider>();
   const year = new Date().getFullYear();
-  const nextNumber = formatLetterNumber(
-    template.numberFormat,
-    year,
-    nextLetterSequence(
-      letters.map((letter) => letter.letter_number),
+  const { data: nextNumber = "" } = useQuery({
+    queryKey: [
+      "recommendation_letters",
+      "nextNumber",
       template.numberFormat,
       year,
-    ),
-  );
+    ],
+    queryFn: () =>
+      dataProvider.nextLetterNumber({
+        numberFormat: template.numberFormat,
+        year,
+      }),
+  });
   const preview = useMemo(
     () => renderLetterBody(template.body, sampleLetterValues()),
     [template.body],

@@ -1,17 +1,10 @@
-import { useGetList } from "ra-core";
-
+import { useAllRecords } from "../misc/useAllRecords";
 import type { ApplicationSummary, Company } from "../types";
-
-const MAX_UNIT_APPLICATIONS = 2000;
 
 /** Applications of the unit, shared by the vacancies tab and the side panel */
 export const useUnitApplications = (companyId?: Company["id"]) =>
-  useGetList<ApplicationSummary>(
+  useAllRecords<ApplicationSummary>(
     "applications_summary",
-    {
-      filter: { company_id: companyId },
-      pagination: { page: 1, perPage: MAX_UNIT_APPLICATIONS },
-      sort: { field: "id", order: "ASC" },
-    },
-    { enabled: companyId != null },
+    { company_id: companyId },
+    companyId != null,
   );

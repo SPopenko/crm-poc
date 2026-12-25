@@ -22,12 +22,12 @@ import {
 import { Input } from "@/components/ui/input";
 
 import { Avatar } from "../contacts/Avatar";
+import { useAllRecords } from "../misc/useAllRecords";
 import type { CrmDataProvider } from "../providers/types";
 import type { Application, Tag } from "../types";
 import { MANUAL_SOURCE } from "./jobModel";
 import { useCandidateMatches } from "./useCandidateMatches";
 
-const MAX_APPLICATIONS = 1000;
 const MAX_DISPLAYED = 50;
 
 export interface AddCandidatesDialogProps {
@@ -85,10 +85,8 @@ const AddCandidatesForm = ({
   const [selected, setSelected] = useState<Identifier[]>([]);
   const [isSaving, setIsSaving] = useState(false);
 
-  const { data: applications } = useGetList<Application>("applications", {
-    filter: { job_id: jobId },
-    pagination: { page: 1, perPage: MAX_APPLICATIONS },
-    sort: { field: "id", order: "ASC" },
+  const { data: applications } = useAllRecords<Application>("applications", {
+    job_id: jobId,
   });
 
   const { data: tags } = useGetList<Tag>("tags", {

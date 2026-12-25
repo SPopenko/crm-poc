@@ -62,21 +62,3 @@ export const availabilityFilter = (
 ): Record<string, string> => ({
   [AVAILABILITY_FILTER]: format(addDays(today, days), "yyyy-MM-dd"),
 });
-
-/** The most common skills among the given candidates, most frequent first. */
-export const getTopSkills = (
-  candidates: { skills?: string[] | null }[],
-  limit = 10,
-): string[] => {
-  const counts = new Map<string, number>();
-  for (const candidate of candidates) {
-    for (const skill of candidate.skills ?? []) {
-      if (typeof skill !== "string" || !skill) continue;
-      counts.set(skill, (counts.get(skill) ?? 0) + 1);
-    }
-  }
-  return [...counts.entries()]
-    .sort(([a, countA], [b, countB]) => countB - countA || a.localeCompare(b))
-    .slice(0, limit)
-    .map(([skill]) => skill);
-};

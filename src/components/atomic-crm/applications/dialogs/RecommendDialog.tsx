@@ -12,15 +12,13 @@ import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 
 import { getDocumentTypeLabel } from "../../contacts/candidateFields";
 import { toLocalIsoDate } from "../../contacts/candidateProfile";
-import { closeVacancy } from "../../jobs/closeVacancy";
 import {
   buildLetterValues,
   findMissingRequiredFields,
-  formatLetterNumber,
-  nextLetterSequence,
   renderLetterBody,
 } from "../../letters/letterTemplate";
 import { isClosedKind } from "../../pipelines/stageKinds";
@@ -32,7 +30,6 @@ import type {
   Contact,
   Interview,
   JobSummary,
-  RecommendationLetter,
   ApplicationSummary,
 } from "../../types";
 import { DECLINE_REASON_BY_STATUS } from "../../jobs/closeVacancy";
@@ -60,6 +57,7 @@ export const RecommendDialog = ({
   const notify = useNotify();
   const [locale] = useLocaleState();
   const dataProvider = useDataProvider<CrmDataProvider>();
+  const queryClient = useQueryClient();
   const { data: identity } = useGetIdentity();
   const { letterTemplate, rejectionReasons } = useConfigurationContext();
   const { data: contact } = useGetOne<Contact>("contacts", {
@@ -82,12 +80,6 @@ export const RecommendDialog = ({
     pagination: { page: 1, perPage: 50 },
     sort: { field: "scheduled_at", order: "ASC" },
   });
-  const { data: letters = [], refetch: refetchLetters } =
-    useGetList<RecommendationLetter>("recommendation_letters", {
-      pagination: { page: 1, perPage: 1000 },
-      sort: { field: "issued_at", order: "DESC" },
-    });
-
   const [decisionDate, setDecisionDate] = useState(today);
   const [comment, setComment] = useState("");
   const [numberOverride, setNumberOverride] = useState<string | null>(null);
@@ -98,16 +90,21 @@ export const RecommendDialog = ({
   const [isSaving, setIsSaving] = useState(false);
 
   const year = new Date(decisionDate || Date.now()).getFullYear();
-  const generatedNumber = formatLetterNumber(
-    letterTemplate.numberFormat,
-    year,
-    nextLetterSequence(
-      letters.map((letter) => letter.letter_number),
+  // a preview: the database hands out the number when the letter is saved
+  const { data: nextNumber = "" } = useQuery({
+    queryKey: [
+      "recommendation_letters",
+      "nextNumber",
       letterTemplate.numberFormat,
       year,
-    ),
-  );
-  const letterNumber = numberOverride ?? generatedNumber;
+    ],
+    queryFn: () =>
+      dataProvider.nextLetterNumber({
+        numberFormat: letterTemplate.numberFormat,
+        year,
+      }),
+  });
+  const letterNumber = numberOverride ?? nextNumber;
 
   const isActiveNow =
     fullApplication?.stage_kind != null &&
@@ -166,45 +163,37 @@ export const RecommendDialog = ({
   const handleConfirm = async () => {
     if (!values || !job || !isReady) return;
     setIsSaving(true);
-    let letterId: RecommendationLetter["id"] | null = null;
+    let issuedNumber: string;
     try {
-      const { data: letter } = await dataProvider.create<RecommendationLetter>(
-        "recommendation_letters",
-        {
-          data: {
-            application_id: application.id,
-            contact_id: application.contact_id,
-            job_id: application.job_id,
-            letter_number: letterNumber,
-            issued_at: new Date().toISOString(),
-            decision_date: decisionDate,
-            comment: comment.trim() || null,
-            body: renderLetterBody(letterTemplate.body, values),
-            unit_name: company?.name ?? null,
-            signed_by:
-              letterTemplate.signer?.trim() || job.decision_maker_name || null,
-            prepared_by: identity?.fullName ?? null,
-            issued_by: identity?.id ?? null,
-          },
-        },
-      );
-      letterId = letter.id;
-      await dataProvider.moveApplication({
+      // the letter, the move and the close are saved together or not at all
+      const { letter } = await dataProvider.issueRecommendationLetter({
         applicationId: application.id,
         toStageId: toStage.id,
+        decisionDate,
+        comment: comment.trim() || null,
+        body: renderLetterBody(letterTemplate.body, values),
+        unitName: company?.name ?? null,
+        signedBy:
+          letterTemplate.signer?.trim() || job.decision_maker_name || null,
+        letterNumber: numberOverride,
+        numberFormat: letterTemplate.numberFormat,
+        closeVacancy: markFilled
+          ? {
+              declineRest: declineRest && othersCount > 0,
+              closureReason: VACANCY_FILLED_CLOSURE_REASON,
+              rejectionReason: DECLINE_REASON_BY_STATUS.filled,
+            }
+          : undefined,
       });
+      issuedNumber = letter.letter_number;
     } catch (error: unknown) {
-      if (letterId != null) {
-        // the candidate did not move: do not leave an issued letter behind
-        await dataProvider
-          .delete("recommendation_letters", { id: letterId })
-          .catch(() => undefined);
-      }
       const message = error instanceof Error ? error.message : "";
-      // someone else issued this number meanwhile: offer the next free one
+      // someone else has this number: offer the next free one
       if (message.includes("recommendation_letters_letter_number_key")) {
         setNumberOverride(null);
-        await refetchLetters();
+        await queryClient.invalidateQueries({
+          queryKey: ["recommendation_letters"],
+        });
         notify(t("letter_number_taken"), { type: "warning" });
       } else {
         notify(message || "ra.notification.http_error", { type: "error" });
@@ -212,25 +201,10 @@ export const RecommendDialog = ({
       setIsSaving(false);
       return;
     }
-    if (markFilled) {
-      try {
-        await closeVacancy(dataProvider, {
-          jobId: job.id,
-          status: "filled",
-          closureReason: VACANCY_FILLED_CLOSURE_REASON,
-          declineRest: declineRest && othersCount > 0,
-        });
-      } catch (error: unknown) {
-        notify(
-          error instanceof Error ? error.message : "ra.notification.http_error",
-          { type: "error" },
-        );
-      }
-    }
     notify(
       t("recommended_done", {
         name: candidateName(application),
-        number: letterNumber,
+        number: issuedNumber,
       }),
       { type: "success" },
     );

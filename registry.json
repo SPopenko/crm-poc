@@ -316,6 +316,10 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/providers/supabase/recruitingRpc.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/providers/supabase/index.ts",
           "type": "registry:component"
         },
@@ -333,6 +337,10 @@
         },
         {
           "path": "src/components/atomic-crm/providers/fakerest/search.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/providers/fakerest/recruitingMethods.ts",
           "type": "registry:component"
         },
         {
@@ -445,10 +453,6 @@
         },
         {
           "path": "src/components/atomic-crm/providers/commons/ukrainianCrmMessages.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/providers/commons/recruiting.ts",
           "type": "registry:component"
         },
         {
@@ -637,6 +641,10 @@
         },
         {
           "path": "src/components/atomic-crm/misc/fetchWithTimeout.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/misc/TruncatedListNotice.tsx",
           "type": "registry:component"
         },
         {
@@ -1309,6 +1317,10 @@
         },
         {
           "path": "src/components/atomic-crm/applications/useStageMove.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/applications/useRefreshRecruiting.ts",
           "type": "registry:component"
         },
         {

@@ -8,7 +8,7 @@ import type {
   Job,
 } from "../../types";
 import type { Db } from "./dataGenerator/types";
-import { createRecruitingMethods } from "../commons/recruiting";
+import { createRecruitingMethods } from "./recruitingMethods";
 import { createDataProvider } from "./dataProvider";
 
 const SOURCED = 1;

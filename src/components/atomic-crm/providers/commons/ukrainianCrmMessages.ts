@@ -546,6 +546,7 @@ export const ukrainianCrmMessages = {
       welcome_title: "Ласкаво просимо до Atomic CRM",
     },
     common: {
+      list_truncated: "Показано лише перші %{shown} з %{total}",
       account_manager: "Менеджер акаунта",
       activity: "Активність",
       added: "додано",
