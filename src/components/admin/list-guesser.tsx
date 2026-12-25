@@ -1,4 +1,5 @@
 /* eslint-disable @typescript-eslint/no-explicit-any */
+import { safeExporter } from "@/lib/csv";
 import * as React from "react";
 import { useState, useEffect } from "react";
 import type { RaRecord } from "ra-core";
@@ -50,7 +51,7 @@ export const ListGuesser = <RecordType extends RaRecord = RaRecord>(
     disableAuthentication,
     disableSyncWithLocation,
     empty,
-    exporter,
+    exporter = safeExporter,
     filter,
     filterDefaultValues,
     perPage,

@@ -1,4 +1,5 @@
 import * as Papa from "papaparse";
+import { unescapeCsvCell } from "@/lib/csv";
 import { useCallback, useMemo, useRef, useState } from "react";
 
 export type ImportState =
@@ -77,6 +78,7 @@ export function usePapaParse<T>({
       Papa.parse<T>(file, {
         header: true,
         skipEmptyLines: true,
+        transform: unescapeCsvCell,
         async complete(results) {
           if (importIdRef.current !== importId) {
             return;

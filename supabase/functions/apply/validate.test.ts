@@ -84,6 +84,16 @@ describe("validateApplication", () => {
   });
 });
 
+describe("validateApplication names", () => {
+  it("rejects a name that a spreadsheet would read as a formula", () => {
+    const result = validateApplication(
+      { ...valid(), full_name: "=1+1 Peña" },
+      TODAY,
+    );
+    expect(!result.ok && result.errors.full_name).toBe("invalid");
+  });
+});
+
 describe("splitFullName", () => {
   it("uses the last word as the last name", () => {
     expect(splitFullName("Maria da Silva")).toEqual({

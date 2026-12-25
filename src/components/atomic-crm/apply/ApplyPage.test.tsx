@@ -82,7 +82,7 @@ describe("public application form", () => {
       .not.toBeInTheDocument();
   });
 
-  it("creates the candidate and shows the issued ID", async () => {
+  it("creates the candidate and shows an application reference", async () => {
     const screen = await open("vacancy=1&lang=en&site=unit.example");
     await screen.getByRole("textbox", { name: /Full name/ }).fill("Ana López");
     await screen.getByLabelText(/Date of birth/).fill("1994-03-12");
@@ -97,7 +97,7 @@ describe("public application form", () => {
     await expect
       .element(screen.getByText("Application received"))
       .toBeVisible();
-    await expect.element(screen.getByText(/^UA-\d{6}-\d$/)).toBeVisible();
+    await expect.element(screen.getByText(/^A-[0-9A-Z]{8}$/)).toBeVisible();
   });
 
   it("issues an FN ID to a foreign citizen and asks for the country", async () => {
@@ -120,7 +120,7 @@ describe("public application form", () => {
     await screen.getByLabelText(/^Country/).selectOptions("CO");
     await screen.getByRole("button", { name: "Submit application" }).click();
 
-    await expect.element(screen.getByText(/^FN-\d{6}-[A-Z]$/)).toBeVisible();
+    await expect.element(screen.getByText(/^A-[0-9A-Z]{8}$/)).toBeVisible();
   });
 
   it("tells the candidate when the vacancy is not open", async () => {

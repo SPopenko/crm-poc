@@ -4,6 +4,7 @@ import React from "react";
 
 import { cn } from "@/lib/utils";
 import type { FieldProps } from "@/lib/field.type";
+import { buildMailtoHref } from "@/lib/urls";
 
 const EmailFieldImpl = <
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -30,7 +31,7 @@ const EmailFieldImpl = <
   return (
     <a
       className={cn("underline hover:no-underline", className)}
-      href={`mailto:${value}`}
+      href={buildMailtoHref(String(value))}
       onClick={stopPropagation}
       {...rest}
     >

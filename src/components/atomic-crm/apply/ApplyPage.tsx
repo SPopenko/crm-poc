@@ -49,7 +49,13 @@ const readLanguage = (param: string | null): ApplyLanguage =>
 export const ApplyPage = () => {
   const dataProvider = useDataProvider();
   const { title: crmTitle } = useConfigurationContext();
-  const [params] = useSearchParams();
+  const [hashParams] = useSearchParams();
+  // Ad platforms and link shorteners may add utm_* before the "#"
+  const params = useMemo(() => {
+    const merged = new URLSearchParams(window.location.search);
+    hashParams.forEach((value, key) => merged.set(key, value));
+    return merged;
+  }, [hashParams]);
   const [language, setLanguage] = useState<ApplyLanguage>(
     readLanguage(params.get("lang")),
   );
@@ -234,8 +240,8 @@ const ApplyForm = ({
     setIsSending(true);
     setSubmitError(null);
     try {
-      const { candidate_code } = await submitApplication(dataProvider, payload);
-      onDone(candidate_code);
+      const { reference } = await submitApplication(dataProvider, payload);
+      onDone(reference);
     } catch (error) {
       const kind = error instanceof ApplyError ? error.kind : "failed";
       setSubmitError(

@@ -1,3 +1,4 @@
+import { buildMailtoHref } from "@/lib/urls";
 import type { Contact } from "../types";
 
 /**
@@ -70,7 +71,7 @@ export const buildTelUrl = (
 
 export const buildMailtoUrl = (
   email: string | null | undefined,
-): string | null => (email?.trim() ? `mailto:${email.trim()}` : null);
+): string | null => (email?.trim() ? buildMailtoHref(email) : null);
 
 export const getPrimaryPhone = (
   contact: Pick<Contact, "phone_jsonb">,
