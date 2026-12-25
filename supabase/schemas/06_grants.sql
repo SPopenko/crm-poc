@@ -287,3 +287,11 @@ grant execute on function public.create_api_key(text) to authenticated, service_
 
 -- No default privileges: every new table, view, sequence or function must
 -- declare its grants explicitly in the migration that creates it.
+
+revoke all on table public.applicant_source_archive from anon, authenticated;
+grant all on table public.applicant_source_archive to service_role;
+
+revoke all on function public.request_attachments_cleanup(jsonb) from public, anon, authenticated;
+grant execute on function public.request_attachments_cleanup(jsonb) to service_role;
+revoke all on function public.cleanup_contact_files() from public, anon, authenticated;
+grant execute on function public.cleanup_contact_files() to service_role;

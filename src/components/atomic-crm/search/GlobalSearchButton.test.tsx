@@ -1,3 +1,4 @@
+import { OFFLINE_CACHE_KEY } from "../root/offlineCache";
 import { page, userEvent } from "vitest/browser";
 import { type ComponentProps, useEffect } from "react";
 import { useStore } from "ra-core";
@@ -302,7 +303,7 @@ describe("GlobalSearchDialog", () => {
     await screen.getByPlaceholder(PLACEHOLDER).fill("B");
 
     const readSavedCache = () =>
-      JSON.parse(localStorage.getItem("REACT_QUERY_OFFLINE_CACHE") ?? "null");
+      JSON.parse(localStorage.getItem(OFFLINE_CACHE_KEY) ?? "null");
     await expect
       .poll(() => readSavedCache()?.timestamp ?? 0, { timeout: 3000 })
       .toBeGreaterThan(searchedAt);

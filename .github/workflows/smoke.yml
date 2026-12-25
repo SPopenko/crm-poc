@@ -57,10 +57,5 @@ jobs:
                   export APP_URL="${APP_URL:-https://${REPO_OWNER,,}.github.io/${REPO_NAME}/}"
                   node scripts/smoke-test.mjs
 
-            - name: 📤 Upload screenshots
-              if: ${{ always() }}
-              uses: actions/upload-artifact@v7
-              with:
-                  name: smoke-results
-                  path: smoke-results
-                  if-no-files-found: ignore
+            # No artifact upload: the screenshots show records of the live app and
+            # artifacts of a public repository are open to others.

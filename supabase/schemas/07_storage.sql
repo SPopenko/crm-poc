@@ -7,4 +7,6 @@
 
 create policy "Attachments 1mt4rzk_0" on storage.objects for select to authenticated using (bucket_id = 'attachments');
 create policy "Attachments 1mt4rzk_1" on storage.objects for insert to authenticated with check (bucket_id = 'attachments');
-create policy "Attachments 1mt4rzk_3" on storage.objects for delete to authenticated using (bucket_id = 'attachments');
+-- No delete policy: files are removed by the delete_note_attachments function
+-- (service role), and only when no record uses them any more.
+-- The bucket's size limit and allowed MIME types are set by migration.

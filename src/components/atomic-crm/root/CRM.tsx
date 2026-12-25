@@ -54,6 +54,7 @@ import { ContactShow } from "../contacts/ContactShow.tsx";
 import { CompanyShow } from "../companies/CompanyShow.tsx";
 import { NoteShowPage } from "../notes/NoteShowPage.tsx";
 
+import { isQueryPersisted, OFFLINE_CACHE_KEY } from "./offlineCache";
 const defaultStore = localStorageStore(undefined, "CRM");
 
 /** Recruiting resources whose list/show the feature epics replace */
@@ -271,6 +272,9 @@ const DesktopAdmin = (
   );
 };
 
+// Earlier versions saved every query there, candidate data included
+localStorage.removeItem("REACT_QUERY_OFFLINE_CACHE");
+
 const MobileAdmin = (
   props: CoreAdminProps & {
     dashboard?: DashboardComponent;
@@ -290,6 +294,7 @@ const MobileAdmin = (
   });
   const asyncStoragePersister = createAsyncStoragePersister({
     storage: localStorage,
+    key: OFFLINE_CACHE_KEY,
   });
 
   return (
@@ -298,13 +303,7 @@ const MobileAdmin = (
       persistOptions={{
         persister: asyncStoragePersister,
         dehydrateOptions: {
-          // Picks the queries saved to localStorage for offline use: successful
-          // ones (react-query's default rule, inlined because the persister
-          // types its own copy of query-core), except those flagged with
-          // `meta: { persist: false }`, like the global search, which caches one
-          // query per typed term.
-          shouldDehydrateQuery: (query) =>
-            query.state.status === "success" && query.meta?.persist !== false,
+          shouldDehydrateQuery: isQueryPersisted,
         },
       }}
     >

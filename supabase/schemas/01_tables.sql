@@ -300,8 +300,14 @@ create table public.audit_log (
     old_value jsonb,
     new_value jsonb,
     sales_id bigint,
-    constraint audit_log_entity_check check (entity in ('contact', 'job', 'application')),
-    constraint audit_log_action_check check (action in ('update', 'merge', 'assign'))
+    constraint audit_log_entity_check check (entity in ('contact', 'job', 'application', 'interview', 'letter', 'note', 'unit', 'stage_change', 'recruiter')),
+    constraint audit_log_action_check check (action in ('update', 'merge', 'assign', 'create', 'delete'))
+);
+
+-- Sender hashes once stored on candidate records, moved out of users' reach
+create table public.applicant_source_archive (
+    contact_id bigint primary key references public.contacts(id) on update cascade on delete cascade,
+    ip_hash text not null
 );
 
 -- One row per accepted public application in the last hour (rate limit)
@@ -322,7 +328,7 @@ alter table public.companies
     add constraint companies_sales_id_fkey foreign key (sales_id) references public.sales(id);
 
 alter table public.contacts
-    add constraint contacts_company_id_fkey foreign key (company_id) references public.companies(id) on update cascade on delete cascade;
+    add constraint contacts_company_id_fkey foreign key (company_id) references public.companies(id) on update cascade on delete set null;
 
 alter table public.contacts
     add constraint contacts_sales_id_fkey foreign key (sales_id) references public.sales(id);
