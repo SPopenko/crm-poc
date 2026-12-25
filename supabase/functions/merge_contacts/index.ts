@@ -4,6 +4,7 @@ import { db, type ContactsTable, CompiledQuery } from "../_shared/db.ts";
 import { corsHeaders, OptionsMiddleware } from "../_shared/cors.ts";
 import { createErrorResponse } from "../_shared/utils.ts";
 import { AuthMiddleware, UserMiddleware } from "../_shared/authentication.ts";
+import { getUserSale } from "../_shared/getUserSale.ts";
 import { parseMergeRequest } from "./validate.ts";
 
 type Contact = Selectable<ContactsTable>;
@@ -107,6 +108,12 @@ function mergeContactData(winner: Contact, loser: Contact) {
   };
 }
 
+/** bigint columns come back as BigInt, which JSON.stringify refuses */
+const toJson = (value: unknown) =>
+  JSON.stringify(value, (_key, item) =>
+    typeof item === "bigint" ? Number(item) : item,
+  );
+
 /** Tables holding records that belong to an application */
 const APPLICATION_RECORDS = [
   "application_stage_changes",
@@ -123,12 +130,14 @@ async function mergeContacts(
 ) {
   try {
     return await db.transaction().execute(async (trx) => {
-      // A merge moves applications of vacancies owned by other recruiters, which
-      // the RLS policies forbid, so it runs with the function's own privileges;
+      // A merge moves applications of vacancies owned by other recruiters and
+      // deletes a candidate, so only an administrator may ask for it (checked by
+      // the handler). It runs with the function's own privileges;
       // the user context only tells the audit log who merged
       await trx.executeQuery(
         CompiledQuery.raw(
-          `SELECT set_config('request.jwt.claim.sub', '${userId}', true)`,
+          "SELECT set_config('request.jwt.claim.sub', $1, true)",
+          [userId],
         ),
       );
 
@@ -237,17 +246,33 @@ async function mergeContacts(
       const actor = await trx.executeQuery<{ id: number | null }>(
         CompiledQuery.raw("select public.current_sales_id() as id"),
       );
+      // the log keeps what the merge discards: the losing record, and the values
+      // the surviving one had before, filed under both ids
+      const { fts: _loserFts, ...removed } = loser as Record<string, unknown>;
+      const { fts: _winnerFts, ...before } = winner as Record<string, unknown>;
+      const salesId = actor.rows[0]?.id ?? null;
       await trx
         .insertInto("audit_log")
-        .values({
-          entity: "contact",
-          entity_id: winnerId,
-          action: "merge",
-          field: "merged_contact",
-          old_value: JSON.stringify(loser.candidate_code),
-          new_value: JSON.stringify(winner.candidate_code),
-          sales_id: actor.rows[0]?.id ?? null,
-        })
+        .values([
+          {
+            entity: "contact",
+            entity_id: winnerId,
+            action: "merge",
+            field: "merged_contact",
+            old_value: toJson(removed),
+            new_value: toJson(before),
+            sales_id: salesId,
+          },
+          {
+            entity: "contact",
+            entity_id: loserId,
+            action: "merge",
+            field: "merged_into",
+            old_value: JSON.stringify(loser.candidate_code),
+            new_value: JSON.stringify(winner.candidate_code),
+            sales_id: salesId,
+          },
+        ])
         .execute();
 
       // 8. Delete loser contact
@@ -268,6 +293,14 @@ Deno.serve(async (req: Request) =>
         // Handle POST request
         if (req.method === "POST") {
           try {
+            const sale = await getUserSale(user);
+            if (!sale?.administrator || sale.disabled) {
+              return createErrorResponse(
+                403,
+                "Only an administrator can merge candidates",
+              );
+            }
+
             const request = parseMergeRequest(await req.json());
 
             if (!request) {

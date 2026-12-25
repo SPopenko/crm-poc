@@ -1,5 +1,5 @@
 import { useEffect, useRef } from "react";
-import { required, useTranslate } from "ra-core";
+import { required, useCanAccess, useGetIdentity, useTranslate } from "ra-core";
 import { useFormContext, useWatch } from "react-hook-form";
 import { AutocompleteInput } from "@/components/admin/autocomplete-input";
 import { BooleanInput } from "@/components/admin/boolean-input";
@@ -24,6 +24,12 @@ export interface JobInputsProps {
 export const JobInputs = ({ showStatus = true }: JobInputsProps) => {
   const translate = useTranslate();
   const label = (field: string) => `resources.jobs.fields.${field}`;
+  // Only an administrator gives a vacancy to someone else
+  const { identity } = useGetIdentity();
+  const { canAccess: isAdministrator } = useCanAccess({
+    resource: "sales",
+    action: "list",
+  });
   return (
     <div className="flex flex-col gap-4">
       <TextInput
@@ -79,7 +85,10 @@ export const JobInputs = ({ showStatus = true }: JobInputsProps) => {
         <ReferenceInput
           source="sales_id"
           reference="sales"
-          filter={{ "disabled@neq": true }}
+          filter={{
+            "disabled@neq": true,
+            ...(isAdministrator === false ? { id: identity?.id } : {}),
+          }}
           sort={{ field: "last_name", order: "ASC" }}
         >
           <AutocompleteInput

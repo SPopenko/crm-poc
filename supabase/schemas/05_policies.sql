@@ -43,8 +43,10 @@ create policy "Contact delete: administrator" on public.contacts for delete to a
 -- Contact Notes
 create policy "Enable read access for authenticated users" on public.contact_notes for select to authenticated using (true);
 create policy "Enable insert for authenticated users only" on public.contact_notes for insert to authenticated with check (true);
-create policy "Contact Notes Update policy" on public.contact_notes for update to authenticated using (true);
-create policy "Contact Notes Delete Policy" on public.contact_notes for delete to authenticated using (true);
+create policy "Contact Notes Update policy" on public.contact_notes for update to authenticated
+    using (public.is_admin() or sales_id = public.current_sales_id());
+create policy "Contact Notes Delete Policy" on public.contact_notes for delete to authenticated
+    using (public.is_admin() or sales_id = public.current_sales_id());
 
 -- Sales
 create policy "Enable read access for authenticated users" on public.sales for select to authenticated using (true);
@@ -58,8 +60,10 @@ create policy "Enable delete for authenticated users only" on public.tags for de
 -- Tasks
 create policy "Enable read access for authenticated users" on public.tasks for select to authenticated using (true);
 create policy "Enable insert for authenticated users only" on public.tasks for insert to authenticated with check (true);
-create policy "Task Update Policy" on public.tasks for update to authenticated using (true);
-create policy "Task Delete Policy" on public.tasks for delete to authenticated using (true);
+create policy "Task Update Policy" on public.tasks for update to authenticated
+    using (public.is_admin() or sales_id = public.current_sales_id());
+create policy "Task Delete Policy" on public.tasks for delete to authenticated
+    using (public.is_admin() or sales_id = public.current_sales_id());
 
 -- pipelines
 create policy "Enable read access for authenticated users" on public.pipelines for select to authenticated using (true);
@@ -75,7 +79,8 @@ create policy "Enable delete for authenticated users only" on public.pipeline_st
 
 -- jobs
 create policy "Enable read access for authenticated users" on public.jobs for select to authenticated using (true);
-create policy "Enable insert for authenticated users only" on public.jobs for insert to authenticated with check (true);
+create policy "Enable insert for authenticated users only" on public.jobs for insert to authenticated
+    with check (public.is_admin() or sales_id is null or sales_id = public.current_sales_id());
 create policy "Vacancy update: administrator or working recruiter" on public.jobs for update to authenticated
     using (public.is_admin() or sales_id is null or sales_id = public.current_sales_id())
     with check (public.is_admin() or sales_id is null or sales_id = public.current_sales_id());
@@ -122,8 +127,18 @@ create policy "Letter delete: administrator or working recruiter" on public.reco
 -- unit_contact_points
 create policy "Enable read access for authenticated users" on public.unit_contact_points for select to authenticated using (true);
 create policy "Enable insert for authenticated users only" on public.unit_contact_points for insert to authenticated with check (true);
-create policy "Enable update for authenticated users only" on public.unit_contact_points for update to authenticated using (true) with check (true);
-create policy "Enable delete for authenticated users only" on public.unit_contact_points for delete to authenticated using (true);
+-- changing a decision-maker changes their vacancies: not another recruiter's
+create policy "Contact point update: no other recruiter's decision-maker" on public.unit_contact_points for update to authenticated
+    using (public.is_admin() or not exists (
+        select 1 from public.jobs j
+        where j.decision_maker_id = unit_contact_points.id and j.sales_id <> public.current_sales_id()
+    ))
+    with check (true);
+create policy "Contact point delete: no other recruiter's decision-maker" on public.unit_contact_points for delete to authenticated
+    using (public.is_admin() or not exists (
+        select 1 from public.jobs j
+        where j.decision_maker_id = unit_contact_points.id and j.sales_id <> public.current_sales_id()
+    ));
 
 -- candidate_id_aliases (written by the merge_contacts edge function only)
 create policy "Enable read access for authenticated users" on public.candidate_id_aliases for select to authenticated using (true);

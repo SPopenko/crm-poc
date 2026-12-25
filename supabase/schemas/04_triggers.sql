@@ -13,28 +13,28 @@ create or replace trigger set_contact_sales_id_trigger
     for each row execute function public.set_sales_id_default();
 
 create or replace trigger set_contact_notes_sales_id_trigger
-    before insert on public.contact_notes
-    for each row execute function public.set_sales_id_default();
+    before insert or update on public.contact_notes
+    for each row execute function public.enforce_author();
 
 create or replace trigger set_task_sales_id_trigger
-    before insert on public.tasks
-    for each row execute function public.set_sales_id_default();
+    before insert or update on public.tasks
+    for each row execute function public.enforce_author();
 
 create or replace trigger set_jobs_sales_id_trigger
     before insert on public.jobs
     for each row execute function public.set_sales_id_default();
 
 create or replace trigger set_applications_sales_id_trigger
-    before insert on public.applications
-    for each row execute function public.set_sales_id_default();
+    before insert or update on public.applications
+    for each row execute function public.enforce_author();
 
 create or replace trigger set_application_stage_changes_sales_id_trigger
-    before insert on public.application_stage_changes
-    for each row execute function public.set_sales_id_default();
+    before insert or update on public.application_stage_changes
+    for each row execute function public.enforce_author();
 
 create or replace trigger set_interviews_sales_id_trigger
-    before insert on public.interviews
-    for each row execute function public.set_sales_id_default();
+    before insert or update on public.interviews
+    for each row execute function public.enforce_author();
 
 -- Auto-fetch company logo from website favicon on save
 create or replace trigger company_saved
@@ -93,3 +93,21 @@ create or replace trigger audit_jobs_changes
 create or replace trigger audit_log_no_update_or_delete
     before update or delete on public.audit_log
     for each row execute function public.handle_audit_log_immutable();
+
+-- Stamps the database sets itself, whatever the client sends
+create or replace trigger stamp_stage_change_trigger
+    before insert on public.application_stage_changes
+    for each row execute function public.stamp_stage_change();
+
+create or replace trigger stamp_submission_trigger
+    before insert or update on public.applications
+    for each row execute function public.stamp_submission();
+
+create or replace trigger stamp_letter_trigger
+    before insert or update on public.recommendation_letters
+    for each row execute function public.stamp_letter();
+
+-- A Filled or Cancelled vacancy stays closed
+create or replace trigger protect_closed_vacancy_trigger
+    before update on public.jobs
+    for each row execute function public.protect_closed_vacancy();
