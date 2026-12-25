@@ -22,10 +22,10 @@ revoke all on function public.is_admin() from public, anon;
 grant execute on function public.is_admin() to authenticated, service_role;
 revoke all on function public.get_domain_favicon(text) from public, anon;
 grant execute on function public.get_domain_favicon(text) to authenticated, service_role;
-revoke all on function public.candidate_check_char(text, bigint) from public, anon;
-grant execute on function public.candidate_check_char(text, bigint) to authenticated, service_role;
-revoke all on function public.issue_candidate_code(text) from public, anon;
-grant execute on function public.issue_candidate_code(text) to authenticated, service_role;
+revoke all on function public.candidate_check_char(text, bigint) from public, anon, authenticated;
+grant execute on function public.candidate_check_char(text, bigint) to service_role;
+revoke all on function public.issue_candidate_code(text) from public, anon, authenticated;
+grant execute on function public.issue_candidate_code(text) to service_role;
 revoke all on function public.cleanup_note_attachments() from public, anon, authenticated;
 grant execute on function public.cleanup_note_attachments() to service_role;
 revoke all on function public.enforce_author() from public, anon, authenticated;
@@ -62,6 +62,9 @@ revoke all on function public.stamp_stage_change() from public, anon, authentica
 grant execute on function public.stamp_stage_change() to service_role;
 revoke all on function public.stamp_submission() from public, anon, authenticated;
 grant execute on function public.stamp_submission() to service_role;
+
+revoke all on function public.assign_record_id() from public, anon, authenticated;
+grant execute on function public.assign_record_id() to service_role;
 
 -- Table grants
 grant all on table public.companies to authenticated;
@@ -166,58 +169,42 @@ grant all on table public.init_state to service_role;
 
 
 -- Sequence grants
-grant all on sequence public.recommendation_letters_id_seq to authenticated;
+-- Identity columns need none: signed-in users cannot read or move a sequence
+revoke all on sequence public.recommendation_letters_id_seq from anon, authenticated;
 grant all on sequence public.recommendation_letters_id_seq to service_role;
-
-grant all on sequence public.unit_contact_points_id_seq to authenticated;
+revoke all on sequence public.unit_contact_points_id_seq from anon, authenticated;
 grant all on sequence public.unit_contact_points_id_seq to service_role;
-
-grant all on sequence public.audit_log_id_seq to authenticated;
+revoke all on sequence public.audit_log_id_seq from anon, authenticated;
 grant all on sequence public.audit_log_id_seq to service_role;
-
-grant all on sequence public.candidate_ua_seq to authenticated;
+revoke all on sequence public.candidate_ua_seq from anon, authenticated;
 grant all on sequence public.candidate_ua_seq to service_role;
-
-grant all on sequence public.candidate_fn_seq to authenticated;
+revoke all on sequence public.candidate_fn_seq from anon, authenticated;
 grant all on sequence public.candidate_fn_seq to service_role;
-
-grant all on sequence public.companies_id_seq to authenticated;
+revoke all on sequence public.companies_id_seq from anon, authenticated;
 grant all on sequence public.companies_id_seq to service_role;
-
-grant all on sequence public."contactNotes_id_seq" to authenticated;
+revoke all on sequence public."contactNotes_id_seq" from anon, authenticated;
 grant all on sequence public."contactNotes_id_seq" to service_role;
-
-grant all on sequence public.contacts_id_seq to authenticated;
+revoke all on sequence public.contacts_id_seq from anon, authenticated;
 grant all on sequence public.contacts_id_seq to service_role;
-
-grant all on sequence public.favicons_excluded_domains_id_seq to authenticated;
+revoke all on sequence public.favicons_excluded_domains_id_seq from anon, authenticated;
 grant all on sequence public.favicons_excluded_domains_id_seq to service_role;
-
-grant all on sequence public.sales_id_seq to authenticated;
+revoke all on sequence public.sales_id_seq from anon, authenticated;
 grant all on sequence public.sales_id_seq to service_role;
-
-grant all on sequence public.tags_id_seq to authenticated;
+revoke all on sequence public.tags_id_seq from anon, authenticated;
 grant all on sequence public.tags_id_seq to service_role;
-
-grant all on sequence public.tasks_id_seq to authenticated;
+revoke all on sequence public.tasks_id_seq from anon, authenticated;
 grant all on sequence public.tasks_id_seq to service_role;
-
-grant all on sequence public.pipelines_id_seq to authenticated;
+revoke all on sequence public.pipelines_id_seq from anon, authenticated;
 grant all on sequence public.pipelines_id_seq to service_role;
-
-grant all on sequence public.pipeline_stages_id_seq to authenticated;
+revoke all on sequence public.pipeline_stages_id_seq from anon, authenticated;
 grant all on sequence public.pipeline_stages_id_seq to service_role;
-
-grant all on sequence public.jobs_id_seq to authenticated;
+revoke all on sequence public.jobs_id_seq from anon, authenticated;
 grant all on sequence public.jobs_id_seq to service_role;
-
-grant all on sequence public.applications_id_seq to authenticated;
+revoke all on sequence public.applications_id_seq from anon, authenticated;
 grant all on sequence public.applications_id_seq to service_role;
-
-grant all on sequence public.application_stage_changes_id_seq to authenticated;
+revoke all on sequence public.application_stage_changes_id_seq from anon, authenticated;
 grant all on sequence public.application_stage_changes_id_seq to service_role;
-
-grant all on sequence public.interviews_id_seq to authenticated;
+revoke all on sequence public.interviews_id_seq from anon, authenticated;
 grant all on sequence public.interviews_id_seq to service_role;
 
 -- api_keys: service role only (the public vacancies edge function)

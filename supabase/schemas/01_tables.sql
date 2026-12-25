@@ -282,6 +282,10 @@ create table public.recommendation_letters (
 
 alter table public.recommendation_letters
     add constraint recommendation_letters_letter_number_key unique (letter_number);
+-- a huge typed number would break the automatic numbering of the next letters
+alter table public.recommendation_letters
+    add constraint recommendation_letters_letter_number_check
+    check (length(letter_number) <= 64 and letter_number !~ '[0-9]{10}');
 
 create table public.candidate_id_aliases (
     alias_code text primary key,
