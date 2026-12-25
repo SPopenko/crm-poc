@@ -3,8 +3,9 @@
 // Replaces @supabase/server's withPostgresClient, which runs every query as
 // `begin; set_config(claims); set local role; <sql>; commit` and offers no way
 // to extend that prelude. The connection string is Supabase's SUPABASE_DB_URL,
-// i.e. the `postgres` role (BYPASSRLS, member of service_role), so everything
-// that keeps a query inside the caller's rights happens in this transaction.
+// i.e. the `postgres` role (BYPASSRLS). The pool built on it therefore logs in
+// as `mcp_authenticator` instead (see mcpLogin.ts), a role that can only become
+// `authenticated`: no statement can raise its own rights.
 //
 // This module has no npm: imports on purpose: it only needs the `query` and
 // `release` shape of a pg client, so the unit tests drive it with a stub.
@@ -89,6 +90,8 @@ async function runInTransaction(
   ]);
   await client.query(`set local role "${role}"`);
   await client.query(`set local search_path = ${SEARCH_PATH}`);
+  // The SQL checks read plain string literals the standard way.
+  await client.query("set local standard_conforming_strings = on");
   await client.query(`set local statement_timeout = '${STATEMENT_TIMEOUT}'`);
   if (options.readOnly) {
     await client.query("set transaction read only");

@@ -89,6 +89,7 @@ describe("createRlsPostgres", () => {
       "select set_config('request.jwt.claims', $1, true)",
       'set local role "authenticated"',
       `set local search_path = ${SEARCH_PATH}`,
+      "set local standard_conforming_strings = on",
       `set local statement_timeout = '${STATEMENT_TIMEOUT}'`,
       "select * from contacts",
       "commit",
