@@ -274,3 +274,76 @@ test("the database applies the recruiter rules to authorship, closed vacancies a
   const state = await anonymous.from("init_state").select("*");
   expect(state.error).toBeNull();
 });
+
+test("codes, record ids and letter numbers come out right whatever the client sends", async ({
+  isMobile,
+  createSales,
+  createContact,
+}) => {
+  test.skip(isMobile, "No user interface involved");
+  const recruiter = await createSales({
+    first_name: "Rita",
+    last_name: "Recruiter",
+    email: "rita@agency.test",
+    password: "password",
+  });
+  const existing = await createContact({
+    first_name: "Ada",
+    last_name: "Lovelace",
+    sales_id: recruiter.id,
+  });
+  const supabase = client();
+  await supabase.auth.signInWithPassword({
+    email: recruiter.email,
+    password: "password",
+  });
+  const candidate = {
+    first_name: "Grace",
+    last_name: "Hopper",
+    contact_type: "candidate",
+  };
+
+  const created = await supabase
+    .from("contacts")
+    .insert({ ...candidate, id: 4000, candidate_code: "UA-000999-9" })
+    .select("id, candidate_code")
+    .single();
+  expect(created.error).toBeNull();
+  expect(created.data!.id).not.toBe(4000);
+  expect(created.data!.candidate_code).not.toBe("UA-000999-9");
+
+  const moved = await supabase
+    .from("contacts")
+    .update({ id: 4001 })
+    .eq("id", existing.id);
+  expect(moved.error?.code).toBe("42501");
+  // an update that repeats the id, as the app sends it, is fine
+  const renamed = await supabase
+    .from("contacts")
+    .update({ id: existing.id, first_name: "Augusta" })
+    .eq("id", existing.id);
+  expect(renamed.error).toBeNull();
+
+  const reserved = await supabase.rpc("issue_candidate_code", {
+    citizenship: "UA",
+  });
+  expect(reserved.error?.code).toBe("42501");
+
+  // an id the server set by hand is skipped, not collided with
+  const next = Number(created.data!.candidate_code!.slice(3, 9)) + 1;
+  const { data: check } = await adminSupabase.rpc("candidate_check_char", {
+    prefix: "UA",
+    serial: next,
+  });
+  const taken = `UA-${String(next).padStart(6, "0")}-${check}`;
+  await adminSupabase
+    .from("contacts")
+    .insert({ ...candidate, candidate_code: taken });
+  const after = await supabase
+    .from("contacts")
+    .insert(candidate)
+    .select("candidate_code")
+    .single();
+  expect(after.error).toBeNull();
+  expect(after.data!.candidate_code).not.toBe(taken);
+});

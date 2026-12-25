@@ -150,3 +150,47 @@ create or replace trigger stamp_letter_trigger
 create or replace trigger protect_closed_vacancy_trigger
     before update on public.jobs
     for each row execute function public.protect_closed_vacancy();
+
+-- First of the before triggers: record ids come from the database
+create or replace trigger "00_assign_record_id"
+    before insert or update on public.application_stage_changes
+    for each row execute function public.assign_record_id();
+create or replace trigger "00_assign_record_id"
+    before insert or update on public.applications
+    for each row execute function public.assign_record_id();
+create or replace trigger "00_assign_record_id"
+    before insert or update on public.companies
+    for each row execute function public.assign_record_id();
+create or replace trigger "00_assign_record_id"
+    before insert or update on public.contact_notes
+    for each row execute function public.assign_record_id();
+create or replace trigger "00_assign_record_id"
+    before insert or update on public.contacts
+    for each row execute function public.assign_record_id();
+create or replace trigger "00_assign_record_id"
+    before insert or update on public.favicons_excluded_domains
+    for each row execute function public.assign_record_id();
+create or replace trigger "00_assign_record_id"
+    before insert or update on public.interviews
+    for each row execute function public.assign_record_id();
+create or replace trigger "00_assign_record_id"
+    before insert or update on public.jobs
+    for each row execute function public.assign_record_id();
+create or replace trigger "00_assign_record_id"
+    before insert or update on public.pipeline_stages
+    for each row execute function public.assign_record_id();
+create or replace trigger "00_assign_record_id"
+    before insert or update on public.pipelines
+    for each row execute function public.assign_record_id();
+create or replace trigger "00_assign_record_id"
+    before insert or update on public.recommendation_letters
+    for each row execute function public.assign_record_id();
+create or replace trigger "00_assign_record_id"
+    before insert or update on public.tags
+    for each row execute function public.assign_record_id();
+create or replace trigger "00_assign_record_id"
+    before insert or update on public.tasks
+    for each row execute function public.assign_record_id();
+create or replace trigger "00_assign_record_id"
+    before insert or update on public.unit_contact_points
+    for each row execute function public.assign_record_id();

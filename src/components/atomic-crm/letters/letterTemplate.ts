@@ -161,6 +161,8 @@ export const formatLetterNumber = (
     .split("[sequence]")
     .join(String(sequence).padStart(4, "0"));
 
+const MAX_SEQUENCE = 999_999_999;
+
 /**
  * One more than the highest sequence the year has used. Read from the numbers
  * themselves, so a deleted letter never makes a later number repeat.
@@ -181,7 +183,8 @@ export const nextLetterSequence = (
   return (
     numbers.reduce((max, number) => {
       const sequence = Number(pattern.exec(number)?.[1] ?? 0);
-      return Math.max(max, sequence);
+      // a number typed far out of range does not move the sequence
+      return sequence <= MAX_SEQUENCE ? Math.max(max, sequence) : max;
     }, 0) + 1
   );
 };
