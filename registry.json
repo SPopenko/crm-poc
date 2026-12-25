@@ -220,6 +220,10 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/settings/sections/RetentionSection.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/settings/sections/PipelineSection.tsx",
           "type": "registry:component"
         },
@@ -340,6 +344,10 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/providers/fakerest/retentionPurge.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/providers/fakerest/recruitingMethods.ts",
           "type": "registry:component"
         },
@@ -453,6 +461,10 @@
         },
         {
           "path": "src/components/atomic-crm/providers/commons/ukrainianCrmMessages.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/providers/commons/retention.ts",
           "type": "registry:component"
         },
         {
