@@ -57,7 +57,12 @@ import {
 } from "npm:@supabase/server@1.9.1";
 import pg from "npm:pg@8.23.1";
 import { z } from "npm:zod@^4.3.6";
-import { validateReadOnly, validateWrite } from "./validateSql.ts";
+import {
+  MAX_SQL_LENGTH,
+  validateReadOnly,
+  validateWrite,
+} from "./validateSql.ts";
+import { createUsageLimiter } from "./usageLimits.ts";
 import { mcpLogin } from "./mcpLogin.ts";
 import { createRlsPostgres, type RlsPostgres } from "./rlsPostgres.ts";
 import { TASK_LIST_HTML, TASK_LIST_UI_URI } from "./taskListUi.ts";
@@ -261,26 +266,45 @@ function errorMessage(error: unknown): string {
   return error instanceof Error ? error.message : String(error);
 }
 
+const usageLimiter = createUsageLimiter();
+
+// Logs who ran which tool and how it ended, never the SQL or the data: both
+// hold personal details of candidates.
 async function runValidatedSql(
   postgres: RlsPostgres,
+  userId: string,
+  tool: "query" | "mutate",
   sql: string,
-  validate: (sql: string) => string | null,
-  readOnly: boolean,
 ): Promise<
   { success: true; data: unknown[] } | { success: false; error: string }
 > {
+  const readOnly = tool === "query";
+  const log = (outcome: string) =>
+    // eslint-disable-next-line no-console
+    console.log(`[MCP ${tool}] user=${userId} length=${sql.length} ${outcome}`);
   // validate() only accepts a single statement of an allowed type.
-  const validationError = validate(sql);
+  const validationError = (readOnly ? validateReadOnly : validateWrite)(sql);
   if (validationError) {
+    log("refused");
     return { success: false, error: validationError };
   }
+  const slot = usageLimiter.acquire(userId);
+  if ("error" in slot) {
+    log("throttled");
+    return { success: false, error: slot.error };
+  }
   try {
-    return {
-      success: true,
-      data: await postgres.query(sql, undefined, { readOnly }),
-    };
+    const data = await postgres.query(sql, undefined, {
+      readOnly,
+      limitResult: true,
+    });
+    log(`rows=${data.length}`);
+    return { success: true, data };
   } catch (error) {
+    log(`failed code=${(error as { code?: string }).code ?? "unknown"}`);
     return { success: false, error: errorMessage(error) };
+  } finally {
+    slot.release();
   }
 }
 
@@ -349,7 +373,7 @@ To filter by the current user, if the table has a sales_id column, add a WHERE s
 
 String comparisons are case-sensitive in this tool, including on citext columns (companies.website, sales.email): use ILIKE or lower() for case-insensitive matching.
 
-Only common aggregate, window, string, date, JSON and text search functions can be called.
+Only common aggregate, window, string, date, JSON and text search functions can be called. Results are limited to 1000 rows.
 
 This tool only supports SELECT queries, executed in a read-only transaction. For INSERT, UPDATE, or DELETE operations, use the mutate tool.
 
@@ -359,17 +383,15 @@ Examples:
 - "SELECT COUNT(*) as total_tasks, type FROM tasks WHERE done_date IS NULL GROUP BY type"
 - "SELECT c.first_name, c.last_name, co.name as company_name FROM contacts c JOIN companies co ON c.company_id = co.id WHERE co.sector = 'Technology'"`,
       inputSchema: z.object({
-        sql: z.string().describe("The SQL SELECT query to execute"),
+        sql: z
+          .string()
+          .max(MAX_SQL_LENGTH)
+          .describe("The SQL SELECT query to execute"),
       }),
       annotations: { readOnlyHint: true },
     },
-    async ({ sql }) => {
-      // eslint-disable-next-line no-console
-      console.log(`[MCP query] user=${userId} sql=${sql}`);
-      return sqlToolResult(
-        await runValidatedSql(postgres, sql, validateReadOnly, true),
-      );
-    },
+    async ({ sql }) =>
+      sqlToolResult(await runValidatedSql(postgres, userId, "query", sql)),
   );
 
   server.registerTool(
@@ -400,17 +422,13 @@ Examples:
       inputSchema: z.object({
         sql: z
           .string()
+          .max(MAX_SQL_LENGTH)
           .describe("The SQL INSERT, UPDATE, or DELETE statement to execute"),
       }),
       annotations: { destructiveHint: true },
     },
-    async ({ sql }) => {
-      // eslint-disable-next-line no-console
-      console.log(`[MCP mutate] user=${userId} sql=${sql}`);
-      return sqlToolResult(
-        await runValidatedSql(postgres, sql, validateWrite, false),
-      );
-    },
+    async ({ sql }) =>
+      sqlToolResult(await runValidatedSql(postgres, userId, "mutate", sql)),
   );
 
   // --- UI resource for the task-list MCP App ---

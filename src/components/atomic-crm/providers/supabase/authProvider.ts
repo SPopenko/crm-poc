@@ -1,3 +1,4 @@
+import { withAuthorizationId } from "@/components/supabase/oauth-consent";
 import type { AuthProvider } from "ra-core";
 import { supabaseAuthProvider } from "ra-supabase-core";
 
@@ -163,17 +164,19 @@ export const getAuthProvider = (): AuthProvider => {
       return canAccess(role, params);
     },
     getAuthorizationDetails(authorizationId: string) {
-      return getSupabaseClient().auth.oauth.getAuthorizationDetails(
-        authorizationId,
+      return withAuthorizationId(authorizationId, () =>
+        getSupabaseClient().auth.oauth.getAuthorizationDetails(authorizationId),
       );
     },
     approveAuthorization(authorizationId: string) {
-      return getSupabaseClient().auth.oauth.approveAuthorization(
-        authorizationId,
+      return withAuthorizationId(authorizationId, () =>
+        getSupabaseClient().auth.oauth.approveAuthorization(authorizationId),
       );
     },
     denyAuthorization(authorizationId: string) {
-      return getSupabaseClient().auth.oauth.denyAuthorization(authorizationId);
+      return withAuthorizationId(authorizationId, () =>
+        getSupabaseClient().auth.oauth.denyAuthorization(authorizationId),
+      );
     },
   };
 };

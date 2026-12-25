@@ -173,11 +173,30 @@ function findDisallowedCall(tokens: SqlToken[]): string | null {
   return null;
 }
 
+// A short statement must not be able to build an enormous value or row set.
+export const MAX_SQL_LENGTH = 20_000;
+const MAX_CONCATENATIONS = 10;
+
+function findUnboundedConstruct(tokens: SqlToken[]): string | null {
+  if (tokens.some((token) => token.value.toLowerCase() === "recursive")) {
+    return "Recursive queries are not allowed.";
+  }
+  const concatenations = tokens.filter(
+    (token, index) => token.value === "|" && tokens[index + 1]?.value === "|",
+  ).length;
+  return concatenations > MAX_CONCATENATIONS
+    ? `Use at most ${MAX_CONCATENATIONS} "||" operators, or concat_ws().`
+    : null;
+}
+
 function validate(
   sql: string,
   allowedTypes: Set<string>,
   typeError: (type: string) => string,
 ): string | null {
+  if (sql.length > MAX_SQL_LENGTH) {
+    return `SQL is longer than ${MAX_SQL_LENGTH} characters.`;
+  }
   const tokenized = tokenizeSql(sql);
   if ("error" in tokenized) return tokenized.error;
   const parsed = parseSingleStatement(tokenized.text);
@@ -190,7 +209,9 @@ function validate(
   const verb = first?.value.toLowerCase() ?? "";
   if (!allowedTypes.has(verb)) return typeError(verb);
   return (
-    findForbiddenReference(parsed.stmts) ?? findDisallowedCall(tokenized.tokens)
+    findForbiddenReference(parsed.stmts) ??
+    findDisallowedCall(tokenized.tokens) ??
+    findUnboundedConstruct(tokenized.tokens)
   );
 }
 

@@ -11,6 +11,40 @@ import {
   CardHeader,
   CardTitle,
 } from "@/components/ui/card";
+import {
+  describeRedirect,
+  followRedirect,
+  isAuthorizationId,
+  isFramed,
+} from "@/components/supabase/oauth-consent";
+
+// Approve stays off this long after the request appears or the window regains
+// focus, so that a click aimed at another page cannot grant access.
+const APPROVE_DELAY_MS = 1000;
+
+function useApproveReady(active: boolean) {
+  const [ready, setReady] = useState(false);
+  useEffect(() => {
+    if (!active) return;
+    let timer = window.setTimeout(() => setReady(true), APPROVE_DELAY_MS);
+    const pause = () => {
+      window.clearTimeout(timer);
+      setReady(false);
+    };
+    const resume = () => {
+      pause();
+      timer = window.setTimeout(() => setReady(true), APPROVE_DELAY_MS);
+    };
+    window.addEventListener("blur", pause);
+    window.addEventListener("focus", resume);
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("blur", pause);
+      window.removeEventListener("focus", resume);
+    };
+  }, [active]);
+  return ready;
+}
 
 /**
  * Authorization UI for OAuth Consent Page
@@ -23,9 +57,24 @@ import {
  * Inspired from https://supabase.com/docs/guides/auth/oauth-server/getting-started?queryGroups=oauth-setup&oauth-setup=dashboard#example-authorization-ui
  */
 export function OAuthConsentPage() {
-  const navigate = useNavigate();
   const [searchParams] = useSearchParams();
   const authorizationId = searchParams.get("authorization_id");
+  // A new request starts from a blank page: what is on screen always belongs to
+  // the id that Approve sends.
+  return (
+    <ConsentRequest
+      key={authorizationId ?? ""}
+      authorizationId={authorizationId}
+    />
+  );
+}
+
+function ConsentRequest({
+  authorizationId,
+}: {
+  authorizationId: string | null;
+}) {
+  const navigate = useNavigate();
   const authProvider = useAuthProvider();
   const translate = useTranslate();
 
@@ -35,11 +84,22 @@ export function OAuthConsentPage() {
   const [error, setError] = useState<string | null>(null);
   const [submitting, setSubmitting] = useState(false);
   const [approved, setApproved] = useState(false);
+  const approveReady = useApproveReady(authDetails !== null);
 
   useEffect(() => {
+    let cancelled = false;
     async function loadAuthDetails() {
-      if (!authorizationId) {
-        setError("Missing authorization_id");
+      if (isFramed()) {
+        setError(
+          translate("ra-supabase.oauth.framed", {
+            _: "Open this page on its own to approve an application.",
+          }),
+        );
+        setLoading(false);
+        return;
+      }
+      if (!authorizationId || !isAuthorizationId(authorizationId)) {
+        setError("Missing or invalid authorization_id");
         setLoading(false);
         return;
       }
@@ -69,6 +129,7 @@ export function OAuthConsentPage() {
       // Get authorization details using the authorization_id
       const { data, error } =
         await authProvider.getAuthorizationDetails(authorizationId);
+      if (cancelled) return;
 
       if (error?.name === "AuthSessionMissingError") {
         // checkAuth only reads the local session, which the server may have
@@ -81,7 +142,10 @@ export function OAuthConsentPage() {
         setError(error.message);
       } else if ("redirect_url" in data) {
         // The user already consented to this client: skip the consent screen
-        window.location.href = data.redirect_url;
+        if (!followRedirect(data.redirect_url)) {
+          setError("Unsafe redirect address");
+          setLoading(false);
+        }
         return;
       } else {
         setAuthDetails(data as OAuthAuthorizationDetails);
@@ -91,7 +155,10 @@ export function OAuthConsentPage() {
     }
 
     loadAuthDetails();
-  }, [authProvider, authorizationId, navigate]);
+    return () => {
+      cancelled = true;
+    };
+  }, [authProvider, authorizationId, navigate, translate]);
 
   async function handleApprove() {
     if (!authorizationId || !authProvider) return;
@@ -105,8 +172,11 @@ export function OAuthConsentPage() {
       setSubmitting(false);
     } else {
       // Show success message and redirect to client app
-      setApproved(true);
-      window.location.href = data.redirect_url;
+      if (followRedirect(data.redirect_url)) {
+        setApproved(true);
+      } else {
+        setError("Unsafe redirect address");
+      }
     }
   }
 
@@ -121,7 +191,9 @@ export function OAuthConsentPage() {
       setSubmitting(false);
     } else {
       // Redirect to client app with error
-      window.location.href = data.redirect_url;
+      if (!followRedirect(data.redirect_url)) {
+        setError("Unsafe redirect address");
+      }
     }
   }
 
@@ -183,6 +255,8 @@ export function OAuthConsentPage() {
     );
   }
 
+  const redirect = describeRedirect(authDetails.redirect_uri);
+
   return (
     <Layout>
       <div className="flex flex-col space-y-2 text-center">
@@ -200,15 +274,47 @@ export function OAuthConsentPage() {
 
       <Card>
         <CardHeader>
-          <CardTitle>{authDetails.client.name}</CardTitle>
-          <CardDescription>{authDetails.redirect_uri}</CardDescription>
+          <CardTitle className="break-words">
+            {authDetails.client.name}
+          </CardTitle>
+          <CardDescription>
+            {translate("ra-supabase.oauth.unverified", {
+              _: "The application chose this name itself. Nobody has verified it.",
+            })}
+          </CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-3">
+          <div>
+            <p className="text-sm text-muted-foreground">
+              {translate("ra-supabase.oauth.sends_to", {
+                _: "Access is sent to",
+              })}
+            </p>
+            <p className="font-semibold break-all">{redirect.host}</p>
+            <p className="text-xs text-muted-foreground break-all">
+              {authDetails.redirect_uri}
+            </p>
+          </div>
+          {redirect.hasUserInfo && (
+            <p className="text-sm text-destructive">
+              {translate("ra-supabase.oauth.userinfo_warning", {
+                _: "This address is written to look like another site. Deny unless you are sure.",
+              })}
+            </p>
+          )}
           <p className="text-sm">
             {translate("ra-supabase.oauth.access_scope", {
               _: "It will be able to read and modify your data, with the same permissions as your account.",
             })}
           </p>
+          {authDetails.user?.email && (
+            <p className="text-sm text-muted-foreground break-all">
+              {translate("ra-supabase.oauth.account", {
+                email: authDetails.user.email,
+                _: "You are signed in as %{email}",
+              })}
+            </p>
+          )}
         </CardContent>
         <CardFooter className="flex gap-2">
           <Button
@@ -221,7 +327,7 @@ export function OAuthConsentPage() {
           </Button>
           <Button
             onClick={handleApprove}
-            disabled={submitting}
+            disabled={submitting || !approveReady}
             className="flex-1"
           >
             {translate("ra.action.confirm", { _: "Approve" })}
