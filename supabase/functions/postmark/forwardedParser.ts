@@ -81,3 +81,32 @@ export const getForwardedMailContent = (body: string): string => {
   }
   return strippedBody;
 };
+
+// The "From" line of a quoted header block, in the clients' languages
+const FROM_LINE = /^[>\s*]{0,10}(?:From|De|Von|Від|От)\s{0,3}:/i;
+const ADDRESS = /[\w.+%-]{1,64}@[\w.-]{1,255}\.[a-zA-Z]{2,24}/g;
+const MAX_LINE_LENGTH = 500;
+
+export type ForwardedSender = { email: string; line: string };
+
+/**
+ * The original sender of a forwarded email, read only from the From line of the
+ * first quoted header block. Returns null when that line is missing, or names
+ * more than one address (e.g. another address typed into the display name).
+ */
+export const getForwardedSender = (body: string): ForwardedSender | null => {
+  const lines = body.split("\n").map((line) => line.trim());
+  const separator = lines.findIndex((line) =>
+    FORWARD_SEPARATOR_PATTERNS.some((pattern) => pattern.test(line)),
+  );
+  const line = lines
+    .slice(separator + 1)
+    .find((candidate) => FROM_LINE.test(candidate));
+  if (!line || line.length > MAX_LINE_LENGTH) return null;
+
+  const addresses = new Set(
+    (line.match(ADDRESS) ?? []).map((email) => email.toLowerCase()),
+  );
+  if (addresses.size !== 1) return null;
+  return { email: [...addresses][0], line: line.replace(/^[>\s]+/, "") };
+};

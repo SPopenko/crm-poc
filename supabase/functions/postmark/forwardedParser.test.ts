@@ -4,6 +4,7 @@ import {
   stripSubjectForwardingPrefix,
   stripMailSignature,
   getForwardedMailContent,
+  getForwardedSender,
 } from "./forwardedParser";
 
 describe("forwardedParser", () => {
@@ -317,5 +318,33 @@ describe("forwardedParser", () => {
         "Hello,\nThis is the email body.",
       );
     });
+  });
+});
+
+describe("getForwardedSender", () => {
+  const forward = (from: string) =>
+    `Please file this\n\n---------- Forwarded message ---------\n${from}\nDate: today\n\nHello, write to other@evil.com`;
+
+  it("reads the address of the quoted From line", () => {
+    expect(
+      getForwardedSender(forward("From: Jane Roe <Jane@Example.com>")),
+    ).toEqual({
+      email: "jane@example.com",
+      line: "From: Jane Roe <Jane@Example.com>",
+    });
+  });
+
+  it("accepts an address repeated as a mailto link", () => {
+    expect(
+      getForwardedSender(forward("De : a@b.com [mailto:a@b.com]"))?.email,
+    ).toBe("a@b.com");
+  });
+
+  it.each([
+    "From: victim@example.com <sender@example.org>",
+    "From: Jane Roe",
+    "Subject: no sender",
+  ])("rejects %s", (line) => {
+    expect(getForwardedSender(forward(line))).toBeNull();
   });
 });

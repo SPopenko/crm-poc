@@ -75,3 +75,7 @@ To test inbound email features locally, you will need to do the following:
 2. Open your local Supabase instance for public access, e.g. using [ngrok](https://ngrok.com/): `ngrok http 54321`
 3. Configure your Postmark server's inbound webhook URL to point to your ngrok URL: `https://testuser:testpwd@<ngrok-url>/functions/v1/postmark` (e.g. https://testuser:testpwd@xxxxxxx.ngrok-free.app/functions/v1/postmark)
 4. Send an email to your Postmark server's inbound email address
+
+## Sender verification and limits
+
+An email is accepted only when Postmark's spam filter reports a valid DKIM signature of the sender's own domain (`DKIM_VALID_AU` in the `X-Spam-Tests` header), so each user's mail domain must sign with DKIM. A forwarded email is filed under the address on its quoted `From` line. A message may have at most 10 recipients, 20 attachments and 100,000 characters of text.
