@@ -20,25 +20,25 @@ import contacts from "../contacts";
 import jobs from "../jobs";
 import submissions from "../submissions";
 import applications from "../applications";
-import { ListGuesser } from "@/components/admin/list-guesser";
-import { ShowGuesser } from "@/components/admin/show-guesser";
 import { Dashboard } from "../dashboard/Dashboard";
 import { MobileDashboard } from "../dashboard/MobileDashboard";
 import { Layout } from "../layout/Layout";
 import { MobileLayout } from "../layout/MobileLayout";
-import { ApplyPage } from "../apply/ApplyPage";
 import { SignupPage } from "../login/SignupPage";
 import { ConfirmationRequired } from "../login/ConfirmationRequired";
-import { ImportPage } from "../misc/ImportPage";
 import { ChangelogPage } from "../misc/ChangelogPage";
 import {
   getAuthProvider as defaultAuthProviderBuilder,
   getDataProvider as defaultDataProviderBuilder,
 } from "../providers/supabase";
 import sales from "../sales";
-import { SettingsPageMobile } from "../settings/SettingsPageMobile";
 import { ProfilePage } from "../settings/ProfilePage";
-import { SettingsPage } from "../settings/SettingsPage";
+import {
+  ApplyPage,
+  ImportPage,
+  SettingsPage,
+  SettingsPageMobile,
+} from "./lazyPages";
 import {
   CONFIGURATION_STORE_KEY,
   type ConfigurationContextValue,
@@ -57,14 +57,10 @@ import { NoteShowPage } from "../notes/NoteShowPage.tsx";
 import { isQueryPersisted, OFFLINE_CACHE_KEY } from "./offlineCache";
 const defaultStore = localStorageStore(undefined, "CRM");
 
-/** Recruiting resources whose list/show the feature epics replace */
-const GUESSED_RESOURCES = ["interviews", "pipelines", "pipeline_stages"];
-
 export type CRMProps = {
   dataProvider?: CrmDataProvider;
   authProvider?: AuthProvider;
   i18nProvider?: CoreAdminProps["i18nProvider"];
-  disableTelemetry?: boolean;
   store?: CoreAdminProps["store"];
   dashboard?: DashboardComponent;
   layout?: LayoutComponent;
@@ -116,27 +112,12 @@ export const CRM = ({
   authProvider = defaultAuthProviderBuilder(),
   i18nProvider = defaulti18nProvider,
   store = defaultStore,
-  disableTelemetry,
   dashboard,
   layout,
   ...configurationProps
 }: CRMProps) => {
   // Only defined overrides: the admins spread these after their own defaults
   const rest = { ...(dashboard && { dashboard }), ...(layout && { layout }) };
-  useEffect(() => {
-    if (
-      disableTelemetry ||
-      process.env.NODE_ENV !== "production" ||
-      typeof window === "undefined" ||
-      typeof window.location === "undefined" ||
-      typeof Image === "undefined"
-    ) {
-      return;
-    }
-    const img = new Image();
-    img.src = `https://atomic-crm-telemetry.marmelab.com/atomic-crm-telemetry?domain=${window.location.hostname}`;
-  }, [disableTelemetry]);
-
   // Seed the store with CRM prop values if not already stored
   // (backwards compatibility for prop-based config)
   useEffect(() => {
@@ -251,16 +232,10 @@ const DesktopAdmin = (
       <Resource name="companies" {...companies} />
       <Resource name="submissions" {...submissions} />
       <Resource name="applications" {...applications} />
-      {/* Recruiting resources without their feature UI yet: ra-core guessers */}
-      {GUESSED_RESOURCES.map((name) => (
-        <Resource
-          key={name}
-          name={name}
-          list={ListGuesser}
-          show={ShowGuesser}
-        />
-      ))}
-      {/* Read-only views, used as references */}
+      {/* No screens of their own: used by references and custom queries */}
+      <Resource name="interviews" />
+      <Resource name="pipelines" />
+      <Resource name="pipeline_stages" />
       <Resource name="jobs_summary" recordRepresentation="title" />
       <Resource name="applications_summary" />
       <Resource name="application_stage_changes" />

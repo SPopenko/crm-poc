@@ -26,7 +26,7 @@ export type ImportableResource = {
   sampleCsv: string;
   /**
    * Columns Papa Parse must leave as text, because a leading zero carries
-   * meaning there: a `02134` zipcode would otherwise be stored as `2134`.
+   * meaning there: a `0155` phone number would otherwise be stored as `155`.
    */
   textColumns?: string[];
   processBatch: ProcessImportBatch;

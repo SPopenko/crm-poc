@@ -2,11 +2,10 @@ import { toWebUrl } from "@/lib/urls";
 import { useCallback } from "react";
 import { useDataProvider, useGetIdentity } from "ra-core";
 
-import { mapSizeToCategory } from "../companies/sizes";
 import { useConfigurationContext } from "../root/ConfigurationContext";
 import { createEachRow } from "./createEachRow";
-import { toConfiguredValue, toNumber, toText } from "./parseCell";
-import type { ImportCell, ProcessImportBatch } from "./types";
+import { toConfiguredValue, toText } from "./parseCell";
+import type { ProcessImportBatch } from "./types";
 
 /**
  * Creates a company per CSV row. Unknown columns are ignored, missing ones are
@@ -25,18 +24,13 @@ export function useCompanyImport(): ProcessImportBatch {
             data: {
               name: toText(row.name),
               sector: toConfiguredValue(row.sector, companySectors),
-              size: sizeOf(row.size),
               linkedin_url: toWebUrl(row.linkedin_url),
               website: toWebUrl(row.website),
               phone_number: toText(row.phone_number),
               address: toText(row.address),
-              zipcode: toText(row.zipcode),
               city: toText(row.city),
-              state_abbr: toText(row.state_abbr),
               country: toText(row.country),
               description: toText(row.description),
-              revenue: toText(row.revenue),
-              tax_identifier: toText(row.tax_identifier),
               sales_id: identity?.id,
               created_at: new Date().toISOString(),
             },
@@ -46,12 +40,3 @@ export function useCompanyImport(): ProcessImportBatch {
     [companySectors, dataProvider, identity?.id],
   );
 }
-
-/**
- * `size` is a bucket id, not a headcount, so an arbitrary CSV number is coerced
- * into the nearest bucket the company screens can render.
- */
-const sizeOf = (cell: ImportCell) => {
-  const size = toNumber(cell);
-  return size === undefined ? undefined : mapSizeToCategory(size);
-};

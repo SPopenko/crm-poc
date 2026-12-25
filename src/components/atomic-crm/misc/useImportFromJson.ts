@@ -12,7 +12,6 @@ import mime from "mime/lite";
 import type { CrmDataProvider } from "../providers/types";
 import type { RAFile, Tag } from "../types";
 import { colors } from "../tags/colors";
-import { mapSizeToCategory } from "../companies/sizes";
 import { useConfigurationContext } from "../root/ConfigurationContext";
 import { contactGender } from "../contacts/contactModel";
 import {
@@ -288,17 +287,10 @@ export const useImportFromJson = (): [
             city: dataToImport.city?.trim(),
             country: dataToImport.country?.trim(),
             address: dataToImport.address?.trim(),
-            zipcode: dataToImport.zipcode?.trim(),
-            state_abbr: dataToImport.state_abbr?.trim(),
             sector: sector || undefined,
-            size: dataToImport.size
-              ? mapSizeToCategory(dataToImport.size)
-              : undefined,
             linkedin_url: toWebUrl(dataToImport.linkedin_url),
             website: toWebUrl(dataToImport.website),
             phone_number: dataToImport.phone_number?.trim(),
-            revenue: dataToImport.revenue?.trim(),
-            tax_identifier: dataToImport.tax_identifier?.trim(),
             unit_type: dataToImport.unit_type?.trim(),
             region: dataToImport.region?.trim(),
             notes: dataToImport.notes?.trim(),

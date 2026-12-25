@@ -120,7 +120,8 @@ select
             join public.pipeline_stages ps on ps.id = a.stage_id
         where a.contact_id = co.id and ps.kind not in ('recommended', 'declined')
     ) as active_applications,
-    co.intake
+    co.intake,
+    co.resume_text
 from public.contacts co
     left join public.tasks t on co.id = t.contact_id
     left join public.companies c on co.company_id = c.id
@@ -128,7 +129,29 @@ group by co.id, c.name;
 
 create or replace view public.jobs_summary with (security_invoker = on) as
 select
-    j.*,
+    -- listed, not j.*: the search column (08_search.sql) is not part of the view
+    j.id,
+    j.created_at,
+    j.title,
+    j.company_id,
+    j.pipeline_id,
+    j.status,
+    j.location,
+    j.workplace,
+    j.employment_type,
+    j.salary_min,
+    j.salary_max,
+    j.openings,
+    j.skills,
+    j.description,
+    j.sales_id,
+    j.opened_at,
+    j.closed_at,
+    j.closure_reason,
+    j.decision_maker_id,
+    j.is_public,
+    j.position_code,
+    j.who_can_apply,
     c.name as company_name,
     nullif(concat_ws(' ', s.first_name, s.last_name), '') as recruiter_name,
     dm.name as decision_maker_name,

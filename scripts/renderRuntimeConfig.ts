@@ -38,28 +38,87 @@ export const renderRuntimeConfig = (env: Env): string => {
   return `window._atomicCrmConfig = ${JSON.stringify(config, null, 2)};\n`;
 };
 
+// Content-Security-Policy of the built app (the dev server injects inline
+// scripts, so it has none). This part is the same for every deployment...
+export const STATIC_POLICY = [
+  "script-src 'self'",
+  "style-src 'self' 'unsafe-inline'",
+  "font-src 'self' data:",
+  "worker-src 'self' blob:",
+  "frame-src 'self' blob:",
+  "manifest-src 'self'",
+  "object-src 'none'",
+  "base-uri 'self'",
+  "form-action 'self'",
+].join("; ");
+
+// ...and this part depends on the Supabase instance, so config.js adds it
+export const deploymentPolicy = (supabaseUrl?: string): string => {
+  const origin = supabaseUrl ? new URL(supabaseUrl).origin : "";
+  return [
+    ["connect-src 'self' data: blob:", origin],
+    // https: for unit icons and pictures stored as links
+    [
+      "img-src 'self' data: blob: https:",
+      origin.startsWith("http:") ? origin : "",
+    ],
+  ]
+    .map((directive) => directive.filter(Boolean).join(" "))
+    .join("; ");
+};
+
+/** config.js as a built app ships it: the settings, then their policy */
+export const renderDeployedConfig = (env: Env): string =>
+  `${renderRuntimeConfig(env)}
+document.head.appendChild(
+  Object.assign(document.createElement("meta"), {
+    httpEquiv: "Content-Security-Policy",
+    content: ${JSON.stringify(deploymentPolicy(env.VITE_SUPABASE_URL))},
+  }),
+);
+`;
+
 export const runtimeConfig = (): Plugin => {
-  let script = "";
+  let env: Env = {};
+  let isBuild = false;
   return {
     name: "runtime-config",
     configResolved: (config) => {
-      script = renderRuntimeConfig(config.env);
+      env = config.env;
+      isBuild = config.command === "build";
     },
+    transformIndexHtml: () =>
+      isBuild
+        ? [
+            {
+              tag: "meta",
+              attrs: {
+                "http-equiv": "Content-Security-Policy",
+                content: STATIC_POLICY,
+              },
+              injectTo: "head-prepend",
+            },
+          ]
+        : [],
     configureServer: (server) => {
       server.middlewares.use("/config.js", (_req, res) => {
         res.setHeader("Content-Type", "text/javascript");
-        res.end(script);
+        res.end(renderRuntimeConfig(env));
       });
     },
     generateBundle() {
-      this.emitFile({ type: "asset", fileName: "config.js", source: script });
+      this.emitFile({
+        type: "asset",
+        fileName: "config.js",
+        source: renderDeployedConfig(env),
+      });
     },
   };
 };
 
 if (import.meta.main) {
   const [outFile = "dist/config.js"] = process.argv.slice(2);
-  writeFileSync(outFile, renderRuntimeConfig(process.env));
+  writeFileSync(outFile, renderDeployedConfig(process.env));
   // eslint-disable-next-line no-console
   console.log(`Wrote ${outFile}`);
 }

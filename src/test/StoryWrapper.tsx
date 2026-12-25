@@ -75,14 +75,9 @@ export const buildCompany = (overrides: Partial<Company> = {}): Company => ({
   logo: { src: "", title: "logo" } as Company["logo"],
   name: "Acme",
   phone_number: "",
-  revenue: "",
   sales_id: 0,
   sector: "Tech",
-  size: 10,
-  state_abbr: "CA",
-  tax_identifier: "",
   website: "",
-  zipcode: "95014",
   ...overrides,
 });
 
@@ -167,7 +162,6 @@ export const StoryWrapper = ({
         i18nProvider={testI18nProvider}
         dashboard={() => <>{children}</>}
         store={store}
-        disableTelemetry
         layout={({ children }) => (
           <DataImportProvider>
             {children}

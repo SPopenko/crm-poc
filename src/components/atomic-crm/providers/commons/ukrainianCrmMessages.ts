@@ -14,14 +14,9 @@ export const ukrainianCrmMessages = {
         phone_number: "Номер телефону",
         created_at: "Дата створення",
         nb_contacts: "Кількість контактів",
-        revenue: "Дохід",
         sector: "Сектор",
-        size: "Розмір",
-        tax_identifier: "Податковий номер",
         address: "Адреса",
         city: "Місто",
-        zipcode: "Поштовий індекс",
-        state_abbr: "Область",
         country: "Країна",
         description: "Опис",
         context_links: "Контекстні посилання",
@@ -55,13 +50,6 @@ export const ukrainianCrmMessages = {
       nb_open_jobs:
         "відкрита вакансія |||| відкриті вакансії |||| відкритих вакансій",
       contacts: "Контакти",
-      sizes: {
-        one_employee: "1 працівник",
-        two_to_nine_employees: "2–9 працівників",
-        ten_to_forty_nine_employees: "10–49 працівників",
-        fifty_to_two_hundred_forty_nine_employees: "50–249 працівників",
-        two_hundred_fifty_or_more_employees: "250 і більше працівників",
-      },
       autocomplete: {
         create_error: "Не вдалося створити компанію",
         create_item: "Створити «%{item}»",
@@ -523,6 +511,27 @@ export const ukrainianCrmMessages = {
     },
   },
   crm: {
+    errors: {
+      vacancy_closed: "Вакансію закрито",
+      vacancy_not_active: "Закрити можна лише активну вакансію",
+      vacancy_outcome: "Вакансію закривають як заповнену або скасовану",
+      vacancy_reopen: "Закриту вакансію не відкривають повторно",
+      admin_only: "Це може зробити лише адміністратор",
+      working_recruiter_only:
+        "Це може зробити лише відповідальний рекрутер або адміністратор",
+      rejection_reason_required: "Вкажіть причину відмови",
+      other_pipeline: "Цільовий етап має належати до тієї самої воронки",
+      no_entry_stage: "У воронці немає етапу, куди можна додати кандидатів",
+      no_rejected_stage: "У воронці немає етапу відмови",
+      letter_stage: "Лист видають під час переходу до етапу «Рекомендований»",
+      not_found: "Запис не знайдено",
+      in_use: "Цей запис використовується, тому його не видалено",
+      forbidden: "У вас немає прав на цю дію",
+      duplicate: "Такий запис уже існує",
+      invalid: "Одне зі значень некоректне",
+      not_saved:
+        "Не збережено: запис видалено або у вас немає прав його змінювати",
+    },
     action: {
       reset_password: "Скинути пароль",
     },

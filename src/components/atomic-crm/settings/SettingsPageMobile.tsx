@@ -134,8 +134,6 @@ export const SettingsPageMobile = () => {
   );
 };
 
-SettingsPageMobile.path = "/settings";
-
 // A bordered list of rows split by separators: ItemGroup's own gap and the
 // separators' margin would leave empty space under every row.
 const SettingsGroup = ({ children }: { children: React.ReactNode }) => (

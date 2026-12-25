@@ -364,14 +364,9 @@ const lifeCycleCallbacks: ResourceCallbacks[] = [
   {
     resource: "companies",
     beforeGetList: async (params) => {
-      return applyFullTextSearch([
-        "name",
-        "phone_number",
-        "website",
-        "zipcode",
-        "city",
-        "state_abbr",
-      ])(params);
+      return applyFullTextSearch(["name", "phone_number", "website", "city"])(
+        params,
+      );
     },
     beforeCreate: async (params) => {
       const createParams = await processCompanyLogo(params);

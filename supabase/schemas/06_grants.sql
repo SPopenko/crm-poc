@@ -158,17 +158,9 @@ grant execute on function public.claim_apply_slot(text, text, bigint, integer, i
 grant all on table public.contacts_summary to authenticated;
 grant all on table public.contacts_summary to service_role;
 
-grant all on table public.init_state to anon;
+grant select on table public.init_state to anon;
 grant all on table public.init_state to authenticated;
 grant all on table public.init_state to service_role;
-
-
-
-
-
-
-
-
 
 -- Sequence grants
 -- Identity columns need none: signed-in users cannot read or move a sequence
@@ -215,8 +207,8 @@ grant all on table public.api_keys to service_role;
 revoke all on function public.create_api_key(text) from public, anon;
 grant execute on function public.create_api_key(text) to authenticated, service_role;
 
--- No default privileges: every new table, view, sequence or function must
--- declare its grants explicitly in the migration that creates it.
+-- Every new table, view, sequence or function must declare its grants explicitly
+-- in the migration that creates it (see also 00_default_privileges.sql).
 
 revoke all on table public.applicant_source_archive from anon, authenticated;
 grant all on table public.applicant_source_archive to service_role;

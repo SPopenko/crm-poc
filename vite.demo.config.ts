@@ -18,10 +18,10 @@ export default defineConfig({
     react(),
     tailwindcss(),
     runtimeConfig(),
-    visualizer({
-      open: process.env.NODE_ENV !== "CI",
-      filename: "./dist/stats.html",
-    }),
+    // Bundle report, on demand: ANALYZE=1 npm run build
+    process.env.ANALYZE
+      ? visualizer({ open: true, filename: "./bundle-stats.html" })
+      : null,
     createHtmlPlugin({
       minify: true,
       inject: {
@@ -38,7 +38,8 @@ export default defineConfig({
         keepNames: true,
       },
     },
-    sourcemap: true,
+    // Source maps stay out of what gets deployed
+    sourcemap: false,
   },
   resolve: {
     preserveSymlinks: true,

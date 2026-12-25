@@ -22,7 +22,6 @@ const renderApp = (authenticated: boolean, login = vi.fn()) =>
         dataProvider={createDataProvider({ db: createCrmDb(), silent: true })}
         i18nProvider={testI18nProvider}
         store={memoryStore()}
-        disableTelemetry
       />
     </MemoryRouter>,
   );

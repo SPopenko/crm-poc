@@ -55,13 +55,7 @@ export const UnitDetails = ({ record }: { record: Company }) => {
   const unitType =
     unitTypes.find((type) => type.value === record.unit_type)?.label ??
     record.unit_type;
-  const address = [
-    record.address,
-    record.city,
-    record.zipcode,
-    record.state_abbr,
-    record.country,
-  ].filter(Boolean);
+  const address = [record.address, record.city, record.country].filter(Boolean);
 
   return (
     <AsideSection title={translate("units.details", { _: "Unit details" })}>

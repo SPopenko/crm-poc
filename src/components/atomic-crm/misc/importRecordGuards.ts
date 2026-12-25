@@ -24,15 +24,10 @@ export type CompanyImport = {
   city?: string;
   country?: string;
   address?: string;
-  zipcode?: string;
-  state_abbr?: string;
   sector?: string;
-  size?: number;
   linkedin_url?: string;
   website?: string;
   phone_number?: string;
-  revenue?: string;
-  tax_identifier?: string;
   unit_type?: string;
   region?: string;
   notes?: string;
