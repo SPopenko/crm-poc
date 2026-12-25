@@ -604,6 +604,10 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/misc/useIsAuthorOrAdmin.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/misc/useImportFromJson.ts",
           "type": "registry:component"
         },
