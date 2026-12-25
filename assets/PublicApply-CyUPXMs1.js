@@ -1,0 +1,1 @@
+import{n as e}from"./index-DrzyrT31.js";import{gr as t,rr as n,t as r,tn as i}from"./theme-provider-BXh_wSkN.js";import{ApplyPage as a}from"./ApplyPage-zsWChLV1.js";var o=e(),s=new n,PublicApply=()=>(0,o.jsx)(t,{client:s,children:(0,o.jsx)(r,{children:(0,o.jsx)(i,{children:(0,o.jsx)(a,{})})})});export{PublicApply as default};
