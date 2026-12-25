@@ -11,11 +11,13 @@ import {
   useResourceTranslation,
 } from "ra-core";
 import { Button } from "@/components/ui/button";
+import { getAllRecords, sortRecords } from "@/lib/getAllRecords";
 
 /**
  * A button that exports list data to a file.
  *
- * Respects current filters and sort order, with configurable maximum results.
+ * Respects current filters and sort order. Exports every matching record,
+ * unless `maxResults` sets a limit.
  * Use a custom exporter to customize the result and fetch related records.
  *
  * @see {@link https://marmelab.com/shadcn-admin-kit/docs/exportbutton/ ExportButton documentation}
@@ -39,7 +41,7 @@ import { Button } from "@/components/ui/button";
  */
 export const ExportButton = (props: ExportButtonProps) => {
   const {
-    maxResults = 1000,
+    maxResults,
     onClick,
     label: labelProp,
     icon = defaultIcon,
@@ -48,7 +50,9 @@ export const ExportButton = (props: ExportButtonProps) => {
     className = "cursor-pointer",
   } = props;
   const {
-    getData,
+    filter,
+    filterValues,
+    sort,
     total,
     resource,
     exporter: exporterFromContext,
@@ -67,13 +71,14 @@ export const ExportButton = (props: ExportButtonProps) => {
   const notify = useNotify();
   const handleClick = useCallback(
     (event: React.MouseEvent<HTMLButtonElement>) => {
-      if (!getData) {
-        throw new Error(
-          "ListContext.getData must be defined to use ExportButton.",
-        );
-      }
-
-      getData({ maxResults, meta })
+      // ListContext.getData stops at one request, which the API caps
+      getAllRecords(
+        dataProvider,
+        resource,
+        { ...filterValues, ...filter },
+        meta,
+      )
+        .then((records) => sortRecords(records, sort).slice(0, maxResults))
         .then(
           (data) =>
             exporter &&
@@ -95,7 +100,9 @@ export const ExportButton = (props: ExportButtonProps) => {
     [
       dataProvider,
       exporter,
-      getData,
+      filter,
+      filterValues,
+      sort,
       notify,
       onClick,
       resource,
