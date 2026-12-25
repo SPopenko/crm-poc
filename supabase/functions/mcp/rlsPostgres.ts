@@ -37,6 +37,9 @@ export interface QueryOptions {
   // write, including those hidden inside a volatile function called from a
   // SELECT (merge_contacts, pg_net's request queue...).
   readOnly?: boolean;
+  // For model-written SQL: keep at most MAX_ROWS rows and MAX_RESULT_BYTES of
+  // them. A read is fetched through a cursor, so the rest is never loaded.
+  limitResult?: boolean;
 }
 
 export interface RlsPostgres {
@@ -64,6 +67,10 @@ export const STATEMENT_TIMEOUT = "8s";
 // `public` carry their own `SET search_path`, so they are unaffected.
 export const SEARCH_PATH = "public";
 
+export const MAX_ROWS = 1000;
+export const MAX_RESULT_BYTES = 500_000;
+const FETCH_SIZE = 50;
+
 const PERMISSION_DENIED = "42501";
 
 function resolveRole(claims: Record<string, unknown>): string {
@@ -74,6 +81,67 @@ function resolveRole(claims: Record<string, unknown>): string {
     );
   }
   return requested;
+}
+
+// The rows that fit the limits, and whether any had to be left out.
+function takeWithinLimits(rows: unknown[], kept: unknown[], bytes: number) {
+  for (const row of rows) {
+    bytes += JSON.stringify(row)?.length ?? 0;
+    if (kept.length >= MAX_ROWS || bytes > MAX_RESULT_BYTES) {
+      return { bytes, truncated: true };
+    }
+    kept.push(row);
+  }
+  return { bytes, truncated: false };
+}
+
+function markTruncated(rows: unknown[]): unknown[] {
+  return [
+    ...rows,
+    {
+      truncated: `Only the first ${rows.length} rows are shown. Narrow the query or select fewer columns.`,
+    },
+  ];
+}
+
+async function fetchLimited(
+  client: SqlClient,
+  text: string,
+): Promise<unknown[]> {
+  // The extended protocol keeps this a single statement.
+  await client.query({
+    text: `declare mcp_result no scroll cursor for ${text}`,
+    queryMode: "extended",
+  });
+  const kept: unknown[] = [];
+  let bytes = 0;
+  for (;;) {
+    const { rows } = await client.query(`fetch ${FETCH_SIZE} from mcp_result`);
+    const taken = takeWithinLimits(rows, kept, bytes);
+    if (taken.truncated) return markTruncated(kept);
+    if (rows.length < FETCH_SIZE) return kept;
+    bytes = taken.bytes;
+  }
+}
+
+async function execute(
+  client: SqlClient,
+  text: string,
+  params: unknown[] | undefined,
+  options: QueryOptions,
+): Promise<unknown[]> {
+  if (options.limitResult && options.readOnly) {
+    return fetchLimited(client, text);
+  }
+  // The extended query protocol runs the text as a single statement.
+  const { rows } = await client.query({
+    text,
+    values: params,
+    queryMode: "extended",
+  });
+  if (!options.limitResult) return rows;
+  const kept: unknown[] = [];
+  return takeWithinLimits(rows, kept, 0).truncated ? markTruncated(kept) : kept;
 }
 
 async function runInTransaction(
@@ -96,14 +164,9 @@ async function runInTransaction(
   if (options.readOnly) {
     await client.query("set transaction read only");
   }
-  // The extended query protocol runs the text as a single statement.
-  const result = await client.query({
-    text,
-    values: params,
-    queryMode: "extended",
-  });
+  const rows = await execute(client, text, params, options);
   await client.query("commit");
-  return result.rows;
+  return rows;
 }
 
 export function createRlsPostgres(

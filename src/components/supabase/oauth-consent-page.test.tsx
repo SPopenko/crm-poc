@@ -10,7 +10,15 @@ import { render } from "vitest-browser-react";
 
 import { testI18nProvider } from "@/components/atomic-crm/providers/commons/i18nProvider";
 
+import type * as consent from "./oauth-consent";
+import { isFramed } from "./oauth-consent";
 import { OAuthConsentPage } from "./oauth-consent-page";
+
+// Vitest runs each test file inside a frame
+vi.mock("./oauth-consent", async (importOriginal) => ({
+  ...(await importOriginal<typeof consent>()),
+  isFramed: vi.fn(() => false),
+}));
 
 const authorizationDetails = {
   authorization_id: "auth-123",
@@ -30,10 +38,15 @@ const LoginSpy = () => {
   );
 };
 
-const renderConsentPage = (authProvider: Partial<AuthProvider>) =>
+const renderConsentPage = (
+  authProvider: Partial<AuthProvider>,
+  authorizationId = "auth-123",
+) =>
   render(
     <TestMemoryRouter
-      initialEntries={["/oauth/consent?authorization_id=auth-123"]}
+      initialEntries={[
+        `/oauth/consent?authorization_id=${encodeURIComponent(authorizationId)}`,
+      ]}
     >
       <CoreAdminContext
         authProvider={{
@@ -130,6 +143,66 @@ describe("OAuthConsentPage", () => {
 
     await expect
       .element(screen.getByText("authorization request cannot be processed"))
+      .toBeVisible();
+  });
+
+  it("shows where access goes and who is granting it, then enables Approve (FS-F29, FS-F28)", async () => {
+    const approve = vi.fn(() =>
+      Promise.resolve({ data: null, error: new Error("approved id seen") }),
+    );
+    const screen = await renderConsentPage({
+      getAuthorizationDetails: () =>
+        Promise.resolve({ data: authorizationDetails, error: null }),
+      approveAuthorization: approve,
+    });
+
+    await expect.element(screen.getByText("localhost:9")).toBeVisible();
+    await expect.element(screen.getByText(/Nobody has verified/)).toBeVisible();
+    await expect.element(screen.getByText(/jane@example.com/)).toBeVisible();
+    const button = screen.getByRole("button", { name: "Confirm" });
+    await expect.element(button).toBeDisabled();
+    await expect.element(button).toBeEnabled();
+    // Another window took the focus: Approve goes off, then waits again
+    window.dispatchEvent(new Event("blur"));
+    await expect.element(button).toBeDisabled();
+    window.dispatchEvent(new Event("focus"));
+    await expect.element(button).toBeEnabled();
+    (button.element() as HTMLButtonElement).click();
+    await expect.element(screen.getByText("approved id seen")).toBeVisible();
+    expect(approve).toHaveBeenCalledWith("auth-123");
+  });
+
+  it("refuses an id that is not one the server issues (FS-F15)", async () => {
+    const getDetails = vi.fn();
+    const screen = await renderConsentPage(
+      { getAuthorizationDetails: getDetails },
+      "../../storage/v1/object/x",
+    );
+
+    await expect
+      .element(screen.getByText(/invalid authorization_id/))
+      .toBeVisible();
+    expect(getDetails).not.toHaveBeenCalled();
+  });
+
+  it("offers no approval inside a frame (FS-F28)", async () => {
+    vi.mocked(isFramed).mockReturnValueOnce(true);
+    const screen = await renderConsentPage({});
+
+    await expect.element(screen.getByText(/on its own/)).toBeVisible();
+  });
+
+  it("does not follow a redirect that would run a script (FS-F15)", async () => {
+    const screen = await renderConsentPage({
+      getAuthorizationDetails: () =>
+        Promise.resolve({
+          data: { redirect_url: "javascript:void 0" },
+          error: null,
+        }),
+    });
+
+    await expect
+      .element(screen.getByText("Unsafe redirect address"))
       .toBeVisible();
   });
 });
