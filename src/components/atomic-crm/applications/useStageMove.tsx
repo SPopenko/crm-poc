@@ -1,11 +1,12 @@
 import { createElement, useCallback, useState, type ReactNode } from "react";
-import { useDataProvider, useNotify, useRefresh } from "ra-core";
+import { useDataProvider, useNotify } from "ra-core";
 
 import { onEnterStage } from "../pipelines/stageKinds";
 import type { CrmDataProvider } from "../providers/types";
 import type { PipelineStage } from "../types";
 import { stageDialogRegistry } from "./dialogs/registry";
 import type { StageDialogProps, StageDialogResult } from "./dialogs/types";
+import { useRefreshRecruiting } from "./useRefreshRecruiting";
 
 export interface StageMoveRequest {
   application: StageDialogProps["application"];
@@ -37,7 +38,7 @@ export const useStageMove = (): {
 } => {
   const dataProvider = useDataProvider<CrmDataProvider>();
   const notify = useNotify();
-  const refresh = useRefresh();
+  const refresh = useRefreshRecruiting();
   const [pending, setPending] = useState<PendingMove | null>(null);
   const [isMoving, setIsMoving] = useState(false);
 

@@ -1,0 +1,164 @@
+import { createClient } from "@supabase/supabase-js";
+
+import { createRpcRecruitingMethods } from "../src/components/atomic-crm/providers/supabase/recruitingRpc";
+import { test, expect, adminSupabase } from "./fixtures";
+import { SCENARIOS, type Steps } from "./recruitingScenarios";
+
+const URL = process.env.VITE_SUPABASE_URL ?? "http://127.0.0.1:54341";
+
+const client = () =>
+  createClient(URL, process.env.VITE_SB_PUBLISHABLE_KEY!, {
+    auth: { autoRefreshToken: false, persistSession: false },
+  });
+
+const signedIn = async (email: string): Promise<Steps> => {
+  const supabase = client();
+  await supabase.auth.signInWithPassword({ email, password: "password" });
+  return createRpcRecruitingMethods((fn, args) =>
+    supabase.rpc(fn, args),
+  ) as unknown as Steps;
+};
+
+const insert = async <T = { id: number }>(
+  table: string,
+  rows: Record<string, unknown>[],
+) => {
+  const { data, error } = await adminSupabase.from(table).insert(rows).select();
+  if (error) throw new Error(`${table}: ${error.message}`);
+  return data as T[];
+};
+
+// Database functions only, no browser: one project is enough
+test.beforeEach(({ isMobile }) => {
+  test.skip(isMobile, "No user interface involved");
+});
+
+for (const scenario of SCENARIOS) {
+  test(`database: ${scenario.name}`, async ({
+    createSales,
+    createCompany,
+    createContact,
+  }) => {
+    const sales = [];
+    for (const [first_name, administrator] of [
+      ["Ada", true],
+      ["Olga", false],
+      ["Rita", false],
+    ] as const) {
+      sales.push(
+        await createSales({
+          first_name,
+          last_name: "Recruiter",
+          email: `${first_name.toLowerCase()}@agency.test`,
+          password: "password",
+          administrator,
+        }),
+      );
+    }
+    const [admin, owner, other] = sales;
+    const company = await createCompany({ name: "Acme", salesId: owner.id });
+    const candidates = [];
+    for (const first_name of ["Ann", "Bob", "Cid"]) {
+      candidates.push(
+        await createContact({
+          first_name,
+          last_name: "Candidate",
+          sales_id: owner.id,
+        }),
+      );
+    }
+    // its own pipeline: the stages are not reset between tests
+    const [pipeline] = await insert("pipelines", [{ name: scenario.name }]);
+    const stages = await insert(
+      "pipeline_stages",
+      ["in_progress", "interview", "recommended", "declined"].map(
+        (kind, position) => ({
+          pipeline_id: pipeline.id,
+          name: kind,
+          kind,
+          position,
+        }),
+      ),
+    );
+    const [job] = await insert("jobs", [
+      {
+        title: "Systems technician",
+        company_id: company.id,
+        pipeline_id: pipeline.id,
+        sales_id: owner.id,
+      },
+    ]);
+
+    const observed = await scenario
+      .run({
+        owner: await signedIn(owner.email),
+        other: await signedIn(other.email),
+        admin: await signedIn(admin.email),
+        jobId: job.id,
+        candidates: candidates.map(({ id }) => id) as [number, number, number],
+        stages: {
+          applied: stages[0].id,
+          interview: stages[1].id,
+          recommended: stages[2].id,
+          declined: stages[3].id,
+        },
+        read: async (resource) =>
+          (await adminSupabase.from(resource).select().order("id")).data!,
+      })
+      .finally(async () => {
+        await adminSupabase.from("jobs").delete().eq("id", job.id);
+        await adminSupabase.from("pipelines").delete().eq("id", pipeline.id);
+      });
+
+    expect(observed).toEqual(scenario.expected);
+  });
+}
+
+test("database: a failing step changes nothing, and signing in is required", async ({
+  createSales,
+  createCompany,
+  createContact,
+}) => {
+  const owner = await createSales({
+    first_name: "Olga",
+    last_name: "Owner",
+    email: "olga@agency.test",
+    password: "password",
+  });
+  const company = await createCompany({ name: "Acme", salesId: owner.id });
+  const candidate = await createContact({
+    first_name: "Ann",
+    last_name: "Candidate",
+    sales_id: owner.id,
+  });
+  const { data: pipeline } = await adminSupabase
+    .from("pipelines")
+    .select("id")
+    .eq("is_default", true)
+    .single();
+  const [job] = await insert("jobs", [
+    {
+      title: "Systems technician",
+      company_id: company.id,
+      pipeline_id: pipeline!.id,
+      sales_id: owner.id,
+    },
+  ]);
+  const steps = await signedIn(owner.email);
+
+  // the second candidate does not exist: the first one is not added either
+  await expect(
+    steps.addCandidatesToJob({
+      jobId: job.id,
+      contactIds: [candidate.id, 999_999_999],
+    }),
+  ).rejects.toThrow();
+  const { count } = await adminSupabase
+    .from("applications")
+    .select("id", { count: "exact", head: true })
+    .eq("job_id", job.id);
+  expect(count).toBe(0);
+
+  const anonymous = await client().rpc("close_vacancy", { p_job_id: job.id });
+  expect(anonymous.error?.code).toBe("42501");
+});

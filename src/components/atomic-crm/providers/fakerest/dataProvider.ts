@@ -24,7 +24,7 @@ import type { ConfigurationContextValue } from "../../root/ConfigurationContext"
 import { getActivityLog } from "../commons/activity";
 import { getCompanyAvatar } from "../commons/getCompanyAvatar";
 import { mergeContacts } from "../commons/mergeContacts";
-import { createRecruitingMethods } from "../commons/recruiting";
+import { createRecruitingMethods } from "./recruitingMethods";
 import { getSearchResults } from "./search";
 import type { CrmDataProvider } from "../types";
 import {
@@ -196,6 +196,17 @@ export const createDataProvider = ({
   const recruitingMethods = createRecruitingMethods({
     dataProvider: withSupabaseFilterAdapter(baseDataProvider),
     assertCanWorkVacancy: foundationRules.assertCanWorkVacancy,
+    // same rule as the replace_pipeline_stage database function
+    assertAdministrator: async () => {
+      const id = (await getIdentity())?.id;
+      if (id == null) return;
+      const { data } = await baseDataProvider
+        .getOne("sales", { id })
+        .catch(() => ({ data: undefined }));
+      if (data && data.administrator !== true) {
+        throw new Error("Only an administrator can replace a stage");
+      }
+    },
     getCurrentSalesId: async () => (await getIdentity())?.id,
   });
 

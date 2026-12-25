@@ -247,6 +247,37 @@ export interface ReplacePipelineStageParams {
   targetStageId: Identifier;
 }
 
+export interface IssueRecommendationLetterParams {
+  applicationId: Identifier;
+  /** A stage of kind `recommended` */
+  toStageId: Identifier;
+  decisionDate: string;
+  body: string;
+  comment?: string | null;
+  unitName?: string | null;
+  signedBy?: string | null;
+  /** A number typed by the recruiter; the next free one when absent */
+  letterNumber?: string | null;
+  numberFormat: string;
+  /** Close the vacancy as Filled in the same step */
+  closeVacancy?: {
+    declineRest: boolean;
+    closureReason: string;
+    rejectionReason: string;
+  };
+}
+
+export interface NextLetterNumberParams {
+  numberFormat: string;
+  year: number;
+}
+
+/** New position of a board card within its column */
+export interface ApplicationPosition {
+  id: Identifier;
+  index: number;
+}
+
 /** The recommendation letter issued when a candidate is recommended (one per application) */
 export type RecommendationLetter = {
   application_id: Identifier;

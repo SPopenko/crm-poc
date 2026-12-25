@@ -113,7 +113,7 @@ test.describe("job pipeline board", () => {
     // keyboard drag and drop: lift, move to the next column, drop
     const historyWritten = page.waitForResponse(
       (response) =>
-        response.url().includes("/rest/v1/application_stage_changes") &&
+        response.url().includes("/rest/v1/rpc/move_application") &&
         response.request().method() === "POST",
     );
     await card.focus();

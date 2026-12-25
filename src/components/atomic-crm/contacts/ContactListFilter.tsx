@@ -16,7 +16,7 @@ import {
   useListContext,
   useTranslate,
 } from "ra-core";
-import { useMemo, useState } from "react";
+import { useState } from "react";
 import { SearchInput } from "@/components/admin/search-input";
 import { ToggleFilterButton } from "@/components/admin/toggle-filter-button";
 import { Badge } from "@/components/ui/badge";
@@ -31,21 +31,18 @@ import { useIsMobile } from "@/hooks/use-mobile";
 import { ActiveFilterButton } from "../misc/ActiveFilterButton";
 import { AccountManagerFilter } from "../sales/AccountManagerInput";
 import { CANDIDATE_SEARCH_FILTER } from "../providers/commons/candidateSearch";
-import type { Contact, Tag as TagRecord } from "../types";
+import type { Tag as TagRecord } from "../types";
 import {
   AVAILABILITY_FILTER,
   AVAILABILITY_WINDOWS,
   CITIZENSHIP_FILTERS,
   SKILLS_FILTER,
   availabilityFilter,
-  getTopSkills,
   parseSkillsFilterValue,
   toggleSkillFilter,
 } from "./ContactListFilterValues";
 
 const TOP_SKILLS = 10;
-// Enough to cover the skill set of a POC-sized talent pool
-const SKILLS_SAMPLE_SIZE = 1000;
 
 const buttonClassName = "w-auto md:w-full justify-between h-10 md:h-8";
 
@@ -218,20 +215,15 @@ const SkillsFilter = () => {
   const { filterValues, setFilters } = useListContext();
   const translate = useTranslate();
   const [skillSearch, setSkillSearch] = useState("");
-  const { data: candidates } = useGetList<Contact>("contacts", {
-    filter: { contact_type: "candidate" },
-    pagination: { page: 1, perPage: SKILLS_SAMPLE_SIZE },
-    sort: { field: "id", order: "ASC" },
-  });
-  const allSkills = useMemo(
-    () => getTopSkills(candidates ?? [], Number.MAX_SAFE_INTEGER),
-    [candidates],
-  );
   const selected = parseSkillsFilterValue(filterValues[SKILLS_FILTER]);
-  const needle = skillSearch.trim().toLowerCase();
-  const shown = needle
-    ? allSkills.filter((skill) => skill.toLowerCase().includes(needle))
-    : allSkills.slice(0, TOP_SKILLS);
+  const needle = skillSearch.trim();
+  // counted and searched in the database, so no skill is left out
+  const { data: found = [] } = useGetList<{ id: string }>("candidate_skills", {
+    filter: needle ? { "id@ilike": needle } : {},
+    pagination: { page: 1, perPage: TOP_SKILLS },
+    sort: { field: "rank", order: "ASC" },
+  });
+  const shown = found.map((skill) => skill.id);
   // keep selected skills visible, so they can be unselected
   const skills = [
     ...selected.filter((skill) => !shown.includes(skill)),

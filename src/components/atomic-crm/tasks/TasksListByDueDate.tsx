@@ -9,6 +9,7 @@ import {
 import { useIsMobile } from "@/hooks/use-mobile";
 
 import type { Task as TaskRecord } from "../types";
+import { TruncatedListNotice } from "../misc/TruncatedListNotice";
 import { TaskListFilter } from "./TasksListFilter";
 import {
   isBeforeFriday,
@@ -124,6 +125,13 @@ export const TasksListByDueDate = ({
 
   return (
     <div className="flex flex-col gap-4">
+      {[open, justDone].map((list, position) => (
+        <TruncatedListNotice
+          key={position}
+          shown={list.data?.length ?? 0}
+          total={list.total}
+        />
+      ))}
       <TaskListFilter
         tasks={overdueTasks}
         title={translate("resources.tasks.filters.overdue")}

@@ -1,0 +1,93 @@
+import { expect, test } from "./fixtures";
+
+const CSV = [
+  "first_name,last_name,title,company,email_work",
+  "Olena,Importova,Driver,North Unit,olena.import@example.com",
+  "Marta,Importova,Welder,North Unit,marta.import@example.com",
+].join("\n");
+
+// The user with this email exists, so the import reuses the account.
+const JSON_FILE = JSON.stringify({
+  sales: [
+    { id: 1, first_name: "John", last_name: "Doe", email: "john@doe.com" },
+  ],
+  companies: [{ id: 10, name: "Json Unit" }],
+  contacts: [
+    { id: 100, first_name: "Ivan", last_name: "Jsonov", company_id: 10 },
+  ],
+  notes: [
+    {
+      id: 1,
+      contact_id: 100,
+      sales_id: 1,
+      text: "Imported note",
+      date: "2026-04-10T09:00:00.000Z",
+    },
+  ],
+  tasks: [
+    {
+      id: 1,
+      contact_id: 100,
+      sales_id: 1,
+      text: "Imported task",
+      due_date: "2026-04-11T09:00:00.000Z",
+    },
+  ],
+});
+
+test.describe("imports", () => {
+  test.beforeEach(async ({ page, createSales, isMobile }) => {
+    test.skip(isMobile, "Imports are desktop features");
+    await createSales({
+      first_name: "John",
+      last_name: "Doe",
+      email: "john@doe.com",
+      password: "password",
+    });
+    await page.goto("/");
+    await page.getByLabel("Email").fill("john@doe.com");
+    await page.getByLabel("Password").fill("password");
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page).toHaveTitle(/Atomic CRM/);
+    await expect(page.getByRole("button", { name: "Sign in" })).toBeHidden();
+  });
+
+  test("imports candidates from a CSV file", async ({ page }) => {
+    await page.goto("/#/contacts");
+    await page.getByRole("button", { name: "Import CSV" }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.locator('input[type="file"]').setInputFiles({
+      name: "candidates.csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from(CSV),
+    });
+    await dialog.getByRole("button", { name: "Start" }).click();
+
+    await expect(
+      page.getByText(/Imported 2 records, with 0 errors/),
+    ).toBeVisible();
+    await page.goto("/#/contacts");
+    await expect(page.getByText("Olena Importova")).toBeVisible();
+    await expect(page.getByText("Marta Importova")).toBeVisible();
+  });
+
+  test("imports units, candidates, notes and tasks from a JSON file", async ({
+    page,
+  }) => {
+    await page.goto("/#/import");
+    await page.locator('input[type="file"]').setInputFiles({
+      name: "import.json",
+      mimeType: "application/json",
+      buffer: Buffer.from(JSON_FILE),
+    });
+    await page.getByRole("button", { name: "Import", exact: true }).click();
+
+    await expect(
+      page.getByText("All records were imported successfully."),
+    ).toBeVisible();
+    await page.goto("/#/contacts");
+    await page.getByText("Ivan Jsonov").click();
+    await expect(page.getByText("Imported note")).toBeVisible();
+    await expect(page.getByText("Imported task")).toBeVisible();
+  });
+});

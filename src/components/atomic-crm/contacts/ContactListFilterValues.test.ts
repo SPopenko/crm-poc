@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 
 import {
   availabilityFilter,
-  getTopSkills,
   parseSkillsFilterValue,
   toggleSkillFilter,
   toSkillsFilterValue,
@@ -40,21 +39,5 @@ describe("availabilityFilter", () => {
     expect(availabilityFilter(30, today)).toEqual({
       "available_from@lte": "2027-01-05",
     });
-  });
-});
-
-describe("getTopSkills", () => {
-  it("ranks skills by how many candidates have them", () => {
-    const top = getTopSkills(
-      [
-        { skills: ["Go", "React"] },
-        { skills: ["React"] },
-        { skills: ["Python", "Go", "React"] },
-        { skills: null },
-      ],
-      2,
-    );
-
-    expect(top).toEqual(["React", "Go"]);
   });
 });

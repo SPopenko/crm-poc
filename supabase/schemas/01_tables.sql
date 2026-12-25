@@ -492,5 +492,19 @@ create index recommendation_letters_issued_at_idx on public.recommendation_lette
 create index candidate_id_aliases_contact_id_idx on public.candidate_id_aliases using btree (contact_id);
 create index audit_log_entity_idx on public.audit_log using btree (entity, entity_id, created_at desc);
 create index jobs_decision_maker_id_idx on public.jobs using btree (decision_maker_id);
+create index companies_sales_id_idx on public.companies using btree (sales_id);
+create index contacts_sales_id_idx on public.contacts using btree (sales_id);
+create index contact_notes_sales_id_idx on public.contact_notes using btree (sales_id);
+create index tasks_contact_id_idx on public.tasks using btree (contact_id);
+create index jobs_pipeline_id_idx on public.jobs using btree (pipeline_id);
+create index jobs_sales_id_idx on public.jobs using btree (sales_id);
+create index applications_submitted_by_idx on public.applications using btree (submitted_by);
+create index applications_sales_id_idx on public.applications using btree (sales_id);
+create index application_stage_changes_from_stage_id_idx on public.application_stage_changes using btree (from_stage_id);
+create index application_stage_changes_to_stage_id_idx on public.application_stage_changes using btree (to_stage_id);
+create index application_stage_changes_sales_id_idx on public.application_stage_changes using btree (sales_id);
+create index interviews_stage_id_idx on public.interviews using btree (stage_id);
+create index interviews_sales_id_idx on public.interviews using btree (sales_id);
+create index recommendation_letters_job_id_idx on public.recommendation_letters using btree (job_id);
 
 create index apply_throttle_source_hash_idx on public.apply_throttle (source_hash, received_at);

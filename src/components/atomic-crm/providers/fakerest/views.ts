@@ -32,6 +32,8 @@ const VIEW_RESOURCES = [
   "submissions",
   "interviews_summary",
   "recommendation_letters_summary",
+  "pipeline_stage_counts",
+  "candidate_skills",
 ] as const;
 
 type ViewResource = (typeof VIEW_RESOURCES)[number];
@@ -302,6 +304,28 @@ const computeLettersSummary = async (
   });
 };
 
+const computeStageCounts = (applications: Application[]) => {
+  const counts = new Map<Identifier, number>();
+  for (const { stage_id } of applications) {
+    counts.set(stage_id, (counts.get(stage_id) ?? 0) + 1);
+  }
+  return [...counts].map(([id, nb]) => ({ id, nb }));
+};
+
+const computeCandidateSkills = async (dataProvider: DataProvider) => {
+  const contacts = await getAll<Contact>(dataProvider, "contacts");
+  const counts = new Map<string, number>();
+  for (const contact of contacts) {
+    for (const skill of contact.skills ?? []) {
+      if (typeof skill !== "string" || !skill) continue;
+      counts.set(skill, (counts.get(skill) ?? 0) + 1);
+    }
+  }
+  return [...counts]
+    .sort(([a, countA], [b, countB]) => countB - countA || a.localeCompare(b))
+    .map(([id, nb], position) => ({ id, nb, rank: position + 1 }));
+};
+
 const computeView = async (
   dataProvider: DataProvider,
   resource: ViewResource,
@@ -318,6 +342,10 @@ const computeView = async (
       return computeInterviewsSummary(tables);
     case "recommendation_letters_summary":
       return computeLettersSummary(dataProvider, tables);
+    case "pipeline_stage_counts":
+      return computeStageCounts(tables.applications);
+    case "candidate_skills":
+      return computeCandidateSkills(dataProvider);
   }
 };
 
