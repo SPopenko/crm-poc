@@ -1,5 +1,7 @@
 import { decode } from "base64-arraybuffer";
+import { MAX_FILE_BYTES, toStoredType } from "../_shared/storageTypes.ts";
 import { supabaseAdmin } from "../_shared/supabaseAdmin.ts";
+import { getSafeExtension } from "./getSafeExtension.ts";
 
 export type Attachment = {
   title: string;
@@ -50,6 +52,10 @@ export const extractAndUploadAttachments = async (
         }
 
         const decodedContent = decode(Content);
+        if (decodedContent && decodedContent.byteLength > MAX_FILE_BYTES) {
+          console.warn("Attachment is too large, skipping");
+          return null;
+        }
         if (!decodedContent) {
           console.error("Failed to decode attachment content, skipping", {
             attachment,
@@ -57,12 +63,12 @@ export const extractAndUploadAttachments = async (
           return null;
         }
 
-        const fileParts = Name.split(".");
-        const fileExt = fileParts.length > 1 ? `.${Name.split(".").pop()}` : "";
-        const fileName = `${Math.random()}${fileExt}`;
+        const fileName = `${Math.random()}${getSafeExtension(Name)}`;
         const { error: uploadError } = await supabaseAdmin.storage
           .from("attachments")
-          .upload(fileName, decodedContent);
+          .upload(fileName, decodedContent, {
+            contentType: toStoredType(ContentType),
+          });
 
         if (uploadError) {
           console.error("uploadError", uploadError);

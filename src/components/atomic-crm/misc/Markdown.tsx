@@ -31,11 +31,24 @@ const urlExtension: TokenizerExtension = {
   },
 };
 
+// Only what Markdown produces: notes can come from outside (inbound email), so
+// no styles, forms or remote content
+const SANITIZE_CONFIG = {
+  ALLOWED_TAGS: [
+    ..."p br hr h1 h2 h3 h4 h5 h6 ul ol li blockquote pre code".split(" "),
+    ..."a strong em b i del s table thead tbody tr th td".split(" "),
+  ],
+  ALLOWED_ATTR: ["href", "title", "align", "start", "colspan", "rowspan"],
+  ALLOW_DATA_ATTR: false,
+  ALLOW_ARIA_ATTR: false,
+  ALLOWED_URI_REGEXP: /^(?:https?|mailto|tel):/i,
+};
+
 marked.use({
   extensions: [urlExtension],
   breaks: true, // Single newlines become <br> (useful for emails)
   hooks: {
-    postprocess: (html) => DOMPurify.sanitize(html),
+    postprocess: (html) => DOMPurify.sanitize(html, SANITIZE_CONFIG),
   },
 });
 

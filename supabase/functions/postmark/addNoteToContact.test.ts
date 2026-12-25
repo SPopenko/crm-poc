@@ -26,6 +26,11 @@ const secondaryLookupResult = (
   }),
 });
 
+// The filtered lookups take the first match: order(...).limit(1).maybeSingle()
+const single = <T>(end: { maybeSingle: T }) => ({
+  order: () => ({ limit: () => end }),
+});
+
 const primaryLookupMiss = {
   select: () => ({
     eq: () => ({
@@ -53,10 +58,11 @@ describe("addNoteToContact", () => {
       };
       mockFrom.mockReturnValue({
         select: () => ({
-          or: () => ({
-            maybeSingle: () =>
-              Promise.resolve({ data: existingCompany, error: null }),
-          }),
+          or: () =>
+            single({
+              maybeSingle: () =>
+                Promise.resolve({ data: existingCompany, error: null }),
+            }),
         }),
       });
 
@@ -74,10 +80,11 @@ describe("addNoteToContact", () => {
     it("throws when fetching the company fails", async () => {
       mockFrom.mockReturnValue({
         select: () => ({
-          or: () => ({
-            maybeSingle: () =>
-              Promise.resolve({ data: null, error: { message: "DB error" } }),
-          }),
+          or: () =>
+            single({
+              maybeSingle: () =>
+                Promise.resolve({ data: null, error: { message: "DB error" } }),
+            }),
         }),
       });
 
@@ -117,9 +124,10 @@ describe("addNoteToContact", () => {
         .mockReturnValueOnce({
           // first call: fetch
           select: () => ({
-            or: () => ({
-              maybeSingle: () => Promise.resolve({ data: null, error: null }),
-            }),
+            or: () =>
+              single({
+                maybeSingle: () => Promise.resolve({ data: null, error: null }),
+              }),
           }),
         })
         .mockReturnValueOnce({
@@ -145,9 +153,10 @@ describe("addNoteToContact", () => {
       mockFrom
         .mockReturnValueOnce({
           select: () => ({
-            or: () => ({
-              maybeSingle: () => Promise.resolve({ data: null, error: null }),
-            }),
+            or: () =>
+              single({
+                maybeSingle: () => Promise.resolve({ data: null, error: null }),
+              }),
           }),
         })
         .mockReturnValueOnce({
@@ -192,10 +201,11 @@ describe("addNoteToContact", () => {
       };
       mockFrom.mockReturnValue({
         select: () => ({
-          contains: () => ({
-            maybeSingle: () =>
-              Promise.resolve({ data: existingContact, error: null }),
-          }),
+          contains: () =>
+            single({
+              maybeSingle: () =>
+                Promise.resolve({ data: existingContact, error: null }),
+            }),
         }),
       });
 
@@ -208,10 +218,11 @@ describe("addNoteToContact", () => {
     it("throws when fetching the contact fails", async () => {
       mockFrom.mockReturnValue({
         select: () => ({
-          contains: () => ({
-            maybeSingle: () =>
-              Promise.resolve({ data: null, error: { message: "DB error" } }),
-          }),
+          contains: () =>
+            single({
+              maybeSingle: () =>
+                Promise.resolve({ data: null, error: { message: "DB error" } }),
+            }),
         }),
       });
 
@@ -240,18 +251,20 @@ describe("addNoteToContact", () => {
         .mockReturnValueOnce({
           // 1st call: fetch contact → not found
           select: () => ({
-            contains: () => ({
-              maybeSingle: () => Promise.resolve({ data: null, error: null }),
-            }),
+            contains: () =>
+              single({
+                maybeSingle: () => Promise.resolve({ data: null, error: null }),
+              }),
           }),
         })
         .mockReturnValueOnce({
           // 2nd call: fetch company → found
           select: () => ({
-            or: () => ({
-              maybeSingle: () =>
-                Promise.resolve({ data: existingCompany, error: null }),
-            }),
+            or: () =>
+              single({
+                maybeSingle: () =>
+                  Promise.resolve({ data: existingCompany, error: null }),
+              }),
           }),
         })
         .mockReturnValueOnce({
@@ -279,9 +292,10 @@ describe("addNoteToContact", () => {
         .mockReturnValueOnce({
           // 1st call: fetch contact → not found
           select: () => ({
-            contains: () => ({
-              maybeSingle: () => Promise.resolve({ data: null, error: null }),
-            }),
+            contains: () =>
+              single({
+                maybeSingle: () => Promise.resolve({ data: null, error: null }),
+              }),
           }),
         })
         .mockReturnValueOnce({
@@ -315,17 +329,19 @@ describe("addNoteToContact", () => {
       mockFrom
         .mockReturnValueOnce({
           select: () => ({
-            contains: () => ({
-              maybeSingle: () => Promise.resolve({ data: null, error: null }),
-            }),
+            contains: () =>
+              single({
+                maybeSingle: () => Promise.resolve({ data: null, error: null }),
+              }),
           }),
         })
         .mockReturnValueOnce({
           select: () => ({
-            or: () => ({
-              maybeSingle: () =>
-                Promise.resolve({ data: existingCompany, error: null }),
-            }),
+            or: () =>
+              single({
+                maybeSingle: () =>
+                  Promise.resolve({ data: existingCompany, error: null }),
+              }),
           }),
         })
         .mockReturnValueOnce({
@@ -544,9 +560,10 @@ describe("addNoteToContact", () => {
 
     const contactFound = (contact: unknown) => ({
       select: () => ({
-        contains: () => ({
-          maybeSingle: () => Promise.resolve({ data: contact, error: null }),
-        }),
+        contains: () =>
+          single({
+            maybeSingle: () => Promise.resolve({ data: contact, error: null }),
+          }),
       }),
     });
 
@@ -625,10 +642,11 @@ describe("addNoteToContact", () => {
 
       mockFrom.mockReturnValueOnce({
         select: () => ({
-          contains: () => ({
-            maybeSingle: () =>
-              Promise.resolve({ data: null, error: { message: "DB error" } }),
-          }),
+          contains: () =>
+            single({
+              maybeSingle: () =>
+                Promise.resolve({ data: null, error: { message: "DB error" } }),
+            }),
         }),
       });
 
