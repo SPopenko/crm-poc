@@ -5,6 +5,7 @@ import { corsHeaders, OptionsMiddleware } from "../_shared/cors.ts";
 import { createErrorResponse } from "../_shared/utils.ts";
 import { AuthMiddleware, UserMiddleware } from "../_shared/authentication.ts";
 import { getUserSale } from "../_shared/getUserSale.ts";
+import { sharesIdentifier } from "../_shared/samePerson.ts";
 import { parseMergeRequest } from "./validate.ts";
 
 type Contact = Selectable<ContactsTable>;
@@ -131,16 +132,19 @@ const APPLICATION_RECORDS = [
   "recommendation_letters",
 ] as const;
 
+class MergeNotAllowed extends Error {}
+
 async function mergeContacts(
   loserId: number,
   winnerId: number,
   userId: string,
+  isAdministrator: boolean,
 ) {
   try {
     return await db.transaction().execute(async (trx) => {
       // A merge moves applications of vacancies owned by other recruiters and
-      // deletes a candidate, so only an administrator may ask for it (checked by
-      // the handler). It runs with the function's own privileges;
+      // deletes a candidate, so recruiters may only merge records of the same
+      // person (checked below). It runs with the function's own privileges;
       // the user context only tells the audit log who merged
       await trx.executeQuery(
         CompiledQuery.raw(
@@ -155,13 +159,22 @@ async function mergeContacts(
           .selectFrom("contacts")
           .selectAll()
           .where("id", "=", winnerId)
+          .forUpdate()
           .executeTakeFirstOrThrow(),
         trx
           .selectFrom("contacts")
           .selectAll()
           .where("id", "=", loserId)
+          .forUpdate()
           .executeTakeFirstOrThrow(),
       ]);
+
+      // checked on the locked rows, so they cannot change before the merge
+      if (!isAdministrator && !sharesIdentifier(winner, loser)) {
+        throw new MergeNotAllowed(
+          "Only an administrator can merge records that do not share a document number, phone or email",
+        );
+      }
 
       // 2. Reassign tasks from loser to winner
       await trx
@@ -336,11 +349,8 @@ Deno.serve(async (req: Request) =>
         if (req.method === "POST") {
           try {
             const sale = await getUserSale(user);
-            if (!sale?.administrator || sale.disabled) {
-              return createErrorResponse(
-                403,
-                "Only an administrator can merge candidates",
-              );
+            if (!sale || sale.disabled) {
+              return createErrorResponse(403, "Not Authorized");
             }
 
             const request = parseMergeRequest(await req.json());
@@ -353,12 +363,20 @@ Deno.serve(async (req: Request) =>
             }
             const { loserId, winnerId } = request;
 
-            const result = await mergeContacts(loserId, winnerId, user.id);
+            const result = await mergeContacts(
+              loserId,
+              winnerId,
+              user.id,
+              sale.administrator === true,
+            );
 
             return new Response(JSON.stringify(result), {
               headers: { "Content-Type": "application/json", ...corsHeaders },
             });
           } catch (error) {
+            if (error instanceof MergeNotAllowed) {
+              return createErrorResponse(403, error.message);
+            }
             console.error("Merge failed:", error);
             return createErrorResponse(
               500,

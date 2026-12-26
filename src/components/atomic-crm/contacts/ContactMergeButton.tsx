@@ -25,18 +25,15 @@ import { Button } from "@/components/ui/button";
 import { ReferenceInput } from "@/components/admin/reference-input";
 import { AutocompleteInput } from "@/components/admin/autocomplete-input";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
+import { sharesIdentifier } from "../../../../supabase/functions/_shared/samePerson";
 import type { Contact } from "../types";
 import { useCanDeleteCandidate } from "./useCanDeleteCandidate";
 import { contactOptionText } from "../misc/ContactOption";
-import { findDuplicateMatches } from "./duplicates/duplicateMatching";
 import { fetchDuplicateCandidates } from "./duplicates/fetchDuplicateCandidates";
 
 export const ContactMergeButton = () => {
   const translate = useTranslate();
   const [mergeDialogOpen, setMergeDialogOpen] = useState(false);
-  // A merge deletes a candidate: an administrator's action
-  const canMerge = useCanDeleteCandidate();
-  if (!canMerge) return null;
   return (
     <>
       <Button
@@ -69,6 +66,8 @@ const ContactMergeDialog = ({ open, onClose }: ContactMergeDialogProps) => {
   const redirect = useRedirect();
   const translate = useTranslate();
   const dataProvider = useDataProvider();
+  // Recruiters merge records of the same person; administrators any two
+  const canMergeAny = useCanDeleteCandidate();
   const [winnerId, setWinnerId] = useState<Identifier | null>(null);
   const [suggestedWinnerId, setSuggestedWinnerId] = useState<Identifier | null>(
     null,
@@ -81,7 +80,7 @@ const ContactMergeDialog = ({ open, onClose }: ContactMergeDialogProps) => {
     },
   });
 
-  // Records that share a document number or a phone with this one
+  // Records that share a document number, phone or email with this one
   const { data: allContacts } = useQuery({
     queryKey: ["contacts", "duplicateCandidates", loserContact?.id],
     queryFn: () => fetchDuplicateCandidates(dataProvider),
@@ -91,12 +90,18 @@ const ContactMergeDialog = ({ open, onClose }: ContactMergeDialogProps) => {
   const matchingContacts = useMemo(
     () =>
       loserContact && allContacts
-        ? findDuplicateMatches(loserContact, allContacts, loserContact.id).map(
-            ({ contact }) => contact,
+        ? allContacts.filter(
+            (contact) =>
+              contact.id !== loserContact.id &&
+              sharesIdentifier(loserContact, contact),
           )
         : [],
     [loserContact, allContacts],
   );
+  const isMergeBlocked =
+    !canMergeAny &&
+    !!winnerId &&
+    !matchingContacts.some((contact) => contact.id === winnerId);
 
   // Get counts of items to be merged
   const canFetchCounts = open && !!loserContact && !!winnerId;
@@ -244,7 +249,18 @@ const ContactMergeDialog = ({ open, onClose }: ContactMergeDialogProps) => {
             </Form>
           </div>
 
-          {winnerId && (
+          {isMergeBlocked && allContacts && (
+            <Alert>
+              <AlertTriangle className="h-4 w-4" />
+              <AlertDescription>
+                {translate("resources.contacts.merge.no_match", {
+                  _: "These records do not share a document number, phone or email. Only an administrator can merge them.",
+                })}
+              </AlertDescription>
+            </Alert>
+          )}
+
+          {winnerId && !isMergeBlocked && (
             <>
               <div className="space-y-2">
                 <p className="font-medium text-sm">
@@ -333,7 +349,10 @@ const ContactMergeDialog = ({ open, onClose }: ContactMergeDialogProps) => {
             <CircleX />
             {translate("ra.action.cancel")}
           </Button>
-          <Button onClick={handleMerge} disabled={!winnerId || isMerging}>
+          <Button
+            onClick={handleMerge}
+            disabled={!winnerId || isMergeBlocked || isMerging}
+          >
             <Merge />
             {isMerging
               ? translate("resources.contacts.merge.merging", {

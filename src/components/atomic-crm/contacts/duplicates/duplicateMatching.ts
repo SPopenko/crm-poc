@@ -1,5 +1,9 @@
 import type { Identifier } from "ra-core";
 
+import {
+  normalizeDocumentNumber,
+  normalizePhone,
+} from "../../../../../supabase/functions/_shared/samePerson";
 import type { Contact } from "../../types";
 
 /**
@@ -21,24 +25,7 @@ export interface DuplicateMatch {
   reasons: DuplicateReason[];
 }
 
-// Shorter numbers (extensions, partial input) would match too much
-const MIN_PHONE_DIGITS = 7;
-// Compare national numbers: "+44 20 7946 0958" and "020 7946 0958" match
-const PHONE_SUFFIX_DIGITS = 9;
-const MIN_DOCUMENT_CHARS = 4;
-
-export const normalizePhone = (phone?: string | null): string => {
-  const digits = typeof phone === "string" ? phone.replace(/\D/g, "") : "";
-  return digits.length < MIN_PHONE_DIGITS
-    ? ""
-    : digits.slice(-PHONE_SUFFIX_DIGITS);
-};
-
-/** "ab 123-456" and "AB123456" are the same document number */
-export const normalizeDocumentNumber = (value?: string | null): string => {
-  const normalized = (value ?? "").toUpperCase().replace(/[^\p{L}\p{N}]/gu, "");
-  return normalized.length < MIN_DOCUMENT_CHARS ? "" : normalized;
-};
+export { normalizeDocumentNumber, normalizePhone };
 
 const phonesOf = (record: DuplicateProbe): string[] =>
   (Array.isArray(record.phone_jsonb) ? record.phone_jsonb : [])

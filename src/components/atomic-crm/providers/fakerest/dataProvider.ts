@@ -24,6 +24,7 @@ import type { ConfigurationContextValue } from "../../root/ConfigurationContext"
 import { getActivityLog } from "../commons/activity";
 import { getCompanyAvatar } from "../commons/getCompanyAvatar";
 import { mergeContacts } from "../commons/mergeContacts";
+import { sharesIdentifier } from "../../../../../supabase/functions/_shared/samePerson";
 import { createRecruitingMethods } from "./recruitingMethods";
 import { createRetentionPurge } from "./retentionPurge";
 import { getSearchResults } from "./search";
@@ -162,13 +163,25 @@ export const createDataProvider = ({
   const getIdentity = async () =>
     authProvider?.getIdentity?.() ?? defaultAuthProvider.getIdentity?.();
   /** Same rule as the merge_contacts edge function */
-  const assertAdministrator = async (salesId?: Identifier) => {
+  const assertCanMerge = async (
+    loserId: Identifier,
+    winnerId: Identifier,
+    salesId?: Identifier,
+  ) => {
     if (salesId == null) return;
     const { data } = await baseDataProvider
       .getOne("sales", { id: salesId })
       .catch(() => ({ data: undefined }));
-    if (data && data.administrator !== true) {
-      throw new Error("Only an administrator can merge candidates");
+    if (!data || data.administrator === true) return;
+    const [{ data: loser }, { data: winner }] = await Promise.all(
+      [loserId, winnerId].map((id) =>
+        baseDataProvider.getOne<Contact>("contacts", { id }),
+      ),
+    );
+    if (!sharesIdentifier(loser, winner)) {
+      throw new Error(
+        "Only an administrator can merge records that do not share a document number, phone or email",
+      );
     }
   };
 
@@ -342,7 +355,7 @@ export const createDataProvider = ({
     },
     mergeContacts: async (sourceId: Identifier, targetId: Identifier) => {
       const salesId = (await getIdentity())?.id;
-      await assertAdministrator(salesId);
+      await assertCanMerge(sourceId, targetId, salesId);
       return mergeContacts(sourceId, targetId, baseDataProvider, salesId);
     },
     getConfiguration: async (): Promise<ConfigurationContextValue> => {

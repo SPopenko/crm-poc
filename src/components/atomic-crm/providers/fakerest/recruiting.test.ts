@@ -1,4 +1,4 @@
-import type { DataProvider } from "ra-core";
+import type { AuthProvider, DataProvider } from "ra-core";
 import { describe, expect, it } from "vitest";
 
 import type {
@@ -539,6 +539,45 @@ describe("mergeContacts", () => {
     );
     await expect(
       dataProvider.getOne("contacts", { id: 1 }),
+    ).resolves.toBeDefined();
+  });
+});
+
+describe("who may merge", () => {
+  const phone_jsonb = [{ number: "+44 20 7946 0958" }];
+  const asRecruiter = () =>
+    createDataProvider({
+      db: buildDb({
+        applications: [],
+        contacts: [
+          { id: 1, first_name: "Ann", phone_jsonb, tags: [] },
+          { id: 2, first_name: "Ann", phone_jsonb, tags: [] },
+          { id: 3, first_name: "Cid", tags: [] },
+        ],
+      }),
+      authProvider: {
+        getIdentity: async () => ({ id: 7 }),
+      } as unknown as AuthProvider,
+      latency: 0,
+      silent: true,
+    });
+
+  it("lets a recruiter merge two records of the same person", async () => {
+    const dataProvider = asRecruiter();
+
+    await dataProvider.mergeContacts(2, 1);
+
+    await expect(dataProvider.getOne("contacts", { id: 2 })).rejects.toThrow();
+  });
+
+  it("refuses a recruiter merging records that share nothing", async () => {
+    const dataProvider = asRecruiter();
+
+    await expect(dataProvider.mergeContacts(3, 1)).rejects.toThrow(
+      "Only an administrator",
+    );
+    await expect(
+      dataProvider.getOne("contacts", { id: 3 }),
     ).resolves.toBeDefined();
   });
 });

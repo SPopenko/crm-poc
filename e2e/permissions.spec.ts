@@ -249,7 +249,7 @@ test("the database applies the recruiter rules to authorship, closed vacancies a
     .select("id");
   expect(removed.data).toEqual([]);
 
-  // merging deletes a candidate: administrators only
+  // recruiters cannot merge records that share nothing
   const refused = await recruiter.functions.invoke("merge_contacts", {
     body: { loserId: duplicate.id, winnerId: candidate.id },
   });
@@ -259,6 +259,21 @@ test("the database applies the recruiter rules to authorship, closed vacancies a
     .select("id")
     .eq("id", duplicate.id);
   expect(kept.data).toHaveLength(1);
+
+  // but they can merge two records of the same person
+  const phone_jsonb = [{ number: "+44 20 7946 0958", type: "Work" }];
+  const twins = await adminSupabase
+    .from("contacts")
+    .insert([
+      { first_name: "Alan", last_name: "Turing", phone_jsonb },
+      { first_name: "Alan", last_name: "Turing", phone_jsonb },
+    ])
+    .select("id");
+  const [first, second] = twins.data!;
+  const merged = await recruiter.functions.invoke("merge_contacts", {
+    body: { loserId: second.id, winnerId: first.id },
+  });
+  expect(merged.error).toBeNull();
 
   // a closed vacancy stays closed
   await working.from("jobs").update({ status: "filled" }).eq("id", job!.id);
