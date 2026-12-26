@@ -7,10 +7,9 @@ on:
         paths-ignore:
             - '**.md'
             - 'doc/**'
+    # No paths-ignore: branch protection requires these jobs, and a skipped
+    # workflow would leave them pending on a docs-only pull request.
     pull_request:
-        paths-ignore:
-            - '**.md'
-            - 'doc/**'
         types:
             - opened
             - reopened
@@ -47,6 +46,8 @@ jobs:
             - name: 🔬 Lint
               uses: wearerequired/lint-action@548d8a7c4b04d3553d32ed5b6e91eb171e10e7bb # v2
               with:
+                  # The default (true) keeps the job green on lint errors
+                  continue_on_error: false
                   eslint: true
                   eslint_args: "--max-warnings 0 **/*.{mjs,ts,tsx}"
                   prettier: true
