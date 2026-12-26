@@ -159,6 +159,8 @@ export const ukrainianCrmMessages = {
         error: "Не вдалося об’єднати контакти",
         merging: "Об’єднання…",
         no_additional_data: "Немає додаткових даних для об’єднання",
+        no_match:
+          "У цих записів немає спільного номера документа, телефону чи email. Об’єднати їх може лише адміністратор.",
         notes_reassigned:
           "Буде перенесено %{smart_count} нотатку |||| Буде перенесено %{smart_count} нотатки |||| Буде перенесено %{smart_count} нотаток",
         tasks_reassigned:

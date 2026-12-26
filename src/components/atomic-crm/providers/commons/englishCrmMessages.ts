@@ -153,6 +153,8 @@ export const englishCrmMessages = {
         error: "Failed to merge contacts",
         merging: "Merging...",
         no_additional_data: "No additional data to merge",
+        no_match:
+          "These records do not share a document number, phone or email. Only an administrator can merge them.",
         notes_reassigned:
           "%{smart_count} note will be reassigned |||| %{smart_count} notes will be reassigned",
         tasks_reassigned:

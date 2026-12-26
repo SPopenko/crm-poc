@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { Contact } from "../../types";
+import { sharesIdentifier } from "../../../../../supabase/functions/_shared/samePerson";
 import { findDuplicateMatches, getDuplicateReasons } from "./duplicateMatching";
 
 const existing = {
@@ -69,5 +70,37 @@ describe("findDuplicateMatches", () => {
 
   it("leaves out the record being edited", () => {
     expect(findDuplicateMatches(existing, [existing], existing.id)).toEqual([]);
+  });
+});
+
+describe("sharesIdentifier", () => {
+  it.each([
+    [
+      "document number",
+      { document_number: "ab 123-456" },
+      { document_number: "AB123456" },
+    ],
+    [
+      "phone",
+      { phone_jsonb: [{ number: "+44 20 7946 0958" }] },
+      { phone_jsonb: [{ number: "020 7946 0958" }] },
+    ],
+    [
+      "email",
+      { email_jsonb: [{ email: " Ada@Example.com" }] },
+      { email_jsonb: [{ email: "ada@example.com" }] },
+    ],
+  ])("matches on a shared %s", (_name, a, b) => {
+    expect(sharesIdentifier(a as any, b as any)).toBe(true);
+  });
+
+  it("never matches on empty or missing values", () => {
+    const blank = {
+      document_number: "",
+      phone_jsonb: [{ number: "" }],
+      email_jsonb: [{ email: "  " }],
+    };
+    expect(sharesIdentifier(blank, blank)).toBe(false);
+    expect(sharesIdentifier({}, {})).toBe(false);
   });
 });
