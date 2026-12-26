@@ -42,11 +42,15 @@ seed-demo: ## seed Supabase with the demo recruiting data (local stack unless SU
 	npx esbuild scripts/seedDemoData.ts --bundle --platform=node --format=esm --loader:.svg=dataurl --alias:@=./src --outfile=node_modules/.cache/seed/seedDemoData.mjs --log-level=warning
 	node node_modules/.cache/seed/seedDemoData.mjs $(ARGS)
 
+# Vite, node and Playwright all prefer a shell variable to the env file, and a
+# shell may hold a hosted instance's settings: export .env.e2e over them
+with-e2e-env = set -a && . ./.env.e2e && set +a &&
+
 start-app: ## start the app locally
 	npm run dev
 
 start-app-e2e: ## start the app pointing to the e2e supabase instance
-	npx vite --port 5175 --force --mode e2e &
+	$(with-e2e-env) npx vite --port 5175 --force --mode e2e &
 
 stop-app-e2e:
 	kill $$(lsof -t -i:5175)
@@ -65,7 +69,7 @@ stop-supabase: ## stop local supabase
 stop: stop-supabase ## stop the stack locally
 
 start-supabase-e2e: ## start a separate supabase instance for e2e (fresh DB every run)
-	@npx supabase stop --workdir .supabase-e2e --no-backup 2>/dev/null || true
+	@env -u SUPABASE_PROJECT_ID npx supabase stop --workdir .supabase-e2e --no-backup 2>/dev/null || true
 	rm -rf .supabase-e2e/supabase
 	mkdir -p .supabase-e2e/supabase
 	cp supabase/config.e2e.toml .supabase-e2e/supabase/config.toml
@@ -79,10 +83,10 @@ start-supabase-e2e: ## start a separate supabase instance for e2e (fresh DB ever
 	cp -r supabase/templates .supabase-e2e/supabase/templates
 	cp supabase/seed.sql .supabase-e2e/supabase/seed.sql
 	cp supabase/signing_keys.json .supabase-e2e/supabase/signing_keys.json
-	@$(call run-silent-tty,npx supabase start --workdir .supabase-e2e,supabase-e2e)
+	@$(call run-silent-tty,env -u SUPABASE_PROJECT_ID npx supabase start --workdir .supabase-e2e,supabase-e2e)
 
 stop-supabase-e2e: ## stop the e2e supabase instance
-	npx supabase stop --workdir .supabase-e2e --no-backup
+	env -u SUPABASE_PROJECT_ID npx supabase stop --workdir .supabase-e2e --no-backup
 
 start-e2e: start-supabase-e2e start-app-e2e ## start the stack in e2e mode (fresh supabase instance + app pointing to it)
 
@@ -99,7 +103,7 @@ build-config: ## write dist/config.js from the VITE_* environment variables, or 
 build-e2e: build config-e2e ## build the app and point it to the e2e supabase instance
 
 config-e2e: ## point the built app (dist/config.js) to the e2e supabase instance
-	node --env-file=.env.e2e scripts/renderRuntimeConfig.ts dist/config.js
+	$(with-e2e-env) node scripts/renderRuntimeConfig.ts dist/config.js
 
 build-demo: ## build the app in demo mode
 	npm run build:demo
@@ -128,14 +132,16 @@ test-functions:
 	npm run test:unit:functions
 
 test-e2e: start-e2e
-	npx playwright test --ui
+	npx wait-on http-get://localhost:5175
+	$(with-e2e-env) npx playwright test --ui
 
 test-e2e-mobile: start-e2e ## start the stack and run the e2e tests on the mobile viewport only
-	npx playwright test --ui --project="Mobile Chrome"
+	npx wait-on http-get://localhost:5175
+	$(with-e2e-env) npx playwright test --ui --project="Mobile Chrome"
 
 test-e2e-ci: start-e2e-ci
 	npx wait-on http-get://localhost:54341/auth/v1/health http-get://localhost:5175
-	npx playwright test
+	$(with-e2e-env) npx playwright test
 
 lint:
 	npm run lint
