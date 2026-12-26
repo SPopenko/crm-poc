@@ -1,1 +1,0 @@
-const   lintProbe = 1
