@@ -30,6 +30,8 @@ DRY="${E2E_SMOKE_DRY:-0}"
 SLOT_LOCK_DIR="/tmp/atomic-crm-e2e-slots"
 CONFIG_SRC="$SRC/supabase/config.e2e.toml"
 mkdir -p "$SLOT_LOCK_DIR"
+# A shell may hold a hosted instance's settings, which would win over .env.e2e
+unset VITE_SUPABASE_URL VITE_SB_PUBLISHABLE_KEY SUPABASE_PROJECT_ID
 
 skip() { echo "SKIP: $*"; exit 0; }   # graceful: not run here, not a failure
 
