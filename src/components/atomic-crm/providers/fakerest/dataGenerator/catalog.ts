@@ -34,8 +34,6 @@ export const CITIES_BY_REGION = {
 
 export const CITIES = Object.values(CITIES_BY_REGION).flat();
 
-export const LOCATIONS = [...CITIES, "Remote"];
-
 export const VACANCY_TITLES: Array<{ title: string; skills: string[] }> = [
   { title: "Driver", skills: ["Driving"] },
   { title: "Paramedic", skills: ["First aid", "Driving"] },

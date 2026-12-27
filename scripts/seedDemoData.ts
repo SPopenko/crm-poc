@@ -206,7 +206,7 @@ const seedStaff = async (supabase: SupabaseClient, db: Db): Promise<IdMap> => {
       );
       continue;
     }
-    // example.com never delivers, unlike the generated addresses
+    // a readable first.last address, on a domain that never delivers
     const email =
       `${staffMember.first_name}.${staffMember.last_name}@example.com`
         .toLowerCase()

@@ -21,7 +21,6 @@ import {
   CURRENT_COMPANIES,
   DOCUMENT_TYPES,
   FOREIGN_CITIZENSHIPS,
-  LOCATIONS,
   SKILLS,
 } from "./catalog";
 import type { Db } from "./types";
@@ -50,6 +49,7 @@ export const generateCandidates = (
       SKILLS,
       datatype.number({ min: 2, max: 5 }),
     );
+    const city = random.arrayElement(CITIES);
     const availableInDays = random.arrayElement([-30, 0, 14, 30, 60, null]);
     const consentDate = randomDate(new Date(first_seen));
     return {
@@ -82,7 +82,7 @@ export const generateCandidates = (
       linkedin_url:
         `https://www.linkedin.com/in/${first_name}-${last_name}`.toLowerCase(),
       current_company: random.arrayElement(CURRENT_COMPANIES),
-      location: random.arrayElement(LOCATIONS),
+      location: city,
       skills,
       expected_salary: datatype.number({ min: 45, max: 180 }) * 1000,
       available_from:
@@ -109,7 +109,7 @@ export const generateCandidates = (
           ? random.arrayElement(FOREIGN_CITIZENSHIPS)
           : "UA",
       civilian_job: random.arrayElement(CIVILIAN_JOBS),
-      city: random.arrayElement(CITIES),
+      city,
       document_type: random.arrayElement(DOCUMENT_TYPES),
       document_number: random.alphaNumeric(9).toUpperCase(),
       consent_source: random.arrayElement([
