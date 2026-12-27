@@ -21,7 +21,7 @@ const row = (
   }) as CandidateImportSchema;
 
 const Harness = ({ rows }: { rows: CandidateImportSchema[] }) => {
-  const processBatch = useCandidateImport();
+  const { processBatch } = useCandidateImport();
   const [result, setResult] = useState<BatchResult | null>(null);
   return (
     <>
@@ -54,7 +54,105 @@ const renderImport = (rows: CandidateImportSchema[]) => {
   return created;
 };
 
+const runImport = async () => {
+  await page.getByRole("button", { name: "run import" }).click();
+  const output = page.getByTestId("result");
+  await expect.poll(() => output.element().textContent).toContain("created");
+  return JSON.parse(output.element().textContent ?? "{}");
+};
+
 describe("candidate CSV import", () => {
+  it.each(["first_seen", "last_seen"] as const)(
+    "refuses only the row whose %s cannot be read, naming the value",
+    async (column) => {
+      const created = renderImport([
+        row({ [column]: "2024-07-01T11:54:49.95+00:00" }),
+        row({ [column]: "31.12.2024" }),
+        row({ [column]: "2024-07-01" }),
+      ]);
+
+      const result = await runImport();
+
+      expect(result.created).toBe(2);
+      expect(result.errors).toEqual([
+        { index: 1, message: `Invalid ${column} "31.12.2024"` },
+      ]);
+      expect(created.map((data) => data[column])).toEqual([
+        "2024-07-01T11:54:49.950Z",
+        "2024-07-01T00:00:00.000Z",
+      ]);
+    },
+  );
+
+  it("keeps the consent columns and leaves empty ones empty", async () => {
+    const created = renderImport([
+      row({
+        consent_legal_basis: "legitimate_interest",
+        consent_date: "2025-03-04",
+        consent_source: "Job fair",
+      }),
+      row({ consent_legal_basis: "", consent_date: "", consent_source: "" }),
+    ]);
+
+    const result = await runImport();
+
+    expect(result).toMatchObject({ created: 2, errors: [] });
+    expect(created[0]).toMatchObject({
+      consent_legal_basis: "legitimate_interest",
+      consent_date: "2025-03-04",
+      consent_source: "Job fair",
+    });
+    expect(created[1].consent_legal_basis).toBeUndefined();
+    expect(created[1].consent_date).toBeUndefined();
+    expect(created[1].consent_source).toBe("CSV import");
+  });
+
+  it("refuses only the row with an unknown consent basis or a bad consent date", async () => {
+    const created = renderImport([
+      row({ consent_legal_basis: "verbal" }),
+      row({ consent_date: "2025-02-31" }),
+      row({ consent_legal_basis: "contract" }),
+    ]);
+
+    const result = await runImport();
+
+    expect(result.created).toBe(1);
+    expect(result.errors).toEqual([
+      { index: 0, message: 'Invalid consent legal basis "verbal"' },
+      { index: 1, message: 'Invalid consent date "2025-02-31"' },
+    ]);
+    expect(created[0]).toMatchObject({ consent_legal_basis: "contract" });
+  });
+
+  it("imports numeric and boolean unit, tags and skills cells as text", async () => {
+    const created = renderImport([
+      row({
+        unit: 93 as unknown as string,
+        tags: true as unknown as string,
+        skills: 93 as unknown as string,
+      }),
+    ]);
+
+    const result = await runImport();
+
+    expect(result).toMatchObject({ created: 1, errors: [] });
+    expect(created[0]).toMatchObject({ skills: ["93"] });
+    expect(created[0].unit_id).toBeDefined();
+    expect(created[0].tags).toHaveLength(1);
+  });
+
+  it("does not flag the corrected row after a refused one with the same phone", async () => {
+    const created = renderImport([
+      row({ phone_mobile: "555 010 9999", consent_legal_basis: "GDPR" }),
+      row({ phone_mobile: "555 010 9999", tags: "a, a" }),
+    ]);
+
+    const result = await runImport();
+
+    expect(result.duplicates).toBe(0);
+    expect(created.map(({ tags }) => (tags as unknown[]).length)).toEqual([1]);
+  });
+
   it("maps the candidate columns, flags a shared document number and reports the refused row", async () => {
     const created = renderImport([
       row({
