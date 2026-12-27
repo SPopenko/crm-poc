@@ -142,6 +142,8 @@ export async function getSearchResults(
           candidate.phone_jsonb?.map(({ number }) => number).join(" "),
           candidate.current_company,
           candidate.location,
+          candidate.city,
+          candidate.civilian_job,
           ...(candidate.skills ?? []),
           candidate.resume_text,
         );

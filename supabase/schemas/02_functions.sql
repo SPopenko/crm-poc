@@ -119,7 +119,16 @@ CREATE OR REPLACE FUNCTION "public"."get_note_attachments_function_url"() RETURN
         END IF;
       END IF;
 
-      RETURN 'http://host.docker.internal:54321/functions/v1/delete_note_attachments';
+      -- A service key's token does not name the project: use the address the
+      -- deploy stored, and the local stack's when there is none
+      RETURN coalesce(
+        (
+          SELECT rtrim(decrypted_secret, '/') || '/functions/v1/delete_note_attachments'
+          FROM vault.decrypted_secrets
+          WHERE name = 'project_url'
+        ),
+        'http://host.docker.internal:54321/functions/v1/delete_note_attachments'
+      );
     END;
     $$;
 

@@ -7,7 +7,8 @@ import { addDays, format } from "date-fns";
  */
 
 export const SKILLS_FILTER = "skills@cs";
-export const LOCATION_FILTER = "location@ilike";
+/** The candidate's city and location together */
+export const LOCATION_FILTER = "location_text@ilike";
 export const AVAILABILITY_FILTER = "available_from@lte";
 /** Active applications: in a stage that is neither placed nor rejected */
 export const PIPELINE_FILTERS = {

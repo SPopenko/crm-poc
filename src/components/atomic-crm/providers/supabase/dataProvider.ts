@@ -24,7 +24,9 @@ import { ATTACHMENTS_BUCKET } from "../commons/attachments";
 import { isSafeObjectName, safeExtension } from "./objectNames";
 import { config } from "../../root/config";
 import { clearStaffMemberCache, getIsInitialized } from "./authProvider";
-import { withCandidateSearch } from "../commons/candidateSearch";
+import { batchedIdMethods } from "./idBatches";
+import { toSearchFilter, withUniqueOrder } from "./listQuery";
+import { getCandidatesList } from "./candidateSearch";
 import { createRpcRecruitingMethods } from "./recruitingRpc";
 import { toSafeFilter } from "./safeFilters";
 import { toStoredFileUrls, withSignedFiles } from "./signedFiles";
@@ -54,6 +56,23 @@ const processUnitLogo = async (params: any) => {
   };
 };
 
+const globalSearch = async (
+  query: string,
+  resources: readonly SearchResourceName[],
+  maxResults: number,
+): Promise<SearchResult[]> => {
+  const { data, error, status } = await getSupabaseClient().rpc(
+    "global_search",
+    { query, resources, max_results: maxResults },
+  );
+  if (error) {
+    console.error("global_search.error", error);
+    // the status lets authProvider.checkError log out an expired session
+    throw new HttpError("Failed to search", status, error);
+  }
+  return data ?? [];
+};
+
 const getDataProviderWithCustomMethods = () => {
   const baseDataProvider = getBaseDataProvider();
   const recruitingMethods = createRpcRecruitingMethods((fn, args) =>
@@ -63,16 +82,18 @@ const getDataProviderWithCustomMethods = () => {
   return {
     ...baseDataProvider,
     ...recruitingMethods,
+    ...batchedIdMethods(baseDataProvider),
     async getList(resource: string, listParams: GetListParams) {
       const params = {
         ...listParams,
-        filter: toSafeFilter(listParams.filter),
+        filter: toSearchFilter(resource, toSafeFilter(listParams.filter)),
+        sort: withUniqueOrder(listParams.sort),
       };
       if (resource === "units") {
         return baseDataProvider.getList("units_summary", params);
       }
       if (resource === "candidates") {
-        return baseDataProvider.getList("candidates_summary", params);
+        return getCandidatesList(baseDataProvider, globalSearch, params);
       }
       if (resource === "activity_log") {
         const { data, total } = await baseDataProvider.getList(
@@ -95,7 +116,8 @@ const getDataProviderWithCustomMethods = () => {
     async getManyReference(resource: string, params: any) {
       return baseDataProvider.getManyReference(resource, {
         ...params,
-        filter: toSafeFilter(params.filter),
+        filter: toSearchFilter(resource, toSafeFilter(params.filter)),
+        sort: withUniqueOrder(params.sort),
       });
     },
     async getOne(resource: string, params: any) {
@@ -240,22 +262,7 @@ const getDataProviderWithCustomMethods = () => {
     async isInitialized() {
       return getIsInitialized();
     },
-    async globalSearch(
-      query: string,
-      resources: readonly SearchResourceName[],
-      maxResults: number,
-    ): Promise<SearchResult[]> {
-      const { data, error, status } = await getSupabaseClient().rpc(
-        "global_search",
-        { query, resources, max_results: maxResults },
-      );
-      if (error) {
-        console.error("global_search.error", error);
-        // the status lets authProvider.checkError log out an expired session
-        throw new HttpError("Failed to search", status, error);
-      }
-      return data ?? [];
-    },
+    globalSearch,
     async purgeExpiredPersonalData(dryRun: boolean): Promise<PurgeResult> {
       const { data, error } = await getSupabaseClient().rpc(
         "purge_expired_personal_data",
@@ -340,9 +347,6 @@ const lifeCycleCallbacks: ResourceCallbacks[] = [
   },
   {
     resource: "staff",
-    beforeGetList: async (params) => {
-      return applyFullTextSearch(["first_name", "last_name"])(params);
-    },
     beforeSave: async (data: StaffMember, _, __) => {
       if (data.avatar) {
         await uploadToBucket(data.avatar);
@@ -359,27 +363,9 @@ const lifeCycleCallbacks: ResourceCallbacks[] = [
       }
       return data;
     },
-    beforeGetList: async (params) => {
-      return applyFullTextSearch([
-        "first_name",
-        "last_name",
-        "unit_name",
-        "title",
-        "email",
-        "phone",
-        "background",
-        "current_company",
-        "location",
-      ])(params);
-    },
   },
   {
     resource: "units",
-    beforeGetList: async (params) => {
-      return applyFullTextSearch(["name", "phone_number", "website", "city"])(
-        params,
-      );
-    },
     beforeCreate: async (params) => {
       const createParams = await processUnitLogo(params);
 
@@ -393,20 +379,6 @@ const lifeCycleCallbacks: ResourceCallbacks[] = [
     },
     beforeUpdate: async (params) => {
       return await processUnitLogo(params);
-    },
-  },
-  {
-    resource: "candidates_summary",
-    beforeGetList: async (params) => {
-      return applyFullTextSearch(["first_name", "last_name"])(params);
-    },
-  },
-  {
-    resource: "vacancies_summary",
-    beforeGetList: async (params) => {
-      return applyFullTextSearch(["title", "position_code", "skills_text"])(
-        params,
-      );
     },
   },
 ];
@@ -428,48 +400,11 @@ export const getDataProvider = () => {
     );
   }
   return withSignedFiles(
-    withCandidateSearch(
-      withLifecycleCallbacks(
-        getDataProviderWithCustomMethods(),
-        lifeCycleCallbacks,
-      ) as CrmDataProvider,
-    ),
+    withLifecycleCallbacks(
+      getDataProviderWithCustomMethods(),
+      lifeCycleCallbacks,
+    ) as CrmDataProvider,
   );
-};
-
-const applyFullTextSearch = (columns: string[]) => (params: GetListParams) => {
-  if (!params.filter?.q) {
-    return params;
-  }
-  const { q: search, ...filter } = params.filter;
-  // these characters are part of the syntax of an "or" filter
-  const q = String(search)
-    .replace(/[,()"\\]/g, " ")
-    .trim();
-  if (!q) return { ...params, filter };
-  return {
-    ...params,
-    filter: {
-      ...filter,
-      "@or": columns.reduce((acc, column) => {
-        if (column === "email")
-          return {
-            ...acc,
-            [`email_fts@ilike`]: q,
-          };
-        if (column === "phone")
-          return {
-            ...acc,
-            [`phone_fts@ilike`]: q,
-          };
-        else
-          return {
-            ...acc,
-            [`${column}@ilike`]: q,
-          };
-      }, {}),
-    },
-  };
 };
 
 const uploadToBucket = async (fi: RAFile) => {

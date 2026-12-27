@@ -74,16 +74,15 @@ export type CRMProps = {
  * CRM Component
  *
  * This component sets up and renders the main CRM application using `ra-core`. It provides
- * default configurations and themes but allows for customization through props. The component
+ * a default configuration but allows for customization through props. The component
  * seeds the store with any custom prop values for backwards compatibility.
  *
  * @param {string} currency - The ISO 4217 currency code used to format monetary values (e.g. "USD", "EUR", "GBP").
- * @param {RaThemeOptions} darkTheme - The theme to use when the application is in dark mode.
- * @param {RaThemeOptions} lightTheme - The theme to use when the application is in light mode.
  * @param {string} darkModeLogo - Logo shown in dark mode and on the auth pages. Must be an imported asset, an absolute URL, or a data URI — never a route-relative path like "./logos/x.svg", which breaks on nested routes such as /oauth/consent (issue #291).
  * @param {string} lightModeLogo - Logo shown in light mode. Same rule as darkModeLogo: imported asset, absolute URL, or data URI only.
  * @param {CandidateStatus[]} candidateStatuses - The candidate statuses, with a colour.
- * Other configuration keys (candidateSources, rejectionReasons, noteTypes) default to defaultConfiguration.
+ * Other configuration keys (candidateSources, rejectionReasons, closureReasons, unitTypes,
+ * noteTypes, letterTemplate) default to defaultConfiguration.
  * @param {LabeledValue[]} taskTypes - The types of tasks used in the application.
  * @param {string} title - The title of the CRM application.
  *
@@ -91,19 +90,13 @@ export type CRMProps = {
  *
  * @example
  * // Basic usage of the CRM component
- * import { CRM } from '@/components/atomic-crm/dashboard/CRM';
+ * import { CRM } from '@/components/atomic-crm/root/CRM';
  *
  * const App = () => (
  *     <CRM
  *         darkModeLogo="https://example.com/logo-dark.svg"
  *         lightModeLogo="https://example.com/logo-light.svg"
  *         title="My Custom CRM"
- *         lightTheme={{
- *             ...defaultTheme,
- *             palette: {
- *                 primary: { main: '#0000ff' },
- *             },
- *         }}
  *     />
  * );
  *

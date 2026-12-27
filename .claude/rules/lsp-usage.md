@@ -10,7 +10,7 @@ through the type system, so it is exact where text search only guesses.
 ## The reflex to break: `grep`/`rg` in Bash to find a symbol
 
 In practice the `Grep` tool is rarely used — code search here happens through
-`grep`/`rg` **inside `Bash`** (`grep -rn "DealStage" src/`). That reflex is the
+`grep`/`rg` **inside `Bash`** (`grep -rn "CandidateStatus" src/`). That reflex is the
 thing to stop for symbol questions. `grep` matches strings: it can't tell a
 definition from a comment, a type from a same-named variable, or one `handleSubmit`
 from another, and it silently misses re-exports and aliased imports. The `LSP` tool
@@ -24,11 +24,11 @@ not "which files contain this string".
 
 | Instead of this bash-grep… | …use this LSP call |
 |---|---|
-| `grep -rn "DealStage" src/` (every use of a type) | `findReferences` (impact/blast radius) |
-| `grep -rn "mergeContacts" src/` (where defined) | `goToDefinition` |
-| `grep -rn "LatestNotes\|useContactImport" src/` (locate a symbol) | `workspaceSymbol` |
+| `grep -rn "CandidateStatus" src/` (every use of a type) | `findReferences` (impact/blast radius) |
+| `grep -rn "mergeCandidates" src/` (where defined) | `goToDefinition` |
+| `grep -rn "StaffCreate\|useCandidateImport" src/` (locate a symbol) | `workspaceSymbol` |
 | `grep -n "export" file.tsx` (what a file exports) | `documentSymbol` |
-| `grep -rn "buildActivityLog" src/` (who calls it) | `incomingCalls` |
+| `grep -rn "getActivityLog" src/` (who calls it) | `incomingCalls` |
 
 | Operation | Use it to |
 |---|---|
@@ -64,7 +64,7 @@ LSP is for TS/JS symbols. Keep using `grep`/`rg` (in Bash) — and do not try LS
 
 - **Non-TS/JS files**: `.sql`, `.md`, `.json`, `.css` — no server covers them.
 - **Text / domain-word sweeps** that deliberately include strings, comments, and
-  non-code: e.g. deleting a resource with `grep -rniE "\bdeals?\b|deal_notes?"`,
+  non-code: e.g. deleting a resource with `grep -rniE "\btags?\b|tag_ids?"`,
   which must catch SQL, fixtures, and labels — not just the TS symbol.
 - **Database identifiers** (column / view names like `unit_id`,
   `candidates_summary`) that live in SQL and string literals, not as TS symbols.

@@ -28,11 +28,11 @@ function setupRepo({ deploy = true } = {}) {
   mkdirSync(join(dir, "supabase/migrations"), { recursive: true });
   writeFileSync(
     join(dir, "src/types.ts"),
-    "export type Contact = { id: string };\n",
+    "export type Candidate = { id: string };\n",
   );
   writeFileSync(
     join(dir, "supabase/schemas/01_tables.sql"),
-    "create table contacts (id uuid primary key);\n",
+    "create table candidates (id uuid primary key);\n",
   );
   const config = { validation: { steps: [] }, roles: {} };
   if (deploy)
@@ -76,7 +76,7 @@ describe("pending-deploys", () => {
     git(dir, "checkout", "-q", "session/ab12cd34");
     writeFileSync(
       join(dir, "supabase/schemas/01_tables.sql"),
-      "create table contacts (id uuid primary key, priority int);\n",
+      "create table candidates (id uuid primary key, priority int);\n",
     );
     git(dir, "add", ".");
     git(dir, "commit", "-qm", "add priority column");
@@ -90,7 +90,7 @@ describe("pending-deploys", () => {
     git(dir, "checkout", "-q", "session/ab12cd34");
     writeFileSync(
       join(dir, "src/types.ts"),
-      "export type Contact = { id: string; priority: number };\n",
+      "export type Candidate = { id: string; priority: number };\n",
     );
     git(dir, "add", ".");
     git(dir, "commit", "-qm", "add priority to type only");
@@ -104,7 +104,7 @@ describe("pending-deploys", () => {
     git(dir, "checkout", "-q", "session/ab12cd34");
     writeFileSync(
       join(dir, "supabase/schemas/01_tables.sql"),
-      "create table contacts (id uuid primary key, x int);\n",
+      "create table candidates (id uuid primary key, x int);\n",
     );
     git(dir, "add", ".");
     git(dir, "commit", "-qm", "schema change but no deploy adapter");
