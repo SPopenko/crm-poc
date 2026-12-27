@@ -1,5 +1,5 @@
 import { useDataProvider, useGetIdentity } from "ra-core";
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useRef } from "react";
 
 import { toWebUrl } from "@/lib/urls";
 
@@ -71,17 +71,16 @@ export function useCandidateImport() {
   const user = useGetIdentity();
   const dataProvider = useDataProvider();
 
-  const getUnits = useUnitResolver();
+  const { getUnits, resetUnits } = useUnitResolver();
 
-  // Tags cache to avoid creating the same tag multiple times and costly roundtrips
-  // Cache is dependent of dataProvider, so it's safe to use it as a dependency
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const tagsCache = useMemo(() => new Map<string, Tag>(), [dataProvider]);
+  // Tags cache to avoid creating the same tag multiple times and costly
+  // roundtrips; like the units cache, it lasts for one import
+  const tagsCache = useRef(new Map<string, Tag>());
   const getTags = useCallback(
     async (names: string[]) =>
       fetchRecordsWithCache<Tag>(
         "tags",
-        tagsCache,
+        tagsCache.current,
         names,
         (name) => ({
           name,
@@ -89,8 +88,14 @@ export function useCandidateImport() {
         }),
         dataProvider,
       ),
-    [tagsCache, dataProvider],
+    [dataProvider],
   );
+
+  /** Call when an import starts: records may have been deleted since the last */
+  const resetCaches = useCallback(() => {
+    resetUnits();
+    tagsCache.current = new Map();
+  }, [resetUnits]);
 
   const isDuplicate = useMemo(
     () => createImportDuplicateChecker(dataProvider),
@@ -216,7 +221,7 @@ export function useCandidateImport() {
     [dataProvider, getUnits, getTags, isDuplicate, user?.identity?.id, today],
   );
 
-  return processBatch;
+  return { processBatch, resetCaches };
 }
 
 const toPhones = (row: CandidateImportSchema) =>

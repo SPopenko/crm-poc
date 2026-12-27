@@ -21,7 +21,7 @@ const row = (
   }) as CandidateImportSchema;
 
 const Harness = ({ rows }: { rows: CandidateImportSchema[] }) => {
-  const processBatch = useCandidateImport();
+  const { processBatch } = useCandidateImport();
   const [result, setResult] = useState<BatchResult | null>(null);
   return (
     <>

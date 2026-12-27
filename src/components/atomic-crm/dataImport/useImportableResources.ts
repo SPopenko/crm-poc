@@ -18,7 +18,7 @@ export type ImportableResourceName = (typeof IMPORTABLE_RESOURCES)[number];
  * records the user would never be able to see.
  */
 export function useImportableResources(): ImportableResource[] {
-  const processCandidates = useCandidateImport();
+  const candidateImport = useCandidateImport();
   const processUnits = useUnitImport();
   const definitions = useResourceDefinitions();
 
@@ -44,7 +44,8 @@ export function useImportableResources(): ImportableResource[] {
       // The candidate importer predates the shared ImportRow type and declares
       // its own all-string schema; it reads the same parsed cells.
       processBatch: (batch) =>
-        processCandidates(batch as CandidateImportSchema[]),
+        candidateImport.processBatch(batch as CandidateImportSchema[]),
+      onImportStart: candidateImport.resetCaches,
     },
     {
       name: "units",

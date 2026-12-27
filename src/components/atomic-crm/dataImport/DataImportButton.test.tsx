@@ -208,6 +208,65 @@ describe("DataImportButton", () => {
     ]);
   });
 
+  it("looks tags and units up again on the next import", async () => {
+    const dataProvider = createDataProvider({
+      db: createCrmDb(),
+      latency: 0,
+      silent: true,
+    });
+    const screen = await render(
+      <StoryWrapper dataProvider={dataProvider}>
+        <DataImportButton resource="candidates" />
+      </StoryWrapper>,
+    );
+    // more rows than one batch
+    const rows = 11;
+    const file = csvFile("candidates.csv", [
+      "first_name,last_name,unit,tags",
+      ...Array.from(
+        { length: rows },
+        (_, index) => `Jane,Doe${index},Acme,priority`,
+      ),
+    ]);
+    const importFile = async (expectedCandidates: number) => {
+      await screen.getByRole("button", { name: "Import CSV" }).click();
+      await screen.getByLabelText("CSV File").upload(file);
+      await screen.getByRole("button", { name: "Start import" }).click();
+      await expect
+        .poll(
+          async () => (await listAll(dataProvider, "candidates")).data.length,
+        )
+        .toBe(expectedCandidates);
+      await expect
+        .element(screen.getByRole("button", { name: "Import CSV" }))
+        .toBeEnabled();
+    };
+
+    await importFile(rows);
+    const { data: units } = await listAll(dataProvider, "units");
+    const { data: tags } = await listAll(dataProvider, "tags");
+    expect(units).toHaveLength(1);
+    expect(tags).toHaveLength(1);
+    await dataProvider.delete("units", { id: units[0].id });
+    await dataProvider.delete("tags", { id: tags[0].id });
+
+    await importFile(rows * 2);
+
+    const { data: newUnits } = await listAll(dataProvider, "units");
+    const { data: newTags } = await listAll(dataProvider, "tags");
+    expect(newUnits).toHaveLength(1);
+    expect(newTags).toHaveLength(1);
+    const { data: candidates } = await listAll(dataProvider, "candidates");
+    expect(candidates.slice(rows)).toEqual(
+      Array.from({ length: rows }, () =>
+        expect.objectContaining({
+          unit_id: newUnits[0].id,
+          tags: [newTags[0].id],
+        }),
+      ),
+    );
+  });
+
   it("reports as errors only the rows the backend refused", async () => {
     const dataProvider = createDataProvider({
       db: createCrmDb(),

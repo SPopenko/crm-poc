@@ -148,6 +148,7 @@ export const DataImportProvider = ({ children }: { children: ReactNode }) => {
   }, [importer, notify, refresh, reset]);
 
   const startImport = (file: File) => {
+    resource?.onImportStart?.();
     parseCsv(file);
     setIsDialogOpen(false);
   };
