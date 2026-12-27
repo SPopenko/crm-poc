@@ -3,6 +3,7 @@ import {
   isRecommendedKind,
   isInProgressKind,
 } from "../../pipelines/stageKinds";
+import { toLocalIsoDate } from "../../candidates/candidateProfile";
 import { letterYear, nextFreeLetterNumber } from "../../letters/letterTemplate";
 import type { DataProvider, Identifier, RaRecord } from "ra-core";
 
@@ -61,8 +62,6 @@ const getAll = async <T extends RaRecord>(
   });
   return data;
 };
-
-const toDateString = (date: Date): string => date.toISOString().slice(0, 10);
 
 export const createRecruitingMethods = ({
   dataProvider,
@@ -344,10 +343,10 @@ export const createRecruitingMethods = ({
         id: vacancyId,
         data: {
           status,
-          // opened_at is the user's local date, which can be ahead of UTC
+          // both dates are local ones; never close before the opening date
           closed_at:
             vacancy.closed_at ??
-            [toDateString(now()), vacancy.opened_at ?? ""].sort()[1],
+            [toLocalIsoDate(now()), vacancy.opened_at ?? ""].sort()[1],
           ...(closureReason !== undefined
             ? { closure_reason: closureReason }
             : {}),

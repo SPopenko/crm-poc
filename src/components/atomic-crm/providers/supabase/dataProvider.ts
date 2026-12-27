@@ -31,7 +31,7 @@ import { clearStaffMemberCache, getIsInitialized } from "./authProvider";
 import { batchedIdMethods } from "./idBatches";
 import { toSearchFilter, withUniqueOrder } from "./listQuery";
 import { getCandidatesList } from "./candidateSearch";
-import { createRpcRecruitingMethods } from "./recruitingRpc";
+import { createRpcRecruitingMethods, rpcInUserTimeZone } from "./recruitingRpc";
 import { toSafeFilter } from "./safeFilters";
 import { toStoredFileUrls, withSignedFiles } from "./signedFiles";
 import { getSupabaseClient } from "./supabase";
@@ -80,7 +80,7 @@ const globalSearch = async (
 const getDataProviderWithCustomMethods = () => {
   const baseDataProvider = getBaseDataProvider();
   const recruitingMethods = createRpcRecruitingMethods((fn, args) =>
-    getSupabaseClient().rpc(fn, args),
+    rpcInUserTimeZone(getSupabaseClient())(fn, args),
   );
 
   return {

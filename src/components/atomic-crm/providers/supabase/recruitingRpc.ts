@@ -1,3 +1,5 @@
+import type { SupabaseClient } from "@supabase/supabase-js";
+
 import type {
   AddCandidatesToVacancyParams,
   AddCandidatesToVacancyResult,
@@ -16,6 +18,20 @@ export type Rpc = (
   fn: string,
   args: Record<string, unknown>,
 ) => PromiseLike<{ data: any; error: { message: string } | null }>;
+
+/**
+ * Calls database functions in the user's time zone, so that `current_date`
+ * (the closing date of a vacancy) is the user's date rather than the UTC one.
+ */
+export const rpcInUserTimeZone =
+  (client: Pick<SupabaseClient, "rpc">): Rpc =>
+  (fn, args) =>
+    client
+      .rpc(fn, args)
+      .setHeader(
+        "Prefer",
+        `timezone=${Intl.DateTimeFormat().resolvedOptions().timeZone}`,
+      );
 
 /**
  * The recruiting steps as database functions, one transaction each. The demo
