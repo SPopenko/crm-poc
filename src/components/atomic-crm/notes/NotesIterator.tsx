@@ -10,7 +10,7 @@ export const NotesIterator = ({
   reference,
   showStatus,
 }: {
-  reference: "contacts";
+  reference: "candidates";
   showStatus?: boolean;
 }) => {
   const { isPending, error, data = [] } = useListContext();

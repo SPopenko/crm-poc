@@ -5,9 +5,8 @@ export interface VacancyRow {
   title: string;
   position_code: string | null;
   who_can_apply: string | null;
-  company_id: number;
-  companies:
-    { id: number; name: string } | { id: number; name: string }[] | null;
+  unit_id: number;
+  units: { id: number; name: string } | { id: number; name: string }[] | null;
 }
 
 export interface PublicVacancy {
@@ -35,11 +34,11 @@ export const shapeVacancy = (
   row: VacancyRow,
   appUrl: string,
 ): PublicVacancy => {
-  const unit = Array.isArray(row.companies) ? row.companies[0] : row.companies;
+  const unit = Array.isArray(row.units) ? row.units[0] : row.units;
   return {
     id: row.id,
     title: row.title,
-    unit: { id: row.company_id, name: unit?.name ?? "" },
+    unit: { id: row.unit_id, name: unit?.name ?? "" },
     position_code: row.position_code,
     who_can_apply: row.who_can_apply,
     apply_url: buildApplyUrl(appUrl, row.id),

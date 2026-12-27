@@ -73,12 +73,12 @@ describe("letterTemplate", () => {
 
   it("prints the country name and the translated document type", () => {
     const values = buildLetterValues({
-      contact: {
+      candidate: {
         citizenship: "UA",
         document_type: "ua_id",
         document_number: "123",
       },
-      job: { title: "Medic" },
+      vacancy: { title: "Medic" },
       application: {},
       interviews: [],
       decisionDate: "2026-12-24",
@@ -94,7 +94,7 @@ describe("letterTemplate", () => {
 
   it("uses the latest non-cancelled interview and joins the document", () => {
     const values = buildLetterValues({
-      contact: {
+      candidate: {
         first_name: "Ann",
         last_name: "Lee",
         date_of_birth: "1990-01-02",
@@ -102,8 +102,8 @@ describe("letterTemplate", () => {
         document_type: "passport",
         document_number: "AB 1",
       },
-      job: { title: "Technician", position_code: "7" },
-      company: { name: "Unit A" },
+      vacancy: { title: "Technician", position_code: "7" },
+      unit: { name: "Unit A" },
       application: { created_at: "2026-12-01T00:00:00Z" },
       interviews: [
         { scheduled_at: "2026-12-05T10:00:00Z", status: "completed" },

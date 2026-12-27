@@ -12,16 +12,16 @@ import { AutocompleteInput, ReferenceInput } from "@/components/admin";
 import { FileInputPreview } from "@/components/admin/file-input";
 import { useFormContext, useWatch } from "react-hook-form";
 
-import { contactOptionText } from "../misc/ContactOption";
+import { candidateOptionText } from "../misc/CandidateOption";
 import { AttachmentField } from "./AttachmentField";
 import { foreignKeyMapping } from "./foreignKeyMapping";
 import { validateNoteOrAttachmentRequired } from "./noteModel";
-import type { ContactNote } from "../types";
+import type { CandidateNote } from "../types";
 
 export const NoteInputsMobile = ({
-  selectContact,
+  selectCandidate,
 }: {
-  selectContact?: boolean;
+  selectCandidate?: boolean;
 }) => {
   const translate = useTranslate();
   const { field, fieldState } = useInput({
@@ -46,15 +46,15 @@ export const NoteInputsMobile = ({
           </p>
         )}
       </div>
-      {selectContact && (
+      {selectCandidate && (
         <div className="px-4 py-4">
           <ReferenceInput
-            source={foreignKeyMapping["contacts"]}
-            reference="contacts"
+            source={foreignKeyMapping["candidates"]}
+            reference="candidates"
           >
             <AutocompleteInput
-              label="resources.notes.fields.contact_id"
-              optionText={contactOptionText}
+              label="resources.notes.fields.candidate_id"
+              optionText={candidateOptionText}
               helperText={false}
               validate={required()}
               modal
@@ -120,7 +120,7 @@ const AttachButton = () => {
 const AttachmentPreviewsMobile = () => {
   const { control, setValue } = useFormContext();
   const attachments = useWatch({ control, name: "attachments" }) as
-    ContactNote["attachments"] | undefined;
+    CandidateNote["attachments"] | undefined;
 
   if (!Array.isArray(attachments) || attachments.length === 0) return null;
 

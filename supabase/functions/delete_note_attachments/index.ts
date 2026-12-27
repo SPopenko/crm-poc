@@ -98,11 +98,11 @@ const getUnreferencedNames = async (names: string[]): Promise<string[]> => {
       from jsonb_array_elements_text(${JSON.stringify(names)}::jsonb) as name
     ),
     refs as (
-      select attachments::text as text from public.contact_notes
-      union all select resume::text from public.contacts
-      union all select logo::text from public.companies
-      union all select avatar::text from public.contacts
-      union all select avatar::text from public.sales
+      select attachments::text as text from public.candidate_notes
+      union all select resume::text from public.candidates
+      union all select logo::text from public.units
+      union all select avatar::text from public.candidates
+      union all select avatar::text from public.staff
       union all select config::text from public.configuration
     )
     select c.name

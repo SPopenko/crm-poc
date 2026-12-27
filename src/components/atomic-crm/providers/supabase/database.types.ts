@@ -36,31 +36,31 @@ export type Database = {
       };
       applicant_source_archive: {
         Row: {
-          contact_id: number;
+          candidate_id: number;
           ip_hash: string;
         };
         ComputedFields: never;
         Insert: {
-          contact_id: number;
+          candidate_id: number;
           ip_hash: string;
         };
         Update: {
-          contact_id?: number;
+          candidate_id?: number;
           ip_hash?: string;
         };
         Relationships: [
           {
-            foreignKeyName: "applicant_source_archive_contact_id_fkey";
-            columns: ["contact_id"];
+            foreignKeyName: "applicant_source_archive_candidate_id_fkey";
+            columns: ["candidate_id"];
             isOneToOne: true;
-            referencedRelation: "contacts";
+            referencedRelation: "candidates";
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "applicant_source_archive_contact_id_fkey";
-            columns: ["contact_id"];
+            foreignKeyName: "applicant_source_archive_candidate_id_fkey";
+            columns: ["candidate_id"];
             isOneToOne: true;
-            referencedRelation: "contacts_summary";
+            referencedRelation: "candidates_summary";
             referencedColumns: ["id"];
           },
         ];
@@ -72,7 +72,7 @@ export type Database = {
           created_at: string;
           from_stage_id: number | null;
           id: number;
-          sales_id: number | null;
+          staff_id: number | null;
           to_stage_id: number | null;
           to_stage_name: string;
         };
@@ -83,7 +83,7 @@ export type Database = {
           created_at?: string;
           from_stage_id?: number | null;
           id?: number;
-          sales_id?: number | null;
+          staff_id?: number | null;
           to_stage_id?: number | null;
           to_stage_name: string;
         };
@@ -93,7 +93,7 @@ export type Database = {
           created_at?: string;
           from_stage_id?: number | null;
           id?: number;
-          sales_id?: number | null;
+          staff_id?: number | null;
           to_stage_id?: number | null;
           to_stage_name?: string;
         };
@@ -127,10 +127,10 @@ export type Database = {
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "application_stage_changes_sales_id_fkey";
-            columns: ["sales_id"];
+            foreignKeyName: "application_stage_changes_staff_id_fkey";
+            columns: ["staff_id"];
             isOneToOne: false;
-            referencedRelation: "sales";
+            referencedRelation: "staff";
             referencedColumns: ["id"];
           },
           {
@@ -144,85 +144,71 @@ export type Database = {
       };
       applications: {
         Row: {
-          contact_id: number;
+          candidate_id: number;
           created_at: string;
           id: number;
           index: number;
-          job_id: number;
           rejected_at: string | null;
           rejection_reason: string | null;
-          sales_id: number | null;
           source: string | null;
+          staff_id: number | null;
           stage_entered_at: string;
           stage_id: number;
           submitted_at: string | null;
           submitted_by: number | null;
+          vacancy_id: number;
         };
         ComputedFields: never;
         Insert: {
-          contact_id: number;
+          candidate_id: number;
           created_at?: string;
           id?: number;
           index?: number;
-          job_id: number;
           rejected_at?: string | null;
           rejection_reason?: string | null;
-          sales_id?: number | null;
           source?: string | null;
+          staff_id?: number | null;
           stage_entered_at?: string;
           stage_id: number;
           submitted_at?: string | null;
           submitted_by?: number | null;
+          vacancy_id: number;
         };
         Update: {
-          contact_id?: number;
+          candidate_id?: number;
           created_at?: string;
           id?: number;
           index?: number;
-          job_id?: number;
           rejected_at?: string | null;
           rejection_reason?: string | null;
-          sales_id?: number | null;
           source?: string | null;
+          staff_id?: number | null;
           stage_entered_at?: string;
           stage_id?: number;
           submitted_at?: string | null;
           submitted_by?: number | null;
+          vacancy_id?: number;
         };
         Relationships: [
           {
-            foreignKeyName: "applications_contact_id_fkey";
-            columns: ["contact_id"];
+            foreignKeyName: "applications_candidate_id_fkey";
+            columns: ["candidate_id"];
             isOneToOne: false;
-            referencedRelation: "contacts";
+            referencedRelation: "candidates";
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "applications_contact_id_fkey";
-            columns: ["contact_id"];
+            foreignKeyName: "applications_candidate_id_fkey";
+            columns: ["candidate_id"];
             isOneToOne: false;
-            referencedRelation: "contacts_summary";
+            referencedRelation: "candidates_summary";
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "applications_job_id_fkey";
-            columns: ["job_id"];
+            foreignKeyName: "applications_staff_id_fkey";
+            columns: ["staff_id"];
             isOneToOne: false;
-            referencedRelation: "jobs";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "applications_job_id_fkey";
-            columns: ["job_id"];
-            isOneToOne: false;
-            referencedRelation: "jobs_summary";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "applications_sales_id_fkey";
-            columns: ["sales_id"];
-            isOneToOne: false;
-            referencedRelation: "sales";
+            referencedRelation: "staff";
             referencedColumns: ["id"];
           },
           {
@@ -236,7 +222,21 @@ export type Database = {
             foreignKeyName: "applications_submitted_by_fkey";
             columns: ["submitted_by"];
             isOneToOne: false;
-            referencedRelation: "sales";
+            referencedRelation: "staff";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "applications_vacancy_id_fkey";
+            columns: ["vacancy_id"];
+            isOneToOne: false;
+            referencedRelation: "vacancies";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "applications_vacancy_id_fkey";
+            columns: ["vacancy_id"];
+            isOneToOne: false;
+            referencedRelation: "vacancies_summary";
             referencedColumns: ["id"];
           },
         ];
@@ -276,7 +276,7 @@ export type Database = {
           id: number;
           new_value: Json | null;
           old_value: Json | null;
-          sales_id: number | null;
+          staff_id: number | null;
         };
         ComputedFields: never;
         Insert: {
@@ -288,7 +288,7 @@ export type Database = {
           id?: number;
           new_value?: Json | null;
           old_value?: Json | null;
-          sales_id?: number | null;
+          staff_id?: number | null;
         };
         Update: {
           action?: string;
@@ -299,156 +299,53 @@ export type Database = {
           id?: number;
           new_value?: Json | null;
           old_value?: Json | null;
-          sales_id?: number | null;
+          staff_id?: number | null;
         };
         Relationships: [];
       };
       candidate_id_aliases: {
         Row: {
           alias_code: string;
-          contact_id: number;
+          candidate_id: number;
           created_at: string;
         };
         ComputedFields: never;
         Insert: {
           alias_code: string;
-          contact_id: number;
+          candidate_id: number;
           created_at?: string;
         };
         Update: {
           alias_code?: string;
-          contact_id?: number;
+          candidate_id?: number;
           created_at?: string;
         };
         Relationships: [
           {
-            foreignKeyName: "candidate_id_aliases_contact_id_fkey";
-            columns: ["contact_id"];
+            foreignKeyName: "candidate_id_aliases_candidate_id_fkey";
+            columns: ["candidate_id"];
             isOneToOne: false;
-            referencedRelation: "contacts";
+            referencedRelation: "candidates";
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "candidate_id_aliases_contact_id_fkey";
-            columns: ["contact_id"];
+            foreignKeyName: "candidate_id_aliases_candidate_id_fkey";
+            columns: ["candidate_id"];
             isOneToOne: false;
-            referencedRelation: "contacts_summary";
+            referencedRelation: "candidates_summary";
             referencedColumns: ["id"];
           },
         ];
       };
-      companies: {
-        Row: {
-          address: string | null;
-          city: string | null;
-          context_links: Json | null;
-          country: string | null;
-          created_at: string;
-          description: string | null;
-          fts: unknown;
-          id: number;
-          linkedin_url: string | null;
-          logo: Json | null;
-          name: string;
-          notes: string | null;
-          phone_number: string | null;
-          region: string | null;
-          revenue: string | null;
-          sales_id: number | null;
-          sector: string | null;
-          size: number | null;
-          state_abbr: string | null;
-          tax_identifier: string | null;
-          unit_type: string | null;
-          website: string | null;
-          zipcode: string | null;
-        };
-        ComputedFields: never;
-        Insert: {
-          address?: string | null;
-          city?: string | null;
-          context_links?: Json | null;
-          country?: string | null;
-          created_at?: string;
-          description?: string | null;
-          fts?: never;
-          id?: number;
-          linkedin_url?: string | null;
-          logo?: Json | null;
-          name: string;
-          notes?: string | null;
-          phone_number?: string | null;
-          region?: string | null;
-          revenue?: string | null;
-          sales_id?: number | null;
-          sector?: string | null;
-          size?: number | null;
-          state_abbr?: string | null;
-          tax_identifier?: string | null;
-          unit_type?: string | null;
-          website?: string | null;
-          zipcode?: string | null;
-        };
-        Update: {
-          address?: string | null;
-          city?: string | null;
-          context_links?: Json | null;
-          country?: string | null;
-          created_at?: string;
-          description?: string | null;
-          fts?: never;
-          id?: number;
-          linkedin_url?: string | null;
-          logo?: Json | null;
-          name?: string;
-          notes?: string | null;
-          phone_number?: string | null;
-          region?: string | null;
-          revenue?: string | null;
-          sales_id?: number | null;
-          sector?: string | null;
-          size?: number | null;
-          state_abbr?: string | null;
-          tax_identifier?: string | null;
-          unit_type?: string | null;
-          website?: string | null;
-          zipcode?: string | null;
-        };
-        Relationships: [
-          {
-            foreignKeyName: "companies_sales_id_fkey";
-            columns: ["sales_id"];
-            isOneToOne: false;
-            referencedRelation: "sales";
-            referencedColumns: ["id"];
-          },
-        ];
-      };
-      configuration: {
-        Row: {
-          config: NonNullable<Json>;
-          id: number;
-        };
-        ComputedFields: never;
-        Insert: {
-          config?: NonNullable<Json>;
-          id?: number;
-        };
-        Update: {
-          config?: NonNullable<Json>;
-          id?: number;
-        };
-        Relationships: [];
-      };
-      contact_notes: {
+      candidate_notes: {
         Row: {
           application_id: number | null;
           attachments: Json[] | null;
-          contact_id: number;
+          candidate_id: number;
           date: string | null;
           fts: unknown;
           id: number;
-          sales_id: number | null;
+          staff_id: number | null;
           status: string | null;
           text: string | null;
           type: string;
@@ -457,11 +354,11 @@ export type Database = {
         Insert: {
           application_id?: number | null;
           attachments?: Json[] | null;
-          contact_id: number;
+          candidate_id: number;
           date?: string | null;
           fts?: never;
           id?: number;
-          sales_id?: number | null;
+          staff_id?: number | null;
           status?: string | null;
           text?: string | null;
           type?: string;
@@ -469,61 +366,61 @@ export type Database = {
         Update: {
           application_id?: number | null;
           attachments?: Json[] | null;
-          contact_id?: number;
+          candidate_id?: number;
           date?: string | null;
           fts?: never;
           id?: number;
-          sales_id?: number | null;
+          staff_id?: number | null;
           status?: string | null;
           text?: string | null;
           type?: string;
         };
         Relationships: [
           {
-            foreignKeyName: "contact_notes_application_id_fkey";
+            foreignKeyName: "candidate_notes_application_id_fkey";
             columns: ["application_id"];
             isOneToOne: false;
             referencedRelation: "applications";
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "contact_notes_application_id_fkey";
+            foreignKeyName: "candidate_notes_application_id_fkey";
             columns: ["application_id"];
             isOneToOne: false;
             referencedRelation: "applications_summary";
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "contact_notes_application_id_fkey";
+            foreignKeyName: "candidate_notes_application_id_fkey";
             columns: ["application_id"];
             isOneToOne: false;
             referencedRelation: "submissions";
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "contactNotes_contact_id_fkey";
-            columns: ["contact_id"];
+            foreignKeyName: "candidateNotes_candidate_id_fkey";
+            columns: ["candidate_id"];
             isOneToOne: false;
-            referencedRelation: "contacts";
+            referencedRelation: "candidates";
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "contactNotes_contact_id_fkey";
-            columns: ["contact_id"];
+            foreignKeyName: "candidateNotes_candidate_id_fkey";
+            columns: ["candidate_id"];
             isOneToOne: false;
-            referencedRelation: "contacts_summary";
+            referencedRelation: "candidates_summary";
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "contactNotes_sales_id_fkey";
-            columns: ["sales_id"];
+            foreignKeyName: "candidateNotes_staff_id_fkey";
+            columns: ["staff_id"];
             isOneToOne: false;
-            referencedRelation: "sales";
+            referencedRelation: "staff";
             referencedColumns: ["id"];
           },
         ];
       };
-      contacts: {
+      candidates: {
         Row: {
           available_from: string | null;
           avatar: Json | null;
@@ -532,11 +429,9 @@ export type Database = {
           citizenship: string | null;
           city: string | null;
           civilian_job: string | null;
-          company_id: number | null;
           consent_date: string | null;
           consent_legal_basis: string | null;
           consent_source: string | null;
-          contact_type: string;
           current_company: string | null;
           date_of_birth: string | null;
           document_number: string | null;
@@ -558,12 +453,13 @@ export type Database = {
           pronouns: string | null;
           resume: Json | null;
           resume_text: string | null;
-          sales_id: number | null;
           skills: string[];
           source: string | null;
+          staff_id: number | null;
           status: string | null;
           tags: number[] | null;
           title: string | null;
+          unit_id: number | null;
         };
         ComputedFields: never;
         Insert: {
@@ -574,11 +470,9 @@ export type Database = {
           citizenship?: string | null;
           city?: string | null;
           civilian_job?: string | null;
-          company_id?: number | null;
           consent_date?: string | null;
           consent_legal_basis?: string | null;
           consent_source?: string | null;
-          contact_type?: string;
           current_company?: string | null;
           date_of_birth?: string | null;
           document_number?: string | null;
@@ -600,12 +494,13 @@ export type Database = {
           pronouns?: string | null;
           resume?: Json | null;
           resume_text?: string | null;
-          sales_id?: number | null;
           skills?: string[];
           source?: string | null;
+          staff_id?: number | null;
           status?: string | null;
           tags?: number[] | null;
           title?: string | null;
+          unit_id?: number | null;
         };
         Update: {
           available_from?: string | null;
@@ -615,11 +510,9 @@ export type Database = {
           citizenship?: string | null;
           city?: string | null;
           civilian_job?: string | null;
-          company_id?: number | null;
           consent_date?: string | null;
           consent_legal_basis?: string | null;
           consent_source?: string | null;
-          contact_type?: string;
           current_company?: string | null;
           date_of_birth?: string | null;
           document_number?: string | null;
@@ -641,36 +534,53 @@ export type Database = {
           pronouns?: string | null;
           resume?: Json | null;
           resume_text?: string | null;
-          sales_id?: number | null;
           skills?: string[];
           source?: string | null;
+          staff_id?: number | null;
           status?: string | null;
           tags?: number[] | null;
           title?: string | null;
+          unit_id?: number | null;
         };
         Relationships: [
           {
-            foreignKeyName: "contacts_company_id_fkey";
-            columns: ["company_id"];
+            foreignKeyName: "candidates_staff_id_fkey";
+            columns: ["staff_id"];
             isOneToOne: false;
-            referencedRelation: "companies";
+            referencedRelation: "staff";
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "contacts_company_id_fkey";
-            columns: ["company_id"];
+            foreignKeyName: "candidates_unit_id_fkey";
+            columns: ["unit_id"];
             isOneToOne: false;
-            referencedRelation: "companies_summary";
+            referencedRelation: "units";
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "contacts_sales_id_fkey";
-            columns: ["sales_id"];
+            foreignKeyName: "candidates_unit_id_fkey";
+            columns: ["unit_id"];
             isOneToOne: false;
-            referencedRelation: "sales";
+            referencedRelation: "units_summary";
             referencedColumns: ["id"];
           },
         ];
+      };
+      configuration: {
+        Row: {
+          config: NonNullable<Json>;
+          id: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          config?: NonNullable<Json>;
+          id?: number;
+        };
+        Update: {
+          config?: NonNullable<Json>;
+          id?: number;
+        };
+        Relationships: [];
       };
       favicons_excluded_domains: {
         Row: {
@@ -700,8 +610,8 @@ export type Database = {
           location: string | null;
           outcome: string | null;
           rating: number | null;
-          sales_id: number | null;
           scheduled_at: string;
+          staff_id: number | null;
           stage_id: number | null;
           status: string;
         };
@@ -717,8 +627,8 @@ export type Database = {
           location?: string | null;
           outcome?: string | null;
           rating?: number | null;
-          sales_id?: number | null;
           scheduled_at: string;
+          staff_id?: number | null;
           stage_id?: number | null;
           status?: string;
         };
@@ -733,8 +643,8 @@ export type Database = {
           location?: string | null;
           outcome?: string | null;
           rating?: number | null;
-          sales_id?: number | null;
           scheduled_at?: string;
+          staff_id?: number | null;
           stage_id?: number | null;
           status?: string;
         };
@@ -761,10 +671,10 @@ export type Database = {
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "interviews_sales_id_fkey";
-            columns: ["sales_id"];
+            foreignKeyName: "interviews_staff_id_fkey";
+            columns: ["staff_id"];
             isOneToOne: false;
-            referencedRelation: "sales";
+            referencedRelation: "staff";
             referencedColumns: ["id"];
           },
           {
@@ -772,121 +682,6 @@ export type Database = {
             columns: ["stage_id"];
             isOneToOne: false;
             referencedRelation: "pipeline_stages";
-            referencedColumns: ["id"];
-          },
-        ];
-      };
-      jobs: {
-        Row: {
-          closed_at: string | null;
-          closure_reason: string | null;
-          company_id: number;
-          created_at: string;
-          decision_maker_id: number | null;
-          description: string | null;
-          employment_type: string;
-          fts: unknown;
-          id: number;
-          is_public: boolean;
-          location: string | null;
-          opened_at: string;
-          openings: number;
-          pipeline_id: number;
-          position_code: string | null;
-          salary_max: number | null;
-          salary_min: number | null;
-          sales_id: number | null;
-          skills: string[];
-          status: string;
-          title: string;
-          who_can_apply: string | null;
-          workplace: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          closed_at?: string | null;
-          closure_reason?: string | null;
-          company_id: number;
-          created_at?: string;
-          decision_maker_id?: number | null;
-          description?: string | null;
-          employment_type?: string;
-          fts?: never;
-          id?: number;
-          is_public?: boolean;
-          location?: string | null;
-          opened_at?: string;
-          openings?: number;
-          pipeline_id: number;
-          position_code?: string | null;
-          salary_max?: number | null;
-          salary_min?: number | null;
-          sales_id?: number | null;
-          skills?: string[];
-          status?: string;
-          title: string;
-          who_can_apply?: string | null;
-          workplace?: string;
-        };
-        Update: {
-          closed_at?: string | null;
-          closure_reason?: string | null;
-          company_id?: number;
-          created_at?: string;
-          decision_maker_id?: number | null;
-          description?: string | null;
-          employment_type?: string;
-          fts?: never;
-          id?: number;
-          is_public?: boolean;
-          location?: string | null;
-          opened_at?: string;
-          openings?: number;
-          pipeline_id?: number;
-          position_code?: string | null;
-          salary_max?: number | null;
-          salary_min?: number | null;
-          sales_id?: number | null;
-          skills?: string[];
-          status?: string;
-          title?: string;
-          who_can_apply?: string | null;
-          workplace?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: "jobs_company_id_fkey";
-            columns: ["company_id"];
-            isOneToOne: false;
-            referencedRelation: "companies";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "jobs_company_id_fkey";
-            columns: ["company_id"];
-            isOneToOne: false;
-            referencedRelation: "companies_summary";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "jobs_decision_maker_id_fkey";
-            columns: ["decision_maker_id"];
-            isOneToOne: false;
-            referencedRelation: "unit_contact_points";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "jobs_pipeline_id_fkey";
-            columns: ["pipeline_id"];
-            isOneToOne: false;
-            referencedRelation: "pipelines";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "jobs_sales_id_fkey";
-            columns: ["sales_id"];
-            isOneToOne: false;
-            referencedRelation: "sales";
             referencedColumns: ["id"];
           },
         ];
@@ -965,51 +760,51 @@ export type Database = {
         Row: {
           application_id: number;
           body: string;
+          candidate_id: number;
           comment: string | null;
-          contact_id: number;
           created_at: string;
           decision_date: string;
           id: number;
           issued_at: string;
           issued_by: number | null;
-          job_id: number;
           letter_number: string;
           prepared_by: string | null;
           signed_by: string | null;
           unit_name: string | null;
+          vacancy_id: number;
         };
         ComputedFields: never;
         Insert: {
           application_id: number;
           body: string;
+          candidate_id: number;
           comment?: string | null;
-          contact_id: number;
           created_at?: string;
           decision_date: string;
           id?: number;
           issued_at?: string;
           issued_by?: number | null;
-          job_id: number;
           letter_number: string;
           prepared_by?: string | null;
           signed_by?: string | null;
           unit_name?: string | null;
+          vacancy_id: number;
         };
         Update: {
           application_id?: number;
           body?: string;
+          candidate_id?: number;
           comment?: string | null;
-          contact_id?: number;
           created_at?: string;
           decision_date?: string;
           id?: number;
           issued_at?: string;
           issued_by?: number | null;
-          job_id?: number;
           letter_number?: string;
           prepared_by?: string | null;
           signed_by?: string | null;
           unit_name?: string | null;
+          vacancy_id?: number;
         };
         Relationships: [
           {
@@ -1034,36 +829,36 @@ export type Database = {
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "recommendation_letters_contact_id_fkey";
-            columns: ["contact_id"];
+            foreignKeyName: "recommendation_letters_candidate_id_fkey";
+            columns: ["candidate_id"];
             isOneToOne: false;
-            referencedRelation: "contacts";
+            referencedRelation: "candidates";
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "recommendation_letters_contact_id_fkey";
-            columns: ["contact_id"];
+            foreignKeyName: "recommendation_letters_candidate_id_fkey";
+            columns: ["candidate_id"];
             isOneToOne: false;
-            referencedRelation: "contacts_summary";
+            referencedRelation: "candidates_summary";
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "recommendation_letters_job_id_fkey";
-            columns: ["job_id"];
+            foreignKeyName: "recommendation_letters_vacancy_id_fkey";
+            columns: ["vacancy_id"];
             isOneToOne: false;
-            referencedRelation: "jobs";
+            referencedRelation: "vacancies";
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "recommendation_letters_job_id_fkey";
-            columns: ["job_id"];
+            foreignKeyName: "recommendation_letters_vacancy_id_fkey";
+            columns: ["vacancy_id"];
             isOneToOne: false;
-            referencedRelation: "jobs_summary";
+            referencedRelation: "vacancies_summary";
             referencedColumns: ["id"];
           },
         ];
       };
-      sales: {
+      staff: {
         Row: {
           administrator: boolean;
           avatar: Json | null;
@@ -1122,38 +917,38 @@ export type Database = {
       tasks: {
         Row: {
           application_id: number | null;
-          contact_id: number;
+          candidate_id: number;
           created_at: string;
           done_date: string | null;
           due_date: string | null;
           fts: unknown;
           id: number;
-          sales_id: number | null;
+          staff_id: number | null;
           text: string | null;
           type: string | null;
         };
         ComputedFields: never;
         Insert: {
           application_id?: number | null;
-          contact_id: number;
+          candidate_id: number;
           created_at?: string;
           done_date?: string | null;
           due_date?: string | null;
           fts?: never;
           id?: number;
-          sales_id?: number | null;
+          staff_id?: number | null;
           text?: string | null;
           type?: string | null;
         };
         Update: {
           application_id?: number | null;
-          contact_id?: number;
+          candidate_id?: number;
           created_at?: string;
           done_date?: string | null;
           due_date?: string | null;
           fts?: never;
           id?: number;
-          sales_id?: number | null;
+          staff_id?: number | null;
           text?: string | null;
           type?: string | null;
         };
@@ -1180,63 +975,144 @@ export type Database = {
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "tasks_contact_id_fkey";
-            columns: ["contact_id"];
+            foreignKeyName: "tasks_candidate_id_fkey";
+            columns: ["candidate_id"];
             isOneToOne: false;
-            referencedRelation: "contacts";
+            referencedRelation: "candidates";
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "tasks_contact_id_fkey";
-            columns: ["contact_id"];
+            foreignKeyName: "tasks_candidate_id_fkey";
+            columns: ["candidate_id"];
             isOneToOne: false;
-            referencedRelation: "contacts_summary";
+            referencedRelation: "candidates_summary";
             referencedColumns: ["id"];
           },
         ];
       };
       unit_contact_points: {
         Row: {
-          company_id: number;
           created_at: string;
           email: string | null;
           id: number;
           name: string;
           phone: string | null;
           role: string | null;
+          unit_id: number;
         };
         ComputedFields: never;
         Insert: {
-          company_id: number;
           created_at?: string;
           email?: string | null;
           id?: number;
           name: string;
           phone?: string | null;
           role?: string | null;
+          unit_id: number;
         };
         Update: {
-          company_id?: number;
           created_at?: string;
           email?: string | null;
           id?: number;
           name?: string;
           phone?: string | null;
           role?: string | null;
+          unit_id?: number;
         };
         Relationships: [
           {
-            foreignKeyName: "unit_contact_points_company_id_fkey";
-            columns: ["company_id"];
+            foreignKeyName: "unit_contact_points_unit_id_fkey";
+            columns: ["unit_id"];
             isOneToOne: false;
-            referencedRelation: "companies";
+            referencedRelation: "units";
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "unit_contact_points_company_id_fkey";
-            columns: ["company_id"];
+            foreignKeyName: "unit_contact_points_unit_id_fkey";
+            columns: ["unit_id"];
             isOneToOne: false;
-            referencedRelation: "companies_summary";
+            referencedRelation: "units_summary";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      units: {
+        Row: {
+          address: string | null;
+          city: string | null;
+          context_links: Json | null;
+          country: string | null;
+          created_at: string;
+          description: string | null;
+          fts: unknown;
+          id: number;
+          linkedin_url: string | null;
+          logo: Json | null;
+          name: string;
+          notes: string | null;
+          phone_number: string | null;
+          region: string | null;
+          sector: string | null;
+          size: number | null;
+          staff_id: number | null;
+          state_abbr: string | null;
+          unit_type: string | null;
+          website: string | null;
+          zipcode: string | null;
+        };
+        ComputedFields: never;
+        Insert: {
+          address?: string | null;
+          city?: string | null;
+          context_links?: Json | null;
+          country?: string | null;
+          created_at?: string;
+          description?: string | null;
+          fts?: never;
+          id?: number;
+          linkedin_url?: string | null;
+          logo?: Json | null;
+          name: string;
+          notes?: string | null;
+          phone_number?: string | null;
+          region?: string | null;
+          sector?: string | null;
+          size?: number | null;
+          staff_id?: number | null;
+          state_abbr?: string | null;
+          unit_type?: string | null;
+          website?: string | null;
+          zipcode?: string | null;
+        };
+        Update: {
+          address?: string | null;
+          city?: string | null;
+          context_links?: Json | null;
+          country?: string | null;
+          created_at?: string;
+          description?: string | null;
+          fts?: never;
+          id?: number;
+          linkedin_url?: string | null;
+          logo?: Json | null;
+          name?: string;
+          notes?: string | null;
+          phone_number?: string | null;
+          region?: string | null;
+          sector?: string | null;
+          size?: number | null;
+          staff_id?: number | null;
+          state_abbr?: string | null;
+          unit_type?: string | null;
+          website?: string | null;
+          zipcode?: string | null;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "units_staff_id_fkey";
+            columns: ["staff_id"];
+            isOneToOne: false;
+            referencedRelation: "staff";
             referencedColumns: ["id"];
           },
         ];
@@ -1254,18 +1130,133 @@ export type Database = {
         };
         Relationships: [];
       };
+      vacancies: {
+        Row: {
+          closed_at: string | null;
+          closure_reason: string | null;
+          created_at: string;
+          decision_maker_id: number | null;
+          description: string | null;
+          employment_type: string;
+          fts: unknown;
+          id: number;
+          is_public: boolean;
+          location: string | null;
+          opened_at: string;
+          openings: number;
+          pipeline_id: number;
+          position_code: string | null;
+          salary_max: number | null;
+          salary_min: number | null;
+          skills: string[];
+          staff_id: number | null;
+          status: string;
+          title: string;
+          unit_id: number;
+          who_can_apply: string | null;
+          workplace: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          closed_at?: string | null;
+          closure_reason?: string | null;
+          created_at?: string;
+          decision_maker_id?: number | null;
+          description?: string | null;
+          employment_type?: string;
+          fts?: never;
+          id?: number;
+          is_public?: boolean;
+          location?: string | null;
+          opened_at?: string;
+          openings?: number;
+          pipeline_id: number;
+          position_code?: string | null;
+          salary_max?: number | null;
+          salary_min?: number | null;
+          skills?: string[];
+          staff_id?: number | null;
+          status?: string;
+          title: string;
+          unit_id: number;
+          who_can_apply?: string | null;
+          workplace?: string;
+        };
+        Update: {
+          closed_at?: string | null;
+          closure_reason?: string | null;
+          created_at?: string;
+          decision_maker_id?: number | null;
+          description?: string | null;
+          employment_type?: string;
+          fts?: never;
+          id?: number;
+          is_public?: boolean;
+          location?: string | null;
+          opened_at?: string;
+          openings?: number;
+          pipeline_id?: number;
+          position_code?: string | null;
+          salary_max?: number | null;
+          salary_min?: number | null;
+          skills?: string[];
+          staff_id?: number | null;
+          status?: string;
+          title?: string;
+          unit_id?: number;
+          who_can_apply?: string | null;
+          workplace?: string;
+        };
+        Relationships: [
+          {
+            foreignKeyName: "vacancies_decision_maker_id_fkey";
+            columns: ["decision_maker_id"];
+            isOneToOne: false;
+            referencedRelation: "unit_contact_points";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "vacancies_pipeline_id_fkey";
+            columns: ["pipeline_id"];
+            isOneToOne: false;
+            referencedRelation: "pipelines";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "vacancies_staff_id_fkey";
+            columns: ["staff_id"];
+            isOneToOne: false;
+            referencedRelation: "staff";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "vacancies_unit_id_fkey";
+            columns: ["unit_id"];
+            isOneToOne: false;
+            referencedRelation: "units";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "vacancies_unit_id_fkey";
+            columns: ["unit_id"];
+            isOneToOne: false;
+            referencedRelation: "units_summary";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
     };
     Views: {
       activity_log: {
         Row: {
-          company: Json | null;
-          company_id: number | null;
-          contact: Json | null;
-          contact_note: Json | null;
+          candidate: Json | null;
+          candidate_note: Json | null;
           date: string | null;
           id: string | null;
-          sales_id: number | null;
+          staff_id: number | null;
           type: string | null;
+          unit: Json | null;
+          unit_id: number | null;
         };
         ComputedFields: never;
         Relationships: [];
@@ -1273,27 +1264,21 @@ export type Database = {
       applications_summary: {
         Row: {
           avatar: Json | null;
+          candidate_id: number;
           city: string | null;
           civilian_job: string | null;
-          company_id: number;
-          company_name: string | null;
-          contact_id: number;
           created_at: string;
           days_in_stage: number | null;
           first_name: string | null;
           id: number;
           index: number;
-          job_id: number;
-          job_sales_id: number | null;
-          job_status: string;
-          job_title: string;
           last_name: string | null;
           location: string | null;
           next_interview_at: string | null;
           rejected_at: string | null;
           rejection_reason: string | null;
-          sales_id: number | null;
           source: string | null;
+          staff_id: number | null;
           stage_entered_at: string;
           stage_id: number;
           stage_kind: string;
@@ -1302,42 +1287,34 @@ export type Database = {
           submitted_at: string | null;
           submitted_by: number | null;
           title: string | null;
+          unit_id: number;
+          unit_name: string | null;
+          vacancy_id: number;
+          vacancy_staff_id: number | null;
+          vacancy_status: string;
+          vacancy_title: string;
         };
         ComputedFields: never;
         Relationships: [
           {
-            foreignKeyName: "applications_contact_id_fkey";
-            columns: ["contact_id"];
+            foreignKeyName: "applications_candidate_id_fkey";
+            columns: ["candidate_id"];
             isOneToOne: false;
-            referencedRelation: "contacts";
+            referencedRelation: "candidates";
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "applications_contact_id_fkey";
-            columns: ["contact_id"];
+            foreignKeyName: "applications_candidate_id_fkey";
+            columns: ["candidate_id"];
             isOneToOne: false;
-            referencedRelation: "contacts_summary";
+            referencedRelation: "candidates_summary";
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "applications_job_id_fkey";
-            columns: ["job_id"];
+            foreignKeyName: "applications_staff_id_fkey";
+            columns: ["staff_id"];
             isOneToOne: false;
-            referencedRelation: "jobs";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "applications_job_id_fkey";
-            columns: ["job_id"];
-            isOneToOne: false;
-            referencedRelation: "jobs_summary";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "applications_sales_id_fkey";
-            columns: ["sales_id"];
-            isOneToOne: false;
-            referencedRelation: "sales";
+            referencedRelation: "staff";
             referencedColumns: ["id"];
           },
           {
@@ -1351,28 +1328,42 @@ export type Database = {
             foreignKeyName: "applications_submitted_by_fkey";
             columns: ["submitted_by"];
             isOneToOne: false;
-            referencedRelation: "sales";
+            referencedRelation: "staff";
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "jobs_company_id_fkey";
-            columns: ["company_id"];
+            foreignKeyName: "applications_vacancy_id_fkey";
+            columns: ["vacancy_id"];
             isOneToOne: false;
-            referencedRelation: "companies";
+            referencedRelation: "vacancies";
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "jobs_company_id_fkey";
-            columns: ["company_id"];
+            foreignKeyName: "applications_vacancy_id_fkey";
+            columns: ["vacancy_id"];
             isOneToOne: false;
-            referencedRelation: "companies_summary";
+            referencedRelation: "vacancies_summary";
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "jobs_sales_id_fkey";
-            columns: ["job_sales_id"];
+            foreignKeyName: "vacancies_staff_id_fkey";
+            columns: ["vacancy_staff_id"];
             isOneToOne: false;
-            referencedRelation: "sales";
+            referencedRelation: "staff";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "vacancies_unit_id_fkey";
+            columns: ["unit_id"];
+            isOneToOne: false;
+            referencedRelation: "units";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "vacancies_unit_id_fkey";
+            columns: ["unit_id"];
+            isOneToOne: false;
+            referencedRelation: "units_summary";
             referencedColumns: ["id"];
           },
         ];
@@ -1386,48 +1377,7 @@ export type Database = {
         ComputedFields: never;
         Relationships: [];
       };
-      companies_summary: {
-        Row: {
-          address: string | null;
-          city: string | null;
-          context_links: Json | null;
-          country: string | null;
-          created_at: string;
-          description: string | null;
-          id: number;
-          linkedin_url: string | null;
-          logo: Json | null;
-          name: string;
-          nb_contact_points: number | null;
-          nb_contacts: number | null;
-          nb_open_jobs: number | null;
-          nb_unassigned_open_jobs: number | null;
-          notes: string | null;
-          open_recruiter_ids: number[] | null;
-          phone_number: string | null;
-          region: string | null;
-          revenue: string | null;
-          sales_id: number | null;
-          sector: string | null;
-          size: number | null;
-          state_abbr: string | null;
-          tax_identifier: string | null;
-          unit_type: string | null;
-          website: string | null;
-          zipcode: string | null;
-        };
-        ComputedFields: never;
-        Relationships: [
-          {
-            foreignKeyName: "companies_sales_id_fkey";
-            columns: ["sales_id"];
-            isOneToOne: false;
-            referencedRelation: "sales";
-            referencedColumns: ["id"];
-          },
-        ];
-      };
-      contacts_summary: {
+      candidates_summary: {
         Row: {
           active_applications: number | null;
           available_from: string | null;
@@ -1437,12 +1387,9 @@ export type Database = {
           citizenship: string | null;
           city: string | null;
           civilian_job: string | null;
-          company_id: number | null;
-          company_name: string | null;
           consent_date: string | null;
           consent_legal_basis: string | null;
           consent_source: string | null;
-          contact_type: string;
           current_company: string | null;
           date_of_birth: string | null;
           document_number: string | null;
@@ -1466,34 +1413,36 @@ export type Database = {
           pronouns: string | null;
           resume: Json | null;
           resume_text: string | null;
-          sales_id: number | null;
           skills: string[];
           source: string | null;
+          staff_id: number | null;
           status: string | null;
           tags: number[] | null;
           title: string | null;
+          unit_id: number | null;
+          unit_name: string | null;
         };
         ComputedFields: never;
         Relationships: [
           {
-            foreignKeyName: "contacts_company_id_fkey";
-            columns: ["company_id"];
+            foreignKeyName: "candidates_staff_id_fkey";
+            columns: ["staff_id"];
             isOneToOne: false;
-            referencedRelation: "companies";
+            referencedRelation: "staff";
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "contacts_company_id_fkey";
-            columns: ["company_id"];
+            foreignKeyName: "candidates_unit_id_fkey";
+            columns: ["unit_id"];
             isOneToOne: false;
-            referencedRelation: "companies_summary";
+            referencedRelation: "units";
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "contacts_sales_id_fkey";
-            columns: ["sales_id"];
+            foreignKeyName: "candidates_unit_id_fkey";
+            columns: ["unit_id"];
             isOneToOne: false;
-            referencedRelation: "sales";
+            referencedRelation: "units_summary";
             referencedColumns: ["id"];
           },
         ];
@@ -1508,8 +1457,7 @@ export type Database = {
       interviews_summary: {
         Row: {
           application_id: number;
-          company_name: string | null;
-          contact_id: number;
+          candidate_id: number;
           created_at: string;
           duration_minutes: number;
           feedback: string | null;
@@ -1517,46 +1465,47 @@ export type Database = {
           format: string;
           id: number;
           interviewers: string | null;
-          job_id: number;
-          job_sales_id: number | null;
-          job_title: string;
           last_name: string | null;
           location: string | null;
           outcome: string | null;
           rating: number | null;
-          sales_id: number | null;
           scheduled_at: string;
+          staff_id: number | null;
           stage_id: number | null;
           status: string;
+          unit_name: string | null;
+          vacancy_id: number;
+          vacancy_staff_id: number | null;
+          vacancy_title: string;
         };
         ComputedFields: never;
         Relationships: [
           {
-            foreignKeyName: "applications_contact_id_fkey";
-            columns: ["contact_id"];
+            foreignKeyName: "applications_candidate_id_fkey";
+            columns: ["candidate_id"];
             isOneToOne: false;
-            referencedRelation: "contacts";
+            referencedRelation: "candidates";
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "applications_contact_id_fkey";
-            columns: ["contact_id"];
+            foreignKeyName: "applications_candidate_id_fkey";
+            columns: ["candidate_id"];
             isOneToOne: false;
-            referencedRelation: "contacts_summary";
+            referencedRelation: "candidates_summary";
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "applications_job_id_fkey";
-            columns: ["job_id"];
+            foreignKeyName: "applications_vacancy_id_fkey";
+            columns: ["vacancy_id"];
             isOneToOne: false;
-            referencedRelation: "jobs";
+            referencedRelation: "vacancies";
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "applications_job_id_fkey";
-            columns: ["job_id"];
+            foreignKeyName: "applications_vacancy_id_fkey";
+            columns: ["vacancy_id"];
             isOneToOne: false;
-            referencedRelation: "jobs_summary";
+            referencedRelation: "vacancies_summary";
             referencedColumns: ["id"];
           },
           {
@@ -1581,10 +1530,10 @@ export type Database = {
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "interviews_sales_id_fkey";
-            columns: ["sales_id"];
+            foreignKeyName: "interviews_staff_id_fkey";
+            columns: ["staff_id"];
             isOneToOne: false;
-            referencedRelation: "sales";
+            referencedRelation: "staff";
             referencedColumns: ["id"];
           },
           {
@@ -1595,82 +1544,10 @@ export type Database = {
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "jobs_sales_id_fkey";
-            columns: ["job_sales_id"];
+            foreignKeyName: "vacancies_staff_id_fkey";
+            columns: ["vacancy_staff_id"];
             isOneToOne: false;
-            referencedRelation: "sales";
-            referencedColumns: ["id"];
-          },
-        ];
-      };
-      jobs_summary: {
-        Row: {
-          active_count: number | null;
-          closed_at: string | null;
-          closure_reason: string | null;
-          company_id: number;
-          company_name: string | null;
-          created_at: string;
-          days_open: number | null;
-          decision_maker_id: number | null;
-          decision_maker_name: string | null;
-          description: string | null;
-          employment_type: string;
-          id: number;
-          is_public: boolean;
-          location: string | null;
-          opened_at: string;
-          openings: number;
-          pipeline_id: number;
-          placed_count: number | null;
-          position_code: string | null;
-          recruiter_name: string | null;
-          salary_max: number | null;
-          salary_min: number | null;
-          sales_id: number | null;
-          skills: string[];
-          skills_text: string | null;
-          stage_counts: Json | null;
-          status: string;
-          title: string;
-          who_can_apply: string | null;
-          workplace: string;
-        };
-        ComputedFields: never;
-        Relationships: [
-          {
-            foreignKeyName: "jobs_company_id_fkey";
-            columns: ["company_id"];
-            isOneToOne: false;
-            referencedRelation: "companies";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "jobs_company_id_fkey";
-            columns: ["company_id"];
-            isOneToOne: false;
-            referencedRelation: "companies_summary";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "jobs_decision_maker_id_fkey";
-            columns: ["decision_maker_id"];
-            isOneToOne: false;
-            referencedRelation: "unit_contact_points";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "jobs_pipeline_id_fkey";
-            columns: ["pipeline_id"];
-            isOneToOne: false;
-            referencedRelation: "pipelines";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "jobs_sales_id_fkey";
-            columns: ["sales_id"];
-            isOneToOne: false;
-            referencedRelation: "sales";
+            referencedRelation: "staff";
             referencedColumns: ["id"];
           },
         ];
@@ -1696,17 +1573,10 @@ export type Database = {
           application_id: number;
           id: number;
           issued_at: string;
-          job_sales_id: number | null;
+          vacancy_staff_id: number | null;
         };
         ComputedFields: never;
         Relationships: [
-          {
-            foreignKeyName: "jobs_sales_id_fkey";
-            columns: ["job_sales_id"];
-            isOneToOne: false;
-            referencedRelation: "sales";
-            referencedColumns: ["id"];
-          },
           {
             foreignKeyName: "recommendation_letters_application_id_fkey";
             columns: ["application_id"];
@@ -1728,18 +1598,21 @@ export type Database = {
             referencedRelation: "submissions";
             referencedColumns: ["id"];
           },
+          {
+            foreignKeyName: "vacancies_staff_id_fkey";
+            columns: ["vacancy_staff_id"];
+            isOneToOne: false;
+            referencedRelation: "staff";
+            referencedColumns: ["id"];
+          },
         ];
       };
       submissions: {
         Row: {
           avatar: Json | null;
-          company_id: number;
-          company_name: string | null;
-          contact_id: number;
+          candidate_id: number;
           first_name: string | null;
           id: number;
-          job_id: number;
-          job_title: string;
           last_name: string | null;
           rejected_at: string | null;
           rejection_reason: string | null;
@@ -1749,35 +1622,25 @@ export type Database = {
           submitted_at: string | null;
           submitted_by: number | null;
           submitted_by_name: string | null;
+          unit_id: number;
+          unit_name: string | null;
+          vacancy_id: number;
+          vacancy_title: string;
         };
         ComputedFields: never;
         Relationships: [
           {
-            foreignKeyName: "applications_contact_id_fkey";
-            columns: ["contact_id"];
+            foreignKeyName: "applications_candidate_id_fkey";
+            columns: ["candidate_id"];
             isOneToOne: false;
-            referencedRelation: "contacts";
+            referencedRelation: "candidates";
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "applications_contact_id_fkey";
-            columns: ["contact_id"];
+            foreignKeyName: "applications_candidate_id_fkey";
+            columns: ["candidate_id"];
             isOneToOne: false;
-            referencedRelation: "contacts_summary";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "applications_job_id_fkey";
-            columns: ["job_id"];
-            isOneToOne: false;
-            referencedRelation: "jobs";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "applications_job_id_fkey";
-            columns: ["job_id"];
-            isOneToOne: false;
-            referencedRelation: "jobs_summary";
+            referencedRelation: "candidates_summary";
             referencedColumns: ["id"];
           },
           {
@@ -1791,29 +1654,158 @@ export type Database = {
             foreignKeyName: "applications_submitted_by_fkey";
             columns: ["submitted_by"];
             isOneToOne: false;
-            referencedRelation: "sales";
+            referencedRelation: "staff";
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "jobs_company_id_fkey";
-            columns: ["company_id"];
+            foreignKeyName: "applications_vacancy_id_fkey";
+            columns: ["vacancy_id"];
             isOneToOne: false;
-            referencedRelation: "companies";
+            referencedRelation: "vacancies";
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "jobs_company_id_fkey";
-            columns: ["company_id"];
+            foreignKeyName: "applications_vacancy_id_fkey";
+            columns: ["vacancy_id"];
             isOneToOne: false;
-            referencedRelation: "companies_summary";
+            referencedRelation: "vacancies_summary";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "vacancies_unit_id_fkey";
+            columns: ["unit_id"];
+            isOneToOne: false;
+            referencedRelation: "units";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "vacancies_unit_id_fkey";
+            columns: ["unit_id"];
+            isOneToOne: false;
+            referencedRelation: "units_summary";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      units_summary: {
+        Row: {
+          address: string | null;
+          city: string | null;
+          context_links: Json | null;
+          country: string | null;
+          created_at: string;
+          description: string | null;
+          id: number;
+          linkedin_url: string | null;
+          logo: Json | null;
+          name: string;
+          nb_candidates: number | null;
+          nb_contact_points: number | null;
+          nb_open_vacancies: number | null;
+          nb_unassigned_open_vacancies: number | null;
+          notes: string | null;
+          open_recruiter_ids: number[] | null;
+          phone_number: string | null;
+          region: string | null;
+          sector: string | null;
+          size: number | null;
+          staff_id: number | null;
+          state_abbr: string | null;
+          unit_type: string | null;
+          website: string | null;
+          zipcode: string | null;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: "units_staff_id_fkey";
+            columns: ["staff_id"];
+            isOneToOne: false;
+            referencedRelation: "staff";
+            referencedColumns: ["id"];
+          },
+        ];
+      };
+      vacancies_summary: {
+        Row: {
+          active_count: number | null;
+          closed_at: string | null;
+          closure_reason: string | null;
+          created_at: string;
+          days_open: number | null;
+          decision_maker_id: number | null;
+          decision_maker_name: string | null;
+          description: string | null;
+          employment_type: string;
+          id: number;
+          is_public: boolean;
+          location: string | null;
+          opened_at: string;
+          openings: number;
+          pipeline_id: number;
+          placed_count: number | null;
+          position_code: string | null;
+          recruiter_name: string | null;
+          salary_max: number | null;
+          salary_min: number | null;
+          skills: string[];
+          skills_text: string | null;
+          staff_id: number | null;
+          stage_counts: Json | null;
+          status: string;
+          title: string;
+          unit_id: number;
+          unit_name: string | null;
+          who_can_apply: string | null;
+          workplace: string;
+        };
+        ComputedFields: never;
+        Relationships: [
+          {
+            foreignKeyName: "vacancies_decision_maker_id_fkey";
+            columns: ["decision_maker_id"];
+            isOneToOne: false;
+            referencedRelation: "unit_contact_points";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "vacancies_pipeline_id_fkey";
+            columns: ["pipeline_id"];
+            isOneToOne: false;
+            referencedRelation: "pipelines";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "vacancies_staff_id_fkey";
+            columns: ["staff_id"];
+            isOneToOne: false;
+            referencedRelation: "staff";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "vacancies_unit_id_fkey";
+            columns: ["unit_id"];
+            isOneToOne: false;
+            referencedRelation: "units";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "vacancies_unit_id_fkey";
+            columns: ["unit_id"];
+            isOneToOne: false;
+            referencedRelation: "units_summary";
             referencedColumns: ["id"];
           },
         ];
       };
     };
     Functions: {
-      add_candidates_to_job: {
-        Args: { p_contact_ids: number[]; p_job_id: number; p_source?: string };
+      add_candidates_to_vacancy: {
+        Args: {
+          p_candidate_ids: number[];
+          p_source?: string;
+          p_vacancy_id: number;
+        };
         Returns: Json;
       };
       can_work_application: {
@@ -1841,14 +1833,14 @@ export type Database = {
         Args: {
           p_closure_reason?: string;
           p_decline_rest?: boolean;
-          p_job_id: number;
           p_rejection_reason?: string;
           p_status?: string;
+          p_vacancy_id: number;
         };
         Returns: Json;
       };
       create_api_key: { Args: { key_name: string }; Returns: string };
-      current_sales_id: { Args: Record<PropertyKey, never>; Returns: number };
+      current_staff_id: { Args: Record<PropertyKey, never>; Returns: number };
       get_domain_favicon: { Args: { domain_name: string }; Returns: string };
       get_note_attachments_function_url: {
         Args: Record<PropertyKey, never>;
@@ -1863,14 +1855,14 @@ export type Database = {
       global_search: {
         Args: { max_results?: number; query: string; resources?: string[] };
         Returns: {
-          contact_id: number;
+          candidate_id: number;
           content: string;
           date: string;
-          job_id: number;
           record_id: number;
           resource: string;
           subtitle: string;
           title: string;
+          vacancy_id: number;
         }[];
       };
       is_active_user: { Args: Record<PropertyKey, never>; Returns: boolean };
@@ -1904,19 +1896,19 @@ export type Database = {
           p_stage_id: number;
         };
         Returns: {
-          contact_id: number;
+          candidate_id: number;
           created_at: string;
           id: number;
           index: number;
-          job_id: number;
           rejected_at: string | null;
           rejection_reason: string | null;
-          sales_id: number | null;
           source: string | null;
+          staff_id: number | null;
           stage_entered_at: string;
           stage_id: number;
           submitted_at: string | null;
           submitted_by: number | null;
+          vacancy_id: number;
         };
         SetofOptions: {
           from: "*";

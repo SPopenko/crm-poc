@@ -1,7 +1,12 @@
 import type { DataProvider } from "ra-core";
 
 import { isClosedKind } from "../../pipelines/stageKinds";
-import type { Application, Contact, Job, PipelineStage } from "../../types";
+import type {
+  Application,
+  Candidate,
+  Vacancy,
+  PipelineStage,
+} from "../../types";
 import type { PurgeResult } from "../commons/retention";
 
 const ALL = { page: 1, perPage: 100_000 };
@@ -14,7 +19,9 @@ const BY_ID = { field: "id", order: "ASC" } as const;
 export const createRetentionPurge =
   (dataProvider: DataProvider, now = () => new Date()) =>
   async (dryRun: boolean): Promise<PurgeResult> => {
-    const all = async <T extends Application | Contact | Job | PipelineStage>(
+    const all = async <
+      T extends Application | Candidate | Vacancy | PipelineStage,
+    >(
       resource: string,
     ) =>
       (
@@ -24,10 +31,10 @@ export const createRetentionPurge =
           sort: BY_ID,
         })
       ).data;
-    const [applications, contacts, jobs, stages] = await Promise.all([
+    const [applications, candidates, vacancies, stages] = await Promise.all([
       all<Application>("applications"),
-      all<Contact>("contacts"),
-      all<Job>("jobs"),
+      all<Candidate>("candidates"),
+      all<Vacancy>("vacancies"),
       all<PipelineStage>("pipeline_stages"),
     ]);
     const cutoff = now();
@@ -37,12 +44,12 @@ export const createRetentionPurge =
     const endedAt = (application: Application) => {
       const stage = stages.find(({ id }) => id === application.stage_id);
       if (isClosedKind(stage?.kind)) return application.stage_entered_at;
-      const job = jobs.find(({ id }) => id === application.job_id);
-      return job && job.status !== "active" ? job.closed_at : null;
+      const vacancy = vacancies.find(({ id }) => id === application.vacancy_id);
+      return vacancy && vacancy.status !== "active" ? vacancy.closed_at : null;
     };
-    const isExpired = (contact: Contact) => {
+    const isExpired = (candidate: Candidate) => {
       const own = applications.filter(
-        ({ contact_id }) => contact_id === contact.id,
+        ({ candidate_id }) => candidate_id === candidate.id,
       );
       return (
         own.length > 0 &&
@@ -53,18 +60,18 @@ export const createRetentionPurge =
       );
     };
 
-    const due = contacts.filter(
-      (contact) =>
-        (contact.document_number || contact.date_of_birth) &&
-        isExpired(contact),
+    const due = candidates.filter(
+      (candidate) =>
+        (candidate.document_number || candidate.date_of_birth) &&
+        isExpired(candidate),
     );
     if (!dryRun) {
       await Promise.all(
-        due.map((contact) =>
-          dataProvider.update<Contact>("contacts", {
-            id: contact.id,
+        due.map((candidate) =>
+          dataProvider.update<Candidate>("candidates", {
+            id: candidate.id,
             data: { document_number: null, date_of_birth: null },
-            previousData: contact,
+            previousData: candidate,
           }),
         ),
       );

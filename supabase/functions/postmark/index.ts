@@ -4,13 +4,16 @@
 
 // Setup type definitions for built-in Supabase Runtime APIs
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
-import { addNoteToContact, findActiveSaleByEmail } from "./addNoteToContact.ts";
+import {
+  addNoteToCandidate,
+  findActiveStaffMemberByEmail,
+} from "./addNoteToCandidate.ts";
 import {
   getForwardedMailContent,
   getForwardedSender,
   stripSubjectForwardingPrefix,
 } from "./forwardedParser.ts";
-import { extractMailContactData } from "./extractMailContactData.ts";
+import { extractMailCandidateData } from "./extractMailCandidateData.ts";
 import { getExpectedAuthorization } from "./getExpectedAuthorization.ts";
 import { getNoteContent } from "./getNoteContent.ts";
 import {
@@ -52,12 +55,12 @@ Deno.serve(async (req) => {
   const { FromFull, Attachments } = json;
   let { ToFull, TextBody, Subject } = json;
 
-  const salesEmail = (FromFull.Email || "").toLowerCase();
-  if (!salesEmail) {
+  const staffEmail = (FromFull.Email || "").toLowerCase();
+  if (!staffEmail) {
     // Return a 403 to let Postmark know that it's no use to retry this request
     // https://postmarkapp.com/developer/webhooks/inbound-webhook#errors-and-retries
     return new Response(
-      `Could not extract sales email from FromFull: ${FromFull}`,
+      `Could not extract staff email from FromFull: ${FromFull}`,
       { status: 403 },
     );
   }
@@ -68,17 +71,17 @@ Deno.serve(async (req) => {
     });
   }
 
-  const allSales = await supabaseAdmin
-    .from("sales")
+  const allStaff = await supabaseAdmin
+    .from("staff")
     .select("email, secondary_emails");
 
-  if (allSales.error) {
-    console.error("Could not fetch sales emails:", allSales.error);
-    return new Response("Could not fetch sales from database", { status: 500 });
+  if (allStaff.error) {
+    console.error("Could not fetch staff emails:", allStaff.error);
+    return new Response("Could not fetch staff from database", { status: 500 });
   }
 
-  const salesEmails =
-    allSales.data
+  const staffEmails =
+    allStaff.data
       ?.flatMap((s: { email: string; secondary_emails: string[] }) => [
         s.email,
         ...s.secondary_emails,
@@ -87,19 +90,19 @@ Deno.serve(async (req) => {
 
   const firstToEmail = (ToFull[0]?.Email || "").toLowerCase();
 
-  // If we have an INBOUND_EMAIL and the email is sent only to the inbound email address, and the sender is a known sales email,
+  // If we have an INBOUND_EMAIL and the email is sent only to the inbound email address, and the sender is a known staff email,
   // then we can try to extract the real recipient email from the body of the email
   if (
     INBOUND_EMAIL &&
     ToFull.length === 1 &&
     firstToEmail === INBOUND_EMAIL &&
-    salesEmails.includes(salesEmail)
+    staffEmails.includes(staffEmail)
   ) {
     const sender = getForwardedSender(TextBody);
     if (
       !sender ||
       sender.email === INBOUND_EMAIL ||
-      salesEmails.includes(sender.email)
+      staffEmails.includes(sender.email)
     ) {
       // Return a 403 to let Postmark know that it's no use to retry this request
       // https://postmarkapp.com/developer/webhooks/inbound-webhook#errors-and-retries
@@ -116,40 +119,40 @@ Deno.serve(async (req) => {
 
   const noteContent = getNoteContent(Subject, TextBody);
 
-  const contacts = extractMailContactData(ToFull);
+  const candidates = extractMailCandidateData(ToFull);
 
-  const { data: sales, error: fetchSalesError } =
-    await findActiveSaleByEmail(salesEmail);
+  const { data: staff, error: fetchStaffError } =
+    await findActiveStaffMemberByEmail(staffEmail);
 
-  if (fetchSalesError) {
-    console.error("Could not fetch the sender's sale:", fetchSalesError);
+  if (fetchStaffError) {
+    console.error("Could not fetch the sender's sale:", fetchStaffError);
     return new Response(
-      `Could not fetch sales from database, email: ${salesEmail}`,
+      `Could not fetch staff from database, email: ${staffEmail}`,
       { status: 500 },
     );
   }
 
-  if (!sales) {
+  if (!staff) {
     // Return a 403 to let Postmark know that it's no use to retry this request
     // https://postmarkapp.com/developer/webhooks/inbound-webhook#errors-and-retries
     return new Response(
-      `Unable to find (active) sales in database, email: ${salesEmail}`,
+      `Unable to find (active) staff in database, email: ${staffEmail}`,
       { status: 403 },
     );
   }
 
   const attachments = await extractAndUploadAttachments(Attachments);
 
-  const failedContacts: string[] = [];
+  const failedCandidates: string[] = [];
 
   for (const {
     firstName,
     lastName,
     email,
     domain,
-    companyName,
+    unitName,
     website,
-  } of contacts) {
+  } of candidates) {
     if (!email) {
       // Return a 403 to let Postmark know that it's no use to retry this request
       // https://postmarkapp.com/developer/webhooks/inbound-webhook#errors-and-retries
@@ -158,16 +161,16 @@ Deno.serve(async (req) => {
       });
     }
 
-    const errorResponse = await addNoteToContact({
-      sales,
-      salesEmail,
+    const errorResponse = await addNoteToCandidate({
+      staff,
+      staffEmail,
       email,
       domain,
       firstName,
       lastName,
       noteContent,
       attachments,
-      companyName,
+      unitName,
       website,
     });
 
@@ -175,21 +178,21 @@ Deno.serve(async (req) => {
       console.error(
         `Could not add the note for ${email}: ${await errorResponse.text()}`,
       );
-      failedContacts.push(email);
+      failedCandidates.push(email);
     }
   }
 
-  if (failedContacts.length) {
+  if (failedCandidates.length) {
     // A partial failure answers 403 so Postmark does not redeliver: the notes
     // already written are not idempotent and would be duplicated. When every
-    // contact failed there is no note to duplicate, so a retry is safe.
+    // candidate failed there is no note to duplicate, so a retry is safe.
     // https://postmarkapp.com/developer/webhooks/inbound-webhook#errors-and-retries
-    const status = failedContacts.length === contacts.length ? 500 : 403;
+    const status = failedCandidates.length === candidates.length ? 500 : 403;
     if (status === 500) {
       await removeUploadedAttachments(attachments);
     }
     return new Response(
-      `Could not add the note for: ${failedContacts.join(", ")}`,
+      `Could not add the note for: ${failedCandidates.join(", ")}`,
       { status },
     );
   }
@@ -256,8 +259,8 @@ const checkBody = (json: any) => {
 
 /* To invoke locally:
   1. Run `make start`
-  2. Make sure to have a Sales with email "support@postmarkapp.com" (create it if needed)
-  3. OPTIONAL: Create a Contact with email "firstname.lastname@marmelab.com"
+  2. Make sure to have a Staff with email "support@postmarkapp.com" (create it if needed)
+  3. OPTIONAL: Create a Candidate with email "firstname.lastname@marmelab.com"
   4. In another terminal, run `make start-supabase-functions`
   5. In another terminal, make an HTTP request:
   curl -i --location --request POST 'http://127.0.0.1:54321/functions/v1/postmark' \
@@ -344,7 +347,7 @@ const checkBody = (json: any) => {
       }'
 
       
-  To trigger the email forwarding feature, you can change the "To" and "ToFull" fields to have the INBOUND_EMAIL, and add an email address that is neither a sales nor the INBOUND_EMAIL, for example:
+  To trigger the email forwarding feature, you can change the "To" and "ToFull" fields to have the INBOUND_EMAIL, and add an email address that is neither a staff nor the INBOUND_EMAIL, for example:
   curl -i --location --request POST 'http://127.0.0.1:54321/functions/v1/postmark' \
     --header 'Content-Type: application/json' \
     --header 'Authorization: Basic dGVzdHVzZXI6dGVzdHB3ZA==' \
@@ -375,8 +378,8 @@ const checkBody = (json: any) => {
       "ReplyTo": "",
       "MailboxHash": "",
       "Date": "Thu, 5 Mar 2026 10:41:26 +0100",
-      "TextBody": "---------- Forwarded message ---------\nFrom : Original Recipient <original.recipient@company.com>\nDate: Fri, 1 Aug 2014 16:45:32 -04:00\nSubject: Test for forwarding mail\nTo: Postmarkapp Support <support@postmarkapp.com>\n\n\nThe transferred message body\n",
-      "HtmlBody": "<div dir=\"ltr\"><br><br><div class=\"gmail_quote gmail_quote_container\"><div dir=\"ltr\" class=\"gmail_attr\">---------- Forwarded message ---------<br>From: <strong class=\"gmail_sendername\" dir=\"auto\">Original Recipient</strong> <span dir=\"auto\">&lt;<a href=\"mailto:original.recipient@company.com\">original.recipient@company.com</a>&gt;</span><br>Date: Fri, 1 Aug 2014 16:45:32 -04:00<br>Subject: Test for forwarding mail<br>To: Postmarkapp Support &lt;<a href=\"mailto:support@postmarkapp.com\">support@postmarkapp.com</a>&gt;<br></div><br><br><div dir=\"ltr\">The transferred message body</div>\n</div></div>\n",
+      "TextBody": "---------- Forwarded message ---------\nFrom : Original Recipient <original.recipient@unit.com>\nDate: Fri, 1 Aug 2014 16:45:32 -04:00\nSubject: Test for forwarding mail\nTo: Postmarkapp Support <support@postmarkapp.com>\n\n\nThe transferred message body\n",
+      "HtmlBody": "<div dir=\"ltr\"><br><br><div class=\"gmail_quote gmail_quote_container\"><div dir=\"ltr\" class=\"gmail_attr\">---------- Forwarded message ---------<br>From: <strong class=\"gmail_sendername\" dir=\"auto\">Original Recipient</strong> <span dir=\"auto\">&lt;<a href=\"mailto:original.recipient@unit.com\">original.recipient@unit.com</a>&gt;</span><br>Date: Fri, 1 Aug 2014 16:45:32 -04:00<br>Subject: Test for forwarding mail<br>To: Postmarkapp Support &lt;<a href=\"mailto:support@postmarkapp.com\">support@postmarkapp.com</a>&gt;<br></div><br><br><div dir=\"ltr\">The transferred message body</div>\n</div></div>\n",
       "StrippedTextReply": "",
       "Tag": "",
       "Headers": [

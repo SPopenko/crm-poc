@@ -11,14 +11,14 @@ const tomorrow = () => new Date(Date.now() + 24 * 60 * 60 * 1000).toISOString();
 test.describe("recruiter dashboard", () => {
   let interviewApplicationId: number;
 
-  test.beforeEach(async ({ createSales }) => {
-    const john = await createSales({
+  test.beforeEach(async ({ createStaff }) => {
+    const john = await createStaff({
       first_name: "John",
       last_name: "Doe",
       email: "john@doe.com",
       password: "password",
     });
-    const mary = await createSales({
+    const mary = await createStaff({
       first_name: "Mary",
       last_name: "Poppins",
       email: "mary@poppins.com",
@@ -36,49 +36,52 @@ test.describe("recruiter dashboard", () => {
       .order("position");
     const entryStage = stages![0];
     const interviewStage = stages!.find(({ kind }) => kind === "interview")!;
-    const company = await insert<{ id: number }>("companies", {
+    const unit = await insert<{ id: number }>("units", {
       name: "Acme",
-      sales_id: john.id,
+      staff_id: john.id,
     });
-    const newJob = (title: string, salesId: number) =>
-      insert<{ id: number }>("jobs", {
+    const newVacancy = (title: string, staffId: number) =>
+      insert<{ id: number }>("vacancies", {
         title,
-        company_id: company.id,
+        unit_id: unit.id,
         pipeline_id: pipeline!.id,
-        sales_id: salesId,
+        staff_id: staffId,
       });
     const newCandidate = (first_name: string, last_name: string) =>
-      insert<{ id: number }>("contacts", {
+      insert<{ id: number }>("candidates", {
         first_name,
         last_name,
-        sales_id: john.id,
+        staff_id: john.id,
       });
-    const frontendJob = await newJob("Senior Frontend Engineer", john.id);
-    const dataJob = await newJob("Data Engineer", mary.id);
+    const frontendVacancy = await newVacancy(
+      "Senior Frontend Engineer",
+      john.id,
+    );
+    const dataVacancy = await newVacancy("Data Engineer", mary.id);
     const ada = await newCandidate("Ada", "Lovelace");
     const alan = await newCandidate("Alan", "Turing");
     const interviewApplication = await insert<{ id: number }>("applications", {
-      job_id: frontendJob.id,
-      contact_id: ada.id,
+      vacancy_id: frontendVacancy.id,
+      candidate_id: ada.id,
       stage_id: interviewStage.id,
-      sales_id: john.id,
+      staff_id: john.id,
     });
     interviewApplicationId = interviewApplication.id;
     await insert("applications", {
-      job_id: dataJob.id,
-      contact_id: alan.id,
+      vacancy_id: dataVacancy.id,
+      candidate_id: alan.id,
       stage_id: entryStage.id,
-      sales_id: mary.id,
+      staff_id: mary.id,
     });
     await insert("interviews", {
       application_id: interviewApplication.id,
       stage_id: interviewStage.id,
       scheduled_at: tomorrow(),
-      sales_id: john.id,
+      staff_id: john.id,
     });
   });
 
-  test("shows my open jobs and interviews, then the whole team's", async ({
+  test("shows my open vacancies and interviews, then the whole team's", async ({
     page,
     isMobile,
   }) => {
@@ -88,26 +91,26 @@ test.describe("recruiter dashboard", () => {
     await page.getByLabel("Password").fill("password");
     await page.getByRole("button", { name: "Sign in" }).click();
 
-    // Mine (default): only the jobs I recruit for
-    const openJobs = page.getByRole("region", { name: "Open vacancies" });
+    // Mine (default): only the vacancies I recruit for
+    const openVacancies = page.getByRole("region", { name: "Open vacancies" });
     await expect(
-      openJobs.getByRole("link", { name: /Senior Frontend Engineer/ }),
+      openVacancies.getByRole("link", { name: /Senior Frontend Engineer/ }),
     ).toBeVisible();
     await expect(
-      openJobs.getByRole("link", { name: /Data Engineer/ }),
+      openVacancies.getByRole("link", { name: /Data Engineer/ }),
     ).toHaveCount(0);
     const interviews = page.getByRole("region", {
       name: "Upcoming interviews",
     });
     await expect(interviews.getByText("Ada Lovelace")).toBeVisible();
 
-    // Everyone: the colleague's job appears
+    // Everyone: the colleague's vacancy appears
     await page.getByRole("button", { name: "Everyone" }).click();
     await expect(
-      openJobs.getByRole("link", { name: /Data Engineer/ }),
+      openVacancies.getByRole("link", { name: /Data Engineer/ }),
     ).toBeVisible();
 
-    // An interview opens the application panel on its job
+    // An interview opens the application panel on its vacancy
     await interviews.getByRole("link", { name: /Ada Lovelace/ }).click();
     await expect(page).toHaveURL(
       new RegExp(`application=${interviewApplicationId}`),

@@ -22,7 +22,7 @@ The `supabase/schemas/` directory contains the **source of truth** for the datab
 |------|----------|
 | `01_tables.sql` | Tables, foreign keys, indexes, extensions |
 | `02_functions.sql` | All PL/pgSQL functions |
-| `03_views.sql` | Views (`contacts_summary`, `companies_summary`, `activity_log`, `init_state`) |
+| `03_views.sql` | Views (`candidates_summary`, `units_summary`, `activity_log`, `init_state`) |
 | `04_triggers.sql` | All triggers (public tables + auth.users) |
 | `05_policies.sql` | Row Level Security policies |
 | `06_grants.sql` | Grants and default privileges |
@@ -40,7 +40,7 @@ When developing locally with `make start`, Supabase runs a local PostgreSQL inst
 
 ### Option A: Edit Schema Files
 
-1. **Edit the relevant schema file** in `supabase/schemas/`. For example, to add a column to the `contacts` table, edit `01_tables.sql`.
+1. **Edit the relevant schema file** in `supabase/schemas/`. For example, to add a column to the `candidates` table, edit `01_tables.sql`.
 
 2. **Generate a migration** from your changes:
 
@@ -110,4 +110,4 @@ Then copy the function's exact format from the dump output into `02_functions.sq
 
 From the frontend UI, users can import contacts and companies via a csv file.
 
-If you change the data structure for a contact, don't forget to modify the sample CSV file located at [`src/components/atomic-crm/contacts/contacts_export.csv`](https://github.com/marmelab/atomic-crm/blob/main/src/components/atomic-crm/contacts/contacts_export.csv). You'll also need to modify the import function found in [`src/components/atomic-crm/contacts/useContactImport.tsx`](https://github.com/marmelab/atomic-crm/blob/main/src/components/atomic-crm/contacts/useContactImport.tsx).
+If you change the data structure for a contact, don't forget to modify the sample CSV file located at [`src/components/atomic-crm/candidates/candidates_export.csv`](https://github.com/marmelab/atomic-crm/blob/main/src/components/atomic-crm/contacts/contacts_export.csv). You'll also need to modify the import function found in [`src/components/atomic-crm/candidates/useCandidateImport.tsx`](https://github.com/marmelab/atomic-crm/blob/main/src/components/atomic-crm/contacts/useContactImport.tsx).

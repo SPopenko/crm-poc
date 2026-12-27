@@ -11,15 +11,15 @@ import type { DataProvider, Identifier, RaRecord } from "ra-core";
 
 import { POSITION_FILLED_REASON } from "../../root/defaultConfiguration";
 import type {
-  AddCandidatesToJobParams,
-  AddCandidatesToJobResult,
+  AddCandidatesToVacancyParams,
+  AddCandidatesToVacancyResult,
   Application,
-  CloseJobAsFilledParams,
-  CloseJobAsFilledResult,
+  CloseVacancyAsFilledParams,
+  CloseVacancyAsFilledResult,
   ApplicationPosition,
-  Contact,
+  Candidate,
   IssueRecommendationLetterParams,
-  Job,
+  Vacancy,
   MoveApplicationParams,
   NextLetterNumberParams,
   PipelineStage,
@@ -34,11 +34,11 @@ import type {
  */
 export interface RecruitingDependencies {
   dataProvider: DataProvider;
-  getCurrentSalesId: () => Promise<Identifier | undefined>;
+  getCurrentStaffId: () => Promise<Identifier | undefined>;
   /**
    * Throws when the signed-in user may not work the vacancy (story #52).
    */
-  assertCanWorkVacancy?: (jobId: Identifier) => Promise<void>;
+  assertCanWorkVacancy?: (vacancyId: Identifier) => Promise<void>;
   /** Throws when the signed-in user is not an administrator */
   assertAdministrator?: () => Promise<void>;
   /** Injectable clock, for tests */
@@ -65,13 +65,13 @@ const toDateString = (date: Date): string => date.toISOString().slice(0, 10);
 
 export const createRecruitingMethods = ({
   dataProvider,
-  getCurrentSalesId,
+  getCurrentStaffId,
   assertCanWorkVacancy,
   assertAdministrator,
   now = () => new Date(),
 }: RecruitingDependencies) => {
-  const assertActive = (job: Job) => {
-    if (job.status !== "active") throw new Error("The vacancy is closed");
+  const assertActive = (vacancy: Vacancy) => {
+    if (vacancy.status !== "active") throw new Error("The vacancy is closed");
   };
 
   const getStage = async (id: Identifier) =>
@@ -108,7 +108,7 @@ export const createRecruitingMethods = ({
     applicationId: Identifier,
     fromStage: PipelineStage | null,
     toStage: PipelineStage,
-    salesId: Identifier | undefined,
+    staffId: Identifier | undefined,
     changedAt: string,
   ) =>
     dataProvider.create("application_stage_changes", {
@@ -119,7 +119,7 @@ export const createRecruitingMethods = ({
         to_stage_name: toStage.name,
         changed_at: changedAt,
         created_at: changedAt,
-        sales_id: salesId ?? null,
+        staff_id: staffId ?? null,
       },
     });
 
@@ -134,13 +134,13 @@ export const createRecruitingMethods = ({
     options: {
       index?: number;
       rejectionReason?: string;
-      salesId: Identifier | undefined;
+      staffId: Identifier | undefined;
     },
   ): Promise<Application> => {
     if (isDeclinedKind(toStage.kind) && !options.rejectionReason) {
       throw new Error("A rejection reason is required");
     }
-    await assertCanWorkVacancy?.(application.job_id);
+    await assertCanWorkVacancy?.(application.vacancy_id);
     const changedAt = now().toISOString();
     const fromStage =
       application.stage_id != null
@@ -154,7 +154,7 @@ export const createRecruitingMethods = ({
     // a submission starts at the interview stage (D20)
     if (toStage.kind === "interview" && !application.submitted_at) {
       data.submitted_at = changedAt;
-      data.submitted_by = options.salesId ?? null;
+      data.submitted_by = options.staffId ?? null;
     }
     if (isDeclinedKind(toStage.kind)) {
       data.rejection_reason = options.rejectionReason;
@@ -171,7 +171,7 @@ export const createRecruitingMethods = ({
       application.id,
       fromStage,
       toStage,
-      options.salesId,
+      options.staffId,
       changedAt,
     );
     return updated;
@@ -184,74 +184,76 @@ export const createRecruitingMethods = ({
     rejectionReason,
     note,
   }: MoveApplicationParams): Promise<Application> => {
-    const [{ data: application }, toStage, salesId] = await Promise.all([
+    const [{ data: application }, toStage, staffId] = await Promise.all([
       dataProvider.getOne<Application>("applications", { id: applicationId }),
       getStage(toStageId),
-      getCurrentSalesId(),
+      getCurrentStaffId(),
     ]);
-    await assertCanWorkVacancy?.(application.job_id);
-    const { data: job } = await dataProvider.getOne<Job>("jobs", {
-      id: application.job_id,
+    await assertCanWorkVacancy?.(application.vacancy_id);
+    const { data: vacancy } = await dataProvider.getOne<Vacancy>("vacancies", {
+      id: application.vacancy_id,
     });
-    assertActive(job);
-    if (String(toStage.pipeline_id) !== String(job.pipeline_id)) {
+    assertActive(vacancy);
+    if (String(toStage.pipeline_id) !== String(vacancy.pipeline_id)) {
       throw new Error("The target stage must belong to the same pipeline");
     }
     const updated = await writeMove(application, toStage, {
       index,
       rejectionReason,
-      salesId,
+      staffId,
     });
     if (note?.text) {
-      await dataProvider.create("contact_notes", {
+      await dataProvider.create("candidate_notes", {
         data: {
-          contact_id: application.contact_id,
+          candidate_id: application.candidate_id,
           application_id: application.id,
           text: note.text,
           type: note.type ?? "note",
           date: now().toISOString(),
-          sales_id: salesId ?? null,
+          staff_id: staffId ?? null,
         },
       });
     }
     return updated;
   };
 
-  const addCandidatesToJob = async ({
-    jobId,
-    contactIds,
+  const addCandidatesToVacancy = async ({
+    vacancyId,
+    candidateIds,
     source,
-  }: AddCandidatesToJobParams): Promise<AddCandidatesToJobResult> => {
-    const [{ data: job }, salesId] = await Promise.all([
-      dataProvider.getOne<Job>("jobs", { id: jobId }),
-      getCurrentSalesId(),
+  }: AddCandidatesToVacancyParams): Promise<AddCandidatesToVacancyResult> => {
+    const [{ data: vacancy }, staffId] = await Promise.all([
+      dataProvider.getOne<Vacancy>("vacancies", { id: vacancyId }),
+      getCurrentStaffId(),
     ]);
-    await assertCanWorkVacancy?.(jobId);
-    assertActive(job);
+    await assertCanWorkVacancy?.(vacancyId);
+    assertActive(vacancy);
     const [entryStage, existing] = await Promise.all([
-      getEntryStage(job.pipeline_id),
-      getAll<Application>(dataProvider, "applications", { job_id: jobId }),
+      getEntryStage(vacancy.pipeline_id),
+      getAll<Application>(dataProvider, "applications", {
+        vacancy_id: vacancyId,
+      }),
     ]);
-    const existingContactIds = new Set(
-      existing.map((application) => String(application.contact_id)),
+    const existingCandidateIds = new Set(
+      existing.map((application) => String(application.candidate_id)),
     );
-    const uniqueContactIds = [...new Set(contactIds.map(String))].map((id) =>
-      contactIds.find((contactId) => String(contactId) === id)!,
+    const uniqueCandidateIds = [...new Set(candidateIds.map(String))].map(
+      (id) => candidateIds.find((candidateId) => String(candidateId) === id)!,
     );
-    const skippedContactIds = uniqueContactIds.filter((id) =>
-      existingContactIds.has(String(id)),
+    const skippedCandidateIds = uniqueCandidateIds.filter((id) =>
+      existingCandidateIds.has(String(id)),
     );
-    const toAdd = uniqueContactIds.filter(
-      (id) => !existingContactIds.has(String(id)),
+    const toAdd = uniqueCandidateIds.filter(
+      (id) => !existingCandidateIds.has(String(id)),
     );
     const added: Application[] = [];
-    for (const contactId of toAdd) {
+    for (const candidateId of toAdd) {
       const createdAt = now().toISOString();
       const candidateSource =
         source ??
         (
           await dataProvider
-            .getOne<Contact>("contacts", { id: contactId })
+            .getOne<Candidate>("candidates", { id: candidateId })
             .catch(() => ({ data: undefined }))
         ).data?.source ??
         null;
@@ -259,14 +261,14 @@ export const createRecruitingMethods = ({
         "applications",
         {
           data: {
-            job_id: jobId,
-            contact_id: contactId,
+            vacancy_id: vacancyId,
+            candidate_id: candidateId,
             stage_id: entryStage.id,
             stage_entered_at: createdAt,
             created_at: createdAt,
             index: 0,
             source: candidateSource,
-            sales_id: salesId ?? null,
+            staff_id: staffId ?? null,
           },
         },
       );
@@ -274,71 +276,74 @@ export const createRecruitingMethods = ({
         application.id,
         null,
         entryStage,
-        salesId,
+        staffId,
         createdAt,
       );
       added.push(application);
     }
-    return { added, skippedContactIds };
+    return { added, skippedCandidateIds };
   };
 
   const declineOpenApplications = async (
-    job: Job,
+    vacancy: Vacancy,
     rejectionReason: string,
-    salesId: Identifier | undefined,
+    staffId: Identifier | undefined,
   ): Promise<number> => {
-    const stages = await getPipelineStages(job.pipeline_id);
+    const stages = await getPipelineStages(vacancy.pipeline_id);
     const kindByStageId = new Map(
       stages.map((stage) => [String(stage.id), stage.kind]),
     );
-    const rejectedStage = await getRejectedStage(job.pipeline_id);
+    const rejectedStage = await getRejectedStage(vacancy.pipeline_id);
     const applications = await getAll<Application>(
       dataProvider,
       "applications",
-      { job_id: job.id },
+      { vacancy_id: vacancy.id },
     );
     const toReject = applications.filter((application) => {
       const kind = kindByStageId.get(String(application.stage_id));
       return !isRecommendedKind(kind) && !isDeclinedKind(kind);
     });
     for (const application of toReject) {
-      await writeMove(application, rejectedStage, { rejectionReason, salesId });
+      await writeMove(application, rejectedStage, { rejectionReason, staffId });
     }
     return toReject.length;
   };
 
-  const closeJobAsFilled = async ({
-    jobId,
+  const closeVacancyAsFilled = async ({
+    vacancyId,
     rejectOthers = true,
     rejectionReason = POSITION_FILLED_REASON,
     status = "filled",
     closureReason,
-  }: CloseJobAsFilledParams): Promise<CloseJobAsFilledResult> => {
-    const [{ data: job }, salesId] = await Promise.all([
-      dataProvider.getOne<Job>("jobs", { id: jobId }),
-      getCurrentSalesId(),
+  }: CloseVacancyAsFilledParams): Promise<CloseVacancyAsFilledResult> => {
+    const [{ data: vacancy }, staffId] = await Promise.all([
+      dataProvider.getOne<Vacancy>("vacancies", { id: vacancyId }),
+      getCurrentStaffId(),
     ]);
     // A vacancy that is Filled or Cancelled is never reopened or closed twice
-    if (job.status !== "active") {
+    if (vacancy.status !== "active") {
       throw new Error("Only an active vacancy can be closed");
     }
     // The candidates are declined first, the vacancy closes last: when a decline
     // fails midway the vacancy is still active, so closing it again resumes
     const rejectedCount = rejectOthers
-      ? await declineOpenApplications(job, rejectionReason, salesId)
+      ? await declineOpenApplications(vacancy, rejectionReason, staffId)
       : 0;
-    const { data: updatedJob } = await dataProvider.update<Job>("jobs", {
-      id: jobId,
-      data: {
-        status,
-        closed_at: job.closed_at ?? toDateString(now()),
-        ...(closureReason !== undefined
-          ? { closure_reason: closureReason }
-          : {}),
+    const { data: updatedVacancy } = await dataProvider.update<Vacancy>(
+      "vacancies",
+      {
+        id: vacancyId,
+        data: {
+          status,
+          closed_at: vacancy.closed_at ?? toDateString(now()),
+          ...(closureReason !== undefined
+            ? { closure_reason: closureReason }
+            : {}),
+        },
+        previousData: vacancy,
       },
-      previousData: job,
-    });
-    return { job: updatedJob, rejectedCount };
+    );
+    return { vacancy: updatedVacancy, rejectedCount };
   };
 
   const replacePipelineStage = async ({
@@ -346,10 +351,10 @@ export const createRecruitingMethods = ({
     targetStageId,
   }: ReplacePipelineStageParams): Promise<{ movedCount: number }> => {
     await assertAdministrator?.();
-    const [stage, targetStage, salesId] = await Promise.all([
+    const [stage, targetStage, staffId] = await Promise.all([
       getStage(stageId),
       getStage(targetStageId),
-      getCurrentSalesId(),
+      getCurrentStaffId(),
     ]);
     if (String(stage.pipeline_id) !== String(targetStage.pipeline_id)) {
       throw new Error("The target stage must belong to the same pipeline");
@@ -361,7 +366,7 @@ export const createRecruitingMethods = ({
     );
     for (const application of applications) {
       await writeMove(application, targetStage, {
-        salesId,
+        staffId,
         rejectionReason: isDeclinedKind(targetStage.kind)
           ? (application.rejection_reason ?? "other")
           : undefined,
@@ -408,10 +413,10 @@ export const createRecruitingMethods = ({
   }: IssueRecommendationLetterParams): Promise<{
     letter: RecommendationLetter;
   }> => {
-    const [{ data: application }, toStage, salesId] = await Promise.all([
+    const [{ data: application }, toStage, staffId] = await Promise.all([
       dataProvider.getOne<Application>("applications", { id: applicationId }),
       getStage(toStageId),
-      getCurrentSalesId(),
+      getCurrentStaffId(),
     ]);
     if (!isRecommendedKind(toStage.kind)) {
       throw new Error("A letter is issued for a move to Recommended");
@@ -433,16 +438,16 @@ export const createRecruitingMethods = ({
     }
     await moveApplication({ applicationId, toStageId });
     const issuedBy =
-      salesId != null
-        ? (await dataProvider.getOne("sales", { id: salesId })).data
+      staffId != null
+        ? (await dataProvider.getOne("staff", { id: staffId })).data
         : null;
     const { data: letter } = await dataProvider.create<RecommendationLetter>(
       "recommendation_letters",
       {
         data: {
           application_id: application.id,
-          contact_id: application.contact_id,
-          job_id: application.job_id,
+          candidate_id: application.candidate_id,
+          vacancy_id: application.vacancy_id,
           letter_number: number,
           issued_at: now().toISOString(),
           decision_date: decisionDate,
@@ -453,13 +458,13 @@ export const createRecruitingMethods = ({
           prepared_by: issuedBy
             ? `${issuedBy.first_name} ${issuedBy.last_name}`
             : null,
-          issued_by: salesId ?? null,
+          issued_by: staffId ?? null,
         },
       },
     );
     if (closeVacancy) {
-      await closeJobAsFilled({
-        jobId: application.job_id,
+      await closeVacancyAsFilled({
+        vacancyId: application.vacancy_id,
         status: "filled",
         closureReason: closeVacancy.closureReason,
         rejectOthers: closeVacancy.declineRest,
@@ -484,8 +489,8 @@ export const createRecruitingMethods = ({
     nextLetterNumber,
     reorderApplications,
     moveApplication,
-    addCandidatesToJob,
-    closeJobAsFilled,
+    addCandidatesToVacancy,
+    closeVacancyAsFilled,
     replacePipelineStage,
   };
 };

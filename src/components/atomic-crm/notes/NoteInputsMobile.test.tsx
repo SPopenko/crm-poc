@@ -2,7 +2,7 @@ import { composeStories } from "@storybook/react-vite";
 import { render } from "vitest-browser-react";
 import * as stories from "./NoteInputsMobile.stories";
 
-const { Default, WithAttachmentDefault, WithSelectContact } =
+const { Default, WithAttachmentDefault, WithSelectCandidate } =
   composeStories(stories);
 
 describe("NoteInputsMobile", () => {
@@ -20,19 +20,19 @@ describe("NoteInputsMobile", () => {
       .toBeVisible();
   });
 
-  it("does not render the contact selector by default", async () => {
+  it("does not render the candidate selector by default", async () => {
     const screen = await render(<Default />);
 
     await expect
-      .element(screen.getByRole("combobox", { name: "Contact" }))
+      .element(screen.getByRole("combobox", { name: "Candidate" }))
       .not.toBeInTheDocument();
   });
 
-  it("renders the contact selector when selectContact is true", async () => {
-    const screen = await render(<WithSelectContact />);
+  it("renders the candidate selector when selectCandidate is true", async () => {
+    const screen = await render(<WithSelectCandidate />);
 
     await expect
-      .element(screen.getByRole("combobox", { name: "Contact" }))
+      .element(screen.getByRole("combobox", { name: "Candidate" }))
       .toBeVisible();
   });
 

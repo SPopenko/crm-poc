@@ -57,15 +57,15 @@ Deno.serve((request) =>
     }
 
     let query = supabaseAdmin
-      .from("jobs")
+      .from("vacancies")
       .select(
-        "id, title, position_code, who_can_apply, company_id, companies(id, name)",
+        "id, title, position_code, who_can_apply, unit_id, units(id, name)",
       )
       .eq("status", "active")
       .eq("is_public", true)
       .order("created_at", { ascending: false })
       .limit(MAX_ROWS);
-    if (unitId !== null) query = query.eq("company_id", unitId);
+    if (unitId !== null) query = query.eq("unit_id", unitId);
 
     const { data, error } = await query;
     if (error) {

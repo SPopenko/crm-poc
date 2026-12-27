@@ -3,82 +3,82 @@
 -- This file declares all triggers.
 --
 
--- Auto-populate sales_id from current auth user on insert
-create or replace trigger set_company_sales_id_trigger
-    before insert on public.companies
-    for each row execute function public.set_sales_id_default();
+-- Auto-populate staff_id from current auth user on insert
+create or replace trigger set_unit_staff_id_trigger
+    before insert on public.units
+    for each row execute function public.set_staff_id_default();
 
-create or replace trigger set_contact_sales_id_trigger
-    before insert on public.contacts
-    for each row execute function public.set_sales_id_default();
+create or replace trigger set_candidate_staff_id_trigger
+    before insert on public.candidates
+    for each row execute function public.set_staff_id_default();
 
-create or replace trigger set_contact_notes_sales_id_trigger
-    before insert or update on public.contact_notes
+create or replace trigger set_candidate_notes_staff_id_trigger
+    before insert or update on public.candidate_notes
     for each row execute function public.enforce_author();
 
-create or replace trigger set_task_sales_id_trigger
+create or replace trigger set_task_staff_id_trigger
     before insert or update on public.tasks
     for each row execute function public.enforce_author();
 
-create or replace trigger set_jobs_sales_id_trigger
-    before insert on public.jobs
-    for each row execute function public.set_sales_id_default();
+create or replace trigger set_vacancies_staff_id_trigger
+    before insert on public.vacancies
+    for each row execute function public.set_staff_id_default();
 
-create or replace trigger set_applications_sales_id_trigger
+create or replace trigger set_applications_staff_id_trigger
     before insert or update on public.applications
     for each row execute function public.enforce_author();
 
-create or replace trigger set_application_stage_changes_sales_id_trigger
+create or replace trigger set_application_stage_changes_staff_id_trigger
     before insert or update on public.application_stage_changes
     for each row execute function public.enforce_author();
 
-create or replace trigger set_interviews_sales_id_trigger
+create or replace trigger set_interviews_staff_id_trigger
     before insert or update on public.interviews
     for each row execute function public.enforce_author();
 
--- Auto-fetch company logo from website favicon on save
-create or replace trigger company_saved
-    before insert or update on public.companies
-    for each row execute function public.handle_company_saved();
+-- Auto-fetch unit logo from website favicon on save
+create or replace trigger unit_saved
+    before insert or update on public.units
+    for each row execute function public.handle_unit_saved();
 
--- Lowercase contact emails before insert or update
-create or replace trigger "10_lowercase_contact_emails"
-    before insert or update on public.contacts
+-- Lowercase candidate emails before insert or update
+create or replace trigger "10_lowercase_candidate_emails"
+    before insert or update on public.candidates
     for each row execute function public.lowercase_email_jsonb();
 
--- Update contact.last_seen when a contact note is created
-create or replace trigger on_public_contact_notes_created_or_updated
-    after insert on public.contact_notes
-    for each row execute function public.handle_contact_note_created_or_updated();
+-- Update candidate.last_seen when a candidate note is created
+create or replace trigger on_public_candidate_notes_created_or_updated
+    after insert on public.candidate_notes
+    for each row execute function public.handle_candidate_note_created_or_updated();
 
--- Cleanup storage attachments when contact notes are updated or deleted
-create or replace trigger on_contact_notes_attachments_updated_delete_note_attachments
-    after update on public.contact_notes
+-- Cleanup storage attachments when candidate notes are updated or deleted
+create or replace trigger on_candidate_notes_attachments_updated_delete_note_attachments
+    after update on public.candidate_notes
     for each row
     when (old.attachments is distinct from new.attachments)
     execute function public.cleanup_note_attachments();
 
-create or replace trigger on_contact_notes_deleted_delete_note_attachments
-    after delete on public.contact_notes
+create or replace trigger on_candidate_notes_deleted_delete_note_attachments
+    after delete on public.candidate_notes
     for each row execute function public.cleanup_note_attachments();
 
 -- Cleanup the resume and picture of a candidate that is deleted or given new files
-create or replace trigger on_contacts_files_updated_delete_files
-    after update on public.contacts
+create or replace trigger on_candidates_files_updated_delete_files
+    after update on public.candidates
     for each row
     when (old.resume is distinct from new.resume or old.avatar is distinct from new.avatar)
-    execute function public.cleanup_contact_files();
+    execute function public.cleanup_candidate_files();
 
-create or replace trigger on_contacts_deleted_delete_files
-    after delete on public.contacts
-    for each row execute function public.cleanup_contact_files();
+create or replace trigger on_candidates_deleted_delete_files
+    after delete on public.candidates
+    for each row execute function public.cleanup_candidate_files();
 
--- Remove a deleted tag from every contact that references it
+-- Remove a deleted tag from every candidate that references it
 create or replace trigger on_tag_deleted
     after delete on public.tags
     for each row execute function public.handle_tag_deleted();
 
--- Auth triggers: sync auth.users to public.sales
+-- Auth triggers: sync auth.users to public.staff
 create or replace trigger on_auth_user_created
     after insert on auth.users
     for each row execute function public.handle_new_user();
@@ -89,17 +89,17 @@ create or replace trigger on_auth_user_updated
 
 -- Issue the permanent candidate ID on insert and keep it unchanged afterwards
 create or replace trigger "05_candidate_code"
-    before insert or update on public.contacts
+    before insert or update on public.candidates
     for each row execute function public.handle_candidate_code();
 
 -- Append-only audit log: creations, field-level changes and deletions
-create or replace trigger audit_contacts_changes
-    after insert or update or delete on public.contacts
-    for each row execute function public.handle_audit_log('contact');
+create or replace trigger audit_candidates_changes
+    after insert or update or delete on public.candidates
+    for each row execute function public.handle_audit_log('candidate');
 
-create or replace trigger audit_jobs_changes
-    after insert or update or delete on public.jobs
-    for each row execute function public.handle_audit_log('job');
+create or replace trigger audit_vacancies_changes
+    after insert or update or delete on public.vacancies
+    for each row execute function public.handle_audit_log('vacancy');
 
 create or replace trigger audit_applications_changes
     after insert or update or delete on public.applications
@@ -114,19 +114,19 @@ create or replace trigger audit_letters_changes
     for each row execute function public.handle_audit_log('letter');
 
 create or replace trigger audit_notes_changes
-    after insert or update or delete on public.contact_notes
+    after insert or update or delete on public.candidate_notes
     for each row execute function public.handle_audit_log('note');
 
-create or replace trigger audit_companies_changes
-    after insert or update or delete on public.companies
+create or replace trigger audit_units_changes
+    after insert or update or delete on public.units
     for each row execute function public.handle_audit_log('unit');
 
 create or replace trigger audit_stage_changes_deletes
     after delete on public.application_stage_changes
     for each row execute function public.handle_audit_log('stage_change');
 
-create or replace trigger audit_sales_changes
-    after update on public.sales
+create or replace trigger audit_staff_changes
+    after update on public.staff
     for each row execute function public.handle_audit_log('recruiter', 'administrator,disabled,email');
 
 create or replace trigger audit_log_no_update_or_delete
@@ -148,7 +148,7 @@ create or replace trigger stamp_letter_trigger
 
 -- A Filled or Cancelled vacancy stays closed
 create or replace trigger protect_closed_vacancy_trigger
-    before update on public.jobs
+    before update on public.vacancies
     for each row execute function public.protect_closed_vacancy();
 
 -- First of the before triggers: record ids come from the database
@@ -159,13 +159,13 @@ create or replace trigger "00_assign_record_id"
     before insert or update on public.applications
     for each row execute function public.assign_record_id();
 create or replace trigger "00_assign_record_id"
-    before insert or update on public.companies
+    before insert or update on public.units
     for each row execute function public.assign_record_id();
 create or replace trigger "00_assign_record_id"
-    before insert or update on public.contact_notes
+    before insert or update on public.candidate_notes
     for each row execute function public.assign_record_id();
 create or replace trigger "00_assign_record_id"
-    before insert or update on public.contacts
+    before insert or update on public.candidates
     for each row execute function public.assign_record_id();
 create or replace trigger "00_assign_record_id"
     before insert or update on public.favicons_excluded_domains
@@ -174,7 +174,7 @@ create or replace trigger "00_assign_record_id"
     before insert or update on public.interviews
     for each row execute function public.assign_record_id();
 create or replace trigger "00_assign_record_id"
-    before insert or update on public.jobs
+    before insert or update on public.vacancies
     for each row execute function public.assign_record_id();
 create or replace trigger "00_assign_record_id"
     before insert or update on public.pipeline_stages

@@ -2,9 +2,9 @@ import { addDays, setHours, startOfDay, subDays } from "date-fns";
 import { render } from "vitest-browser-react";
 
 import {
-  buildCompany,
-  buildContact,
-  buildSale,
+  buildUnit,
+  buildCandidate,
+  buildStaffMember,
   StoryWrapper,
 } from "@/test/StoryWrapper";
 import type { Db } from "../providers/fakerest/dataGenerator/types";
@@ -27,35 +27,35 @@ const now = new Date();
 const today = startOfDay(now);
 const iso = (date: Date) => date.toISOString();
 
-const job = (
+const vacancy = (
   id: number,
   title: string,
-  salesId: number,
+  staffId: number,
   status = "active",
 ) => ({
   id,
   title,
-  company_id: 1,
+  unit_id: 1,
   pipeline_id: 1,
   status,
   workplace: "remote",
   employment_type: "permanent",
   openings: 1,
   skills: [],
-  sales_id: salesId,
+  staff_id: staffId,
   opened_at: iso(subDays(now, 10)),
 });
 
 const application = (
   id: number,
-  jobId: number,
-  contactId: number,
+  vacancyId: number,
+  candidateId: number,
   stageId: number,
   extra: Record<string, unknown> = {},
 ) => ({
   id,
-  job_id: jobId,
-  contact_id: contactId,
+  vacancy_id: vacancyId,
+  candidate_id: candidateId,
   stage_id: stageId,
   stage_entered_at: iso(subDays(now, 1)),
   index: 0,
@@ -71,7 +71,7 @@ const interview = (id: number, applicationId: number, at: Date) => ({
   status: "scheduled",
 });
 
-const contactNames = [
+const candidateNames = [
   "Ann Mine",
   "Ben Stalled",
   "Cid Other",
@@ -83,19 +83,19 @@ const contactNames = [
 
 const buildDb = (): Partial<Db> =>
   ({
-    sales: [
-      buildSale(),
-      buildSale({ id: OTHER, first_name: "Olly", last_name: "Other" }),
+    staff: [
+      buildStaffMember(),
+      buildStaffMember({ id: OTHER, first_name: "Olly", last_name: "Other" }),
     ],
-    companies: [buildCompany({ id: 1, name: "Acme" })],
-    contacts: contactNames.map((name, index) => {
+    units: [buildUnit({ id: 1, name: "Acme" })],
+    candidates: candidateNames.map((name, index) => {
       const [first_name, last_name] = name.split(" ");
-      return buildContact({ id: index + 1, first_name, last_name });
+      return buildCandidate({ id: index + 1, first_name, last_name });
     }),
-    jobs: [
-      job(1, "Backend engineer", ME),
-      job(2, "Product designer", OTHER),
-      job(3, "Data analyst", ME, "filled"),
+    vacancies: [
+      vacancy(1, "Backend engineer", ME),
+      vacancy(2, "Product designer", OTHER),
+      vacancy(3, "Data analyst", ME, "filled"),
     ],
     applications: [
       application(1, 1, 1, SCREENING),
@@ -137,7 +137,9 @@ describe("Dashboard", () => {
   it("scopes every widget to my work, then to the team's when switching to Everyone", async () => {
     // Arrange
     const screen = await renderDashboard();
-    const openJobs = screen.getByRole("region", { name: "Open vacancies" });
+    const openVacancies = screen.getByRole("region", {
+      name: "Open vacancies",
+    });
     const recommendations = screen.getByRole("region", {
       name: "Recent recommendations (last 90 days)",
     });
@@ -148,10 +150,10 @@ describe("Dashboard", () => {
 
     // Assert: Mine
     await expect
-      .element(openJobs.getByRole("link", { name: /Backend engineer/ }))
+      .element(openVacancies.getByRole("link", { name: /Backend engineer/ }))
       .toBeVisible();
     await expect
-      .element(openJobs.getByRole("link", { name: /Product designer/ }))
+      .element(openVacancies.getByRole("link", { name: /Product designer/ }))
       .not.toBeInTheDocument();
     await expect
       .element(recommendations.getByTestId("recommendations-total"))
@@ -174,7 +176,7 @@ describe("Dashboard", () => {
 
     // Assert: Everyone
     await expect
-      .element(openJobs.getByRole("link", { name: /Product designer/ }))
+      .element(openVacancies.getByRole("link", { name: /Product designer/ }))
       .toBeVisible();
     await expect
       .element(recommendations.getByTestId("recommendations-total"))
@@ -192,7 +194,7 @@ describe("Dashboard", () => {
       .getByRole("region", { name: "Open vacancies" })
       .getByRole("link", { name: /Backend engineer/ });
 
-    await expect.element(row).toHaveAttribute("href", "/jobs/1/show");
+    await expect.element(row).toHaveAttribute("href", "/vacancies/1/show");
     await expect
       .poll(() => row.element().textContent)
       .toMatch(/1 Screening call.*1 Documents check.*1 Interview/);
@@ -217,7 +219,7 @@ describe("Dashboard", () => {
       .toBeVisible();
     await expect
       .element(todayGroup.getByRole("link"))
-      .toHaveAttribute("href", "/jobs/1/show?application=1");
+      .toHaveAttribute("href", "/vacancies/1/show?application=1");
   });
 
   it("lists the cards stuck for more than 7 days when clicking the KPI", async () => {
@@ -231,7 +233,7 @@ describe("Dashboard", () => {
       .toBeVisible();
     await expect
       .element(stalled.getByRole("link"))
-      .toHaveAttribute("href", "/jobs/1/show?application=2");
+      .toHaveAttribute("href", "/vacancies/1/show?application=2");
   });
 
   it("counts every stuck card even when the list shows only the first ones", async () => {
@@ -240,7 +242,10 @@ describe("Dashboard", () => {
     const ids = Array.from({ length: 60 }, (_, index) => 100 + index);
     const screen = await renderDashboard({
       ...db,
-      contacts: [...db.contacts!, ...ids.map((id) => buildContact({ id }))],
+      candidates: [
+        ...db.candidates!,
+        ...ids.map((id) => buildCandidate({ id })),
+      ],
       applications: ids.map((id) =>
         application(id, 1, id, SCREENING, {
           stage_entered_at: iso(subDays(now, 10)),
@@ -257,9 +262,9 @@ describe("Dashboard", () => {
     await expect.element(screen.getByText("and 10 more")).toBeVisible();
   });
 
-  it("shows the onboarding stepper while no candidate is in a job", async () => {
+  it("shows the onboarding stepper while no candidate is in a vacancy", async () => {
     const screen = await renderDashboard({
-      companies: [buildCompany({ id: 1 })],
+      units: [buildUnit({ id: 1 })],
     } as Partial<Db>);
 
     await expect
@@ -268,9 +273,9 @@ describe("Dashboard", () => {
     await expect.element(screen.getByText("1/3 done")).toBeVisible();
     await expect
       .element(screen.getByRole("link", { name: "Open a vacancy" }))
-      .toHaveAttribute("href", "/jobs");
+      .toHaveAttribute("href", "/vacancies");
     await expect
-      .element(screen.getByRole("link", { name: "Go to the job" }))
+      .element(screen.getByRole("link", { name: "Go to the vacancy" }))
       .toHaveAttribute("aria-disabled", "true");
   });
 });

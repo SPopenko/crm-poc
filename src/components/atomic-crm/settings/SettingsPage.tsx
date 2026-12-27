@@ -77,7 +77,7 @@ const RESET_KEYS = [
 ] as const;
 
 const LABELED_VALUE_KEYS = [
-  "companySectors",
+  "unitSectors",
   "unitTypes",
   "candidateStatuses",
   "candidateSources",

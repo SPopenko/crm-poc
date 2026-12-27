@@ -6,39 +6,39 @@ import { beforeEach, describe, expect, it } from "vitest";
 import { render } from "vitest-browser-react";
 import { onlineManager } from "@tanstack/react-query";
 
-import { StoryWrapper, buildContact } from "@/test/StoryWrapper";
+import { StoryWrapper, buildCandidate } from "@/test/StoryWrapper";
 
-import { ContactShow } from "../contacts/ContactShow";
+import { CandidateShow } from "../candidates/CandidateShow";
 import {
-  RECENT_CONTACTS_STORE_KEY,
+  RECENT_CANDIDATES_STORE_KEY,
   RECENT_PERIOD,
-  type RecentContactView,
-} from "../contacts/useRecentContacts";
+  type RecentCandidateView,
+} from "../candidates/useRecentCandidates";
 import { GlobalSearchDialog } from "./GlobalSearchButton";
 
 const PLACEHOLDER = "Search candidates, vacancies, units, tasks and notes...";
 
 const data = {
-  companies: [
+  units: [
     { id: 1, name: "Boulangerie Martin", sector: "Food" },
     { id: 2, name: "Acme Corp", sector: "Tech" },
   ],
-  contacts: [
-    buildContact({ company_id: 1, company_name: "Boulangerie Martin", id: 1 }),
+  candidates: [
+    buildCandidate({ unit_id: 1, unit_name: "Boulangerie Martin", id: 1 }),
   ],
-  contact_notes: [
+  candidate_notes: [
     {
-      contact_id: 1,
+      candidate_id: 1,
       date: "2025-02-01T10:00:00.000Z",
       id: 1,
-      sales_id: 0,
+      staff_id: 0,
       status: "warm",
       text: "Called about the sourdough contract",
     },
   ],
-  jobs: [
+  vacancies: [
     {
-      company_id: 1,
+      unit_id: 1,
       created_at: "2025-01-05T10:00:00.000Z",
       description: "sourdough supply",
       id: 1,
@@ -48,21 +48,21 @@ const data = {
   ],
   tasks: [
     {
-      contact_id: 1,
+      candidate_id: 1,
       created_at: "2025-01-10T10:00:00.000Z",
       due_date: "2027-01-01T10:00:00.000Z",
       id: 1,
-      sales_id: 0,
+      staff_id: 0,
       text: "Chase the sourdough quote",
       type: "Call",
     },
     {
-      contact_id: 1,
+      candidate_id: 1,
       created_at: "2025-01-11T10:00:00.000Z",
       done_date: "2025-01-12T10:00:00.000Z",
       due_date: "2025-01-15T10:00:00.000Z",
       id: 2,
-      sales_id: 0,
+      staff_id: 0,
       text: "Finished sourdough task",
       type: "Call",
     },
@@ -71,24 +71,24 @@ const data = {
 
 // Every record on id 0, the id the FakeRest generators start from.
 const zeroIdData = {
-  companies: [{ id: 0, name: "Zero Corp", sector: "Food" }],
-  contacts: [buildContact({ company_id: 0, company_name: "Zero Corp", id: 0 })],
-  contact_notes: [
+  units: [{ id: 0, name: "Zero Corp", sector: "Food" }],
+  candidates: [buildCandidate({ unit_id: 0, unit_name: "Zero Corp", id: 0 })],
+  candidate_notes: [
     {
-      contact_id: 0,
+      candidate_id: 0,
       date: "2025-02-01T10:00:00.000Z",
       id: 0,
-      sales_id: 0,
+      staff_id: 0,
       status: "warm",
-      text: "Note on the zeroth contact about sourdough",
+      text: "Note on the zeroth candidate about sourdough",
     },
   ],
-  jobs: [
+  vacancies: [
     {
-      company_id: 0,
+      unit_id: 0,
       created_at: "2025-01-05T10:00:00.000Z",
       id: 0,
-      title: "Job zero for sourdough",
+      title: "Vacancy zero for sourdough",
       status: "active",
     },
   ],
@@ -136,7 +136,7 @@ describe("GlobalSearchDialog", () => {
       .toBeVisible();
   });
 
-  it("finds a company by name", async () => {
+  it("finds a unit by name", async () => {
     const screen = await render(<Dialog />);
 
     await screen.getByPlaceholder(PLACEHOLDER).fill("Boulangerie");
@@ -183,7 +183,7 @@ describe("GlobalSearchDialog", () => {
       .toBeVisible();
   });
 
-  it("shows the note's contact as the result subtitle", async () => {
+  it("shows the note's candidate as the result subtitle", async () => {
     const screen = await render(<Dialog />);
 
     await screen.getByPlaceholder(PLACEHOLDER).fill("sourdough");
@@ -200,8 +200,8 @@ describe("GlobalSearchDialog", () => {
   it("searches a record's own fields only, like the database", async () => {
     const screen = await render(<Dialog />);
 
-    // the company matches, but its contact Ada Lovelace does not: her
-    // company's name is not one of her own fields
+    // the unit matches, but its candidate Ada Lovelace does not: her
+    // unit's name is not one of her own fields
     await screen.getByPlaceholder(PLACEHOLDER).fill("Boulangerie");
     await expect
       .element(
@@ -222,7 +222,7 @@ describe("GlobalSearchDialog", () => {
 
     // the title is the note's text, cut to show the matched word
     await expect
-      .element(screen.getByText(/zeroth contact about sourdough/))
+      .element(screen.getByText(/zeroth candidate about sourdough/))
       .toBeVisible();
     await expect
       .element(
@@ -238,7 +238,7 @@ describe("GlobalSearchDialog", () => {
       .toBeVisible();
   });
 
-  it("shows the job's client as its subtitle", async () => {
+  it("shows the vacancy's client as its subtitle", async () => {
     const screen = await render(<Dialog />);
 
     await screen.getByPlaceholder(PLACEHOLDER).fill("sourdough");
@@ -268,7 +268,7 @@ describe("GlobalSearchDialog", () => {
   it("shows and highlights where a record matched when its title does not", async () => {
     const screen = await render(<Dialog />);
 
-    // "supply" is only in the job's description, not in its name
+    // "supply" is only in the vacancy's description, not in its name
     await screen.getByPlaceholder(PLACEHOLDER).fill("supply");
 
     const match = screen
@@ -361,20 +361,20 @@ describe("GlobalSearchDialog", () => {
 });
 
 describe("GlobalSearchDialog with many results in a group", () => {
-  const manyCompanies = {
+  const manyUnits = {
     ...data,
-    companies: Array.from({ length: 5 }, (_, index) => ({
+    units: Array.from({ length: 5 }, (_, index) => ({
       id: index + 1,
       name: `Bakery ${index + 1}`,
       sector: "Food",
       created_at: `2025-01-0${index + 1}T10:00:00.000Z`,
     })),
-    contact_notes: [
+    candidate_notes: [
       {
-        contact_id: 1,
+        candidate_id: 1,
         date: "2025-02-01T10:00:00.000Z",
         id: 1,
-        sales_id: 0,
+        staff_id: 0,
         status: "warm",
         text: "Visited the bakery",
       },
@@ -386,13 +386,13 @@ describe("GlobalSearchDialog with many results in a group", () => {
   });
 
   it("shows the first results of each group and a link to the rest", async () => {
-    const screen = await render(<Dialog data={manyCompanies} />);
+    const screen = await render(<Dialog data={manyUnits} />);
 
     await screen.getByPlaceholder(PLACEHOLDER).fill("bakery");
 
-    const companies = screen.getByRole("group", { name: "Units" });
-    await expect.element(companies.getByText("Show more")).toBeVisible();
-    expect(companies.getByRole("option").elements()).toHaveLength(4);
+    const units = screen.getByRole("group", { name: "Units" });
+    await expect.element(units.getByText("Show more")).toBeVisible();
+    expect(units.getByRole("option").elements()).toHaveLength(4);
     await expect
       .element(
         screen
@@ -403,14 +403,14 @@ describe("GlobalSearchDialog with many results in a group", () => {
   });
 
   it("shows the rest of a group when asked", async () => {
-    const screen = await render(<Dialog data={manyCompanies} />);
+    const screen = await render(<Dialog data={manyUnits} />);
 
     await screen.getByPlaceholder(PLACEHOLDER).fill("bakery");
-    const companies = screen.getByRole("group", { name: "Units" });
-    await companies.getByText("Show more").click();
+    const units = screen.getByRole("group", { name: "Units" });
+    await units.getByText("Show more").click();
 
-    await expect.element(companies.getByText("Bakery 1")).toBeVisible();
-    expect(companies.getByRole("option").elements()).toHaveLength(5);
+    await expect.element(units.getByText("Bakery 1")).toBeVisible();
+    expect(units.getByRole("option").elements()).toHaveLength(5);
   });
 });
 
@@ -419,7 +419,7 @@ describe("GlobalSearchDialog on mobile", () => {
     await page.viewport(375, 667);
   });
 
-  it("omits jobs, which have no page on the mobile layout", async () => {
+  it("omits vacancies, which have no page on the mobile layout", async () => {
     const screen = await render(<Dialog />);
 
     await screen.getByPlaceholder(PLACEHOLDER).fill("sourdough");
@@ -433,7 +433,7 @@ describe("GlobalSearchDialog on mobile", () => {
       .not.toBeInTheDocument();
   });
 
-  it("still finds tasks, which link to their contact", async () => {
+  it("still finds tasks, which link to their candidate", async () => {
     const screen = await render(<Dialog />);
 
     await screen.getByPlaceholder(PLACEHOLDER).fill("sourdough");
@@ -448,19 +448,19 @@ describe("GlobalSearchDialog on mobile", () => {
   });
 });
 
-describe("GlobalSearchDialog recently viewed contacts", () => {
-  const SeedViews = ({ views }: { views: RecentContactView[] }) => {
-    const [, setViews] = useStore<RecentContactView[]>(
-      RECENT_CONTACTS_STORE_KEY,
+describe("GlobalSearchDialog recently viewed candidates", () => {
+  const SeedViews = ({ views }: { views: RecentCandidateView[] }) => {
+    const [, setViews] = useStore<RecentCandidateView[]>(
+      RECENT_CANDIDATES_STORE_KEY,
     );
     useEffect(() => setViews(views), [views, setViews]);
     return null;
   };
 
-  const twoContacts = {
-    contacts: [
-      buildContact({ id: 1, first_name: "Ada", last_name: "Lovelace" }),
-      buildContact({ id: 2, first_name: "Alan", last_name: "Turing" }),
+  const twoCandidates = {
+    candidates: [
+      buildCandidate({ id: 1, first_name: "Ada", last_name: "Lovelace" }),
+      buildCandidate({ id: 2, first_name: "Alan", last_name: "Turing" }),
     ],
   };
 
@@ -470,11 +470,11 @@ describe("GlobalSearchDialog recently viewed contacts", () => {
     await page.viewport(1600, 900);
   });
 
-  it("lists the contacts viewed on this device before typing, latest first", async () => {
+  it("lists the candidates viewed on this device before typing, latest first", async () => {
     const screen = await render(
-      <StoryWrapper data={twoContacts}>
-        <ContactShow resource="contacts" id={1} />
-        <ContactShow resource="contacts" id={2} />
+      <StoryWrapper data={twoCandidates}>
+        <CandidateShow resource="candidates" id={1} />
+        <CandidateShow resource="candidates" id={2} />
         <GlobalSearchDialog open onOpenChange={() => {}} />
       </StoryWrapper>,
     );
@@ -494,7 +494,7 @@ describe("GlobalSearchDialog recently viewed contacts", () => {
 
   it("replaces them with search results once the user types", async () => {
     const screen = await render(
-      <StoryWrapper data={twoContacts}>
+      <StoryWrapper data={twoCandidates}>
         <SeedViews views={[{ id: 2, viewedAt: Date.now() }]} />
         <GlobalSearchDialog open onOpenChange={() => {}} />
       </StoryWrapper>,
@@ -511,9 +511,9 @@ describe("GlobalSearchDialog recently viewed contacts", () => {
       .not.toBeInTheDocument();
   });
 
-  it("ignores contacts deleted since they were viewed", async () => {
+  it("ignores candidates deleted since they were viewed", async () => {
     const screen = await render(
-      <StoryWrapper data={twoContacts}>
+      <StoryWrapper data={twoCandidates}>
         <SeedViews
           views={[
             { id: 3, viewedAt: Date.now() },
@@ -529,9 +529,9 @@ describe("GlobalSearchDialog recently viewed contacts", () => {
     expect(group.getByRole("option").elements()).toHaveLength(1);
   });
 
-  it("shows the search hint when every viewed contact was deleted", async () => {
+  it("shows the search hint when every viewed candidate was deleted", async () => {
     const screen = await render(
-      <StoryWrapper data={twoContacts}>
+      <StoryWrapper data={twoCandidates}>
         <SeedViews views={[{ id: 3, viewedAt: Date.now() }]} />
         <GlobalSearchDialog open onOpenChange={() => {}} />
       </StoryWrapper>,
@@ -545,9 +545,9 @@ describe("GlobalSearchDialog recently viewed contacts", () => {
       .not.toBeInTheDocument();
   });
 
-  it("forgets contacts viewed more than 24 hours ago", async () => {
+  it("forgets candidates viewed more than 24 hours ago", async () => {
     const screen = await render(
-      <StoryWrapper data={twoContacts}>
+      <StoryWrapper data={twoCandidates}>
         <SeedViews
           views={[{ id: 1, viewedAt: Date.now() - RECENT_PERIOD - 1000 }]}
         />

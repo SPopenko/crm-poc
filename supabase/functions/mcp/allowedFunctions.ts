@@ -26,7 +26,7 @@ export const ALLOWED_FUNCTIONS: ReadonlySet<string> = new Set(
   jsonb_extract_path_text jsonb_path_exists jsonb_path_query jsonb_set
   jsonb_strip_nulls
   to_tsvector to_tsquery plainto_tsquery websearch_to_tsquery ts_rank
-  uid role email jwt current_sales_id is_admin can_work_vacancy
+  uid role email jwt current_staff_id is_admin can_work_vacancy
   can_work_application
   varchar char character varying numeric decimal timestamp timestamptz time
   interval bit float

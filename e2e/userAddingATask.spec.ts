@@ -1,42 +1,42 @@
 import { expect, test } from "./fixtures";
 
 test.describe("user adding a task", () => {
-  test.beforeEach(async ({ createSales, createContact, createCompany }) => {
-    const sales = await createSales({
+  test.beforeEach(async ({ createStaff, createCandidate, createUnit }) => {
+    const staff = await createStaff({
       first_name: "John",
       last_name: "Doe",
       email: "john@doe.com",
       password: "password",
     });
 
-    const company = await createCompany({
+    const unit = await createUnit({
       name: "Smith Corp",
-      salesId: sales.id,
+      staffId: staff.id,
     });
 
-    await createContact({
+    await createCandidate({
       first_name: "Jane",
       last_name: "Smith",
       title: "CEO",
-      sales_id: sales.id,
-      company_id: company.id,
+      staff_id: staff.id,
+      unit_id: unit.id,
       notes: [{ text: "Met at a conference." }],
     });
 
-    await createContact({
+    await createCandidate({
       first_name: "Bob",
       last_name: "Johnson",
       title: "CTO",
-      sales_id: sales.id,
-      company_id: company.id,
+      staff_id: staff.id,
+      unit_id: unit.id,
     });
 
-    await createContact({
+    await createCandidate({
       first_name: "Alice",
       last_name: "Williams",
       title: "CFO",
-      sales_id: sales.id,
-      company_id: company.id,
+      staff_id: staff.id,
+      unit_id: unit.id,
     });
   });
   test("user adding a task", async ({ page, isMobile, menu, dismissToast }) => {
@@ -48,7 +48,7 @@ test.describe("user adding a task", () => {
     await expect(page).toHaveTitle(/Atomic CRM/);
     await expect(page.getByText("Latest Activity")).toBeVisible();
 
-    await menu.goToContacts();
+    await menu.goToCandidates();
     // The dashboard names the candidate too: wait until the list replaced it
     await expect(page.getByText("Latest Activity")).toBeHidden();
 

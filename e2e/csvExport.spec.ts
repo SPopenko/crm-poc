@@ -7,20 +7,20 @@ const UNIT_COUNT = 1001;
 
 test("a list export holds every record", async ({
   page,
-  createSales,
+  createStaff,
   isMobile,
 }) => {
   test.skip(isMobile, "Export is a desktop feature");
-  const sales = await createSales({
+  const staff = await createStaff({
     first_name: "John",
     last_name: "Doe",
     email: "john@doe.com",
     password: "password",
   });
-  const { error } = await adminSupabase.from("companies").insert(
+  const { error } = await adminSupabase.from("units").insert(
     Array.from({ length: UNIT_COUNT }, (_, index) => ({
       name: `Unit ${index}`,
-      sales_id: sales.id,
+      staff_id: staff.id,
     })),
   );
   expect(error).toBeNull();
@@ -30,7 +30,7 @@ test("a list export holds every record", async ({
   await page.getByLabel("Password").fill("password");
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("button", { name: "Sign in" })).toBeHidden();
-  await page.goto("/#/companies");
+  await page.goto("/#/units");
 
   const download = page.waitForEvent("download");
   await page.getByRole("button", { name: "Export" }).click();

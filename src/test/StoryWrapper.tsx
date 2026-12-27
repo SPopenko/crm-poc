@@ -8,7 +8,11 @@ import { Notification } from "@/components/admin/notification";
 import { createDataProvider } from "@/components/atomic-crm/providers/fakerest";
 import { DEFAULT_USER } from "@/components/atomic-crm/providers/fakerest/authProvider";
 import type { Db } from "@/components/atomic-crm/providers/fakerest/dataGenerator/types";
-import type { Company, Contact, Sale } from "@/components/atomic-crm/types";
+import type {
+  Unit,
+  Candidate,
+  StaffMember,
+} from "@/components/atomic-crm/types";
 import { generatePipelines } from "@/components/atomic-crm/providers/fakerest/dataGenerator/pipelines";
 import { DataImportProvider } from "@/components/atomic-crm/dataImport/DataImportProvider";
 import { CRM } from "@/components/atomic-crm/root/CRM";
@@ -27,9 +31,9 @@ export const createTestAuthProvider = (): AuthProvider => ({
   logout: async () => undefined,
 });
 
-const baseSale: Sale = {
+const baseStaffMember: StaffMember = {
   administrator: true,
-  avatar: DEFAULT_USER.avatar as Sale["avatar"],
+  avatar: DEFAULT_USER.avatar as StaffMember["avatar"],
   disabled: false,
   email: DEFAULT_USER.email,
   first_name: DEFAULT_USER.first_name,
@@ -43,28 +47,30 @@ const baseSale: Sale = {
 // that matter for each scenario.
 export const createCrmDb = (overrides: Partial<Db> = {}): Db =>
   ({
-    companies: [],
+    units: [],
     configuration: [{ config: {}, id: 1 }],
-    contact_notes: [],
-    contacts: [],
-    sales: [baseSale],
+    candidate_notes: [],
+    candidates: [],
+    staff: [baseStaffMember],
     tags: [],
     tasks: [],
     // the single v1.1 pipeline; tests may pass another
     ...generatePipelines({} as Db),
-    jobs: [],
+    vacancies: [],
     applications: [],
     application_stage_changes: [],
     interviews: [],
     ...overrides,
   }) as Db;
 
-export const buildSale = (overrides: Partial<Sale> = {}): Sale => ({
-  ...baseSale,
+export const buildStaffMember = (
+  overrides: Partial<StaffMember> = {},
+): StaffMember => ({
+  ...baseStaffMember,
   ...overrides,
 });
 
-export const buildCompany = (overrides: Partial<Company> = {}): Company => ({
+export const buildUnit = (overrides: Partial<Unit> = {}): Unit => ({
   address: "1 Infinite Loop",
   city: "Cupertino",
   country: "USA",
@@ -72,22 +78,23 @@ export const buildCompany = (overrides: Partial<Company> = {}): Company => ({
   description: "",
   id: 1,
   linkedin_url: "",
-  logo: { src: "", title: "logo" } as Company["logo"],
+  logo: { src: "", title: "logo" } as Unit["logo"],
   name: "Acme",
   phone_number: "",
-  sales_id: 0,
+  staff_id: 0,
   sector: "Tech",
   website: "",
   ...overrides,
 });
 
-// Build a valid contact record with sensible defaults to keep tests and stories terse.
-export const buildContact = (overrides: Partial<Contact> = {}): Contact => ({
+// Build a valid candidate record with sensible defaults to keep tests and stories terse.
+export const buildCandidate = (
+  overrides: Partial<Candidate> = {},
+): Candidate => ({
   background: "",
-  company_id: null,
-  company_name: undefined,
+  unit_id: null,
+  unit_name: undefined,
   citizenship: "UA",
-  contact_type: "candidate",
   date_of_birth: "1990-05-01",
   email_jsonb: [{ email: "ada@example.com", type: "Work" }],
   first_name: "Ada",
@@ -100,7 +107,7 @@ export const buildContact = (overrides: Partial<Contact> = {}): Contact => ({
   linkedin_url: null,
   nb_tasks: 0,
   phone_jsonb: [],
-  sales_id: 0,
+  staff_id: 0,
   status: "warm",
   tags: [],
   title: "CTO",

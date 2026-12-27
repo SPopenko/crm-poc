@@ -4,7 +4,7 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { DashboardActivityLog } from "./DashboardActivityLog";
 import { DashboardScopeToggle } from "./DashboardHeader";
 import { DashboardStepper } from "./DashboardStepper";
-import { OpenJobs } from "./OpenJobs";
+import { OpenVacancies } from "./OpenVacancies";
 import { PipelineHealth } from "./PipelineHealth";
 import { RecentRecommendations } from "./RecentRecommendations";
 import { TasksList } from "./TasksList";
@@ -51,7 +51,7 @@ const Loading = () => (
 );
 
 export const MobileDashboard = () => {
-  const { isPending, isNewAccount, hasUnit, firstJobId } =
+  const { isPending, isNewAccount, hasUnit, firstVacancyId } =
     useDashboardOnboarding();
   const oneSecondHasPassed = useTimeout(1000);
 
@@ -62,7 +62,7 @@ export const MobileDashboard = () => {
   if (isNewAccount) {
     return (
       <Wrapper>
-        <DashboardStepper hasUnit={hasUnit} firstJobId={firstJobId} />
+        <DashboardStepper hasUnit={hasUnit} firstVacancyId={firstVacancyId} />
       </Wrapper>
     );
   }
@@ -75,7 +75,7 @@ export const MobileDashboard = () => {
         <UpcomingInterviews />
         <TasksList />
         <PipelineHealth />
-        <OpenJobs />
+        <OpenVacancies />
         <RecentRecommendations />
         {config.isDemo ? <Welcome /> : null}
         <DashboardActivityLog />

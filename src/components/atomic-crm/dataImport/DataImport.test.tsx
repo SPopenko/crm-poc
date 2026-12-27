@@ -28,7 +28,7 @@ let isRowRejected = (): boolean => false;
 const NotifyTrigger = () => {
   const notify = useNotify();
   return (
-    <button onClick={() => notify("Contact updated", { type: "success" })}>
+    <button onClick={() => notify("Candidate updated", { type: "success" })}>
       notify
     </button>
   );
@@ -38,17 +38,19 @@ const UnmountableImportControls = () => {
   const [isMounted, setIsMounted] = useState(true);
   return (
     <>
-      <button onClick={() => setIsMounted(false)}>unmount contact list</button>
+      <button onClick={() => setIsMounted(false)}>
+        unmount candidate list
+      </button>
       {isMounted ? (
-        <DataImportButton resource="contacts" />
+        <DataImportButton resource="candidates" />
       ) : (
-        <p>contact list unmounted</p>
+        <p>candidate list unmounted</p>
       )}
     </>
   );
 };
 
-const createContact = async (
+const createCandidate = async (
   _resource: string,
   params: CreateParams,
 ): Promise<CreateResult> => {
@@ -65,11 +67,11 @@ const createContact = async (
 
 const ImportHarness = ({ children }: { children?: ReactNode }) => (
   <StoryWrapper
-    dataProvider={{ create: createContact as DataProvider["create"] }}
+    dataProvider={{ create: createCandidate as DataProvider["create"] }}
   >
     {children ?? (
       <>
-        <DataImportButton resource="contacts" />
+        <DataImportButton resource="candidates" />
         <NotifyTrigger />
       </>
     )}
@@ -86,7 +88,7 @@ const selectCsvFile = () => {
   if (!input) throw new Error("The import dialog has no file input");
   return page
     .elementLocator(input)
-    .upload(new File([csv], "contacts.csv", { type: "text/csv" }));
+    .upload(new File([csv], "candidates.csv", { type: "text/csv" }));
 };
 
 const submitImportDialog = (screen: Screen) =>
@@ -235,14 +237,14 @@ describe("data import", () => {
     await startImport(screen);
 
     await screen.getByRole("button", { name: "notify" }).click();
-    await expect.element(screen.getByText("Contact updated")).toBeVisible();
+    await expect.element(screen.getByText("Candidate updated")).toBeVisible();
 
     const positions = getToasterPositions();
     const progressStack = positions.find((stack) =>
       /Import in progress/.test(stack.text),
     );
     const notificationStack = positions.find((stack) =>
-      /Contact updated/.test(stack.text),
+      /Candidate updated/.test(stack.text),
     );
 
     expect(progressStack?.position).toBe("bottom-right");
@@ -264,9 +266,11 @@ describe("data import", () => {
 
     await startImport(screen);
 
-    await screen.getByRole("button", { name: "unmount contact list" }).click();
+    await screen
+      .getByRole("button", { name: "unmount candidate list" })
+      .click();
     await expect
-      .element(screen.getByText("contact list unmounted"))
+      .element(screen.getByText("candidate list unmounted"))
       .toBeVisible();
     await expect
       .element(screen.getByRole("button", { name: /import csv/i }))

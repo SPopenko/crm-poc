@@ -66,8 +66,8 @@ LSP is for TS/JS symbols. Keep using `grep`/`rg` (in Bash) — and do not try LS
 - **Text / domain-word sweeps** that deliberately include strings, comments, and
   non-code: e.g. deleting a resource with `grep -rniE "\bdeals?\b|deal_notes?"`,
   which must catch SQL, fixtures, and labels — not just the TS symbol.
-- **Database identifiers** (column / view names like `company_id`,
-  `contacts_summary`) that live in SQL and string literals, not as TS symbols.
+- **Database identifiers** (column / view names like `unit_id`,
+  `candidates_summary`) that live in SQL and string literals, not as TS symbols.
 - Plain "which files mention 'boulangerie'" lookups.
 
 LSP is **read-only code intelligence, not a validation command** — it does not run

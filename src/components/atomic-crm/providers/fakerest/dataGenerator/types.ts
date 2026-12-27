@@ -3,15 +3,15 @@ import type {
   AuditLogEntry,
   CandidateIdAlias,
   ApplicationStageChange,
-  Company,
-  Contact,
-  ContactNote,
+  Unit,
+  Candidate,
+  CandidateNote,
   Interview,
-  Job,
+  Vacancy,
   Pipeline,
   PipelineStage,
   RecommendationLetter,
-  Sale,
+  StaffMember,
   Tag,
   Task,
   UnitContactPoint,
@@ -19,18 +19,18 @@ import type {
 import type { ConfigurationContextValue } from "../../../root/ConfigurationContext";
 
 export interface Db {
-  companies: Company[];
+  units: Unit[];
   unit_contact_points: UnitContactPoint[];
   audit_log: AuditLogEntry[];
   candidate_id_aliases: CandidateIdAlias[];
-  contacts: Contact[];
-  contact_notes: ContactNote[];
-  sales: Sale[];
+  candidates: Candidate[];
+  candidate_notes: CandidateNote[];
+  staff: StaffMember[];
   tags: Tag[];
   tasks: Task[];
   pipelines: Pipeline[];
   pipeline_stages: PipelineStage[];
-  jobs: Job[];
+  vacancies: Vacancy[];
   applications: Application[];
   application_stage_changes: ApplicationStageChange[];
   interviews: Interview[];

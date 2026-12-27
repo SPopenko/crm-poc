@@ -7,7 +7,7 @@ import { Badge } from "@/components/ui/badge";
 import { ApplicationSheet } from "../applications/ApplicationSheet";
 import { useApplicationTranslate } from "../applications/useApplicationTranslate";
 import { useOpenApplicationParam } from "../applications/useOpenApplicationParam";
-import type { Job, RecommendationLetter, Submission } from "../types";
+import type { Vacancy, RecommendationLetter, Submission } from "../types";
 import { getCandidateName } from "./submissionModel";
 import { StageKindBadge } from "./StageKindBadge";
 
@@ -53,7 +53,7 @@ export const SubmissionsTable = ({
           label="resources.submissions.fields.candidate"
           render={(record) => (
             <Link
-              to={`/contacts/${record.contact_id}/show`}
+              to={`/candidates/${record.candidate_id}/show`}
               className="hover:underline"
             >
               {getCandidateName(record)}
@@ -61,28 +61,28 @@ export const SubmissionsTable = ({
           )}
         />
         <DataTable.Col<Submission>
-          source="job_title"
-          label="resources.submissions.fields.job_title"
+          source="vacancy_title"
+          label="resources.submissions.fields.vacancy_title"
           render={(record) => (
             <Link
-              to={`/jobs/${record.job_id}/show`}
+              to={`/vacancies/${record.vacancy_id}/show`}
               className="hover:underline"
             >
-              {record.job_title}
+              {record.vacancy_title}
             </Link>
           )}
         />
         {hideUnit ? null : (
           <DataTable.Col<Submission>
-            source="company_name"
-            label="resources.submissions.fields.company_name"
+            source="unit_name"
+            label="resources.submissions.fields.unit_name"
             render={(record) =>
-              record.company_id ? (
+              record.unit_id ? (
                 <Link
-                  to={`/companies/${record.company_id}/show`}
+                  to={`/units/${record.unit_id}/show`}
                   className="hover:underline"
                 >
-                  {record.company_name}
+                  {record.unit_name}
                 </Link>
               ) : null
             }
@@ -119,18 +119,18 @@ export const SubmissionsTable = ({
 const SubmissionPanel = () => {
   const [openId, setOpenId] = useOpenApplicationParam();
   const { data: application } = useGetOne<
-    RaRecord & { job_id: Submission["job_id"] }
+    RaRecord & { vacancy_id: Submission["vacancy_id"] }
   >("applications_summary", { id: openId! }, { enabled: openId != null });
-  const { data: job } = useGetOne<Job>(
-    "jobs",
-    { id: application?.job_id ?? "" },
+  const { data: vacancy } = useGetOne<Vacancy>(
+    "vacancies",
+    { id: application?.vacancy_id ?? "" },
     { enabled: application != null },
   );
-  if (openId == null || !job) return null;
+  if (openId == null || !vacancy) return null;
   return (
     <ApplicationSheet
       applicationId={openId}
-      job={job}
+      vacancy={vacancy}
       onClose={() => setOpenId(null)}
     />
   );

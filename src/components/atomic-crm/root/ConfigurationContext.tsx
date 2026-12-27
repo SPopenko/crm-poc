@@ -8,16 +8,16 @@ import { defaultConfiguration } from "./defaultConfiguration";
 export const CONFIGURATION_STORE_KEY = "app.configuration";
 
 export interface ConfigurationContextValue {
-  companySectors: LabeledValue[];
-  /** Unit types (companies.unit_type), edited in Settings */
+  unitSectors: LabeledValue[];
+  /** Unit types (units.unit_type), edited in Settings */
   unitTypes: LabeledValue[];
   currency: string;
-  /** Candidate statuses (contacts.status), with a colour */
+  /** Candidate statuses (candidates.status), with a colour */
   candidateStatuses: CandidateStatus[];
   candidateSources: LabeledValue[];
-  /** Must keep the "position-filled" value, used by the job-filled flow */
+  /** Must keep the "position-filled" value, used by the vacancy-filled flow */
   rejectionReasons: LabeledValue[];
-  /** Why a vacancy was closed (jobs.closure_reason), edited in Settings */
+  /** Why a vacancy was closed (vacancies.closure_reason), edited in Settings */
   closureReasons: LabeledValue[];
   noteTypes: LabeledValue[];
   taskTypes: LabeledValue[];

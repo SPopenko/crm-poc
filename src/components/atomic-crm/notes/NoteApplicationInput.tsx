@@ -8,19 +8,19 @@ import type { ApplicationSummary } from "../types";
  * nothing while the candidate is in no vacancy.
  */
 export const NoteApplicationInput = ({
-  contactId,
+  candidateId,
 }: {
-  contactId?: Identifier | null;
+  candidateId?: Identifier | null;
 }) => {
   const translate = useTranslate();
   const { data: applications } = useGetList<ApplicationSummary>(
     "applications_summary",
     {
-      filter: { contact_id: contactId },
+      filter: { candidate_id: candidateId },
       pagination: { page: 1, perPage: 100 },
       sort: { field: "stage_entered_at", order: "DESC" },
     },
-    { enabled: contactId != null },
+    { enabled: candidateId != null },
   );
   if (!applications?.length) return null;
   return (
@@ -31,11 +31,11 @@ export const NoteApplicationInput = ({
       })}
       choices={applications.map((application) => ({
         id: application.id,
-        name: application.company_name
-          ? `${application.job_title} · ${application.company_name}`
-          : application.job_title,
+        name: application.unit_name
+          ? `${application.vacancy_title} · ${application.unit_name}`
+          : application.vacancy_title,
       }))}
-      emptyText={translate("resources.notes.inputs.no_related_job", {
+      emptyText={translate("resources.notes.inputs.no_related_vacancy", {
         _: "No related vacancy",
       })}
       parse={emptyToNull}

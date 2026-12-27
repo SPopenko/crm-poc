@@ -20,7 +20,7 @@ import {
 } from "@/components/ui/dropdown-menu";
 
 import { useConfigurationContext } from "../root/ConfigurationContext";
-import type { Contact, Task as TData } from "../types";
+import type { Candidate, Task as TData } from "../types";
 import { useIsAuthorOrAdmin } from "../misc/useIsAuthorOrAdmin";
 import { TaskEdit } from "./TaskEdit";
 import { TaskEditSheet } from "./TaskEditSheet";
@@ -28,20 +28,20 @@ import { useIsMobile } from "@/hooks/use-mobile";
 
 export const Task = ({
   task,
-  showContact,
+  showCandidate,
 }: {
   task: TData;
-  showContact?: boolean;
+  showCandidate?: boolean;
 }) => {
   const isMobile = useIsMobile();
   const { taskTypes } = useConfigurationContext();
   const notify = useNotify();
   const translate = useTranslate();
   const queryClient = useQueryClient();
-  const getContactRepresentation = useGetRecordRepresentation("contacts");
+  const getCandidateRepresentation = useGetRecordRepresentation("candidates");
 
   const [openEdit, setOpenEdit] = useState(false);
-  const canChange = useIsAuthorOrAdmin(task.sales_id);
+  const canChange = useIsAuthorOrAdmin(task.staff_id);
 
   const handleCloseEdit = () => {
     setOpenEdit(false);
@@ -127,10 +127,10 @@ export const Task = ({
               {translate("resources.tasks.fields.due_short")}
               &nbsp;
               <DateField source="due_date" record={task} showDate showTime />
-              {showContact && (
-                <ReferenceField<TData, Contact>
-                  source="contact_id"
-                  reference="contacts"
+              {showCandidate && (
+                <ReferenceField<TData, Candidate>
+                  source="candidate_id"
+                  reference="candidates"
                   record={task}
                   link="show"
                   className="inline text-sm text-muted-foreground"
@@ -139,8 +139,8 @@ export const Task = ({
                     return (
                       <>
                         {" "}
-                        {translate("resources.tasks.regarding_contact", {
-                          name: getContactRepresentation(referenceRecord),
+                        {translate("resources.tasks.regarding_candidate", {
+                          name: getCandidateRepresentation(referenceRecord),
                         })}
                       </>
                     );

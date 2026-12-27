@@ -11,7 +11,7 @@ import {
 import { useNotify, useRefresh, useTranslate } from "ra-core";
 
 import { usePapaParse } from "../misc/usePapaParse";
-import { POSSIBLE_DUPLICATE_TAG } from "../contacts/duplicates/importDuplicates";
+import { POSSIBLE_DUPLICATE_TAG } from "../candidates/duplicates/importDuplicates";
 import { DataImportDialog } from "./DataImportDialog";
 import { DataImportProgressToast } from "./DataImportProgressToast";
 import type { ImportableResource, ImportRow } from "./types";
@@ -55,8 +55,8 @@ export const DataImportProvider = ({ children }: { children: ReactNode }) => {
   // The resource is read from `resources` on every render, keeping only the
   // selected name in state: `useConfigurationLoader` fills the configuration
   // asynchronously, so a resource object captured at mount would keep its
-  // `processBatch` pinned to `defaultConfiguration` — importing a contact with
-  // labels from defaults instead of the customized settings, and no `sales_id`.
+  // `processBatch` pinned to `defaultConfiguration` — importing a candidate with
+  // labels from defaults instead of the customized settings, and no `staff_id`.
   const resource =
     resources.find(({ name }) => name === resourceName) ?? resources[0];
 

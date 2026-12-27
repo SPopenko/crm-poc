@@ -12,15 +12,15 @@ const TABLES = [
   "interviews",
   "application_stage_changes",
   "tasks",
-  "contact_notes",
+  "candidate_notes",
   "applications",
-  "jobs",
-  "contacts",
-  "companies",
+  "vacancies",
+  "candidates",
+  "units",
   "tags",
   "favicons_excluded_domains",
   "configuration",
-  "sales",
+  "staff",
 ];
 
 async function resetDb() {
@@ -29,7 +29,7 @@ async function resetDb() {
     await adminSupabase.from(table).delete().not("id", "is", null);
   }
 
-  // Delete all auth users (cascades to sales via DB trigger)
+  // Delete all auth users (cascades to staff via DB trigger)
   const { data } = await adminSupabase.auth.admin.listUsers();
   await Promise.all(
     data.users.map((user) => adminSupabase.auth.admin.deleteUser(user.id)),
@@ -66,7 +66,7 @@ async function createUser({
   return data.user;
 }
 
-async function createSales({
+async function createStaff({
   first_name,
   last_name,
   email,
@@ -82,26 +82,26 @@ async function createSales({
   const user = await createUser({ email, password });
 
   const { data, error } = await adminSupabase
-    .from("sales")
+    .from("staff")
     .update({ first_name, last_name, administrator })
     .eq("user_id", user.id)
     .select()
     .single();
 
   if (error) {
-    throw new Error(`Failed to create sales: ${error.message}`);
+    throw new Error(`Failed to create staff: ${error.message}`);
   }
 
   return data;
 }
 
 async function createNotes({
-  contactId,
-  salesId,
+  candidateId,
+  staffId,
   notes,
 }: {
-  contactId: string | number;
-  salesId: string | number;
+  candidateId: string | number;
+  staffId: string | number;
   notes: {
     text: string;
     date?: string;
@@ -110,10 +110,10 @@ async function createNotes({
 }) {
   if (notes.length === 0) return;
 
-  const { error } = await adminSupabase.from("contact_notes").insert(
+  const { error } = await adminSupabase.from("candidate_notes").insert(
     notes.map(({ text, date, status = "cold" }) => ({
-      contact_id: contactId,
-      sales_id: salesId,
+      candidate_id: candidateId,
+      staff_id: staffId,
       text,
       date,
       status,
@@ -125,39 +125,39 @@ async function createNotes({
   }
 }
 
-async function createCompany({
+async function createUnit({
   name,
-  salesId,
+  staffId,
 }: {
   name: string;
-  salesId: string | number;
+  staffId: string | number;
 }) {
   const { data, error } = await adminSupabase
-    .from("companies")
-    .insert({ name, sales_id: salesId })
+    .from("units")
+    .insert({ name, staff_id: staffId })
     .select("id")
     .single();
 
   if (error) {
-    throw new Error(`Failed to create company: ${error.message}`);
+    throw new Error(`Failed to create unit: ${error.message}`);
   }
 
   return data;
 }
 
-async function createContact({
+async function createCandidate({
   first_name,
   last_name,
   title = "",
-  company_id = null,
-  sales_id,
+  unit_id = null,
+  staff_id,
   notes = [],
 }: {
   first_name: string;
   last_name: string;
   title?: string;
-  company_id?: string | number | null;
-  sales_id: string | number;
+  unit_id?: string | number | null;
+  staff_id: string | number;
   notes?: {
     text: string;
     date?: string;
@@ -165,13 +165,13 @@ async function createContact({
   }[];
 }) {
   const { data, error } = await adminSupabase
-    .from("contacts")
+    .from("candidates")
     .insert({
       first_name,
       last_name,
       title,
-      company_id,
-      sales_id,
+      unit_id,
+      staff_id,
       first_seen: new Date().toISOString(),
       last_seen: new Date().toISOString(),
       has_newsletter: false,
@@ -186,12 +186,12 @@ async function createContact({
     .single();
 
   if (error) {
-    throw new Error(`Failed to create contact: ${error.message}`);
+    throw new Error(`Failed to create candidate: ${error.message}`);
   }
 
   await createNotes({
-    contactId: data.id,
-    salesId: sales_id,
+    candidateId: data.id,
+    staffId: staff_id,
     notes,
   });
 
@@ -205,7 +205,7 @@ const getMenuMethod = ({ page }: { page: Page }) => ({
     await page.getByRole("link", { name: "Dashboard" }).click();
     await page.waitForLoadState("networkidle");
   },
-  goToContacts: async () => {
+  goToCandidates: async () => {
     await page.getByRole("link", { name: "Candidates" }).click();
     await page.waitForLoadState("networkidle");
   },
@@ -221,9 +221,9 @@ const dismissToast = async (page: Page, content: string) => {
 export const test = base.extend<{
   resetDb: void;
   createUser: typeof createUser;
-  createSales: typeof createSales;
-  createCompany: typeof createCompany;
-  createContact: typeof createContact;
+  createStaff: typeof createStaff;
+  createUnit: typeof createUnit;
+  createCandidate: typeof createCandidate;
   createNotes: typeof createNotes;
   menu: ReturnType<typeof getMenuMethod>;
   dismissToast: (content: string) => Promise<void>;
@@ -243,16 +243,16 @@ export const test = base.extend<{
     await cb(createUser);
   },
   // eslint-disable-next-line no-empty-pattern
-  createSales: async ({}, cb) => {
-    await cb(createSales);
+  createStaff: async ({}, cb) => {
+    await cb(createStaff);
   },
   // eslint-disable-next-line no-empty-pattern
-  createCompany: async ({}, cb) => {
-    await cb(createCompany);
+  createUnit: async ({}, cb) => {
+    await cb(createUnit);
   },
   // eslint-disable-next-line no-empty-pattern
-  createContact: async ({}, cb) => {
-    await cb(createContact);
+  createCandidate: async ({}, cb) => {
+    await cb(createCandidate);
   },
   // eslint-disable-next-line no-empty-pattern
   createNotes: async ({}, cb) => {

@@ -4,13 +4,13 @@ import fakeRestDataProvider from "ra-data-fakerest";
 
 import type {
   Application,
-  Company,
-  Contact,
+  Unit,
+  Candidate,
   Interview,
-  Job,
+  Vacancy,
   PipelineStage,
   RecommendationLetter,
-  Sale,
+  StaffMember,
   StageKind,
   UnitContactPoint,
 } from "../../types";
@@ -18,16 +18,16 @@ import { withSupabaseFilterAdapter } from "./internal/supabaseAdapter";
 
 /**
  * Emulates the recruiting database views for the FakeRest provider, the way
- * Postgres computes them (supabase/schemas/03_views.sql): jobs_summary,
+ * Postgres computes them (supabase/schemas/03_views.sql): vacancies_summary,
  * applications_summary, interviews_summary, recommendation_letters_summary,
- * submissions, plus the computed columns contacts_summary and companies_summary gained (active_applications,
- * nb_open_jobs). Rows are rebuilt from the base tables on every read, then the
+ * submissions, plus the computed columns candidates_summary and units_summary gained (active_applications,
+ * nb_open_vacancies). Rows are rebuilt from the base tables on every read, then the
  * read itself (filters, sort, pagination) runs on an in-memory FakeRest
  * provider holding them, so filter syntax behaves like every other resource.
  */
 
 const VIEW_RESOURCES = [
-  "jobs_summary",
+  "vacancies_summary",
   "applications_summary",
   "submissions",
   "interviews_summary",
@@ -40,10 +40,10 @@ type ViewResource = (typeof VIEW_RESOURCES)[number];
 
 /** Base resources whose reads gain computed columns */
 const AUGMENTED_RESOURCES = [
-  "contacts",
-  "contacts_summary",
-  "companies",
-  "companies_summary",
+  "candidates",
+  "candidates_summary",
+  "units",
+  "units_summary",
 ] as const;
 
 type AugmentedResource = (typeof AUGMENTED_RESOURCES)[number];
@@ -84,43 +84,43 @@ const daysBetween = (from: string, to: Date) =>
   Math.floor((to.getTime() - new Date(from).getTime()) / DAY_MS);
 
 interface Tables {
-  jobs: Job[];
+  vacancies: Vacancy[];
   applications: Application[];
   stages: Map<string, PipelineStage>;
-  contacts: Map<string, Contact>;
-  companies: Map<string, Company>;
-  sales: Map<string, Sale>;
+  candidates: Map<string, Candidate>;
+  units: Map<string, Unit>;
+  staff: Map<string, StaffMember>;
   interviews: Interview[];
   contactPoints: Map<string, UnitContactPoint>;
 }
 
 const loadTables = async (dataProvider: DataProvider): Promise<Tables> => {
   const [
-    jobs,
+    vacancies,
     applications,
     stages,
-    contacts,
-    companies,
-    sales,
+    candidates,
+    units,
+    staff,
     interviews,
     contactPoints,
   ] = await Promise.all([
-    getAll<Job>(dataProvider, "jobs"),
+    getAll<Vacancy>(dataProvider, "vacancies"),
     getAll<Application>(dataProvider, "applications"),
     getAll<PipelineStage>(dataProvider, "pipeline_stages"),
-    getAll<Contact>(dataProvider, "contacts"),
-    getAll<Company>(dataProvider, "companies"),
-    getAll<Sale>(dataProvider, "sales"),
+    getAll<Candidate>(dataProvider, "candidates"),
+    getAll<Unit>(dataProvider, "units"),
+    getAll<StaffMember>(dataProvider, "staff"),
     getAll<Interview>(dataProvider, "interviews"),
     getAll<UnitContactPoint>(dataProvider, "unit_contact_points"),
   ]);
   return {
-    jobs,
+    vacancies,
     applications,
     stages: byId(stages),
-    contacts: byId(contacts),
-    companies: byId(companies),
-    sales: byId(sales),
+    candidates: byId(candidates),
+    units: byId(units),
+    staff: byId(staff),
     interviews,
     contactPoints: byId(contactPoints),
   };
@@ -132,41 +132,41 @@ const stageKind = (tables: Tables, stageId: Identifier) =>
 const isActiveKind = (kind: StageKind | undefined) =>
   kind != null && !isRecommendedKind(kind) && !isDeclinedKind(kind);
 
-export const computeJobsSummary = (tables: Tables, now = new Date()) =>
-  tables.jobs.map((job) => {
-    const jobApplications = tables.applications.filter(
-      (application) => String(application.job_id) === String(job.id),
+export const computeVacanciesSummary = (tables: Tables, now = new Date()) =>
+  tables.vacancies.map((vacancy) => {
+    const vacancyApplications = tables.applications.filter(
+      (application) => String(application.vacancy_id) === String(vacancy.id),
     );
     const stageCounts: Record<string, number> = {};
-    for (const application of jobApplications) {
+    for (const application of vacancyApplications) {
       if (!isDeclinedKind(stageKind(tables, application.stage_id))) {
         const key = String(application.stage_id);
         stageCounts[key] = (stageCounts[key] ?? 0) + 1;
       }
     }
-    const company = tables.companies.get(String(job.company_id));
-    const closedAt = job.closed_at ? new Date(job.closed_at) : now;
+    const unit = tables.units.get(String(vacancy.unit_id));
+    const closedAt = vacancy.closed_at ? new Date(vacancy.closed_at) : now;
     return {
-      ...job,
-      company_name: company?.name ?? null,
+      ...vacancy,
+      unit_name: unit?.name ?? null,
       recruiter_name:
-        job.sales_id != null
-          ? fullName(tables.sales.get(String(job.sales_id)))
+        vacancy.staff_id != null
+          ? fullName(tables.staff.get(String(vacancy.staff_id)))
           : null,
       decision_maker_name:
-        job.decision_maker_id != null
-          ? (tables.contactPoints.get(String(job.decision_maker_id))?.name ??
-            null)
+        vacancy.decision_maker_id != null
+          ? (tables.contactPoints.get(String(vacancy.decision_maker_id))
+              ?.name ?? null)
           : null,
       stage_counts: stageCounts,
-      active_count: jobApplications.filter((application) =>
+      active_count: vacancyApplications.filter((application) =>
         isActiveKind(stageKind(tables, application.stage_id)),
       ).length,
-      placed_count: jobApplications.filter((application) =>
+      placed_count: vacancyApplications.filter((application) =>
         isRecommendedKind(stageKind(tables, application.stage_id)),
       ).length,
-      days_open: Math.max(0, daysBetween(job.opened_at, closedAt)),
-      skills_text: (job.skills ?? []).join(" "),
+      days_open: Math.max(0, daysBetween(vacancy.opened_at, closedAt)),
+      skills_text: (vacancy.skills ?? []).join(" "),
     };
   });
 
@@ -174,13 +174,13 @@ export const computeApplicationsSummary = (
   tables: Tables,
   now = new Date(),
 ) => {
-  const jobs = byId(tables.jobs);
+  const vacancies = byId(tables.vacancies);
   return tables.applications.flatMap((application) => {
-    const contact = tables.contacts.get(String(application.contact_id));
-    const job = jobs.get(String(application.job_id));
+    const candidate = tables.candidates.get(String(application.candidate_id));
+    const vacancy = vacancies.get(String(application.vacancy_id));
     const stage = tables.stages.get(String(application.stage_id));
     // inner joins in the view
-    if (!contact || !job || !stage) return [];
+    if (!candidate || !vacancy || !stage) return [];
     const nextInterview = tables.interviews
       .filter(
         (interview) =>
@@ -193,19 +193,18 @@ export const computeApplicationsSummary = (
     return [
       {
         ...application,
-        first_name: contact.first_name,
-        last_name: contact.last_name,
-        avatar: contact.avatar ?? null,
-        title: contact.title,
-        location: contact.location ?? null,
-        civilian_job: contact.civilian_job ?? null,
-        city: contact.city ?? null,
-        job_title: job.title,
-        job_status: job.status,
-        company_id: job.company_id,
-        job_sales_id: job.sales_id ?? null,
-        company_name:
-          tables.companies.get(String(job.company_id))?.name ?? null,
+        first_name: candidate.first_name,
+        last_name: candidate.last_name,
+        avatar: candidate.avatar ?? null,
+        title: candidate.title,
+        location: candidate.location ?? null,
+        civilian_job: candidate.civilian_job ?? null,
+        city: candidate.city ?? null,
+        vacancy_title: vacancy.title,
+        vacancy_status: vacancy.status,
+        unit_id: vacancy.unit_id,
+        vacancy_staff_id: vacancy.staff_id ?? null,
+        unit_name: tables.units.get(String(vacancy.unit_id))?.name ?? null,
         stage_name: stage.name,
         stage_kind: stage.kind,
         stage_position: stage.position,
@@ -220,33 +219,32 @@ export const computeApplicationsSummary = (
 };
 
 export const computeSubmissions = (tables: Tables) => {
-  const jobs = byId(tables.jobs);
+  const vacancies = byId(tables.vacancies);
   return tables.applications.flatMap((application) => {
     if (!application.submitted_at) return [];
-    const contact = tables.contacts.get(String(application.contact_id));
-    const job = jobs.get(String(application.job_id));
+    const candidate = tables.candidates.get(String(application.candidate_id));
+    const vacancy = vacancies.get(String(application.vacancy_id));
     const stage = tables.stages.get(String(application.stage_id));
-    if (!contact || !job || !stage) return [];
+    if (!candidate || !vacancy || !stage) return [];
     return [
       {
         id: application.id,
-        job_id: application.job_id,
-        contact_id: application.contact_id,
+        vacancy_id: application.vacancy_id,
+        candidate_id: application.candidate_id,
         stage_id: application.stage_id,
         submitted_at: application.submitted_at,
         submitted_by: application.submitted_by ?? null,
         rejection_reason: application.rejection_reason ?? null,
         rejected_at: application.rejected_at ?? null,
-        first_name: contact.first_name,
-        last_name: contact.last_name,
-        avatar: contact.avatar ?? null,
-        job_title: job.title,
-        company_id: job.company_id,
-        company_name:
-          tables.companies.get(String(job.company_id))?.name ?? null,
+        first_name: candidate.first_name,
+        last_name: candidate.last_name,
+        avatar: candidate.avatar ?? null,
+        vacancy_title: vacancy.title,
+        unit_id: vacancy.unit_id,
+        unit_name: tables.units.get(String(vacancy.unit_id))?.name ?? null,
         submitted_by_name:
           application.submitted_by != null
-            ? fullName(tables.sales.get(String(application.submitted_by)))
+            ? fullName(tables.staff.get(String(application.submitted_by)))
             : null,
         stage_name: stage.name,
         stage_kind: stage.kind,
@@ -257,23 +255,22 @@ export const computeSubmissions = (tables: Tables) => {
 
 export const computeInterviewsSummary = (tables: Tables) => {
   const applications = byId(tables.applications);
-  const jobs = byId(tables.jobs);
+  const vacancies = byId(tables.vacancies);
   return tables.interviews.flatMap((interview) => {
     const application = applications.get(String(interview.application_id));
-    const contact = tables.contacts.get(String(application?.contact_id));
-    const job = jobs.get(String(application?.job_id));
-    if (!application || !contact || !job) return [];
+    const candidate = tables.candidates.get(String(application?.candidate_id));
+    const vacancy = vacancies.get(String(application?.vacancy_id));
+    if (!application || !candidate || !vacancy) return [];
     return [
       {
         ...interview,
-        job_id: application.job_id,
-        contact_id: application.contact_id,
-        job_sales_id: job.sales_id ?? null,
-        first_name: contact.first_name,
-        last_name: contact.last_name,
-        job_title: job.title,
-        company_name:
-          tables.companies.get(String(job.company_id))?.name ?? null,
+        vacancy_id: application.vacancy_id,
+        candidate_id: application.candidate_id,
+        vacancy_staff_id: vacancy.staff_id ?? null,
+        first_name: candidate.first_name,
+        last_name: candidate.last_name,
+        vacancy_title: vacancy.title,
+        unit_name: tables.units.get(String(vacancy.unit_id))?.name ?? null,
       },
     ];
   });
@@ -288,17 +285,17 @@ const computeLettersSummary = async (
     "recommendation_letters",
   );
   const applications = byId(tables.applications);
-  const jobs = byId(tables.jobs);
+  const vacancies = byId(tables.vacancies);
   return letters.flatMap((letter) => {
     const application = applications.get(String(letter.application_id));
-    const job = jobs.get(String(application?.job_id));
-    if (!job) return [];
+    const vacancy = vacancies.get(String(application?.vacancy_id));
+    if (!vacancy) return [];
     return [
       {
         id: letter.id,
         application_id: letter.application_id,
         issued_at: letter.issued_at,
-        job_sales_id: job.sales_id ?? null,
+        vacancy_staff_id: vacancy.staff_id ?? null,
       },
     ];
   });
@@ -313,10 +310,10 @@ const computeStageCounts = (applications: Application[]) => {
 };
 
 const computeCandidateSkills = async (dataProvider: DataProvider) => {
-  const contacts = await getAll<Contact>(dataProvider, "contacts");
+  const candidates = await getAll<Candidate>(dataProvider, "candidates");
   const counts = new Map<string, number>();
-  for (const contact of contacts) {
-    for (const skill of contact.skills ?? []) {
+  for (const candidate of candidates) {
+    for (const skill of candidate.skills ?? []) {
       if (typeof skill !== "string" || !skill) continue;
       counts.set(skill, (counts.get(skill) ?? 0) + 1);
     }
@@ -332,8 +329,8 @@ const computeView = async (
 ): Promise<RaRecord[]> => {
   const tables = await loadTables(dataProvider);
   switch (resource) {
-    case "jobs_summary":
-      return computeJobsSummary(tables);
+    case "vacancies_summary":
+      return computeVacanciesSummary(tables);
     case "applications_summary":
       return computeApplicationsSummary(tables);
     case "submissions":
@@ -353,66 +350,64 @@ const augmentRows = async (
   dataProvider: DataProvider,
   resource: AugmentedResource,
 ): Promise<RaRecord[]> => {
-  if (resource === "contacts" || resource === "contacts_summary") {
-    const [contacts, applications, stages] = await Promise.all([
-      getAll<Contact>(dataProvider, "contacts"),
+  if (resource === "candidates" || resource === "candidates_summary") {
+    const [candidates, applications, stages] = await Promise.all([
+      getAll<Candidate>(dataProvider, "candidates"),
       getAll<Application>(dataProvider, "applications"),
       getAll<PipelineStage>(dataProvider, "pipeline_stages"),
     ]);
     const kinds = new Map(
       stages.map((stage) => [String(stage.id), stage.kind]),
     );
-    const activeByContact = new Map<string, number>();
+    const activeByCandidate = new Map<string, number>();
     for (const application of applications) {
       if (isActiveKind(kinds.get(String(application.stage_id)))) {
-        const key = String(application.contact_id);
-        activeByContact.set(key, (activeByContact.get(key) ?? 0) + 1);
+        const key = String(application.candidate_id);
+        activeByCandidate.set(key, (activeByCandidate.get(key) ?? 0) + 1);
       }
     }
-    return contacts.map((contact) => ({
-      ...contact,
-      active_applications: activeByContact.get(String(contact.id)) ?? 0,
+    return candidates.map((candidate) => ({
+      ...candidate,
+      active_applications: activeByCandidate.get(String(candidate.id)) ?? 0,
     }));
   }
-  const [companies, jobs, contactPoints] = await Promise.all([
-    getAll<Company>(dataProvider, "companies"),
-    getAll<Job>(dataProvider, "jobs"),
+  const [units, vacancies, contactPoints] = await Promise.all([
+    getAll<Unit>(dataProvider, "units"),
+    getAll<Vacancy>(dataProvider, "vacancies"),
     getAll<UnitContactPoint>(dataProvider, "unit_contact_points"),
   ]);
-  const contactPointsByCompany = new Map<string, number>();
+  const contactPointsByUnit = new Map<string, number>();
   for (const point of contactPoints) {
-    const key = String(point.company_id);
-    contactPointsByCompany.set(key, (contactPointsByCompany.get(key) ?? 0) + 1);
+    const key = String(point.unit_id);
+    contactPointsByUnit.set(key, (contactPointsByUnit.get(key) ?? 0) + 1);
   }
-  const openJobsByCompany = new Map<string, number>();
-  for (const job of jobs) {
-    if (job.status === "active") {
-      const key = String(job.company_id);
-      openJobsByCompany.set(key, (openJobsByCompany.get(key) ?? 0) + 1);
+  const openVacanciesByUnit = new Map<string, number>();
+  for (const vacancy of vacancies) {
+    if (vacancy.status === "active") {
+      const key = String(vacancy.unit_id);
+      openVacanciesByUnit.set(key, (openVacanciesByUnit.get(key) ?? 0) + 1);
     }
   }
-  const recruitersByCompany = new Map<string, Set<Identifier>>();
-  const unassignedByCompany = new Map<string, number>();
-  for (const job of jobs) {
-    if (job.status !== "active") continue;
-    const key = String(job.company_id);
-    if (job.sales_id == null) {
-      unassignedByCompany.set(key, (unassignedByCompany.get(key) ?? 0) + 1);
+  const recruitersByUnit = new Map<string, Set<Identifier>>();
+  const unassignedByUnit = new Map<string, number>();
+  for (const vacancy of vacancies) {
+    if (vacancy.status !== "active") continue;
+    const key = String(vacancy.unit_id);
+    if (vacancy.staff_id == null) {
+      unassignedByUnit.set(key, (unassignedByUnit.get(key) ?? 0) + 1);
     } else {
-      recruitersByCompany.set(
+      recruitersByUnit.set(
         key,
-        new Set(recruitersByCompany.get(key)).add(job.sales_id),
+        new Set(recruitersByUnit.get(key)).add(vacancy.staff_id),
       );
     }
   }
-  return companies.map((company) => ({
-    ...company,
-    open_recruiter_ids: [
-      ...(recruitersByCompany.get(String(company.id)) ?? []),
-    ],
-    nb_unassigned_open_jobs: unassignedByCompany.get(String(company.id)) ?? 0,
-    nb_open_jobs: openJobsByCompany.get(String(company.id)) ?? 0,
-    nb_contact_points: contactPointsByCompany.get(String(company.id)) ?? 0,
+  return units.map((unit) => ({
+    ...unit,
+    open_recruiter_ids: [...(recruitersByUnit.get(String(unit.id)) ?? [])],
+    nb_unassigned_open_vacancies: unassignedByUnit.get(String(unit.id)) ?? 0,
+    nb_open_vacancies: openVacanciesByUnit.get(String(unit.id)) ?? 0,
+    nb_contact_points: contactPointsByUnit.get(String(unit.id)) ?? 0,
   }));
 };
 

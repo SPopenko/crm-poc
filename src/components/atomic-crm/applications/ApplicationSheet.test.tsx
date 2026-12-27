@@ -1,13 +1,13 @@
 import { render } from "vitest-browser-react";
 import { userEvent } from "vitest/browser";
 
-import { buildCompany, buildContact, StoryWrapper } from "@/test/StoryWrapper";
+import { buildUnit, buildCandidate, StoryWrapper } from "@/test/StoryWrapper";
 import { DEFAULT_USER } from "../providers/fakerest/authProvider";
 import type {
   Application,
   ApplicationStageChange,
   Interview,
-  Job,
+  Vacancy,
 } from "../types";
 import { ApplicationSheet } from "./ApplicationSheet";
 
@@ -22,10 +22,10 @@ const DAY_MS = 24 * 60 * 60 * 1000;
 const daysAgo = (days: number) =>
   new Date(Date.now() - days * DAY_MS).toISOString();
 
-const job: Job = {
+const vacancy: Vacancy = {
   id: 1,
   title: "Senior Frontend Engineer",
-  company_id: 1,
+  unit_id: 1,
   pipeline_id: 1,
   status: "active",
   workplace: "remote",
@@ -33,15 +33,15 @@ const job: Job = {
   openings: 1,
   skills: [],
   opened_at: daysAgo(30),
-  sales_id: DEFAULT_USER.id,
+  staff_id: DEFAULT_USER.id,
 };
 
 const buildApplication = (
   overrides: Partial<Application> = {},
 ): Application => ({
   id: 9,
-  job_id: 1,
-  contact_id: 1,
+  vacancy_id: 1,
+  candidate_id: 1,
   stage_id: SCREENING,
   stage_entered_at: daysAgo(3),
   index: 0,
@@ -61,7 +61,7 @@ const change = (
   to_stage_id: to,
   to_stage_name: toName,
   changed_at: daysAgo(days),
-  sales_id: DEFAULT_USER.id,
+  staff_id: DEFAULT_USER.id,
 });
 
 const renderPanel = (data: {
@@ -75,28 +75,32 @@ const renderPanel = (data: {
     <StoryWrapper
       authProvider={{
         canAccess: async ({ resource }) =>
-          !data.readOnly || resource !== "sales",
+          !data.readOnly || resource !== "staff",
       }}
       data={{
-        companies: [buildCompany({ id: 1, name: "Acme" })],
-        contacts: [
-          buildContact({
+        units: [buildUnit({ id: 1, name: "Acme" })],
+        candidates: [
+          buildCandidate({
             id: 1,
             first_name: "Ada",
             last_name: "Lovelace",
             phone_jsonb: [{ number: "+1 555 0100", type: "Work" }],
           }),
         ],
-        jobs: [data.readOnly ? { ...job, sales_id: 2 } : job],
+        vacancies: [data.readOnly ? { ...vacancy, staff_id: 2 } : vacancy],
         applications: [data.application ?? buildApplication()],
         application_stage_changes: data.changes ?? [],
         interviews: data.interviews ?? [],
         unit_contact_points: [
-          { id: 1, company_id: 1, name: "Grace Hopper", role: "Commander" },
+          { id: 1, unit_id: 1, name: "Grace Hopper", role: "Commander" },
         ],
       }}
     >
-      <ApplicationSheet applicationId={9} job={job} onClose={() => {}} />
+      <ApplicationSheet
+        applicationId={9}
+        vacancy={vacancy}
+        onClose={() => {}}
+      />
     </StoryWrapper>,
   );
 
@@ -118,7 +122,7 @@ describe("ApplicationSheet", () => {
       .not.toBeInTheDocument();
   });
 
-  it("shows the candidate in this job with quick actions", async () => {
+  it("shows the candidate in this vacancy with quick actions", async () => {
     const screen = await renderPanel({});
 
     await expect
@@ -273,15 +277,15 @@ describe("ApplicationSheet", () => {
     const screen = await render(
       <StoryWrapper
         data={{
-          companies: [buildCompany({ id: 1 })],
-          contacts: [buildContact({ id: 1 })],
-          jobs: [job],
+          units: [buildUnit({ id: 1 })],
+          candidates: [buildCandidate({ id: 1 })],
+          vacancies: [vacancy],
           applications: [buildApplication()],
         }}
       >
         <ApplicationSheet
           applicationId={9}
-          job={job}
+          vacancy={vacancy}
           onClose={() => {
             closed = true;
           }}

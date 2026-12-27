@@ -6,8 +6,8 @@ import {
   PIPELINE_FILTERS,
   availabilityFilter,
   toSkillsFilterValue,
-} from "../../contacts/ContactListFilterValues";
-import type { Application, Contact } from "../../types";
+} from "../../candidates/CandidateListFilterValues";
+import type { Application, Candidate } from "../../types";
 import type { CandidateListRecord } from "../commons/candidateSearch";
 import type { Db } from "./dataGenerator/types";
 import { createDataProvider } from "./dataProvider";
@@ -16,8 +16,7 @@ const SOURCED = 1;
 const PLACED = 2;
 const TODAY = new Date("2026-12-06T12:00:00Z");
 
-const candidate = (overrides: Partial<Contact>) => ({
-  contact_type: "candidate",
+const candidate = (overrides: Partial<Candidate>) => ({
   status: "new",
   tags: [],
   skills: [],
@@ -29,7 +28,7 @@ const candidate = (overrides: Partial<Contact>) => ({
 const buildDb = () =>
   ({
     configuration: [{ id: 1, config: {} }],
-    sales: [
+    staff: [
       { id: 7, first_name: "Rita", last_name: "Recruiter" },
       { id: 8, first_name: "Sam", last_name: "Sourcer" },
     ],
@@ -50,8 +49,8 @@ const buildDb = () =>
         position: 1,
       },
     ],
-    companies: [{ id: 1, name: "Acme" }],
-    contacts: [
+    units: [{ id: 1, name: "Acme" }],
+    candidates: [
       candidate({
         id: 1,
         first_name: "Alice",
@@ -63,7 +62,7 @@ const buildDb = () =>
         available_from: "2026-12-01",
         citizenship: "UA",
         candidate_code: "UA-104552-c",
-        sales_id: 7,
+        staff_id: 7,
         resume_text: "Built a kubernetes operator for payments",
       }),
       candidate({
@@ -98,39 +97,39 @@ const buildDb = () =>
         skills: ["Go"],
       }),
     ],
-    jobs: [
+    vacancies: [
       {
         id: 1,
         title: "Backend engineer",
-        company_id: 1,
+        unit_id: 1,
         pipeline_id: 1,
         status: "active",
         openings: 1,
-        sales_id: 7,
+        staff_id: 7,
       },
       {
         id: 2,
         title: "Data engineer",
-        company_id: 1,
+        unit_id: 1,
         pipeline_id: 1,
         status: "active",
         openings: 1,
-        sales_id: 7,
+        staff_id: 7,
       },
     ],
     applications: [
-      { id: 1, job_id: 1, contact_id: 1, stage_id: SOURCED, index: 0 },
-      { id: 2, job_id: 2, contact_id: 3, stage_id: PLACED, index: 0 },
+      { id: 1, vacancy_id: 1, candidate_id: 1, stage_id: SOURCED, index: 0 },
+      { id: 2, vacancy_id: 2, candidate_id: 3, stage_id: PLACED, index: 0 },
     ],
     application_stage_changes: [],
     interviews: [],
-    contact_notes: [
+    candidate_notes: [
       {
         id: 1,
-        contact_id: 4,
+        candidate_id: 4,
         text: "Great call, he mentored a team on terraform migrations",
         date: "2026-11-01T10:00:00Z",
-        sales_id: 7,
+        staff_id: 7,
       },
     ],
     tasks: [],
@@ -147,11 +146,14 @@ const listCandidates = async (
   dataProvider: ReturnType<typeof setup>,
   filter: GetListParams["filter"],
 ) => {
-  const { data } = await dataProvider.getList<CandidateListRecord>("contacts", {
-    filter: { contact_type: "candidate", ...filter },
-    pagination: { page: 1, perPage: 50 },
-    sort: { field: "id", order: "ASC" },
-  });
+  const { data } = await dataProvider.getList<CandidateListRecord>(
+    "candidates",
+    {
+      filter,
+      pagination: { page: 1, perPage: 50 },
+      sort: { field: "id", order: "ASC" },
+    },
+  );
   return data;
 };
 
@@ -292,25 +294,26 @@ describe("candidates list filters", () => {
   });
 });
 
-describe("bulk add to job", () => {
-  it("puts every selected candidate in the job's entry stage", async () => {
+describe("bulk add to vacancy", () => {
+  it("puts every selected candidate in the vacancy's entry stage", async () => {
     const dataProvider = setup();
 
-    const { added, skippedContactIds } = await dataProvider.addCandidatesToJob({
-      jobId: 2,
-      contactIds: [1, 2, 4],
-    });
+    const { added, skippedCandidateIds } =
+      await dataProvider.addCandidatesToVacancy({
+        vacancyId: 2,
+        candidateIds: [1, 2, 4],
+      });
 
     expect(added).toHaveLength(3);
-    expect(skippedContactIds).toEqual([]);
+    expect(skippedCandidateIds).toEqual([]);
     const { data } = await dataProvider.getList<Application>("applications", {
-      filter: { job_id: 2 },
+      filter: { vacancy_id: 2 },
       pagination: { page: 1, perPage: 50 },
-      sort: { field: "contact_id", order: "ASC" },
+      sort: { field: "candidate_id", order: "ASC" },
     });
     expect(
       data
-        .filter(({ contact_id }) => [1, 2, 4].includes(Number(contact_id)))
+        .filter(({ candidate_id }) => [1, 2, 4].includes(Number(candidate_id)))
         .map(({ stage_id }) => stage_id),
     ).toEqual([SOURCED, SOURCED, SOURCED]);
   });
@@ -320,7 +323,7 @@ describe("merging duplicate candidates", () => {
   it("keeps the merged-away ID as an alias that finds the survivor in search", async () => {
     const dataProvider = setup();
 
-    await dataProvider.mergeContacts(3, 1);
+    await dataProvider.mergeCandidates(3, 1);
 
     const found = await listCandidates(dataProvider, { search: "UA-104201-c" });
     expect(ids(found)).toEqual([1]);
@@ -329,17 +332,20 @@ describe("merging duplicate candidates", () => {
   it("keeps both candidates' applications and skills on the survivor", async () => {
     const dataProvider = setup();
 
-    await dataProvider.mergeContacts(3, 1);
+    await dataProvider.mergeCandidates(3, 1);
 
     const { data } = await dataProvider.getList<Application>("applications", {
-      filter: { contact_id: 1 },
+      filter: { candidate_id: 1 },
       pagination: { page: 1, perPage: 50 },
-      sort: { field: "job_id", order: "ASC" },
+      sort: { field: "vacancy_id", order: "ASC" },
     });
-    expect(data.map(({ job_id }) => job_id)).toEqual([1, 2]);
-    const { data: survivor } = await dataProvider.getOne<Contact>("contacts", {
-      id: 1,
-    });
+    expect(data.map(({ vacancy_id }) => vacancy_id)).toEqual([1, 2]);
+    const { data: survivor } = await dataProvider.getOne<Candidate>(
+      "candidates",
+      {
+        id: 1,
+      },
+    );
     expect(survivor.skills).toEqual(["React", "TypeScript", "Python"]);
   });
 });
@@ -347,14 +353,14 @@ describe("merging duplicate candidates", () => {
 describe("candidate edits", () => {
   it("logs each changed field, and a recruiter change as an assignment", async () => {
     const dataProvider = setup();
-    const { data: previousData } = await dataProvider.getOne<Contact>(
-      "contacts",
+    const { data: previousData } = await dataProvider.getOne<Candidate>(
+      "candidates",
       { id: 1 },
     );
 
-    await dataProvider.update("contacts", {
+    await dataProvider.update("candidates", {
       id: 1,
-      data: { ...previousData, last_name: "Adamson", sales_id: 8 },
+      data: { ...previousData, last_name: "Adamson", staff_id: 8 },
       previousData,
     });
 
@@ -377,7 +383,7 @@ describe("candidate edits", () => {
         old_value: "Adams",
         new_value: "Adamson",
       },
-      { field: "sales_id", action: "assign", old_value: 7, new_value: 8 },
+      { field: "staff_id", action: "assign", old_value: 7, new_value: 8 },
     ]);
   });
 });

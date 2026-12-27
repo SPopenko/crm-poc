@@ -14,11 +14,11 @@ const insert = async <T>(table: string, row: object): Promise<T> => {
 };
 
 test.describe("application panel", () => {
-  let jobId: number;
+  let vacancyId: number;
   let applicationId: number;
 
-  test.beforeEach(async ({ createSales }) => {
-    const sales = await createSales({
+  test.beforeEach(async ({ createStaff }) => {
+    const staff = await createStaff({
       first_name: "John",
       last_name: "Doe",
       email: "john@doe.com",
@@ -35,33 +35,33 @@ test.describe("application panel", () => {
       .eq("pipeline_id", pipeline!.id)
       .eq("kind", "interview")
       .single();
-    const company = await insert<{ id: number }>("companies", {
+    const unit = await insert<{ id: number }>("units", {
       name: "Acme",
-      sales_id: sales.id,
+      staff_id: staff.id,
     });
-    const contact = await insert<{ id: number }>("contacts", {
+    const candidate = await insert<{ id: number }>("candidates", {
       first_name: "Ada",
       last_name: "Lovelace",
-      sales_id: sales.id,
+      staff_id: staff.id,
     });
-    const job = await insert<{ id: number }>("jobs", {
+    const vacancy = await insert<{ id: number }>("vacancies", {
       title: "Senior Frontend Engineer",
-      company_id: company.id,
+      unit_id: unit.id,
       pipeline_id: pipeline!.id,
-      sales_id: sales.id,
+      staff_id: staff.id,
     });
-    jobId = job.id;
+    vacancyId = vacancy.id;
     const application = await insert<{ id: number }>("applications", {
-      job_id: job.id,
-      contact_id: contact.id,
+      vacancy_id: vacancy.id,
+      candidate_id: candidate.id,
       stage_id: stage!.id,
-      sales_id: sales.id,
+      staff_id: staff.id,
     });
     applicationId = application.id;
   });
 
   test("schedule an interview from the panel", async ({ page, isMobile }) => {
-    test.skip(isMobile, "The mobile app has no job pages");
+    test.skip(isMobile, "The mobile app has no vacancy pages");
     await page.goto("/");
     await page.getByLabel("Email").fill("john@doe.com");
     await page.getByLabel("Password").fill("password");
@@ -70,7 +70,9 @@ test.describe("application panel", () => {
     // wait for the signed-in app before navigating by URL
     await expect(page.getByLabel("Email")).toBeHidden();
 
-    await page.goto(`/#/jobs/${jobId}/show?application=${applicationId}`);
+    await page.goto(
+      `/#/vacancies/${vacancyId}/show?application=${applicationId}`,
+    );
     await expect(
       page.getByRole("link", { name: "Ada Lovelace" }),
     ).toBeVisible();

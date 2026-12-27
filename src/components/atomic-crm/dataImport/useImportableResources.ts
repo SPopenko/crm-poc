@@ -1,14 +1,14 @@
 import { useResourceDefinitions } from "ra-core";
 
-import type { ContactImportSchema } from "../contacts/useContactImport";
-import { useContactImport } from "../contacts/useContactImport";
-import companiesSampleCsv from "./companies_sample.csv?raw";
-import contactsSampleCsv from "../contacts/contacts_export.csv?raw";
+import type { CandidateImportSchema } from "../candidates/useCandidateImport";
+import { useCandidateImport } from "../candidates/useCandidateImport";
+import unitsSampleCsv from "./units_sample.csv?raw";
+import candidatesSampleCsv from "../candidates/candidates_export.csv?raw";
 import type { ImportableResource } from "./types";
-import { useCompanyImport } from "./useCompanyImport";
+import { useUnitImport } from "./useUnitImport";
 
 /** Every resource a CSV can be imported into, in the order the dialog offers them. */
-export const IMPORTABLE_RESOURCES = ["contacts", "companies"] as const;
+export const IMPORTABLE_RESOURCES = ["candidates", "units"] as const;
 
 export type ImportableResourceName = (typeof IMPORTABLE_RESOURCES)[number];
 
@@ -18,31 +18,32 @@ export type ImportableResourceName = (typeof IMPORTABLE_RESOURCES)[number];
  * records the user would never be able to see.
  */
 export function useImportableResources(): ImportableResource[] {
-  const processContacts = useContactImport();
-  const processCompanies = useCompanyImport();
+  const processCandidates = useCandidateImport();
+  const processUnits = useUnitImport();
   const definitions = useResourceDefinitions();
 
   const resources: ImportableResource[] = [
     {
-      name: "contacts",
-      sampleCsv: contactsSampleCsv,
+      name: "candidates",
+      sampleCsv: candidatesSampleCsv,
       textColumns: [
         "phone_work",
         "phone_home",
         "phone_other",
         "document_number",
       ],
-      // The contact importer predates the shared ImportRow type and declares
+      // The candidate importer predates the shared ImportRow type and declares
       // its own all-string schema; it reads the same parsed cells.
-      processBatch: (batch) => processContacts(batch as ContactImportSchema[]),
+      processBatch: (batch) =>
+        processCandidates(batch as CandidateImportSchema[]),
     },
     {
-      name: "companies",
-      sampleCsv: companiesSampleCsv,
+      name: "units",
+      sampleCsv: unitsSampleCsv,
       // These are text columns whose leading zero must survive the parsing:
       // a "0155…" phone number would otherwise lose it.
       textColumns: ["phone_number"],
-      processBatch: processCompanies,
+      processBatch: processUnits,
     },
   ];
 

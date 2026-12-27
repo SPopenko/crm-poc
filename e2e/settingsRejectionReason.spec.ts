@@ -20,22 +20,22 @@ const unwrap = <T>(result: {
   return result.data;
 };
 
-/** One open job with one candidate in the first stage of the job type's pipeline */
-const createJobWithApplication = async (salesId: number) => {
-  const company = unwrap(
+/** One open vacancy with one candidate in the first stage of the vacancy type's pipeline */
+const createVacancyWithApplication = async (staffId: number) => {
+  const unit = unwrap(
     await adminSupabase
-      .from("companies")
-      .insert({ name: "Smith Corp", sales_id: salesId })
+      .from("units")
+      .insert({ name: "Smith Corp", staff_id: staffId })
       .select("id")
       .single(),
   );
   const candidate = unwrap(
     await adminSupabase
-      .from("contacts")
+      .from("candidates")
       .insert({
         first_name: "Jane",
         last_name: "Smith",
-        sales_id: salesId,
+        staff_id: staffId,
         first_seen: new Date().toISOString(),
         last_seen: new Date().toISOString(),
         has_newsletter: false,
@@ -65,25 +65,25 @@ const createJobWithApplication = async (salesId: number) => {
       .limit(1)
       .single(),
   );
-  const job = unwrap(
+  const vacancy = unwrap(
     await adminSupabase
-      .from("jobs")
+      .from("vacancies")
       .insert({
         title: "Backend Engineer",
-        company_id: company.id,
+        unit_id: unit.id,
         pipeline_id: pipeline.id,
-        sales_id: salesId,
+        staff_id: staffId,
       })
       .select("id")
       .single(),
   );
   await adminSupabase.from("applications").insert({
-    job_id: job.id,
-    contact_id: candidate.id,
+    vacancy_id: vacancy.id,
+    candidate_id: candidate.id,
     stage_id: firstStage.id,
-    sales_id: salesId,
+    staff_id: staffId,
   });
-  return job.id as number;
+  return vacancy.id as number;
 };
 
 /** Waits for the visible text input showing this value (inputs expose it as a property, not an attribute) */
@@ -112,13 +112,13 @@ const inputWithValue = async (page: Page, value: string) => {
 test.describe("settings: rejection reasons", () => {
   test("a renamed rejection reason shows up in the reject dialog", async ({
     page,
-    createSales,
+    createStaff,
     isMobile,
   }) => {
     test.skip(isMobile, "Mobile moves cards with the stage select");
 
     // Arrange
-    const sales = await createSales({
+    const staff = await createStaff({
       first_name: "John",
       last_name: "Doe",
       email: "john@doe.com",
@@ -127,7 +127,7 @@ test.describe("settings: rejection reasons", () => {
     });
     // The fixtures empty the singleton configuration row that a real database has
     await adminSupabase.from("configuration").insert({ id: 1, config: {} });
-    const jobId = await createJobWithApplication(sales.id);
+    const vacancyId = await createVacancyWithApplication(staff.id);
     await page.goto("/");
     await page.getByLabel("Email").fill("john@doe.com");
     await page.getByLabel("Password").fill("password");
@@ -151,7 +151,7 @@ test.describe("settings: rejection reasons", () => {
 
     // ...and the reject dialog offers the new label: open the application and
     // move it to Declined
-    await page.goto(`/#/jobs/${jobId}/show`);
+    await page.goto(`/#/vacancies/${vacancyId}/show`);
     await page
       .locator("section[data-stage-id]")
       .first()

@@ -7,7 +7,7 @@
 //
 // On a fresh instance it creates the first (administrator) user with these
 // credentials; otherwise it signs in with them. It then creates, reads,
-// updates and deletes a contact, then opens every recruiting page (vacancies,
+// updates and deletes a candidate, then opens every recruiting page (vacancies,
 // candidates, units, submissions, settings) and fails if one of
 // them triggers an API error, which is how a frontend deployed ahead of its
 // database migration shows up. Screenshots go to SMOKE_OUTPUT_DIR.
@@ -111,8 +111,8 @@ try {
   });
   await page.screenshot({ path: `${OUTPUT_DIR}/1-dashboard.png` });
 
-  await step("create contact", async () => {
-    await page.goto(`${baseUrl}#/contacts/create`);
+  await step("create candidate", async () => {
+    await page.goto(`${baseUrl}#/candidates/create`);
     // The form fills defaults (e.g. the account manager) from async queries:
     // saving before they resolve fails client-side validation.
     await page.waitForLoadState("networkidle");
@@ -125,13 +125,13 @@ try {
     await page.getByText(`${firstName} Test`).first().waitFor();
   });
 
-  await step("list contacts", async () => {
-    await page.goto(`${baseUrl}#/contacts`);
+  await step("list candidates", async () => {
+    await page.goto(`${baseUrl}#/candidates`);
     await page.getByText(`${firstName} Test`).first().waitFor();
   });
-  await page.screenshot({ path: `${OUTPUT_DIR}/2-contacts.png` });
+  await page.screenshot({ path: `${OUTPUT_DIR}/2-candidates.png` });
 
-  await step("update contact", async () => {
+  await step("update candidate", async () => {
     await page.getByText(`${firstName} Test`).first().click();
     await page.getByRole("link", { name: "Edit" }).first().click();
     await page.waitForLoadState("networkidle");
@@ -140,14 +140,14 @@ try {
     await page.getByText(`${firstName} Updated`).first().waitFor();
   });
 
-  await step("delete contact", async () => {
+  await step("delete candidate", async () => {
     await page.getByRole("link", { name: "Edit" }).first().click();
     // The delete is undoable: it is sent only once the "undo" toast closes, so
     // wait for the request itself, or the run ends with the record still there.
     const deleted = page.waitForResponse(
       (response) =>
         response.request().method() === "DELETE" &&
-        response.url().includes("/rest/v1/contacts"),
+        response.url().includes("/rest/v1/candidates"),
     );
     await page.getByRole("button", { name: "Delete" }).first().click();
     // A pointer resting on the toast pauses its timer.
@@ -157,7 +157,7 @@ try {
       throw new Error(`Delete failed with status ${response.status()}`);
     }
     // Reload so the list comes from the database, not the client cache.
-    await page.goto(`${baseUrl}#/contacts`);
+    await page.goto(`${baseUrl}#/candidates`);
     await page.reload();
     await page.getByRole("link", { name: "Create candidate" }).waitFor();
     await page.waitForLoadState("networkidle");
@@ -171,9 +171,9 @@ try {
     // A recruiter's main screens: each must load without an API error, even
     // on an instance with no data yet.
     const pages = [
-      ["jobs", "Vacancies"],
-      ["contacts", "Candidates"],
-      ["companies", "Units"],
+      ["vacancies", "Vacancies"],
+      ["candidates", "Candidates"],
+      ["units", "Units"],
       ["submissions", "Submissions"],
       ["settings", "Settings"],
     ];

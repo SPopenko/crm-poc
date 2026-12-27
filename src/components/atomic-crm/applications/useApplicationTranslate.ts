@@ -8,7 +8,7 @@ import { useTranslate } from "ra-core";
  * catalogs, so parallel epics don't collide on those files.
  */
 export const applicationPanelMessages = {
-  candidate_at_job: "%{job} at %{company}",
+  candidate_at_vacancy: "%{vacancy} at %{unit}",
   stage: "Stage",
   in_stage_for:
     "In this stage for %{smart_count} day |||| In this stage for %{smart_count} days",
@@ -78,13 +78,13 @@ export const applicationPanelMessages = {
     "The application, its interviews and its stage history will be deleted. Notes stay on the candidate.",
   removed: "Candidate removed from the pipeline",
   reject: "Decline",
-  reject_title: "Decline %{name} for %{job}",
+  reject_title: "Decline %{name} for %{vacancy}",
   rejection_reason: "Reason",
   rejection_note: "Note",
   panel_title: "Application",
   list_title: "Applications",
   candidate: "Candidate",
-  job: "Vacancy",
+  vacancy: "Vacancy",
   unit: "Unit",
   days_in_stage: "Days in stage",
   save: "Save",

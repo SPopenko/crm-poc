@@ -4,7 +4,7 @@ import { Navigate, useParams } from "react-router";
 import type { Application } from "../types";
 import { applicationPanelPath } from "./applicationPanelPath";
 
-/** `#/applications/:id/show` redirects to the panel on the job board */
+/** `#/applications/:id/show` redirects to the panel on the vacancy board */
 export const ApplicationShow = () => {
   const { id } = useParams<{ id: string }>();
   const { data: application } = useGetOne<Application>(

@@ -1,39 +1,39 @@
 import type { DataProvider, Identifier } from "ra-core";
 
 import {
-  COMPANY_CREATED,
-  CONTACT_CREATED,
-  CONTACT_NOTE_CREATED,
+  UNIT_CREATED,
+  CANDIDATE_CREATED,
+  CANDIDATE_NOTE_CREATED,
 } from "../../consts";
-import type { Activity, Company, Contact, ContactNote } from "../../types";
+import type { Activity, Unit, Candidate, CandidateNote } from "../../types";
 
 // FIXME: Requires 5 large queries to get the latest activities.
 // Replace with a server-side view or a custom API endpoint.
 export async function getActivityLog(
   dataProvider: DataProvider,
-  companyId?: Identifier,
-  salesId?: Identifier,
+  unitId?: Identifier,
+  staffId?: Identifier,
 ) {
-  const companyFilter = {} as any;
-  if (companyId) {
-    companyFilter.id = companyId;
-  } else if (salesId) {
-    companyFilter["sales_id@in"] = `(${salesId})`;
+  const unitFilter = {} as any;
+  if (unitId) {
+    unitFilter.id = unitId;
+  } else if (staffId) {
+    unitFilter["staff_id@in"] = `(${staffId})`;
   }
 
   const filter = {} as any;
-  if (companyId) {
-    filter.company_id = companyId;
-  } else if (salesId) {
-    filter["sales_id@in"] = `(${salesId})`;
+  if (unitId) {
+    filter.unit_id = unitId;
+  } else if (staffId) {
+    filter["staff_id@in"] = `(${staffId})`;
   }
 
-  const [newCompanies, newContactsAndNotes] = await Promise.all([
-    getNewCompanies(dataProvider, companyFilter),
-    getNewContactsAndNotes(dataProvider, filter),
+  const [newUnits, newCandidatesAndNotes] = await Promise.all([
+    getNewUnits(dataProvider, unitFilter),
+    getNewCandidatesAndNotes(dataProvider, filter),
   ]);
   return (
-    [...newCompanies, ...newContactsAndNotes]
+    [...newUnits, ...newCandidatesAndNotes]
       // sort by date desc
       .sort(
         (a, b) =>
@@ -46,78 +46,81 @@ export async function getActivityLog(
   );
 }
 
-const getNewCompanies = async (
+const getNewUnits = async (
   dataProvider: DataProvider,
   filter: any,
 ): Promise<Activity[]> => {
-  const { data: companies } = await dataProvider.getList<Company>("companies", {
+  const { data: units } = await dataProvider.getList<Unit>("units", {
     filter,
     pagination: { page: 1, perPage: 250 },
     sort: { field: "created_at", order: "DESC" },
   });
-  return companies
-    .filter((company: Company) => company.sales_id != null)
-    .map((company) => ({
-      id: `company.${company.id}.created`,
-      type: COMPANY_CREATED,
-      company_id: company.id,
-      company,
-      sales_id: company.sales_id!,
-      date: company.created_at,
+  return units
+    .filter((unit: Unit) => unit.staff_id != null)
+    .map((unit) => ({
+      id: `unit.${unit.id}.created`,
+      type: UNIT_CREATED,
+      unit_id: unit.id,
+      unit,
+      staff_id: unit.staff_id!,
+      date: unit.created_at,
     }));
 };
 
-async function getNewContactsAndNotes(
+async function getNewCandidatesAndNotes(
   dataProvider: DataProvider,
   filter: any,
 ): Promise<Activity[]> {
-  const { data: contacts } = await dataProvider.getList<Contact>("contacts", {
-    filter,
-    pagination: { page: 1, perPage: 250 },
-    sort: { field: "first_seen", order: "DESC" },
-  });
-
-  const recentContactNotesFilter = {} as any;
-  if (filter.sales_id) {
-    recentContactNotesFilter.sales_id = filter.sales_id;
-  }
-  if (filter.company_id) {
-    // No company_id field in contactNote, filtering by related contacts instead.
-    // This filter is only valid if a company has less than 250 contact.
-    const contactIds = contacts.map((contact) => contact.id).join(",");
-    recentContactNotesFilter["contact_id@in"] = `(${contactIds})`;
-  }
-
-  const { data: contactNotes } = await dataProvider.getList<ContactNote>(
-    "contact_notes",
+  const { data: candidates } = await dataProvider.getList<Candidate>(
+    "candidates",
     {
-      filter: recentContactNotesFilter,
+      filter,
+      pagination: { page: 1, perPage: 250 },
+      sort: { field: "first_seen", order: "DESC" },
+    },
+  );
+
+  const recentCandidateNotesFilter = {} as any;
+  if (filter.staff_id) {
+    recentCandidateNotesFilter.staff_id = filter.staff_id;
+  }
+  if (filter.unit_id) {
+    // No unit_id field in candidateNote, filtering by related candidates instead.
+    // This filter is only valid if a unit has less than 250 candidate.
+    const candidateIds = candidates.map((candidate) => candidate.id).join(",");
+    recentCandidateNotesFilter["candidate_id@in"] = `(${candidateIds})`;
+  }
+
+  const { data: candidateNotes } = await dataProvider.getList<CandidateNote>(
+    "candidate_notes",
+    {
+      filter: recentCandidateNotesFilter,
       pagination: { page: 1, perPage: 250 },
       sort: { field: "date", order: "DESC" },
     },
   );
 
-  const newContacts = contacts
+  const newCandidates = candidates
     .filter(
-      (contact): contact is Contact & { company_id: Identifier } =>
-        contact.company_id != null,
+      (candidate): candidate is Candidate & { unit_id: Identifier } =>
+        candidate.unit_id != null,
     )
-    .map((contact) => ({
-      id: `contact.${contact.id}.created`,
-      type: CONTACT_CREATED,
-      company_id: contact.company_id,
-      sales_id: contact.sales_id,
-      contact,
-      date: contact.first_seen,
+    .map((candidate) => ({
+      id: `candidate.${candidate.id}.created`,
+      type: CANDIDATE_CREATED,
+      unit_id: candidate.unit_id,
+      staff_id: candidate.staff_id,
+      candidate,
+      date: candidate.first_seen,
     }));
 
-  const newContactNotes = contactNotes.map((contactNote) => ({
-    id: `contactNote.${contactNote.id}.created`,
-    type: CONTACT_NOTE_CREATED,
-    sales_id: contactNote.sales_id,
-    contactNote,
-    date: contactNote.date,
+  const newCandidateNotes = candidateNotes.map((candidateNote) => ({
+    id: `candidateNote.${candidateNote.id}.created`,
+    type: CANDIDATE_NOTE_CREATED,
+    staff_id: candidateNote.staff_id,
+    candidateNote,
+    date: candidateNote.date,
   }));
 
-  return [...newContacts, ...newContactNotes];
+  return [...newCandidates, ...newCandidateNotes];
 }

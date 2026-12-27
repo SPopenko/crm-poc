@@ -43,7 +43,7 @@ You then need to pass the JWT token in the `Authorization` header of your reques
 Example to get the list of contacts:
 
 ```sh
-curl -X GET 'https://<instance_url>/rest/v1/contacts' \
+curl -X GET 'https://<instance_url>/rest/v1/candidates' \
   -H 'Content-Type: application/json' \
   -H 'apikey: <your_publishable_api_key>' \
   -H 'Authorization: Bearer <your_jwt_token>'
@@ -85,18 +85,18 @@ await supabaseAdmin.auth.admin.createUser({ id, email, password });
 Here is the list of all the atomic crm specific endpoints:
 
 - contacts
-  - `GET /rest/v1/contacts_summary`: to get the list of contacts with their company name and number of tasks.
-  - `GET /rest/v1/contacts`: to get the list of contacts.
-  - `POST /rest/v1/contacts`: to create a new contact.
-  - `GET /rest/v1/contacts?id=eq.{id}`: to get contacts[*](#get-one-note) by id
-  - `PATCH /rest/v1/contacts?id=eq.{id}`: to update a contact by id
-  - `DELETE /rest/v1/contacts?id=eq.{id}`: to delete a contact by id.
+  - `GET /rest/v1/candidates_summary`: to get the list of contacts with their company name and number of tasks.
+  - `GET /rest/v1/candidates`: to get the list of contacts.
+  - `POST /rest/v1/candidates`: to create a new contact.
+  - `GET /rest/v1/candidates?id=eq.{id}`: to get contacts[*](#get-one-note) by id
+  - `PATCH /rest/v1/candidates?id=eq.{id}`: to update a contact by id
+  - `DELETE /rest/v1/candidates?id=eq.{id}`: to delete a contact by id.
 - contact notes
-  - `GET /rest/v1/contact_notes`: to get the list of contact notes.
-  - `POST /rest/v1/contact_notes`: to create a new contact note.
-  - `GET /rest/v1/contact_notes?id=eq.{id}`: to get contact notes[*](#get-one-note) by id
-  - `PATCH /rest/v1/contact_notes?id=eq.{id}`: to update a contact note by id
-  - `DELETE /rest/v1/contact_notes?id=eq.{id}`: to delete a contact note by id
+  - `GET /rest/v1/candidate_notes`: to get the list of contact notes.
+  - `POST /rest/v1/candidate_notes`: to create a new contact note.
+  - `GET /rest/v1/candidate_notes?id=eq.{id}`: to get contact notes[*](#get-one-note) by id
+  - `PATCH /rest/v1/candidate_notes?id=eq.{id}`: to update a contact note by id
+  - `DELETE /rest/v1/candidate_notes?id=eq.{id}`: to delete a contact note by id
 - tasks
   - `GET /rest/v1/tasks`: to get the list of tasks.
   - `POST /rest/v1/tasks`: to create a new task.
@@ -104,12 +104,12 @@ Here is the list of all the atomic crm specific endpoints:
   - `PATCH /rest/v1/tasks?id=eq.{id}`: to update a task by id
   - `DELETE /rest/v1/tasks?id=eq.{id}`: to delete a task by id
 - companies
-  - `GET /rest/v1/companies_summary`: to get the list of companies with the number of contacts and tasks.
-  - `GET /rest/v1/companies`: to get the list of companies.
-  - `POST /rest/v1/companies`: to create a new company.
-  - `GET /rest/v1/companies?id=eq.{id}`: to get companies[*](#get-one-note) by id
-  - `PATCH /rest/v1/companies/?id=eq.{id}`: to update a company by id
-  - `DELETE /rest/v1/companies?id=eq.{id}`: to delete a company by id
+  - `GET /rest/v1/units_summary`: to get the list of companies with the number of contacts and tasks.
+  - `GET /rest/v1/units`: to get the list of companies.
+  - `POST /rest/v1/units`: to create a new company.
+  - `GET /rest/v1/units?id=eq.{id}`: to get companies[*](#get-one-note) by id
+  - `PATCH /rest/v1/units/?id=eq.{id}`: to update a company by id
+  - `DELETE /rest/v1/units?id=eq.{id}`: to delete a company by id
 - deals
   - `GET /rest/v1/deals`: to get the list of deals.
   - `POST /rest/v1/deals`: to create a new deal.
@@ -135,7 +135,7 @@ All GET query in Postgrest will always returns a list of items by default. To ha
 API Endpoints support all the query parameters supported by Postgrest. For example, to filter the list of contacts by status, you can use the following query:
 
 ```
-GET /rest/v1/contacts?status=eq.hot
+GET /rest/v1/candidates?status=eq.hot
 ```
 
 Or to get the list of tasks that are due after today, you can use the following query:
@@ -147,7 +147,7 @@ GET /rest/v1/tasks?due_date=gt.2024-01-01
 To only get the last_name and first_name of the contacts, you can use the following query:
 
 ```
-GET /rest/v1/contacts?select=last_name,first_name
+GET /rest/v1/candidates?select=last_name,first_name
 ```
 
 :::note
@@ -161,7 +161,7 @@ Let's say you want to integrate the CRM with another tool with a widget that all
 The following example is using JavaScript and the native `fetch` API to make the HTTP requests, but you can use any programming language and any HTTP client. You could also use the `supabase` client library to do it.
 
 ```js
-async function addMessageAsNoteToContact({
+async function addMessageAsNoteToCandidate({
   message,
   email,
   password,
@@ -176,9 +176,9 @@ async function addMessageAsNoteToContact({
   const authData = await authResponse.json();
   const jwtToken = authData.access_token;
 
-  // Step 2: Find the contact by email
-  const contactsResponse = await fetch(
-    `https://<instance_url>/rest/v1/contacts_summary?email_fts=ilike.*${
+  // Step 2: Find the candidate by email
+  const candidatesResponse = await fetch(
+    `https://<instance_url>/rest/v1/candidates_summary?email_fts=ilike.*${
       encodeURIComponent(message.email)
     }*`,
     {
@@ -188,17 +188,17 @@ async function addMessageAsNoteToContact({
       },
     }
   );
-  const contacts = await contactsResponse.json();
+  const candidates = await candidatesResponse.json();
 
-  if (contacts.length === 0) {
-    console.log(`No contact found with email ${message.email}`);
+  if (candidates.length === 0) {
+    console.log(`No candidate found with email ${message.email}`);
     return;
   }
 
-  const contact = contacts[0];
+  const candidate = candidates[0];
 
-  // Step 3: Add a note to this contact with the content of the message
-  await fetch('https://<instance_url>/rest/v1/contact_notes', {
+  // Step 3: Add a note to this candidate with the content of the message
+  await fetch('https://<instance_url>/rest/v1/candidate_notes', {
     method: 'POST',
     headers: {
       apikey,
@@ -206,13 +206,13 @@ async function addMessageAsNoteToContact({
       'Content-Type': 'application/json',
     },
     body: JSON.stringify({
-      contact_id: contact.id,
+      candidate_id: candidate.id,
       text: message.content,
     }),
   });
 
   console.log(
-    `Added note to contact ${contact.last_name} with email ${message.email}`
+    `Added note to candidate ${candidate.last_name} with email ${message.email}`
   );
 }
 ```

@@ -12,7 +12,7 @@ import type {
   Application,
   ApplicationStageChange,
   Interview,
-  Job,
+  Vacancy,
   PipelineStage,
 } from "../../../types";
 import { INTERVIEWERS } from "./catalog";
@@ -31,7 +31,8 @@ type Outcome =
 const OTHER_REASONS = defaultRejectionReasons
   .map((reason) => reason.value)
   .filter(
-    (value) => value !== POSITION_FILLED_REASON && value !== "job-cancelled",
+    (value) =>
+      value !== POSITION_FILLED_REASON && value !== "vacancy-cancelled",
   );
 
 /** Early stages hold most candidates, like a real funnel */
@@ -57,7 +58,7 @@ interface Counters {
 /**
  * Applications with a history that matches their current stage, plus the
  * interviews their path implies. Submissions follow from the history:
- * submitted_at is when the card first entered the interview stage. Filled jobs
+ * submitted_at is when the card first entered the interview stage. Filled vacancies
  * get exactly `openings` recommended candidates.
  */
 export const generateApplications = (db: Db) => {
@@ -69,16 +70,14 @@ export const generateApplications = (db: Db) => {
     change: 1,
     interview: 1,
   };
-  const candidates = db.contacts.filter(
-    (contact) => contact.contact_type === "candidate",
-  );
+  const candidates = db.candidates;
   const now = Date.now();
 
-  for (const job of db.jobs) {
+  for (const vacancy of db.vacancies) {
     // an unassigned vacancy has no recruiter yet, so nobody works candidates on it
-    if (job.sales_id == null) continue;
+    if (vacancy.staff_id == null) continue;
     const stages = db.pipeline_stages
-      .filter((stage) => stage.pipeline_id === job.pipeline_id)
+      .filter((stage) => stage.pipeline_id === vacancy.pipeline_id)
       .sort((a, b) => a.position - b.position);
     const rejectedStage = stages.find((stage) => isDeclinedKind(stage.kind))!;
     const recommendedStage = stages.find((stage) =>
@@ -88,29 +87,29 @@ export const generateApplications = (db: Db) => {
     const progressStages = stages.filter(
       (stage) => !isDeclinedKind(stage.kind) && !isRecommendedKind(stage.kind),
     );
-    const jobCandidates = random.arrayElements(
+    const vacancyCandidates = random.arrayElements(
       candidates,
       datatype.number({ min: 9, max: 16 }),
     );
     const recommendationsWanted =
-      job.status === "filled"
-        ? job.openings
-        : job.status === "active" && datatype.number(2) === 0
+      vacancy.status === "filled"
+        ? vacancy.openings
+        : vacancy.status === "active" && datatype.number(2) === 0
           ? 1
           : 0;
 
-    jobCandidates.forEach((candidate, candidateIndex) => {
+    vacancyCandidates.forEach((candidate, candidateIndex) => {
       const outcome: Outcome =
         candidateIndex < recommendationsWanted
           ? { type: "recommended" }
-          : job.status === "filled" || job.status === "cancelled"
+          : vacancy.status === "filled" || vacancy.status === "cancelled"
             ? {
                 type: "rejected",
                 stageIndex: pickActiveStageIndex(progressStages.length),
                 reason:
-                  job.status === "filled"
+                  vacancy.status === "filled"
                     ? POSITION_FILLED_REASON
-                    : "job-cancelled",
+                    : "vacancy-cancelled",
               }
             : datatype.number(4) === 0
               ? {
@@ -134,7 +133,7 @@ export const generateApplications = (db: Db) => {
             : progressStages.slice(0, outcome.stageIndex + 1);
 
       // time the card entered its current stage, then walk backwards
-      const openedAt = new Date(job.opened_at).getTime();
+      const openedAt = new Date(vacancy.opened_at).getTime();
       const endTime =
         outcome.type === "recommended"
           ? now - datatype.number({ min: 3, max: 75 }) * DAY_MS
@@ -155,11 +154,11 @@ export const generateApplications = (db: Db) => {
       const submittedIndex = path.findIndex(
         (stage) => stage.kind === "interview",
       );
-      const salesId = job.sales_id ?? 0;
+      const staffId = vacancy.staff_id ?? 0;
       applications.push({
         id: applicationId,
-        job_id: job.id,
-        contact_id: candidate.id,
+        vacancy_id: vacancy.id,
+        candidate_id: candidate.id,
         stage_id: currentStage.id,
         stage_entered_at: new Date(stepTimes[path.length - 1]).toISOString(),
         index: 0,
@@ -167,14 +166,14 @@ export const generateApplications = (db: Db) => {
           submittedIndex >= 0
             ? new Date(stepTimes[submittedIndex]).toISOString()
             : null,
-        submitted_by: submittedIndex >= 0 ? salesId : null,
+        submitted_by: submittedIndex >= 0 ? staffId : null,
         rejection_reason: outcome.type === "rejected" ? outcome.reason : null,
         rejected_at:
           outcome.type === "rejected"
             ? new Date(stepTimes[path.length - 1]).toISOString()
             : null,
         source: candidate.source ?? null,
-        sales_id: salesId,
+        staff_id: staffId,
         created_at: new Date(stepTimes[0]).toISOString(),
       });
 
@@ -187,7 +186,7 @@ export const generateApplications = (db: Db) => {
           to_stage_name: stage.name,
           changed_at: new Date(stepTimes[index]).toISOString(),
           created_at: new Date(stepTimes[index]).toISOString(),
-          sales_id: salesId,
+          staff_id: staffId,
         });
       });
 
@@ -225,14 +224,14 @@ export const generateApplications = (db: Db) => {
             : null,
           rating: completed ? datatype.number({ min: 2, max: 5 }) : null,
           feedback: completed ? "Solid answers on system design." : null,
-          sales_id: salesId,
+          staff_id: staffId,
           created_at: new Date(enteredAt).toISOString(),
         });
       });
     });
 
-    if (job.status === "filled" || job.status === "cancelled") {
-      (job as Job).closed_at = toDateString(new Date(now - 5 * DAY_MS));
+    if (vacancy.status === "filled" || vacancy.status === "cancelled") {
+      (vacancy as Vacancy).closed_at = toDateString(new Date(now - 5 * DAY_MS));
     }
   }
 

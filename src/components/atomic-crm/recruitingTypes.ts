@@ -8,7 +8,7 @@ import type { Identifier, RaRecord } from "ra-core";
 export type StageKind =
   "in_progress" | "interview" | "recommended" | "declined";
 
-export type JobStatus = "active" | "filled" | "cancelled";
+export type VacancyStatus = "active" | "filled" | "cancelled";
 export type Workplace = "on_site" | "hybrid" | "remote";
 export type EmploymentType = "permanent" | "contract" | "temporary";
 export type InterviewFormat = "phone" | "video" | "on_site";
@@ -34,11 +34,11 @@ export type PipelineStage = {
   created_at?: string;
 } & Pick<RaRecord, "id">;
 
-export type Job = {
+export type Vacancy = {
   title: string;
-  company_id: Identifier;
+  unit_id: Identifier;
   pipeline_id: Identifier;
-  status: JobStatus;
+  status: VacancyStatus;
   location?: string | null;
   workplace: Workplace;
   employment_type: EmploymentType;
@@ -48,7 +48,7 @@ export type Job = {
   skills: string[];
   description?: string | null;
   /** The working recruiter; null until a recruiter takes the vacancy */
-  sales_id?: Identifier | null;
+  staff_id?: Identifier | null;
   position_code?: string | null;
   who_can_apply?: string | null;
   /** A unit contact point who interviews and decides */
@@ -62,7 +62,7 @@ export type Job = {
 
 /** A person at a unit: unit_contact_points */
 export type UnitContactPoint = {
-  company_id: Identifier;
+  unit_id: Identifier;
   name: string;
   role?: string | null;
   phone?: string | null;
@@ -70,7 +70,7 @@ export type UnitContactPoint = {
   created_at?: string;
 } & Pick<RaRecord, "id">;
 
-export type AuditEntity = "contact" | "job" | "application";
+export type AuditEntity = "candidate" | "vacancy" | "application";
 export type AuditAction = "update" | "merge" | "assign";
 
 /** Append-only change history of candidates and vacancies (audit_log) */
@@ -81,21 +81,21 @@ export type AuditLogEntry = {
   field?: string | null;
   old_value?: unknown;
   new_value?: unknown;
-  sales_id?: Identifier | null;
+  staff_id?: Identifier | null;
   created_at: string;
 } & Pick<RaRecord, "id">;
 
 /** A merged-away candidate ID that still resolves to the kept record */
 export type CandidateIdAlias = {
   alias_code: string;
-  contact_id: Identifier;
+  candidate_id: Identifier;
   created_at?: string;
 } & Pick<RaRecord, "id">;
 
-/** A row of the jobs_summary view */
-export type JobSummary = Job & {
+/** A row of the vacancies_summary view */
+export type VacancySummary = Vacancy & {
   decision_maker_name?: string | null;
-  company_name?: string | null;
+  unit_name?: string | null;
   recruiter_name?: string | null;
   /** { [stage_id]: count } for non-rejected stages */
   stage_counts: Record<string, number>;
@@ -107,8 +107,8 @@ export type JobSummary = Job & {
 };
 
 export type Application = {
-  job_id: Identifier;
-  contact_id: Identifier;
+  vacancy_id: Identifier;
+  candidate_id: Identifier;
   stage_id: Identifier;
   stage_entered_at: string;
   index: number;
@@ -117,7 +117,7 @@ export type Application = {
   rejection_reason?: string | null;
   rejected_at?: string | null;
   source?: string | null;
-  sales_id?: Identifier | null;
+  staff_id?: Identifier | null;
   created_at?: string;
 } & Pick<RaRecord, "id">;
 
@@ -130,11 +130,11 @@ export type ApplicationSummary = Application & {
   location?: string | null;
   civilian_job?: string | null;
   city?: string | null;
-  job_title: string;
-  job_status: JobStatus;
-  company_id: Identifier;
-  job_sales_id?: Identifier | null;
-  company_name?: string | null;
+  vacancy_title: string;
+  vacancy_status: VacancyStatus;
+  unit_id: Identifier;
+  vacancy_staff_id?: Identifier | null;
+  unit_name?: string | null;
   stage_name: string;
   stage_kind: StageKind;
   stage_position: number;
@@ -148,19 +148,19 @@ export type ApplicationStageChange = {
   to_stage_id?: Identifier | null;
   to_stage_name: string;
   changed_at: string;
-  sales_id?: Identifier | null;
+  staff_id?: Identifier | null;
   created_at?: string;
 } & Pick<RaRecord, "id">;
 
 /** `interviews_summary` view: an interview with its candidate and vacancy */
 export type InterviewSummary = Interview & {
-  job_id: Identifier;
-  contact_id: Identifier;
-  job_sales_id?: Identifier | null;
+  vacancy_id: Identifier;
+  candidate_id: Identifier;
+  vacancy_staff_id?: Identifier | null;
   first_name: string;
   last_name: string;
-  job_title: string;
-  company_name?: string | null;
+  vacancy_title: string;
+  unit_name?: string | null;
 };
 
 export type Interview = {
@@ -175,14 +175,14 @@ export type Interview = {
   outcome?: InterviewOutcome | null;
   rating?: number | null;
   feedback?: string | null;
-  sales_id?: Identifier | null;
+  staff_id?: Identifier | null;
   created_at?: string;
 } & Pick<RaRecord, "id">;
 
 /** A row of the submissions view (an application with submitted_at set) */
 export type Submission = {
-  job_id: Identifier;
-  contact_id: Identifier;
+  vacancy_id: Identifier;
+  candidate_id: Identifier;
   stage_id: Identifier;
   submitted_at: string;
   submitted_by?: Identifier | null;
@@ -191,9 +191,9 @@ export type Submission = {
   first_name?: string | null;
   last_name?: string | null;
   avatar?: { src?: string } | null;
-  job_title: string;
-  company_id: Identifier;
-  company_name?: string | null;
+  vacancy_title: string;
+  unit_id: Identifier;
+  unit_name?: string | null;
   submitted_by_name?: string | null;
   stage_name: string;
   stage_kind: StageKind;
@@ -207,36 +207,36 @@ export interface MoveApplicationParams {
   index?: number;
   /** Required when the target stage kind is `rejected` */
   rejectionReason?: string;
-  /** Optional activity note, saved as a contact_notes row linked to the application */
+  /** Optional activity note, saved as a candidate_notes row linked to the application */
   note?: { text: string; type?: string };
 }
 
-export interface AddCandidatesToJobParams {
-  jobId: Identifier;
-  contactIds: Identifier[];
+export interface AddCandidatesToVacancyParams {
+  vacancyId: Identifier;
+  candidateIds: Identifier[];
   source?: string;
 }
 
-export interface AddCandidatesToJobResult {
+export interface AddCandidatesToVacancyResult {
   added: Application[];
-  /** Candidates already in the job, skipped */
-  skippedContactIds: Identifier[];
+  /** Candidates already in the vacancy, skipped */
+  skippedCandidateIds: Identifier[];
 }
 
-export interface CloseJobAsFilledParams {
-  jobId: Identifier;
+export interface CloseVacancyAsFilledParams {
+  vacancyId: Identifier;
   /** Reject every non-placed, non-rejected application; default true */
   rejectOthers?: boolean;
   /** Defaults to "Position filled" */
   rejectionReason?: string;
-  /** Defaults to "filled"; "cancelled" for a cancelled job */
-  status?: Extract<JobStatus, "filled" | "cancelled">;
+  /** Defaults to "filled"; "cancelled" for a cancelled vacancy */
+  status?: Extract<VacancyStatus, "filled" | "cancelled">;
   /** Why the vacancy was closed: a value of the closureReasons setting */
   closureReason?: string;
 }
 
-export interface CloseJobAsFilledResult {
-  job: Job;
+export interface CloseVacancyAsFilledResult {
+  vacancy: Vacancy;
   rejectedCount: number;
 }
 
@@ -281,8 +281,8 @@ export interface ApplicationPosition {
 /** The recommendation letter issued when a candidate is recommended (one per application) */
 export type RecommendationLetter = {
   application_id: Identifier;
-  contact_id: Identifier;
-  job_id: Identifier;
+  candidate_id: Identifier;
+  vacancy_id: Identifier;
   letter_number: string;
   issued_at: string;
   decision_date: string;

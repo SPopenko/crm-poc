@@ -1,6 +1,6 @@
 import { Paperclip } from "lucide-react";
 
-import type { AttachmentNote, ContactNote } from "../types";
+import type { AttachmentNote, CandidateNote } from "../types";
 
 /**
  * Displays persisted note attachments in note show/list views.
@@ -10,7 +10,7 @@ import type { AttachmentNote, ContactNote } from "../types";
  * @param props.note - Note record containing attachments to render.
  * @returns `null` when there are no attachments, otherwise attachment previews and links.
  */
-export const NoteAttachments = ({ note }: { note: ContactNote }) => {
+export const NoteAttachments = ({ note }: { note: CandidateNote }) => {
   const attachments = (note.attachments ?? []).filter(isDisplayable);
   if (attachments.length === 0) {
     return null;

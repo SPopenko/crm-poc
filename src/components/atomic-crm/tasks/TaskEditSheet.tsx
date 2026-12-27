@@ -16,20 +16,20 @@ export const TaskEditSheet = ({
   taskId,
 }: TaskEditSheetProps) => {
   const translate = useTranslate();
-  const getContactRepresentation = useGetRecordRepresentation("contacts");
+  const getCandidateRepresentation = useGetRecordRepresentation("candidates");
   return (
     <EditSheet
       resource="tasks"
       id={taskId}
       title={
         <ReferenceField
-          source="contact_id"
-          reference="contacts"
+          source="candidate_id"
+          reference="candidates"
           render={({ referenceRecord }) => (
             <span className="text-xl font-semibold truncate">
               {referenceRecord
                 ? translate("resources.tasks.sheet.edit_for", {
-                    name: getContactRepresentation(referenceRecord),
+                    name: getCandidateRepresentation(referenceRecord),
                   })
                 : translate("resources.tasks.sheet.edit")}
             </span>

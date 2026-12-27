@@ -113,7 +113,7 @@ export const validateApplication = (
   if (!language) errors.language = "invalid";
 
   // Hidden field a person never fills in: a filled one is a bot
-  if (text(input.company_website, 200)) errors.spam = "rejected";
+  if (text(input.unit_website, 200)) errors.spam = "rejected";
 
   if (Object.keys(errors).length > 0) return { ok: false, errors };
 

@@ -15,20 +15,20 @@ const signedInClient = async (email: string) => {
 test.describe("data protection rules", () => {
   test("files and history are protected from a recruiter", async ({
     isMobile,
-    createSales,
-    createContact,
+    createStaff,
+    createCandidate,
   }) => {
     test.skip(isMobile, "Access rules do not depend on the screen size");
-    const recruiter = await createSales({
+    const recruiter = await createStaff({
       first_name: "Rita",
       last_name: "Recruiter",
       email: "rita@doe.com",
       password: "password",
     });
-    const candidate = await createContact({
+    const candidate = await createCandidate({
       first_name: "Ricky",
       last_name: "Rice",
-      sales_id: recruiter.id,
+      staff_id: recruiter.id,
     });
     const client = await signedInClient("rita@doe.com");
     const bucket = client.storage.from("attachments");
@@ -46,13 +46,13 @@ test.describe("data protection rules", () => {
 
     // Identity values are not copied into the history
     await client
-      .from("contacts")
+      .from("candidates")
       .update({ document_number: "AB123456", first_name: "Rick" })
       .eq("id", candidate.id);
     const history = await adminSupabase
       .from("audit_log")
       .select("field, new_value")
-      .eq("entity", "contact")
+      .eq("entity", "candidate")
       .eq("entity_id", candidate.id);
     expect(history.data).toContainEqual({
       field: "document_number",
@@ -69,34 +69,34 @@ test.describe("data protection rules", () => {
 
   test("a deleted candidate's resume is removed from storage", async ({
     isMobile,
-    createSales,
-    createContact,
+    createStaff,
+    createCandidate,
   }) => {
     test.skip(isMobile, "Access rules do not depend on the screen size");
-    const admin = await createSales({
+    const admin = await createStaff({
       first_name: "Ada",
       last_name: "Admin",
       email: "ada@doe.com",
       password: "password",
       administrator: true,
     });
-    const candidate = await createContact({
+    const candidate = await createCandidate({
       first_name: "Ricky",
       last_name: "Rice",
-      sales_id: admin.id,
+      staff_id: admin.id,
     });
     const name = `0.${Date.now()}.txt`;
     const bucket = adminSupabase.storage.from("attachments");
     await bucket.upload(name, "cv", { contentType: "text/plain" });
     await adminSupabase
-      .from("contacts")
+      .from("candidates")
       .update({
         resume: { path: name, src: bucket.getPublicUrl(name).data.publicUrl },
       })
       .eq("id", candidate.id);
     const client = await signedInClient("ada@doe.com");
 
-    await client.from("contacts").delete().eq("id", candidate.id);
+    await client.from("candidates").delete().eq("id", candidate.id);
 
     await expect
       .poll(
@@ -110,18 +110,18 @@ test.describe("data protection rules", () => {
 
   test("an administrator erases personal data past the retention period", async ({
     isMobile,
-    createSales,
-    createContact,
+    createStaff,
+    createCandidate,
   }) => {
     test.skip(isMobile, "Access rules do not depend on the screen size");
-    const admin = await createSales({
+    const admin = await createStaff({
       first_name: "Ada",
       last_name: "Admin",
       email: "ada@doe.com",
       password: "password",
       administrator: true,
     });
-    await createSales({
+    await createStaff({
       first_name: "Rita",
       last_name: "Recruiter",
       email: "rita@doe.com",
@@ -136,7 +136,7 @@ test.describe("data protection rules", () => {
       expect(error).toBeNull();
       return data;
     };
-    const unit = await insert("companies", { name: "Unit One" });
+    const unit = await insert("units", { name: "Unit One" });
     const stages = await adminSupabase
       .from("pipeline_stages")
       .select("id, pipeline_id")
@@ -145,11 +145,11 @@ test.describe("data protection rules", () => {
       .single();
     // one vacancy closed long ago, one still open
     const vacancy = (title: string, values: Record<string, unknown>) =>
-      insert("jobs", {
+      insert("vacancies", {
         title,
-        company_id: unit.id,
+        unit_id: unit.id,
         pipeline_id: stages.data!.pipeline_id,
-        sales_id: admin.id,
+        staff_id: admin.id,
         ...values,
       });
     const old = await vacancy("Old", {
@@ -158,34 +158,34 @@ test.describe("data protection rules", () => {
       closed_at: "2020-02-01",
     });
     const open = await vacancy("Open", {});
-    const candidate = async (name: string, jobIds: number[]) => {
-      const contact = await createContact({
+    const candidate = async (name: string, vacancyIds: number[]) => {
+      const candidate = await createCandidate({
         first_name: name,
         last_name: "Rice",
-        sales_id: admin.id,
+        staff_id: admin.id,
       });
       await adminSupabase
-        .from("contacts")
+        .from("candidates")
         .update({ document_number: "AB123456" })
-        .eq("id", contact.id);
+        .eq("id", candidate.id);
       const applications = [];
-      for (const job_id of jobIds) {
+      for (const vacancy_id of vacancyIds) {
         applications.push(
           await insert("applications", {
-            job_id,
-            contact_id: contact.id,
+            vacancy_id,
+            candidate_id: candidate.id,
             stage_id: stages.data!.id,
           }),
         );
       }
-      return { contact, applications };
+      return { candidate, applications };
     };
     const ended = await candidate("Ended", [old.id]);
     const active = await candidate("Active", [old.id, open.id]);
     const letter = await insert("recommendation_letters", {
       application_id: ended.applications[0].id,
-      contact_id: ended.contact.id,
-      job_id: old.id,
+      candidate_id: ended.candidate.id,
+      vacancy_id: old.id,
       letter_number: "T-1",
       decision_date: "2020-01-15",
       body: "Personal text",
@@ -197,10 +197,10 @@ test.describe("data protection rules", () => {
 
     // an older history entry that still holds a whole record
     await insert("audit_log", {
-      entity: "contact",
-      entity_id: ended.contact.id,
+      entity: "candidate",
+      entity_id: ended.candidate.id,
       action: "merge",
-      field: "merged_contact",
+      field: "merged_candidate",
       old_value: { id: 0, document_number: "CD654321" },
     });
 
@@ -219,9 +219,9 @@ test.describe("data protection rules", () => {
     expect(erased.data).toEqual(counted.data);
 
     const kept = await adminSupabase
-      .from("contacts")
+      .from("candidates")
       .select("first_name, document_number")
-      .in("id", [ended.contact.id, active.contact.id])
+      .in("id", [ended.candidate.id, active.candidate.id])
       .order("first_name");
     expect(kept.data).toEqual([
       { first_name: "Active", document_number: "AB123456" },
@@ -239,8 +239,8 @@ test.describe("data protection rules", () => {
     const merged = await adminSupabase
       .from("audit_log")
       .select("old_value")
-      .eq("entity_id", ended.contact.id)
-      .eq("field", "merged_contact")
+      .eq("entity_id", ended.candidate.id)
+      .eq("field", "merged_candidate")
       .single();
     expect(merged.data!.old_value).toEqual({ id: 0 });
   });

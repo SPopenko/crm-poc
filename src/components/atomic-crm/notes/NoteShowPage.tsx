@@ -17,31 +17,34 @@ import { Markdown } from "../misc/Markdown";
 import { MobileBackButton } from "../misc/MobileBackButton";
 import { RelativeDate } from "../misc/RelativeDate";
 import { Status } from "../misc/Status";
-import type { ContactNote } from "../types";
+import type { CandidateNote } from "../types";
 import { NoteAttachments } from "./NoteAttachments";
 import { useIsAuthorOrAdmin } from "../misc/useIsAuthorOrAdmin";
 import { NoteEditSheet } from "./NoteEditSheet";
-import { useGetSalesName } from "../sales/useGetSalesName";
+import { useGetStaffName } from "../staff/useGetStaffName";
 
 export const NoteShowPage = () => {
   const translate = useTranslate();
-  const { id: contactId, noteId } = useParams<{
+  const { id: candidateId, noteId } = useParams<{
     id: string;
     noteId: string;
   }>();
   const [editOpen, setEditOpen] = useState(false);
-  const getContactRepresentation = useGetRecordRepresentation("contacts");
+  const getCandidateRepresentation = useGetRecordRepresentation("candidates");
 
-  const { data: note, isPending } = useGetOne<ContactNote>("contact_notes", {
-    id: noteId!,
-  });
+  const { data: note, isPending } = useGetOne<CandidateNote>(
+    "candidate_notes",
+    {
+      id: noteId!,
+    },
+  );
   const { identity } = useGetIdentity();
-  const isCurrentUser = note?.sales_id === identity?.id;
-  const salesName = useGetSalesName(note?.sales_id, {
+  const isCurrentUser = note?.staff_id === identity?.id;
+  const staffName = useGetStaffName(note?.staff_id, {
     enabled: note && !isCurrentUser,
   });
 
-  const canChange = useIsAuthorOrAdmin(note?.sales_id);
+  const canChange = useIsAuthorOrAdmin(note?.staff_id);
 
   if (isPending || !note) return null;
 
@@ -53,25 +56,28 @@ export const NoteShowPage = () => {
         noteId={note.id}
       />
       <MobileHeader>
-        <MobileBackButton to={`/contacts/${contactId}/show`} />
+        <MobileBackButton to={`/candidates/${candidateId}/show`} />
         <div className="flex flex-1 min-w-0">
-          <Link to={`/contacts/${contactId}/show`} className="flex-1 min-w-0">
+          <Link
+            to={`/candidates/${candidateId}/show`}
+            className="flex-1 min-w-0"
+          >
             <h1 className="truncate text-xl font-semibold">
               <ReferenceField
                 record={note}
-                resource="contact_notes"
-                source="contact_id"
-                reference="contacts"
+                resource="candidate_notes"
+                source="candidate_id"
+                reference="candidates"
                 link={false}
                 render={({ referenceRecord }) =>
                   referenceRecord
-                    ? translate("resources.notes.note_for_contact", {
-                        name: getContactRepresentation(referenceRecord),
+                    ? translate("resources.notes.note_for_candidate", {
+                        name: getCandidateRepresentation(referenceRecord),
                       })
                     : null
                 }
               >
-                <RecordRepresentation resource="contacts" />
+                <RecordRepresentation resource="candidates" />
               </ReferenceField>
             </h1>
           </Link>
@@ -95,7 +101,7 @@ export const NoteShowPage = () => {
         <div className="mb-4">
           <div className="flex items-center space-x-2 w-full text-sm text-muted-foreground">
             <span>
-              {isCurrentUser ? translate("resources.notes.me") : salesName}{" "}
+              {isCurrentUser ? translate("resources.notes.me") : staffName}{" "}
             </span>
             {note.status && <Status status={note.status} />}
             <div className="flex-1" />

@@ -11,9 +11,9 @@ describe("isQueryPersisted", () => {
   });
 
   it.each([
-    "contacts",
-    "contacts_summary",
-    "contact_notes",
+    "candidates",
+    "candidates_summary",
+    "candidate_notes",
     "applications_summary",
   ])("keeps %s out of the browser storage", (resource) => {
     expect(isQueryPersisted(query(resource))).toBe(false);

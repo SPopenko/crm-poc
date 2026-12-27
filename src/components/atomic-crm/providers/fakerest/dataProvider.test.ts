@@ -4,7 +4,7 @@ import type { Db } from "./dataGenerator/types";
 import { createDataProvider } from "./dataProvider";
 
 describe("fakerest dataProvider", () => {
-  it("removes a deleted tag from contacts without touching other fields", async () => {
+  it("removes a deleted tag from candidates without touching other fields", async () => {
     const lastSeen = "2020-01-01T00:00:00.000Z";
     const dataProvider = createDataProvider({
       db: {
@@ -12,7 +12,7 @@ describe("fakerest dataProvider", () => {
           { id: 1, name: "vip", color: "#fff" },
           { id: 2, name: "lead", color: "#000" },
         ],
-        contacts: [
+        candidates: [
           { id: 1, first_name: "Ann", tags: [1, 2], last_seen: lastSeen },
           { id: 2, first_name: "Bob", tags: [2], last_seen: lastSeen },
         ],
@@ -23,11 +23,11 @@ describe("fakerest dataProvider", () => {
 
     await dataProvider.delete("tags", { id: 1 });
 
-    const { data: contacts } = await dataProvider.getMany("contacts", {
+    const { data: candidates } = await dataProvider.getMany("candidates", {
       ids: [1, 2],
     });
-    expect(contacts.map((c) => c.tags)).toEqual([[2], [2]]);
-    expect(contacts.map((c) => c.last_seen)).toEqual([lastSeen, lastSeen]);
+    expect(candidates.map((c) => c.tags)).toEqual([[2], [2]]);
+    expect(candidates.map((c) => c.last_seen)).toEqual([lastSeen, lastSeen]);
   });
 
   it("ignores unknown ids when getting many tags", async () => {
@@ -42,31 +42,31 @@ describe("fakerest dataProvider", () => {
     expect(tags.map((tag) => tag.id)).toEqual([2]);
   });
 
-  it("ignores unknown ids when getting many contacts", async () => {
+  it("ignores unknown ids when getting many candidates", async () => {
     const dataProvider = createDataProvider({
-      db: { contacts: [{ id: 2, first_name: "Ann" }] } as unknown as Db,
+      db: { candidates: [{ id: 2, first_name: "Ann" }] } as unknown as Db,
       latency: 0,
       silent: true,
     });
 
-    const { data: contacts } = await dataProvider.getMany("contacts", {
+    const { data: candidates } = await dataProvider.getMany("candidates", {
       ids: [1, 2],
     });
 
-    expect(contacts.map((contact) => contact.id)).toEqual([2]);
+    expect(candidates.map((candidate) => candidate.id)).toEqual([2]);
   });
 
   it("lists a task created in the app before older ones in the global search", async () => {
     const dataProvider = createDataProvider({
       db: {
-        companies: [],
-        contacts: [{ id: 1, first_name: "Ann", nb_tasks: 1 }],
-        jobs: [],
-        contact_notes: [],
+        units: [],
+        candidates: [{ id: 1, first_name: "Ann", nb_tasks: 1 }],
+        vacancies: [],
+        candidate_notes: [],
         tasks: [
           {
             id: 1,
-            contact_id: 1,
+            candidate_id: 1,
             text: "Call back",
             created_at: "2020-01-01T00:00:00.000Z",
             done_date: null,
@@ -78,7 +78,7 @@ describe("fakerest dataProvider", () => {
     });
 
     await dataProvider.create("tasks", {
-      data: { contact_id: 1, text: "Call again", done_date: null },
+      data: { candidate_id: 1, text: "Call again", done_date: null },
     });
     const results = await dataProvider.globalSearch("call", ["tasks"], 10);
 
@@ -88,11 +88,11 @@ describe("fakerest dataProvider", () => {
     ]);
   });
 
-  it("finds an old contact in the global search despite many newer notes mentioning them", async () => {
+  it("finds an old candidate in the global search despite many newer notes mentioning them", async () => {
     const dataProvider = createDataProvider({
       db: {
-        companies: [],
-        contacts: [
+        units: [],
+        candidates: [
           {
             id: 1,
             first_name: "Marc",
@@ -100,11 +100,11 @@ describe("fakerest dataProvider", () => {
             first_seen: "2021-03-01T00:00:00.000Z",
           },
         ],
-        jobs: [],
+        vacancies: [],
         tasks: [],
-        contact_notes: Array.from({ length: 20 }, (_, index) => ({
+        candidate_notes: Array.from({ length: 20 }, (_, index) => ({
           id: index + 1,
-          contact_id: 1,
+          candidate_id: 1,
           text: `Called Marc about the renewal (${index})`,
           date: "2026-09-01T00:00:00.000Z",
           attachments: [],
@@ -116,23 +116,23 @@ describe("fakerest dataProvider", () => {
 
     const results = await dataProvider.globalSearch(
       "marc",
-      ["contacts", "contact_notes"],
+      ["candidates", "candidate_notes"],
       10,
     );
 
     expect(
-      results.filter((result) => result.resource === "contacts"),
+      results.filter((result) => result.resource === "candidates"),
     ).toHaveLength(1);
     expect(
-      results.filter((result) => result.resource === "contact_notes"),
+      results.filter((result) => result.resource === "candidate_notes"),
     ).toHaveLength(10);
   });
 
-  it("lists contacts named like the query before contacts whose background mentions it", async () => {
+  it("lists candidates named like the query before candidates whose background mentions it", async () => {
     const dataProvider = createDataProvider({
       db: {
-        companies: [],
-        contacts: [
+        units: [],
+        candidates: [
           {
             id: 1,
             first_name: "Alice",
@@ -147,9 +147,9 @@ describe("fakerest dataProvider", () => {
             first_seen: "2020-01-01T00:00:00.000Z",
           },
         ],
-        jobs: [],
+        vacancies: [],
         tasks: [],
-        contact_notes: [],
+        candidate_notes: [],
       } as unknown as Db,
       latency: 0,
       silent: true,
@@ -157,7 +157,7 @@ describe("fakerest dataProvider", () => {
 
     const results = await dataProvider.globalSearch(
       "john doe",
-      ["contacts"],
+      ["candidates"],
       10,
     );
 
@@ -167,12 +167,12 @@ describe("fakerest dataProvider", () => {
     ]);
   });
 
-  it("finds a job in the global search by any of its skills", async () => {
+  it("finds a vacancy in the global search by any of its skills", async () => {
     const dataProvider = createDataProvider({
       db: {
-        companies: [],
-        contacts: [],
-        jobs: [
+        units: [],
+        candidates: [],
+        vacancies: [
           {
             id: 1,
             title: "Senior designer",
@@ -182,16 +182,20 @@ describe("fakerest dataProvider", () => {
           { id: 2, title: "Design lead", description: "No skills" },
         ],
         tasks: [],
-        contact_notes: [],
+        candidate_notes: [],
       } as unknown as Db,
       latency: 0,
       silent: true,
     });
 
-    const copyResults = await dataProvider.globalSearch("copy", ["jobs"], 10);
+    const copyResults = await dataProvider.globalSearch(
+      "copy",
+      ["vacancies"],
+      10,
+    );
     const designResults = await dataProvider.globalSearch(
       "design",
-      ["jobs"],
+      ["vacancies"],
       10,
     );
 

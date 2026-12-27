@@ -2,7 +2,7 @@
 import * as jose from "jsr:@panva/jose@6";
 import { createClient, type User } from "jsr:@supabase/supabase-js@2";
 import { createErrorResponse } from "./utils.ts";
-import { getUserSale } from "./getUserSale.ts";
+import { getUserStaffMember } from "./getUserStaffMember.ts";
 
 const SUPABASE_JWT_ISSUER =
   Deno.env.get("SB_JWT_ISSUER") ?? Deno.env.get("SUPABASE_URL") + "/auth/v1";
@@ -81,8 +81,8 @@ export const UserMiddleware = async (
     }
 
     // The access token stays valid for a while after an account is disabled
-    const sale = await getUserSale(data.user);
-    if (!sale || sale.disabled) {
+    const staffMember = await getUserStaffMember(data.user);
+    if (!staffMember || staffMember.disabled) {
       return createErrorResponse(401, "Unauthorized");
     }
 

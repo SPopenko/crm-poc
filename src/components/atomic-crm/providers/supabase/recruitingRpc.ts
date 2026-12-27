@@ -1,10 +1,10 @@
 import type {
-  AddCandidatesToJobParams,
-  AddCandidatesToJobResult,
+  AddCandidatesToVacancyParams,
+  AddCandidatesToVacancyResult,
   Application,
   ApplicationPosition,
-  CloseJobAsFilledParams,
-  CloseJobAsFilledResult,
+  CloseVacancyAsFilledParams,
+  CloseVacancyAsFilledResult,
   IssueRecommendationLetterParams,
   MoveApplicationParams,
   NextLetterNumberParams,
@@ -46,26 +46,26 @@ export const createRpcRecruitingMethods = (rpc: Rpc) => {
         p_note_type: note?.type ?? null,
       }),
 
-    addCandidatesToJob: ({
-      jobId,
-      contactIds,
+    addCandidatesToVacancy: ({
+      vacancyId,
+      candidateIds,
       source,
-    }: AddCandidatesToJobParams) =>
-      call<AddCandidatesToJobResult>("add_candidates_to_job", {
-        p_job_id: jobId,
-        p_contact_ids: contactIds,
+    }: AddCandidatesToVacancyParams) =>
+      call<AddCandidatesToVacancyResult>("add_candidates_to_vacancy", {
+        p_vacancy_id: vacancyId,
+        p_candidate_ids: candidateIds,
         p_source: source ?? null,
       }),
 
-    closeJobAsFilled: ({
-      jobId,
+    closeVacancyAsFilled: ({
+      vacancyId,
       rejectOthers = true,
       rejectionReason = "position-filled",
       status = "filled",
       closureReason,
-    }: CloseJobAsFilledParams) =>
-      call<CloseJobAsFilledResult>("close_vacancy", {
-        p_job_id: jobId,
+    }: CloseVacancyAsFilledParams) =>
+      call<CloseVacancyAsFilledResult>("close_vacancy", {
+        p_vacancy_id: vacancyId,
         p_status: status,
         p_closure_reason: closureReason ?? null,
         p_decline_rest: rejectOthers,

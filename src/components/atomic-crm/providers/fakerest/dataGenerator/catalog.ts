@@ -20,7 +20,7 @@ export const SKILLS = [
   "Product Management",
   "UX Design",
   "Figma",
-  "Sales",
+  "Staff",
   "Finance",
   "Leadership",
   "Agile",
@@ -40,7 +40,7 @@ export const LOCATIONS = [
   "Remote",
 ];
 
-export const JOB_TITLES: Array<{ title: string; skills: string[] }> = [
+export const VACANCY_TITLES: Array<{ title: string; skills: string[] }> = [
   { title: "Senior Frontend Engineer", skills: ["React", "TypeScript"] },
   { title: "Backend Engineer", skills: ["Node.js", "PostgreSQL"] },
   { title: "Full-stack Developer", skills: ["React", "Node.js"] },
@@ -61,7 +61,7 @@ export const JOB_TITLES: Array<{ title: string; skills: string[] }> = [
   { title: "VP of Engineering", skills: ["Leadership"] },
   { title: "Chief Technology Officer", skills: ["Leadership"] },
   { title: "Finance Director", skills: ["Finance", "Leadership"] },
-  { title: "Head of Sales", skills: ["Sales", "Leadership"] },
+  { title: "Head of Sales", skills: ["Staff", "Leadership"] },
 ];
 
 export const CANDIDATE_TITLES = [

@@ -8,14 +8,14 @@ import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/utils";
 import { useFormContext, useWatch } from "react-hook-form";
 
-import type { ContactNote } from "../types";
+import type { CandidateNote } from "../types";
 import { Status } from "../misc/Status";
 import { useConfigurationContext } from "../root/ConfigurationContext";
 import { getCurrentDate } from "./utils";
 import { AttachmentField } from "./AttachmentField";
 import { foreignKeyMapping } from "./foreignKeyMapping";
 import { AutocompleteInput, ReferenceInput } from "@/components/admin";
-import { contactOptionText } from "../misc/ContactOption";
+import { candidateOptionText } from "../misc/CandidateOption";
 import { validateNoteOrAttachmentRequired } from "./noteModel";
 import { NoteTypeInput } from "./NoteTypeInput";
 import { NoteApplicationInput } from "./NoteApplicationInput";
@@ -25,22 +25,22 @@ export const NoteInputs = ({
   showStatus,
   selectReference,
   reference,
-  contactId,
+  candidateId,
 }: {
   defaultStatus?: string;
   showStatus?: boolean;
   selectReference?: boolean;
-  reference?: "contacts";
+  reference?: "candidates";
   /** The candidate the note is about, when not a form value (inline composer) */
-  contactId?: Identifier;
+  candidateId?: Identifier;
 }) => {
   const { candidateStatuses } = useConfigurationContext();
   const translate = useTranslate();
   const [displayMore, setDisplayMore] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
-  const { control, formState, setValue } = useFormContext<ContactNote>();
-  const selectedContactId = useWatch({ control, name: "contact_id" });
+  const { control, formState, setValue } = useFormContext<CandidateNote>();
+  const selectedCandidateId = useWatch({ control, name: "candidate_id" });
   const selectedStatus = useWatch({ control, name: "status" });
   const textValue = useWatch({ control, name: "text" as any });
   const isExpanded = isFocused || !!textValue;
@@ -56,21 +56,21 @@ export const NoteInputs = ({
   const shouldHydrateStatus =
     showStatus &&
     (defaultStatus !== undefined ||
-      (reference === "contacts" && Boolean(selectReference)));
-  const { data: selectedContact } = useGetOne(
-    "contacts",
-    { id: selectedContactId! },
+      (reference === "candidates" && Boolean(selectReference)));
+  const { data: selectedCandidate } = useGetOne(
+    "candidates",
+    { id: selectedCandidateId! },
     {
       enabled:
         shouldHydrateStatus &&
-        reference === "contacts" &&
+        reference === "candidates" &&
         Boolean(selectReference) &&
-        selectedContactId != null,
+        selectedCandidateId != null,
     },
   );
   const resolvedDefaultStatus = shouldHydrateStatus
-    ? reference === "contacts" && selectReference
-      ? selectedContact?.status
+    ? reference === "candidates" && selectReference
+      ? selectedCandidate?.status
       : defaultStatus
     : undefined;
 
@@ -93,7 +93,7 @@ export const NoteInputs = ({
   ]);
 
   // We manually define the input labels because the default ones
-  // would use the resource from the context, which is "contact_notes",
+  // would use the resource from the context, which is "candidate_notes",
   // but we want it to be "notes" regardless of the context
   return (
     <div ref={containerRef} className="space-y-2">
@@ -120,8 +120,8 @@ export const NoteInputs = ({
           reference={reference}
         >
           <AutocompleteInput
-            label="resources.notes.fields.contact_id"
-            optionText={contactOptionText}
+            label="resources.notes.fields.candidate_id"
+            optionText={candidateOptionText}
             helperText={false}
             validate={required()}
             modal
@@ -129,7 +129,7 @@ export const NoteInputs = ({
         </ReferenceInput>
       )}
 
-      <NoteApplicationInput contactId={contactId ?? selectedContactId} />
+      <NoteApplicationInput candidateId={candidateId ?? selectedCandidateId} />
 
       {!displayMore && (
         <div className="flex justify-end items-center gap-2">

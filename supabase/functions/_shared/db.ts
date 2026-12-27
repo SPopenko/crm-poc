@@ -17,7 +17,7 @@ import type { PoolClient } from "https://deno.land/x/postgres@v0.17.0/mod.ts";
 import { Pool } from "https://deno.land/x/postgres@v0.17.0/mod.ts";
 
 // Database schema types
-export interface ContactsTable {
+export interface CandidatesTable {
   id: Generated<number>;
   first_name: string | null;
   last_name: string | null;
@@ -32,10 +32,9 @@ export interface ContactsTable {
   has_newsletter: boolean | null;
   status: string | null;
   tags: number[] | null;
-  company_id: number | null;
-  sales_id: number | null;
+  unit_id: number | null;
+  staff_id: number | null;
   linkedin_url: string | null;
-  contact_type: string;
   current_company: string | null;
   location: string | null;
   skills: string[];
@@ -60,7 +59,7 @@ export interface ContactsTable {
 
 interface CandidateIdAliasesTable {
   alias_code: string;
-  contact_id: number;
+  candidate_id: number;
 }
 
 interface AuditLogTable {
@@ -71,26 +70,26 @@ interface AuditLogTable {
   field: string | null;
   old_value: unknown | null; // JSONB
   new_value: unknown | null; // JSONB
-  sales_id: number | null;
+  staff_id: number | null;
 }
 
 interface TasksTable {
   id: Generated<number>;
-  contact_id: number;
+  candidate_id: number;
   type: string | null;
   text: string | null;
   due_date: Date;
   done_date: Date | null;
-  sales_id: number | null;
+  staff_id: number | null;
   application_id: number | null;
 }
 
-interface ContactNotesTable {
+interface CandidateNotesTable {
   id: Generated<number>;
-  contact_id: number;
+  candidate_id: number;
   text: string | null;
   date: Date | null;
-  sales_id: number | null;
+  staff_id: number | null;
   status: string | null;
   attachments: unknown[] | null; // JSONB array
   application_id: number | null;
@@ -98,8 +97,8 @@ interface ContactNotesTable {
 
 interface ApplicationsTable {
   id: Generated<number>;
-  job_id: number;
-  contact_id: number;
+  vacancy_id: number;
+  candidate_id: number;
   stage_id: number;
   stage_entered_at: Date;
   rejection_reason: string | null;
@@ -123,22 +122,22 @@ interface ApplicationRecordsTable {
 interface RecommendationLettersTable {
   id: Generated<number>;
   application_id: number;
-  contact_id: number;
+  candidate_id: number;
 }
 
-interface JobsTable {
+interface VacanciesTable {
   id: Generated<number>;
 }
 
 interface Database {
-  contacts: ContactsTable;
+  candidates: CandidatesTable;
   tasks: TasksTable;
-  contact_notes: ContactNotesTable;
+  candidate_notes: CandidateNotesTable;
   applications: ApplicationsTable;
   pipeline_stages: PipelineStagesTable;
   application_stage_changes: ApplicationRecordsTable;
   interviews: ApplicationRecordsTable;
-  jobs: JobsTable;
+  vacancies: VacanciesTable;
   recommendation_letters: RecommendationLettersTable;
   candidate_id_aliases: CandidateIdAliasesTable;
   audit_log: AuditLogTable;

@@ -110,151 +110,151 @@ describe("getSnippet", () => {
 });
 
 describe("getSearchResultUrl", () => {
-  it("links a company to its show page", () => {
+  it("links a unit to its show page", () => {
     expect(
       getSearchResultUrl(
         {
-          resource: "companies",
+          resource: "units",
           record_id: 7,
-          contact_id: null,
-          job_id: null,
+          candidate_id: null,
+          vacancy_id: null,
         },
         false,
       ),
-    ).toBe("/companies/7/show");
+    ).toBe("/units/7/show");
   });
 
-  it("links a contact to its show page", () => {
+  it("links a candidate to its show page", () => {
     expect(
       getSearchResultUrl(
         {
-          resource: "contacts",
+          resource: "candidates",
           record_id: 3,
-          contact_id: 3,
-          job_id: null,
+          candidate_id: 3,
+          vacancy_id: null,
         },
         false,
       ),
-    ).toBe("/contacts/3/show");
+    ).toBe("/candidates/3/show");
   });
 
-  it("links a job to its show page on desktop", () => {
+  it("links a vacancy to its show page on desktop", () => {
     expect(
       getSearchResultUrl(
         {
-          resource: "jobs",
+          resource: "vacancies",
           record_id: 5,
-          contact_id: null,
-          job_id: 5,
+          candidate_id: null,
+          vacancy_id: 5,
         },
         false,
       ),
-    ).toBe("/jobs/5/show");
+    ).toBe("/vacancies/5/show");
   });
 
-  it("returns null for a job on mobile, where no job page exists", () => {
+  it("returns null for a vacancy on mobile, where no vacancy page exists", () => {
     expect(
       getSearchResultUrl(
         {
-          resource: "jobs",
+          resource: "vacancies",
           record_id: 5,
-          contact_id: null,
-          job_id: 5,
+          candidate_id: null,
+          vacancy_id: 5,
         },
         true,
       ),
     ).toBeNull();
   });
 
-  it("opens a contact on its details tab on mobile", () => {
+  it("opens a candidate on its details tab on mobile", () => {
     expect(
       getSearchResultUrl(
         {
-          resource: "contacts",
+          resource: "candidates",
           record_id: 3,
-          contact_id: 3,
-          job_id: null,
+          candidate_id: 3,
+          vacancy_id: null,
         },
         true,
       ),
-    ).toBe("/contacts/3/show?tab=details");
+    ).toBe("/candidates/3/show?tab=details");
   });
 
-  it("links a task to the contact it belongs to", () => {
+  it("links a task to the candidate it belongs to", () => {
     expect(
       getSearchResultUrl(
         {
           resource: "tasks",
           record_id: 11,
-          contact_id: 4,
-          job_id: null,
+          candidate_id: 4,
+          vacancy_id: null,
         },
         false,
       ),
-    ).toBe("/contacts/4/show");
+    ).toBe("/candidates/4/show");
   });
 
-  it("opens a task's contact on its tasks tab on mobile", () => {
+  it("opens a task's candidate on its tasks tab on mobile", () => {
     expect(
       getSearchResultUrl(
         {
           resource: "tasks",
           record_id: 11,
-          contact_id: 4,
-          job_id: null,
+          candidate_id: 4,
+          vacancy_id: null,
         },
         true,
       ),
-    ).toBe("/contacts/4/show?tab=tasks");
+    ).toBe("/candidates/4/show?tab=tasks");
   });
 
-  it("links a contact note to the contact page on desktop", () => {
+  it("links a candidate note to the candidate page on desktop", () => {
     expect(
       getSearchResultUrl(
         {
-          resource: "contact_notes",
+          resource: "candidate_notes",
           record_id: 12,
-          contact_id: 4,
-          job_id: null,
+          candidate_id: 4,
+          vacancy_id: null,
         },
         false,
       ),
-    ).toBe("/contacts/4/show");
+    ).toBe("/candidates/4/show");
   });
 
-  it("links a contact note to the note detail page on mobile", () => {
+  it("links a candidate note to the note detail page on mobile", () => {
     expect(
       getSearchResultUrl(
         {
-          resource: "contact_notes",
+          resource: "candidate_notes",
           record_id: 12,
-          contact_id: 4,
-          job_id: null,
+          candidate_id: 4,
+          vacancy_id: null,
         },
         true,
       ),
-    ).toBe("/contacts/4/notes/12");
+    ).toBe("/candidates/4/notes/12");
   });
 
   it("links records whose parent id is 0", () => {
     // FakeRest generators assign array-index ids, so 0 is a real record.
     expect(
       getSearchResultUrl(
-        { resource: "tasks", record_id: 0, contact_id: 0, job_id: null },
+        { resource: "tasks", record_id: 0, candidate_id: 0, vacancy_id: null },
         false,
       ),
-    ).toBe("/contacts/0/show");
+    ).toBe("/candidates/0/show");
     expect(
       getSearchResultUrl(
         {
-          resource: "contact_notes",
+          resource: "candidate_notes",
           record_id: 0,
-          contact_id: 0,
-          job_id: null,
+          candidate_id: 0,
+          vacancy_id: null,
         },
         true,
       ),
-    ).toBe("/contacts/0/notes/0");
+    ).toBe("/candidates/0/notes/0");
   });
 
   it("returns null when the parent record of a note or task is missing", () => {
@@ -263,8 +263,8 @@ describe("getSearchResultUrl", () => {
         {
           resource: "tasks",
           record_id: 11,
-          contact_id: null,
-          job_id: null,
+          candidate_id: null,
+          vacancy_id: null,
         },
         false,
       ),
@@ -272,10 +272,10 @@ describe("getSearchResultUrl", () => {
     expect(
       getSearchResultUrl(
         {
-          resource: "contact_notes",
+          resource: "candidate_notes",
           record_id: 12,
-          contact_id: null,
-          job_id: null,
+          candidate_id: null,
+          vacancy_id: null,
         },
         false,
       ),

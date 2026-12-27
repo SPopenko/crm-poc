@@ -62,7 +62,7 @@ export const InterviewDialog = ({
       <InterviewFields
         values={values}
         onChange={setValues}
-        companyId={application.company_id}
+        unitId={application.unit_id}
       />
     </StageDialogFrame>
   );

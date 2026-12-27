@@ -1,17 +1,17 @@
 import { useGetList, useTranslate } from "ra-core";
 
 import { sortStagesForBoard } from "../pipelines/stageKinds";
-import type { ApplicationSummary, Job, PipelineStage } from "../types";
+import type { ApplicationSummary, Vacancy, PipelineStage } from "../types";
 import { useApplicationPermissions } from "./useApplicationPermissions";
 import { useStageMove } from "./useStageMove";
 
-/** Moves an application to another stage of its job's pipeline, through useStageMove */
+/** Moves an application to another stage of its vacancy's pipeline, through useStageMove */
 export const ApplicationStageSelect = ({
   application,
   pipelineId,
 }: {
   application: ApplicationSummary;
-  pipelineId: Job["pipeline_id"];
+  pipelineId: Vacancy["pipeline_id"];
 }) => {
   const translate = useTranslate();
   const { requestMove, dialog, isMoving } = useStageMove();

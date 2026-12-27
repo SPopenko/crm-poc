@@ -8,8 +8,8 @@ export const DASHBOARD_SCOPE_STORE_KEY = "dashboard.scope";
 export interface DashboardScopeValue {
   scope: DashboardScope;
   setScope: (scope: DashboardScope) => void;
-  /** The sales id to filter on, or undefined for everyone */
-  salesId: Identifier | undefined;
+  /** The staff id to filter on, or undefined for everyone */
+  staffId: Identifier | undefined;
   /** False until the identity needed by "Mine" is known */
   isReady: boolean;
 }
@@ -25,7 +25,7 @@ export const useDashboardScope = (): DashboardScopeValue => {
   return {
     scope: isMine ? "mine" : "everyone",
     setScope,
-    salesId: isMine ? identity?.id : undefined,
+    staffId: isMine ? identity?.id : undefined,
     isReady: !isMine || identity?.id != null,
   };
 };
@@ -33,5 +33,5 @@ export const useDashboardScope = (): DashboardScopeValue => {
 /** A filter on the recruiter field, empty for everyone */
 export const scopeFilter = (
   field: string,
-  salesId: Identifier | undefined,
-): Record<string, Identifier> => (salesId == null ? {} : { [field]: salesId });
+  staffId: Identifier | undefined,
+): Record<string, Identifier> => (staffId == null ? {} : { [field]: staffId });

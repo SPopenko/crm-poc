@@ -2,7 +2,7 @@ import type { DataProvider } from "ra-core";
 
 import { config } from "../root/config";
 import type { PipelineStage } from "../recruitingTypes";
-import type { Company, Contact, Job } from "../types";
+import type { Unit, Candidate, Vacancy } from "../types";
 import { splitFullName } from "./splitFullName";
 
 /** What the form posts: language-neutral keys (see supabase/functions/apply) */
@@ -25,7 +25,7 @@ export interface ApplicationPayload {
   utm_medium: string | null;
   utm_campaign: string | null;
   /** Hidden honeypot: stays empty for a person */
-  company_website: string;
+  unit_website: string;
 }
 
 export interface PublicVacancy {
@@ -83,21 +83,21 @@ export const fetchVacancy = async (
     if (!response.ok) throw new ApplyError(kindFromStatus(response.status));
     return response.json();
   }
-  const job = await dataProvider
-    .getOne<Job>("jobs", { id: vacancyId })
+  const vacancy = await dataProvider
+    .getOne<Vacancy>("vacancies", { id: vacancyId })
     .then(({ data }) => data)
     .catch(() => null);
-  if (!job || job.status !== "active" || !job.is_public)
+  if (!vacancy || vacancy.status !== "active" || !vacancy.is_public)
     throw new ApplyError("not_found");
   const unit = await dataProvider
-    .getOne<Company>("companies", { id: job.company_id })
+    .getOne<Unit>("units", { id: vacancy.unit_id })
     .then(({ data }) => data)
     .catch(() => null);
   return {
-    id: Number(job.id),
-    title: job.title,
+    id: Number(vacancy.id),
+    title: vacancy.title,
     unit_name: unit?.name ?? null,
-    who_can_apply: job.who_can_apply ?? null,
+    who_can_apply: vacancy.who_can_apply ?? null,
   };
 };
 
@@ -122,16 +122,16 @@ const submitInDemo = async (
   dataProvider: DataProvider,
   payload: ApplicationPayload,
 ) => {
-  const job = await dataProvider
-    .getOne<Job>("jobs", { id: payload.vacancy_id })
+  const vacancy = await dataProvider
+    .getOne<Vacancy>("vacancies", { id: payload.vacancy_id })
     .then(({ data }) => data)
     .catch(() => null);
-  if (!job || job.status !== "active" || !job.is_public)
+  if (!vacancy || vacancy.status !== "active" || !vacancy.is_public)
     throw new ApplyError("not_found");
   const { data: stages } = await dataProvider.getList<PipelineStage>(
     "pipeline_stages",
     {
-      filter: { pipeline_id: job.pipeline_id },
+      filter: { pipeline_id: vacancy.pipeline_id },
       sort: { field: "position", order: "ASC" },
       pagination: { page: 1, perPage: 1 },
     },
@@ -142,54 +142,56 @@ const submitInDemo = async (
   const reference = newReference();
   const isUkrainian = payload.citizenship === "UA";
   const { firstName, lastName } = splitFullName(payload.full_name);
-  const { data: contact } = await dataProvider.create<Contact>("contacts", {
-    data: {
-      first_name: firstName,
-      last_name: lastName,
-      contact_type: "candidate",
-      title: payload.preferred_role,
-      date_of_birth: payload.date_of_birth,
-      citizenship: isUkrainian ? "UA" : payload.country,
-      document_type: isUkrainian ? "ua_id" : "Passport",
-      document_number: payload.document_number,
-      phone_jsonb: [{ number: payload.phone, type: "Mobile" }],
-      email_jsonb: payload.email
-        ? [{ email: payload.email, type: "Home" }]
-        : [],
-      source: SOURCE,
-      consent_source: "public_form",
-      consent_legal_basis: "consent",
-      consent_date: receivedAt.slice(0, 10),
-      first_seen: receivedAt,
-      last_seen: receivedAt,
-      tags: [],
-      skills: [],
-      intake: {
+  const { data: candidate } = await dataProvider.create<Candidate>(
+    "candidates",
+    {
+      data: {
+        first_name: firstName,
+        last_name: lastName,
+        title: payload.preferred_role,
+        date_of_birth: payload.date_of_birth,
+        citizenship: isUkrainian ? "UA" : payload.country,
+        document_type: isUkrainian ? "ua_id" : "Passport",
+        document_number: payload.document_number,
+        phone_jsonb: [{ number: payload.phone, type: "Mobile" }],
+        email_jsonb: payload.email
+          ? [{ email: payload.email, type: "Home" }]
+          : [],
         source: SOURCE,
-        website: payload.website,
-        utm_source: payload.utm_source,
-        utm_medium: payload.utm_medium,
-        utm_campaign: payload.utm_campaign,
-        form_language: payload.language,
-        received_at: receivedAt,
-        reference,
-        answers: {
-          citizenship: isUkrainian ? "UA" : `foreign:${payload.country}`,
-          preferred_role: payload.preferred_role,
-          relevant_experience: payload.relevant_experience,
+        consent_source: "public_form",
+        consent_legal_basis: "consent",
+        consent_date: receivedAt.slice(0, 10),
+        first_seen: receivedAt,
+        last_seen: receivedAt,
+        tags: [],
+        skills: [],
+        intake: {
+          source: SOURCE,
+          website: payload.website,
+          utm_source: payload.utm_source,
+          utm_medium: payload.utm_medium,
+          utm_campaign: payload.utm_campaign,
+          form_language: payload.language,
+          received_at: receivedAt,
+          reference,
+          answers: {
+            citizenship: isUkrainian ? "UA" : `foreign:${payload.country}`,
+            preferred_role: payload.preferred_role,
+            relevant_experience: payload.relevant_experience,
+          },
         },
       },
     },
-  });
+  );
   await dataProvider.create("applications", {
     data: {
-      job_id: job.id,
-      contact_id: contact.id,
+      vacancy_id: vacancy.id,
+      candidate_id: candidate.id,
       stage_id: stages[0].id,
       stage_entered_at: receivedAt,
       created_at: receivedAt,
       source: SOURCE,
-      sales_id: job.sales_id ?? null,
+      staff_id: vacancy.staff_id ?? null,
       index: 0,
     },
   });

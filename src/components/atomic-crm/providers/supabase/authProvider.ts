@@ -9,16 +9,16 @@ import { getSupabaseClient } from "./supabase";
 const getBaseAuthProvider = () =>
   supabaseAuthProvider(getSupabaseClient(), {
     getIdentity: async () => {
-      const sale = await getSale();
+      const staffMember = await getStaffMember();
 
-      if (sale == null) {
+      if (staffMember == null) {
         throw new Error();
       }
 
       return {
-        id: sale.id,
-        fullName: `${sale.first_name} ${sale.last_name}`,
-        avatar: await signFileUrls(sale.avatar?.src),
+        id: staffMember.id,
+        fullName: `${staffMember.first_name} ${staffMember.last_name}`,
+        avatar: await signFileUrls(staffMember.avatar?.src),
       };
     },
   });
@@ -26,7 +26,7 @@ const getBaseAuthProvider = () =>
 // To speed up checks, we cache the initialization state in the local storage.
 // It is cleared on logout.
 const IS_INITIALIZED_CACHE_KEY = "RaStore.auth.is_initialized";
-const CURRENT_SALE_CACHE_KEY = "RaStore.auth.current_sale";
+const CURRENT_STAFF_MEMBER_CACHE_KEY = "RaStore.auth.current_staff_member";
 
 function getLocalStorage(): Storage | null {
   if (typeof window !== "undefined" && window.localStorage) {
@@ -54,12 +54,16 @@ export async function getIsInitialized() {
   return isInitialized;
 }
 
-// The sale is kept in memory only, and briefly, so that a change of role or a
+// The staffMember is kept in memory only, and briefly, so that a change of role or a
 // disabled account takes effect without signing out.
-const CURRENT_SALE_TTL_MS = 60_000;
-let cachedSale: { userId: string; sale: any; expiresAt: number } | null = null;
+const CURRENT_STAFF_MEMBER_TTL_MS = 60_000;
+let cachedStaffMember: {
+  userId: string;
+  staffMember: any;
+  expiresAt: number;
+} | null = null;
 
-const getSale = async () => {
+const getStaffMember = async () => {
   const { data: dataSession, error: errorSession } =
     await getSupabaseClient().auth.getSession();
 
@@ -69,35 +73,39 @@ const getSale = async () => {
     return undefined;
   }
 
-  if (cachedSale?.userId === userId && cachedSale.expiresAt > Date.now()) {
-    return cachedSale.sale;
+  if (
+    cachedStaffMember?.userId === userId &&
+    cachedStaffMember.expiresAt > Date.now()
+  ) {
+    return cachedStaffMember.staffMember;
   }
 
-  const { data: dataSale, error: errorSale } = await getSupabaseClient()
-    .from("sales")
-    .select("id, first_name, last_name, avatar, administrator")
-    .match({ user_id: userId })
-    .single();
+  const { data: dataStaffMember, error: errorStaffMember } =
+    await getSupabaseClient()
+      .from("staff")
+      .select("id, first_name, last_name, avatar, administrator")
+      .match({ user_id: userId })
+      .single();
 
   // A disabled account reads no rows
-  if (dataSale == null || errorSale) {
+  if (dataStaffMember == null || errorStaffMember) {
     return undefined;
   }
 
-  cachedSale = {
+  cachedStaffMember = {
     userId,
-    sale: dataSale,
-    expiresAt: Date.now() + CURRENT_SALE_TTL_MS,
+    staffMember: dataStaffMember,
+    expiresAt: Date.now() + CURRENT_STAFF_MEMBER_TTL_MS,
   };
-  return dataSale;
+  return dataStaffMember;
 };
 
 function clearCache() {
-  cachedSale = null;
+  cachedStaffMember = null;
   const storage = getLocalStorage();
   storage?.removeItem(IS_INITIALIZED_CACHE_KEY);
   // Written by earlier versions
-  storage?.removeItem(CURRENT_SALE_CACHE_KEY);
+  storage?.removeItem(CURRENT_STAFF_MEMBER_CACHE_KEY);
 }
 
 export const getAuthProvider = (): AuthProvider => {
@@ -166,11 +174,11 @@ export const getAuthProvider = (): AuthProvider => {
       if (!isInitialized) return false;
 
       // Get the current user
-      const sale = await getSale();
-      if (sale == null) return false;
+      const staffMember = await getStaffMember();
+      if (staffMember == null) return false;
 
-      // Compute access rights from the sale role
-      const role = sale.administrator ? "admin" : "user";
+      // Compute access rights from the staffMember role
+      const role = staffMember.administrator ? "admin" : "user";
       return canAccess(role, params);
     },
     getAuthorizationDetails(authorizationId: string) {

@@ -41,11 +41,11 @@ export const toInterviewData = (
   {
     applicationId,
     stageId,
-    salesId,
+    staffId,
   }: {
     applicationId: Identifier;
     stageId: Identifier;
-    salesId?: Identifier | null;
+    staffId?: Identifier | null;
   },
 ): Omit<Interview, "id"> => ({
   application_id: applicationId,
@@ -56,5 +56,5 @@ export const toInterviewData = (
   location: null,
   interviewers: values.contactPoint.trim() || null,
   status: "scheduled",
-  sales_id: salesId ?? null,
+  staff_id: staffId ?? null,
 });

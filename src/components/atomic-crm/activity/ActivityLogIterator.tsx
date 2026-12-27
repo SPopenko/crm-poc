@@ -11,14 +11,14 @@ import { Skeleton } from "@/components/ui/skeleton";
 import { Spinner } from "@/components/admin/spinner";
 import { RotateCcw } from "lucide-react";
 import {
-  COMPANY_CREATED,
-  CONTACT_CREATED,
-  CONTACT_NOTE_CREATED,
+  UNIT_CREATED,
+  CANDIDATE_CREATED,
+  CANDIDATE_NOTE_CREATED,
 } from "../consts";
 import type { Activity } from "../types";
-import { ActivityLogCompanyCreated } from "./ActivityLogCompanyCreated";
-import { ActivityLogContactCreated } from "./ActivityLogContactCreated";
-import { ActivityLogContactNoteCreated } from "./ActivityLogContactNoteCreated";
+import { ActivityLogUnitCreated } from "./ActivityLogUnitCreated";
+import { ActivityLogCandidateCreated } from "./ActivityLogCandidateCreated";
+import { ActivityLogCandidateNoteCreated } from "./ActivityLogCandidateNoteCreated";
 import { InfinitePagination } from "../misc/InfinitePagination";
 import { useIsMobile } from "@/hooks/use-mobile";
 
@@ -102,16 +102,16 @@ export function ActivityLogIterator() {
 }
 
 function ActivityItem({ activity }: { activity: Activity }) {
-  if (activity.type === COMPANY_CREATED) {
-    return <ActivityLogCompanyCreated activity={activity} />;
+  if (activity.type === UNIT_CREATED) {
+    return <ActivityLogUnitCreated activity={activity} />;
   }
 
-  if (activity.type === CONTACT_CREATED) {
-    return <ActivityLogContactCreated activity={activity} />;
+  if (activity.type === CANDIDATE_CREATED) {
+    return <ActivityLogCandidateCreated activity={activity} />;
   }
 
-  if (activity.type === CONTACT_NOTE_CREATED) {
-    return <ActivityLogContactNoteCreated activity={activity} />;
+  if (activity.type === CANDIDATE_NOTE_CREATED) {
+    return <ActivityLogCandidateNoteCreated activity={activity} />;
   }
 
   return null;

@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
 
-import { toExportedCandidate } from "./contacts/contactsExporter";
-import { findDuplicateMatches } from "./contacts/duplicates/duplicateMatching";
+import { toExportedCandidate } from "./candidates/candidatesExporter";
+import { findDuplicateMatches } from "./candidates/duplicates/duplicateMatching";
 import { groupByLocalDay } from "./dashboard/dashboardMetrics";
-import { matchesCandidateSearch } from "./jobs/jobModel";
-import { matchesBoardFilter } from "./jobs/pipeline/boardColumns";
+import { matchesCandidateSearch } from "./vacancies/vacancyModel";
+import { matchesBoardFilter } from "./vacancies/pipeline/boardColumns";
 import { formatLocalizedDate, formatRelativeDate } from "./misc/RelativeDate";
 import { getNoteTypeIcon } from "./notes/noteTypes";
 import { isDueLater, isOverdue } from "./tasks/tasksPredicate";
@@ -14,17 +14,17 @@ describe("shared screens with unexpected stored values", () => {
   const phoneShapes: any[] = [{}, "x", [null], [{ number: 5 }]];
 
   it.each(phoneShapes)("reads past a phone list shaped %j", (phone_jsonb) => {
-    const contact = { id: 1, first_name: "Ada", phone_jsonb } as any;
+    const candidate = { id: 1, first_name: "Ada", phone_jsonb } as any;
     const probe = { phone_jsonb: [{ number: "0123456789", type: "Work" }] };
 
-    expect(findDuplicateMatches(probe as any, [contact])).toEqual([]);
-    expect(matchesCandidateSearch(contact, "ada")).toBe(true);
+    expect(findDuplicateMatches(probe as any, [candidate])).toEqual([]);
+    expect(matchesCandidateSearch(candidate, "ada")).toBe(true);
   });
 
-  it("exports a candidate with empty contact entries", () => {
-    const contact = { email_jsonb: [null], phone_jsonb: [null] } as any;
+  it("exports a candidate with empty candidate entries", () => {
+    const candidate = { email_jsonb: [null], phone_jsonb: [null] } as any;
 
-    expect(toExportedCandidate(contact, {}, {}).email_work).toBeUndefined();
+    expect(toExportedCandidate(candidate, {}, {}).email_work).toBeUndefined();
   });
 
   it("shows nothing for a date that cannot be read", () => {
@@ -51,6 +51,8 @@ describe("shared screens with unexpected stored values", () => {
   });
 
   it("gives any unknown note type the note icon", () => {
-    expect(getNoteTypeIcon("constructor")).toBe(getNoteTypeIcon("note"));
+    expect(getNoteTypeIcon("function Object() { [native code] }")).toBe(
+      getNoteTypeIcon("note"),
+    );
   });
 });

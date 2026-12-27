@@ -153,7 +153,10 @@ export const PipelineHealth = () => {
                 {stuck.data.map((application) => (
                   <li key={application.id}>
                     <Link
-                      to={applicationPath(application.job_id, application.id)}
+                      to={applicationPath(
+                        application.vacancy_id,
+                        application.id,
+                      )}
                       className="flex justify-between gap-2 py-2 text-sm hover:underline"
                     >
                       <span>
@@ -161,7 +164,8 @@ export const PipelineHealth = () => {
                           .filter(Boolean)
                           .join(" ")}{" "}
                         <span className="text-muted-foreground">
-                          · {application.job_title} · {application.stage_name}
+                          · {application.vacancy_title} ·{" "}
+                          {application.stage_name}
                         </span>
                       </span>
                       <span className="text-orange-600">

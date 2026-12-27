@@ -30,8 +30,8 @@ export const toSubmissionCsvRows = (submissions: Submission[]) =>
   submissions.map((submission) => ({
     "Submitted on": submission.submitted_at.slice(0, 10),
     Candidate: getCandidateName(submission),
-    Vacancy: submission.job_title,
-    Unit: submission.company_name ?? "",
+    Vacancy: submission.vacancy_title,
+    Unit: submission.unit_name ?? "",
     "Submitted by": submission.submitted_by_name ?? "",
     "Current stage": submission.stage_name,
   }));

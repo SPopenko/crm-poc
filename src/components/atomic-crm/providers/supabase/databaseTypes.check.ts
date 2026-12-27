@@ -9,17 +9,17 @@ import type {
   ApplicationSummary,
   AuditLogEntry,
   CandidateIdAlias,
-  Company,
-  Contact,
-  ContactNote,
+  Unit,
+  Candidate,
+  CandidateNote,
   Interview,
   InterviewSummary,
-  Job,
-  JobSummary,
+  Vacancy,
+  VacancySummary,
   Pipeline,
   PipelineStage,
   RecommendationLetter,
-  Sale,
+  StaffMember,
   Submission,
   Tag,
   Task,
@@ -32,7 +32,7 @@ type Relations = Schema["Tables"] & Schema["Views"];
 type Row<Name extends keyof Relations> = Relations[Name]["Row"];
 
 // A jsonb (or jsonb[]) column takes whatever the record type says it holds
-type Json = Database["public"]["Tables"]["contacts"]["Row"]["email_jsonb"];
+type Json = Database["public"]["Tables"]["candidates"]["Row"]["email_jsonb"];
 type Element<Value> = Value extends (infer Item)[] ? Item : Value;
 type Fits<Field, Column> =
   NonNullable<Json> extends NonNullable<Element<NonNullable<Column>>>
@@ -66,18 +66,18 @@ export type DatabaseTypeChecks = [
   NoMismatch<Mismatches<AuditLogEntry, "audit_log">>,
   // keyed by alias_code: the demo provider adds the id
   NoMismatch<Mismatches<CandidateIdAlias, "candidate_id_aliases", "id">>,
-  NoMismatch<Mismatches<Company, "companies_summary">>,
-  NoMismatch<Mismatches<Contact, "contacts_summary">>,
-  NoMismatch<Mismatches<ContactNote, "contact_notes">>,
+  NoMismatch<Mismatches<Unit, "units_summary">>,
+  NoMismatch<Mismatches<Candidate, "candidates_summary">>,
+  NoMismatch<Mismatches<CandidateNote, "candidate_notes">>,
   NoMismatch<Mismatches<Interview, "interviews">>,
   NoMismatch<Mismatches<InterviewSummary, "interviews_summary">>,
-  NoMismatch<Mismatches<Job, "jobs">>,
-  NoMismatch<Mismatches<JobSummary, "jobs_summary">>,
+  NoMismatch<Mismatches<Vacancy, "vacancies">>,
+  NoMismatch<Mismatches<VacancySummary, "vacancies_summary">>,
   NoMismatch<Mismatches<Pipeline, "pipelines">>,
   NoMismatch<Mismatches<PipelineStage, "pipeline_stages">>,
   NoMismatch<Mismatches<RecommendationLetter, "recommendation_letters">>,
   // the demo provider keeps a password with the user
-  NoMismatch<Mismatches<Sale, "sales", "password">>,
+  NoMismatch<Mismatches<StaffMember, "staff", "password">>,
   NoMismatch<Mismatches<Submission, "submissions">>,
   NoMismatch<Mismatches<Tag, "tags">>,
   NoMismatch<Mismatches<Task, "tasks">>,

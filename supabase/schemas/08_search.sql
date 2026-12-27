@@ -55,12 +55,12 @@ CREATE OR REPLACE FUNCTION "public"."search_attachment_titles"("attachments" "js
     SET "search_path" TO ''
     AS $$ select string_agg(attachment ->> 'title', ' ') from unnest(attachments) as attachment $$;
 
-alter table public.companies add column fts tsvector generated always as (
+alter table public.units add column fts tsvector generated always as (
     setweight(public.search_document(name), 'A')
     || public.search_document(sector, description, website::text, phone_number, zipcode, city, state_abbr)
 ) stored;
 
-alter table public.contacts add column fts tsvector generated always as (
+alter table public.candidates add column fts tsvector generated always as (
     setweight(public.search_document(first_name, last_name), 'A')
     || public.search_document(
         variadic array[
@@ -77,7 +77,7 @@ alter table public.contacts add column fts tsvector generated always as (
     )
 ) stored;
 
-alter table public.jobs add column fts tsvector generated always as (
+alter table public.vacancies add column fts tsvector generated always as (
     setweight(public.search_document(title), 'A')
     || public.search_document(variadic array[position_code, location, description] || skills)
 ) stored;
@@ -86,17 +86,17 @@ alter table public.tasks add column fts tsvector generated always as (
     public.search_document(text, type)
 ) stored;
 
-alter table public.contact_notes add column fts tsvector generated always as (
+alter table public.candidate_notes add column fts tsvector generated always as (
     public.search_document(text, public.search_attachment_titles(attachments))
 ) stored;
 
 
 -- Partial indexes mirror what global_search() returns: open tasks.
-create index companies_fts_idx on public.companies using gin (fts);
-create index contacts_fts_idx on public.contacts using gin (fts);
-create index jobs_fts_idx on public.jobs using gin (fts);
+create index units_fts_idx on public.units using gin (fts);
+create index candidates_fts_idx on public.candidates using gin (fts);
+create index vacancies_fts_idx on public.vacancies using gin (fts);
 create index tasks_fts_idx on public.tasks using gin (fts) where done_date is null;
-create index contact_notes_fts_idx on public.contact_notes using gin (fts);
+create index candidate_notes_fts_idx on public.candidate_notes using gin (fts);
 
 -- A word found in most rows (a common word, a 2-letter prefix) makes the GIN
 -- path fetch and sort every match. Walking a date index backwards instead stops
@@ -104,29 +104,29 @@ create index contact_notes_fts_idx on public.contact_notes using gin (fts);
 -- query, which needs fine-grained lexeme statistics on the large tables. This
 -- only applies to tasks and notes: global_search() ranks the other resources
 -- by relevance, which needs every match.
-create index contacts_first_seen_idx on public.contacts using btree (first_seen desc nulls last);
+create index candidates_first_seen_idx on public.candidates using btree (first_seen desc nulls last);
 create index tasks_open_created_at_idx on public.tasks using btree (created_at desc) where done_date is null;
-create index contact_notes_date_idx on public.contact_notes using btree (date desc nulls last);
+create index candidate_notes_date_idx on public.candidate_notes using btree (date desc nulls last);
 
-alter table public.contacts alter column fts set statistics 10000;
+alter table public.candidates alter column fts set statistics 10000;
 alter table public.tasks alter column fts set statistics 10000;
-alter table public.contact_notes alter column fts set statistics 10000;
+alter table public.candidate_notes alter column fts set statistics 10000;
 
--- Companies, contacts and jobs are ranked by relevance (ts_rank): their name
--- is weighted A in fts, so a contact named John Doe ranks before one whose
+-- Units, candidates and vacancies are ranked by relevance (ts_rank): their name
+-- is weighted A in fts, so a candidate named John Doe ranks before one whose
 -- background mentions John Doe. Ties, tasks and notes go newest first.
 --
 -- Each branch takes its own max_results best matches (at most 200), so the
 -- union never holds more than 5 * max_results rows, and the lookups that build
 -- display labels only run on those. The cap is per resource, not overall: an
--- old contact must not be crowded out by newer notes that mention its name.
+-- old candidate must not be crowded out by newer notes that mention its name.
 -- `content` carries the searched fields in their original form, so the client
 -- can show and highlight where the words matched.
 --
 -- force_custom_plan plans each call with the actual query: with a generic plan
 -- the planner could not tell a rare word (use the GIN index) from a common one
 -- (walk the date index), and could not skip the resources left out.
-CREATE OR REPLACE FUNCTION "public"."global_search"("query" "text", "resources" "text"[] DEFAULT NULL::"text"[], "max_results" integer DEFAULT 50) RETURNS TABLE("resource" "text", "record_id" bigint, "title" "text", "subtitle" "text", "contact_id" bigint, "job_id" bigint, "date" timestamp with time zone, "content" "text")
+CREATE OR REPLACE FUNCTION "public"."global_search"("query" "text", "resources" "text"[] DEFAULT NULL::"text"[], "max_results" integer DEFAULT 50) RETURNS TABLE("resource" "text", "record_id" bigint, "title" "text", "subtitle" "text", "candidate_id" bigint, "vacancy_id" bigint, "date" timestamp with time zone, "content" "text")
     LANGUAGE "plpgsql" STABLE
     SET "search_path" TO ''
     SET "plan_cache_mode" TO 'force_custom_plan'
@@ -141,45 +141,45 @@ begin
     end if;
 
     return query
-    select resource, record_id, title, subtitle, contact_id, job_id, date, content
+    select resource, record_id, title, subtitle, candidate_id, vacancy_id, date, content
     from (
-        (select 'companies' as resource, c.id as record_id, c.name as title, c.sector as subtitle,
-            null::bigint as contact_id, null::bigint as job_id, c.created_at as date,
+        (select 'units' as resource, c.id as record_id, c.name as title, c.sector as subtitle,
+            null::bigint as candidate_id, null::bigint as vacancy_id, c.created_at as date,
             concat_ws(' · ', c.sector, c.description, c.website::text, c.phone_number, c.zipcode, c.city, c.state_abbr) as content,
             ts_rank(c.fts, tsq) as rank
-        from public.companies c
-        where (resources is null or 'companies' = any(resources)) and c.fts @@ tsq
+        from public.units c
+        where (resources is null or 'units' = any(resources)) and c.fts @@ tsq
         order by rank desc, c.created_at desc
         limit row_limit)
         union all
-        (select 'contacts', co.id, concat_ws(' ', co.first_name, co.last_name),
-            (select cc.name from public.companies cc where cc.id = co.company_id), co.id, null::bigint, co.first_seen,
+        (select 'candidates', co.id, concat_ws(' ', co.first_name, co.last_name),
+            (select cc.name from public.units cc where cc.id = co.unit_id), co.id, null::bigint, co.first_seen,
             concat_ws(' · ', co.candidate_code,
-                (select string_agg(a.alias_code, ' ') from public.candidate_id_aliases a where a.contact_id = co.id),
+                (select string_agg(a.alias_code, ' ') from public.candidate_id_aliases a where a.candidate_id = co.id),
                 co.document_number, co.title, co.background,
                 (select string_agg(e ->> 'email', ' ') from jsonb_array_elements(co.email_jsonb) e),
                 (select string_agg(p ->> 'number', ' ') from jsonb_array_elements(co.phone_jsonb) p)),
             ts_rank(co.fts, tsq) as rank
-        from public.contacts co
-        where (resources is null or 'contacts' = any(resources))
+        from public.candidates co
+        where (resources is null or 'candidates' = any(resources))
             and (co.fts @@ tsq
                 -- a merged candidate stays findable by the ID it had before the merge
-                or co.id in (select a.contact_id from public.candidate_id_aliases a where public.search_document(a.alias_code) @@ tsq))
+                or co.id in (select a.candidate_id from public.candidate_id_aliases a where public.search_document(a.alias_code) @@ tsq))
         order by rank desc, co.first_seen desc nulls last
         limit row_limit)
         union all
-        (select 'jobs', j.id, j.title,
-            (select jc.name from public.companies jc where jc.id = j.company_id), null::bigint, j.id, j.created_at,
+        (select 'vacancies', j.id, j.title,
+            (select jc.name from public.units jc where jc.id = j.unit_id), null::bigint, j.id, j.created_at,
             concat_ws(' · ', variadic array[j.position_code, j.location, j.description] || j.skills),
             ts_rank(j.fts, tsq) as rank
-        from public.jobs j
-        where (resources is null or 'jobs' = any(resources)) and j.fts @@ tsq
+        from public.vacancies j
+        where (resources is null or 'vacancies' = any(resources)) and j.fts @@ tsq
         order by rank desc, j.created_at desc
         limit row_limit)
         union all
         (select 'tasks', t.id, left(t.text, 200),
-            (select concat_ws(' ', tc.first_name, tc.last_name) from public.contacts tc where tc.id = t.contact_id),
-            t.contact_id, null::bigint, t.created_at,
+            (select concat_ws(' ', tc.first_name, tc.last_name) from public.candidates tc where tc.id = t.candidate_id),
+            t.candidate_id, null::bigint, t.created_at,
             concat_ws(' · ', t.text, t.type),
             0
         from public.tasks t
@@ -187,13 +187,13 @@ begin
         order by t.created_at desc
         limit row_limit)
         union all
-        (select 'contact_notes', cn.id, left(cn.text, 200),
-            (select concat_ws(' ', nc.first_name, nc.last_name) from public.contacts nc where nc.id = cn.contact_id),
-            cn.contact_id, null::bigint, cn.date,
+        (select 'candidate_notes', cn.id, left(cn.text, 200),
+            (select concat_ws(' ', nc.first_name, nc.last_name) from public.candidates nc where nc.id = cn.candidate_id),
+            cn.candidate_id, null::bigint, cn.date,
             concat_ws(' · ', cn.text, public.search_attachment_titles(cn.attachments)),
             0
-        from public.contact_notes cn
-        where (resources is null or 'contact_notes' = any(resources)) and cn.fts @@ tsq
+        from public.candidate_notes cn
+        where (resources is null or 'candidate_notes' = any(resources)) and cn.fts @@ tsq
         order by cn.date desc nulls last
         limit row_limit)
     ) results

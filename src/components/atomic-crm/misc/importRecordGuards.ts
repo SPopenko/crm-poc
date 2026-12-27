@@ -1,13 +1,13 @@
 import type { PhoneNumberAndType } from "../types";
 
-export type SaleImport = {
+export type StaffMemberImport = {
   id: number;
   email: string;
   first_name: string;
   last_name: string;
 };
 
-export const isSale = (data: any): data is SaleImport =>
+export const isStaffMember = (data: any): data is StaffMemberImport =>
   data != null &&
   typeof data === "object" &&
   !Array.isArray(data) &&
@@ -16,10 +16,10 @@ export const isSale = (data: any): data is SaleImport =>
   data.first_name !== null &&
   data.last_name != null;
 
-export type CompanyImport = {
+export type UnitImport = {
   id: number;
   name: string;
-  sales_id?: number;
+  staff_id?: number;
   description?: string;
   city?: string;
   country?: string;
@@ -42,17 +42,17 @@ export type CompanyImport = {
   updated_at?: string;
 };
 
-export const isCompany = (data: any): data is CompanyImport =>
+export const isUnit = (data: any): data is UnitImport =>
   data != null &&
   typeof data === "object" &&
   !Array.isArray(data) &&
   data.id != null &&
   data.name != null;
 
-export type ContactImport = {
+export type CandidateImport = {
   id: number;
-  sales_id: number;
-  company_id?: number;
+  staff_id: number;
+  unit_id?: number;
   first_name: string;
   last_name: string;
   title?: string;
@@ -74,7 +74,7 @@ export type ContactImport = {
   updated_at?: string;
 };
 
-export const isContact = (data: any): data is ContactImport =>
+export const isCandidate = (data: any): data is CandidateImport =>
   data != null &&
   typeof data === "object" &&
   !Array.isArray(data) &&
@@ -83,8 +83,8 @@ export const isContact = (data: any): data is ContactImport =>
   typeof data.last_name === "string";
 
 export type NoteImport = {
-  contact_id: number;
-  sales_id: number;
+  candidate_id: number;
+  staff_id: number;
   text: string;
   date: string;
   attachments: Array<{ url: string; name: string }>;
@@ -96,14 +96,14 @@ export const isNote = (data: any): data is NoteImport =>
   data != null &&
   typeof data === "object" &&
   !Array.isArray(data) &&
-  data.sales_id != null &&
-  data.contact_id != null &&
+  data.staff_id != null &&
+  data.candidate_id != null &&
   data.text != null &&
   data.date != null;
 
 export type TaskImport = {
-  contact_id: number;
-  sales_id: number;
+  candidate_id: number;
+  staff_id: number;
   text: string;
   due_date?: string;
   done_date?: string;
@@ -115,6 +115,6 @@ export const isTask = (data: any): data is TaskImport =>
   data != null &&
   typeof data === "object" &&
   !Array.isArray(data) &&
-  data.sales_id != null &&
-  data.contact_id != null &&
+  data.staff_id != null &&
+  data.candidate_id != null &&
   data.text != null;

@@ -1,12 +1,12 @@
 import { RecordContextProvider, useGetOne } from "ra-core";
 import { render } from "vitest-browser-react";
 
-import { buildContact, StoryWrapper } from "@/test/StoryWrapper";
-import { TagsListEdit } from "../contacts/TagsListEdit";
-import type { Contact } from "../types";
+import { buildCandidate, StoryWrapper } from "@/test/StoryWrapper";
+import { TagsListEdit } from "../candidates/TagsListEdit";
+import type { Candidate } from "../types";
 
 const Tags = () => {
-  const { data } = useGetOne<Contact>("contacts", { id: 1 });
+  const { data } = useGetOne<Candidate>("candidates", { id: 1 });
   return data ? (
     <RecordContextProvider value={data}>
       <TagsListEdit />
@@ -17,7 +17,9 @@ const Tags = () => {
 describe("candidate tags", () => {
   it("creates a tag, puts it on the candidate and takes it off again", async () => {
     const screen = await render(
-      <StoryWrapper data={{ contacts: [buildContact({ id: 1 })], tags: [] }}>
+      <StoryWrapper
+        data={{ candidates: [buildCandidate({ id: 1 })], tags: [] }}
+      >
         <Tags />
       </StoryWrapper>,
     );

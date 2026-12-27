@@ -10,7 +10,7 @@ const KINDS = ["in_progress", "interview", "recommended", "declined"];
 const buildDb = () =>
   ({
     configuration: [{ id: 1, config: {} }],
-    sales: [
+    staff: [
       { id: ADMIN, first_name: "Ada", last_name: "A", administrator: true },
       { id: OWNER, first_name: "Olga", last_name: "O", administrator: false },
       { id: OTHER, first_name: "Rita", last_name: "R", administrator: false },
@@ -23,27 +23,27 @@ const buildDb = () =>
       kind,
       position,
     })),
-    companies: [{ id: 1, name: "Acme" }],
-    contacts: ["Ann", "Bob", "Cid"].map((first_name, index) => ({
+    units: [{ id: 1, name: "Acme" }],
+    candidates: ["Ann", "Bob", "Cid"].map((first_name, index) => ({
       id: index + 1,
       first_name,
       last_name: "Candidate",
       tags: [],
     })),
-    jobs: [
+    vacancies: [
       {
         id: 1,
         title: "Systems technician",
-        company_id: 1,
+        unit_id: 1,
         pipeline_id: 1,
         status: "active",
         openings: 1,
-        sales_id: OWNER,
+        staff_id: OWNER,
       },
     ],
     tags: [],
     tasks: [],
-    contact_notes: [],
+    candidate_notes: [],
   }) as unknown as Db;
 
 describe("recruiting steps of the demo provider", () => {
@@ -60,10 +60,10 @@ describe("recruiting steps of the demo provider", () => {
         },
       });
       // one database, the signed-in recruiter switched before each step
-      const as = (salesId: number) =>
+      const as = (staffId: number) =>
         new Proxy(provider as unknown as Steps, {
           get: (target, method: keyof Steps) => (params: never) => {
-            signedIn = salesId;
+            signedIn = staffId;
             return (target[method] as (p: never) => unknown)(params);
           },
         });
@@ -72,7 +72,7 @@ describe("recruiting steps of the demo provider", () => {
         owner: as(OWNER),
         other: as(OTHER),
         admin: as(ADMIN),
-        jobId: 1,
+        vacancyId: 1,
         candidates: [1, 2, 3],
         stages: { applied: 1, interview: 2, recommended: 3, declined: 4 },
         read: async (resource) =>

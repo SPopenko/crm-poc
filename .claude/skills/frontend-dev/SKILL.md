@@ -26,28 +26,28 @@ Not for theming/colors — see `Skill({skill: "shadcn-customization"})`.
 
 ## Resource (CRUD) conventions
 
-Each resource follows this file structure (e.g. `contacts/`):
+Each resource follows this file structure (e.g. `candidates/`):
 
-- `ContactList.tsx` — list page (desktop + mobile variants)
-- `ContactShow.tsx` — detail view
-- `ContactEdit.tsx` / `ContactCreate.tsx` — form pages
-- `ContactInputs.tsx` — shared form fields reused between create and edit
+- `CandidateList.tsx` — list page (desktop + mobile variants)
+- `CandidateShow.tsx` — detail view
+- `CandidateEdit.tsx` / `CandidateCreate.tsx` — form pages
+- `CandidateInputs.tsx` — shared form fields reused between create and edit
 - `index.tsx` — exports `{ list, show, edit, create, recordRepresentation }`
 
-Resources are registered in `root/CRM.tsx` via `<Resource name="contacts" {...contacts} />`.
+Resources are registered in `root/CRM.tsx` via `<Resource name="candidates" {...candidates} />`.
 
 ## Data fetching
 
 - For standard CRUD, use ra-core hooks: `useListContext()`, `useShowContext()`, `useGetList()`, `useGetOne()`, `useGetIdentity()`.
-- When a query or mutation isn't covered by ra-core hooks, add a custom dataProvider method and call it via `useQuery`/`useMutation` with `useDataProvider<CrmDataProvider>()` (e.g. `dataProvider.getActivityLog()` in `ActivityLog.tsx`, `dataProvider.salesCreate()` in `SalesCreate.tsx`).
+- When a query or mutation isn't covered by ra-core hooks, add a custom dataProvider method and call it via `useQuery`/`useMutation` with `useDataProvider<CrmDataProvider>()` (e.g. `dataProvider.getActivityLog()` in `ActivityLog.tsx`, `dataProvider.staffCreate()` in `StaffCreate.tsx`).
 
 ## Forms
 
 - Forms use `Form` from ra-core + `FormToolbar` for submit/cancel actions.
 - Ra-core's `Form` uses React Hook Form under the hood. Use `useFormContext()` for imperative operations (`setValue`, `reset`, `getValues`).
-- Top-level resource forms use full-page `CreateBase`/`EditBase` with `Card` (e.g. contacts), or `Dialog` (e.g. deals).
+- Top-level resource forms use full-page `CreateBase`/`EditBase` with `Card` (e.g. candidates), or `Dialog` (e.g. unit contact points).
 - On mobile, inline/sub-resource forms use `CreateSheet`/`EditSheet` from `misc/` (e.g. notes, tasks).
-- Split form fields into semantic sub-components (e.g. `ContactIdentityInputs`, `ContactPositionInputs`).
+- Split form fields into semantic sub-components (e.g. `CandidateIdentityInputs`, `CandidatePositionInputs`).
 
 ## Filters
 

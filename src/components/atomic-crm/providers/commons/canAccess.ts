@@ -17,8 +17,8 @@ export const canAccess = <
     return true;
   }
 
-  // Non admins can't access the sales resource
-  if (params.resource === "sales") {
+  // Non admins can't access the staff resource
+  if (params.resource === "staff") {
     return false;
   }
 
@@ -29,7 +29,7 @@ export const canAccess = <
 
   // Deleting a unit or a candidate also deletes applications and letters
   if (
-    (params.resource === "companies" || params.resource === "contacts") &&
+    (params.resource === "units" || params.resource === "candidates") &&
     params.action === "delete"
   ) {
     return false;

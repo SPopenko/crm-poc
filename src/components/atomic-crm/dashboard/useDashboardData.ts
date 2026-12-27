@@ -14,7 +14,7 @@ export const usePipelineStages = () =>
 
 /**
  * Rows of the vacancies in scope ("Mine" means the vacancies I recruit for),
- * from a view that carries job_sales_id. The database filters and counts, so
+ * from a view that carries vacancy_staff_id. The database filters and counts, so
  * `total` is right at any data size; `perPage` only limits the rows shown.
  */
 export const useScopedList = <T extends RaRecord>(
@@ -30,13 +30,13 @@ export const useScopedList = <T extends RaRecord>(
     perPage?: number;
   },
 ) => {
-  const { salesId, isReady } = useDashboardScope();
+  const { staffId, isReady } = useDashboardScope();
   const result = useGetList<T>(
     resource,
     {
       pagination: { page: 1, perPage },
       sort,
-      filter: { ...filter, ...scopeFilter("job_sales_id", salesId) },
+      filter: { ...filter, ...scopeFilter("vacancy_staff_id", staffId) },
     },
     { enabled: isReady },
   );

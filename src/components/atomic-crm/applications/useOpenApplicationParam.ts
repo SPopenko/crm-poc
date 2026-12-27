@@ -5,7 +5,7 @@ import { useSearchParams } from "react-router";
 export const APPLICATION_PARAM = "application";
 
 /**
- * The application whose panel is open on the job page, kept in the URL
+ * The application whose panel is open on the vacancy page, kept in the URL
  * (`?application=id`) so the panel can be linked to and browser back closes it.
  * Opening and closing both push a history entry.
  */

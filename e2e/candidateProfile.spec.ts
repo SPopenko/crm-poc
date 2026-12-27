@@ -1,19 +1,19 @@
 import { adminSupabase, expect, test } from "./fixtures";
 
 test.describe("candidate profile", () => {
-  test.beforeEach(async ({ createSales, createContact }) => {
-    const sales = await createSales({
+  test.beforeEach(async ({ createStaff, createCandidate }) => {
+    const staff = await createStaff({
       first_name: "John",
       last_name: "Doe",
       email: "john@doe.com",
       password: "password",
     });
 
-    await createContact({
+    await createCandidate({
       first_name: "Ricky",
       last_name: "Rice",
       title: "Frontend developer",
-      sales_id: sales.id,
+      staff_id: staff.id,
     });
   });
 
@@ -25,7 +25,7 @@ test.describe("candidate profile", () => {
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page).toHaveTitle(/Atomic CRM/);
 
-    await menu.goToContacts();
+    await menu.goToCandidates();
     await page.waitForLoadState("networkidle");
     await page.getByText("Ricky Rice").click();
 
@@ -45,7 +45,7 @@ test.describe("candidate profile", () => {
 
   test("saving an email does not look up a picture for the candidate", async () => {
     const { data, error } = await adminSupabase
-      .from("contacts")
+      .from("candidates")
       .insert({
         first_name: "Nina",
         last_name: "North",

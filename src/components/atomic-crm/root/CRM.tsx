@@ -16,9 +16,9 @@ import { ForgotPasswordPage } from "@/components/supabase/forgot-password-page";
 import { SetPasswordPage } from "@/components/supabase/set-password-page";
 import { OAuthConsentPage } from "@/components/supabase/oauth-consent-page";
 
-import companies from "../companies";
-import contacts from "../contacts";
-import jobs from "../jobs";
+import units from "../units";
+import candidates from "../candidates";
+import vacancies from "../vacancies";
 import submissions from "../submissions";
 import applications from "../applications";
 import { Dashboard } from "../dashboard/Dashboard";
@@ -32,7 +32,7 @@ import {
   getAuthProvider as defaultAuthProviderBuilder,
   getDataProvider as defaultDataProviderBuilder,
 } from "../providers/supabase";
-import sales from "../sales";
+import staff from "../staff";
 import { ProfilePage } from "../settings/ProfilePage";
 import {
   ApplyPage,
@@ -50,9 +50,9 @@ import { i18nProvider as defaulti18nProvider } from "../providers/commons/i18nPr
 import { StartPage } from "../login/StartPage.tsx";
 import { useIsMobile } from "@/hooks/use-mobile.ts";
 import { MobileTasksList } from "../tasks/MobileTasksList.tsx";
-import { ContactListMobile } from "../contacts/ContactList.tsx";
-import { ContactShow } from "../contacts/ContactShow.tsx";
-import { CompanyShow } from "../companies/CompanyShow.tsx";
+import { CandidateListMobile } from "../candidates/CandidateList.tsx";
+import { CandidateShow } from "../candidates/CandidateShow.tsx";
+import { UnitShow } from "../units/UnitShow.tsx";
 import { NoteShowPage } from "../notes/NoteShowPage.tsx";
 
 import { isQueryPersisted, OFFLINE_CACHE_KEY } from "./offlineCache";
@@ -74,7 +74,7 @@ export type CRMProps = {
  * default configurations and themes but allows for customization through props. The component
  * seeds the store with any custom prop values for backwards compatibility.
  *
- * @param {LabeledValue[]} companySectors - The list of company sectors used in the application.
+ * @param {LabeledValue[]} unitSectors - The list of unit sectors used in the application.
  * @param {string} currency - The ISO 4217 currency code used to format monetary values (e.g. "USD", "EUR", "GBP").
  * @param {RaThemeOptions} darkTheme - The theme to use when the application is in dark mode.
  * @param {RaThemeOptions} lightTheme - The theme to use when the application is in light mode.
@@ -228,21 +228,21 @@ const DesktopAdmin = (
         <Route path={ImportPage.path} element={<ImportPage />} />
         <Route path={ChangelogPage.path} element={<ChangelogPage />} />
       </CustomRoutes>
-      <Resource name="jobs" {...jobs} />
-      <Resource name="contacts" {...contacts} />
-      <Resource name="companies" {...companies} />
+      <Resource name="vacancies" {...vacancies} />
+      <Resource name="candidates" {...candidates} />
+      <Resource name="units" {...units} />
       <Resource name="submissions" {...submissions} />
       <Resource name="applications" {...applications} />
       {/* No screens of their own: used by references and custom queries */}
       <Resource name="interviews" />
       <Resource name="pipelines" />
       <Resource name="pipeline_stages" />
-      <Resource name="jobs_summary" recordRepresentation="title" />
+      <Resource name="vacancies_summary" recordRepresentation="title" />
       <Resource name="applications_summary" />
       <Resource name="application_stage_changes" />
-      <Resource name="contact_notes" />
+      <Resource name="candidate_notes" />
       <Resource name="tasks" />
-      <Resource name="sales" {...sales} />
+      <Resource name="staff" {...staff} />
       <Resource name="tags" />
     </Admin>
   );
@@ -256,10 +256,10 @@ const mobilePage = (Screen: ComponentType) => () => (
     <Screen />
   </MobilePage>
 );
-const MobileCompanyList = mobilePage(companies.list);
+const MobileUnitList = mobilePage(units.list);
 const MobileSubmissionList = mobilePage(submissions.list);
-const MobileJobList = mobilePage(jobs.list);
-const MobileJobShow = mobilePage(jobs.show);
+const MobileVacancyList = mobilePage(vacancies.list);
+const MobileVacancyShow = mobilePage(vacancies.show);
 
 const MobileAdmin = (
   props: CoreAdminProps & {
@@ -321,26 +321,22 @@ const MobileAdmin = (
           <Route path={ChangelogPage.path} element={<ChangelogPage />} />
         </CustomRoutes>
         <Resource
-          name="contacts"
-          list={ContactListMobile}
-          show={ContactShow}
-          recordRepresentation={contacts.recordRepresentation}
+          name="candidates"
+          list={CandidateListMobile}
+          show={CandidateShow}
+          recordRepresentation={candidates.recordRepresentation}
         >
           <Route path=":id/notes/:noteId" element={<NoteShowPage />} />
         </Resource>
-        <Resource
-          name="companies"
-          list={MobileCompanyList}
-          show={CompanyShow}
-        />
+        <Resource name="units" list={MobileUnitList} show={UnitShow} />
         <Resource name="submissions" list={MobileSubmissionList} />
         <Resource name="tasks" list={MobileTasksList} />
-        {/* the job page, so its board works on mobile (E05) */}
+        {/* the vacancy page, so its board works on mobile (E05) */}
         <Resource
-          name="jobs"
-          list={MobileJobList}
-          show={MobileJobShow}
-          recordRepresentation={jobs.recordRepresentation}
+          name="vacancies"
+          list={MobileVacancyList}
+          show={MobileVacancyShow}
+          recordRepresentation={vacancies.recordRepresentation}
         />
       </Admin>
     </PersistQueryClientProvider>

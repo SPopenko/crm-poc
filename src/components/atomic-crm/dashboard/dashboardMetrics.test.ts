@@ -57,7 +57,7 @@ describe("weekRange", () => {
 });
 
 describe("stageChips", () => {
-  it("lists the job's non-empty stages in pipeline order without rejected", () => {
+  it("lists the vacancy's non-empty stages in pipeline order without rejected", () => {
     const stages = [
       stage({ id: 3, name: "Submitted", position: 2, kind: "in_progress" }),
       stage({ id: 1, name: "Sourced", position: 0 }),
@@ -80,7 +80,7 @@ describe("stageChips", () => {
 });
 
 describe("applicationPath", () => {
-  it("points to the job page with the application panel open", () => {
-    expect(applicationPath(4, 12)).toBe("/jobs/4/show?application=12");
+  it("points to the vacancy page with the application panel open", () => {
+    expect(applicationPath(4, 12)).toBe("/vacancies/4/show?application=12");
   });
 });

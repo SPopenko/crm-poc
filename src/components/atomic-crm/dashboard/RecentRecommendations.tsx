@@ -82,7 +82,7 @@ export const RecentRecommendations = () => {
           {recommendations.map((application) => (
             <li key={application.id}>
               <Link
-                to={applicationPath(application.job_id, application.id)}
+                to={applicationPath(application.vacancy_id, application.id)}
                 className="flex items-center justify-between gap-4 px-4 py-2 hover:bg-muted first:rounded-t-xl"
               >
                 <div className="min-w-0">
@@ -92,7 +92,7 @@ export const RecentRecommendations = () => {
                       .join(" ")}
                   </div>
                   <div className="text-sm text-muted-foreground truncate">
-                    {[application.job_title, application.company_name]
+                    {[application.vacancy_title, application.unit_name]
                       .filter(Boolean)
                       .join(" · ")}
                   </div>

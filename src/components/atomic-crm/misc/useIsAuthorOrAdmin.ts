@@ -8,7 +8,7 @@ export const useIsAuthorOrAdmin = (
   authorId: Identifier | null | undefined,
 ): boolean => {
   const { identity } = useGetIdentity();
-  const { canAccess } = useCanAccess({ resource: "sales", action: "list" });
+  const { canAccess } = useCanAccess({ resource: "staff", action: "list" });
   if (canAccess === true) return true;
   return (
     authorId != null &&

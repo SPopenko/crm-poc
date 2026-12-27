@@ -13,14 +13,14 @@ export type LabeledValueSource =
   | "closureReasons"
   | "noteTypes"
   | "taskTypes"
-  | "companySectors"
+  | "unitSectors"
   | "unitTypes";
 
 type FormItem = { value?: string; label: string; color?: string };
 
 /**
  * Values the app relies on: they can be renamed (label) but not deleted.
- * - "position-filled" reason: used by closeJobAsFilled
+ * - "position-filled" reason: used by closeVacancyAsFilled
  * - note types backing the quick actions on the candidate profile
  * - "interview" task type: used to schedule interviews from the pipeline
  */
@@ -41,14 +41,14 @@ export const VALUE_USAGE: Record<
   { resource: string; field: string; noun: string }
 > = {
   candidateStatuses: {
-    resource: "contacts",
+    resource: "candidates",
     field: "status",
-    noun: "resources.contacts.name",
+    noun: "resources.candidates.name",
   },
   candidateSources: {
-    resource: "contacts",
+    resource: "candidates",
     field: "source",
-    noun: "resources.contacts.name",
+    noun: "resources.candidates.name",
   },
   rejectionReasons: {
     resource: "applications",
@@ -56,25 +56,25 @@ export const VALUE_USAGE: Record<
     noun: "resources.applications.name",
   },
   closureReasons: {
-    resource: "jobs",
+    resource: "vacancies",
     field: "closure_reason",
-    noun: "resources.jobs.name",
+    noun: "resources.vacancies.name",
   },
   noteTypes: {
-    resource: "contact_notes",
+    resource: "candidate_notes",
     field: "type",
     noun: "resources.notes.name",
   },
   taskTypes: { resource: "tasks", field: "type", noun: "resources.tasks.name" },
-  companySectors: {
-    resource: "companies",
+  unitSectors: {
+    resource: "units",
     field: "sector",
-    noun: "resources.companies.name",
+    noun: "resources.units.name",
   },
   unitTypes: {
-    resource: "companies",
+    resource: "units",
     field: "unit_type",
-    noun: "resources.companies.name",
+    noun: "resources.units.name",
   },
 };
 

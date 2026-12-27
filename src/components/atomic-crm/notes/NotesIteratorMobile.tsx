@@ -14,19 +14,19 @@ import { RotateCcw } from "lucide-react";
 
 import { RelativeDate } from "../misc/RelativeDate";
 import { Status } from "../misc/Status";
-import { useGetSalesName } from "../sales/useGetSalesName";
-import type { ContactNote } from "../types";
+import { useGetStaffName } from "../staff/useGetStaffName";
+import type { CandidateNote } from "../types";
 import { InfinitePagination } from "../misc/InfinitePagination";
 
-// Opening a note leaves the contact page, and coming back renders it anew at
+// Opening a note leaves the candidate page, and coming back renders it anew at
 // the top: remember where the list was so the user lands back on the note.
 const scrollPositions = new Map<Identifier, number>();
 
 export const NotesIteratorMobile = ({
-  contactId,
+  candidateId,
   showStatus,
 }: {
-  contactId: Identifier;
+  candidateId: Identifier;
   showStatus?: boolean;
 }) => {
   const {
@@ -34,16 +34,16 @@ export const NotesIteratorMobile = ({
     error,
     isPending,
     refetch,
-  } = useListContext<ContactNote>();
+  } = useListContext<CandidateNote>();
   const translate = useTranslate();
   const oneSecondHasPassed = useTimeout(1000);
 
   useLayoutEffect(() => {
-    const scrollY = scrollPositions.get(contactId);
+    const scrollY = scrollPositions.get(candidateId);
     if (isPending || scrollY == null) return;
-    scrollPositions.delete(contactId);
+    scrollPositions.delete(candidateId);
     window.scrollTo(0, scrollY);
-  }, [contactId, isPending]);
+  }, [candidateId, isPending]);
 
   if (isPending) {
     if (!oneSecondHasPassed) {
@@ -92,7 +92,7 @@ export const NotesIteratorMobile = ({
           <NoteMobile
             key={note.id}
             note={note}
-            contactId={contactId}
+            candidateId={candidateId}
             showStatus={showStatus}
           />
         ))}
@@ -104,30 +104,30 @@ export const NotesIteratorMobile = ({
 
 export const NoteMobile = ({
   note,
-  contactId,
+  candidateId,
   showStatus,
 }: {
-  note: ContactNote;
-  contactId: Identifier;
+  note: CandidateNote;
+  candidateId: Identifier;
   showStatus?: boolean;
 }) => {
   const translate = useTranslate();
   const { identity } = useGetIdentity();
-  const isCurrentUser = note.sales_id === identity?.id;
-  const salesName = useGetSalesName(note.sales_id, {
+  const isCurrentUser = note.staff_id === identity?.id;
+  const staffName = useGetStaffName(note.staff_id, {
     enabled: !isCurrentUser,
   });
 
   return (
     <Link
-      to={`/contacts/${contactId}/notes/${note.id}`}
+      to={`/candidates/${candidateId}/notes/${note.id}`}
       state={{ _scrollToTop: true }}
-      onClick={() => scrollPositions.set(contactId, window.scrollY)}
+      onClick={() => scrollPositions.set(candidateId, window.scrollY)}
       className="block active:bg-accent/50 -mx-2 px-2 py-2 rounded-md"
     >
       <div className="flex items-center space-x-2 w-full">
         <div className="inline-flex h-full items-center text-sm text-muted-foreground">
-          {isCurrentUser ? translate("resources.notes.me") : salesName}{" "}
+          {isCurrentUser ? translate("resources.notes.me") : staffName}{" "}
           {showStatus && note.status && (
             <Status className="ml-2" status={note.status} />
           )}

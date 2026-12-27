@@ -67,7 +67,7 @@ describe("validateApplication", () => {
       false,
     );
     expect(
-      validateApplication({ ...valid(), company_website: "http://spam" }, TODAY)
+      validateApplication({ ...valid(), unit_website: "http://spam" }, TODAY)
         .ok,
     ).toBe(false);
   });

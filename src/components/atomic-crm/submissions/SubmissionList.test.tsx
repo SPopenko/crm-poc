@@ -1,8 +1,8 @@
 import { memoryStore } from "ra-core";
 import { render } from "vitest-browser-react";
 import {
-  buildCompany,
-  buildContact,
+  buildUnit,
+  buildCandidate,
   createCrmDb,
   createTestAuthProvider,
   StoryWrapper,
@@ -36,21 +36,21 @@ const application = (overrides: Record<string, unknown>) => ({
 
 const buildData = (): Partial<Db> =>
   ({
-    sales: [
+    staff: [
       { id: ME, first_name: "Jane", last_name: "Doe", administrator: true },
       { id: COLLEAGUE, first_name: "Colin", last_name: "Colleague" },
     ],
-    companies: [buildCompany({ id: 1, name: "Acme" })],
-    contacts: [
-      buildContact({ id: 1, first_name: "Ann", last_name: "Recent" }),
-      buildContact({ id: 2, first_name: "Bob", last_name: "Old" }),
-      buildContact({ id: 3, first_name: "Cid", last_name: "Theirs" }),
+    units: [buildUnit({ id: 1, name: "Acme" })],
+    candidates: [
+      buildCandidate({ id: 1, first_name: "Ann", last_name: "Recent" }),
+      buildCandidate({ id: 2, first_name: "Bob", last_name: "Old" }),
+      buildCandidate({ id: 3, first_name: "Cid", last_name: "Theirs" }),
     ],
-    jobs: [
+    vacancies: [
       {
         id: 1,
         title: "Backend engineer",
-        company_id: 1,
+        unit_id: 1,
         pipeline_id: 1,
         status: "active",
         openings: 1,
@@ -61,24 +61,24 @@ const buildData = (): Partial<Db> =>
     applications: [
       application({
         id: 1,
-        job_id: 1,
-        contact_id: 1,
+        vacancy_id: 1,
+        candidate_id: 1,
         stage_id: INTERVIEW,
         submitted_at: daysAgo(2),
         submitted_by: ME,
       }),
       application({
         id: 2,
-        job_id: 1,
-        contact_id: 2,
+        vacancy_id: 1,
+        candidate_id: 2,
         stage_id: TESTS,
         submitted_at: daysAgo(120),
         submitted_by: ME,
       }),
       application({
         id: 3,
-        job_id: 1,
-        contact_id: 3,
+        vacancy_id: 1,
+        candidate_id: 3,
         stage_id: INTERVIEW,
         submitted_at: daysAgo(3),
         submitted_by: COLLEAGUE,
@@ -109,13 +109,13 @@ describe("Submissions page", () => {
 
     await expect
       .element(screen.getByRole("link", { name: "Ann Recent" }))
-      .toHaveAttribute("href", expect.stringContaining("/contacts/1/show"));
+      .toHaveAttribute("href", expect.stringContaining("/candidates/1/show"));
     await expect
       .element(screen.getByRole("link", { name: "Backend engineer" }).first())
-      .toHaveAttribute("href", expect.stringContaining("/jobs/1/show"));
+      .toHaveAttribute("href", expect.stringContaining("/vacancies/1/show"));
     await expect
       .element(screen.getByRole("link", { name: "Acme" }).first())
-      .toHaveAttribute("href", expect.stringContaining("/companies/1/show"));
+      .toHaveAttribute("href", expect.stringContaining("/units/1/show"));
   });
 
   it("keeps only my submissions when 'Mine' is on", async () => {
@@ -176,16 +176,16 @@ describe("submissions view", () => {
     const listSubmissions = async () =>
       (
         await dataProvider.getList<Submission>("submissions", {
-          filter: { contact_id: 4 },
+          filter: { candidate_id: 4 },
           pagination: { page: 1, perPage: 100 },
           sort: { field: "id", order: "ASC" },
         })
       ).data;
-    await dataProvider.create("contacts", {
-      data: buildContact({ id: 4, first_name: "Dee", last_name: "New" }),
+    await dataProvider.create("candidates", {
+      data: buildCandidate({ id: 4, first_name: "Dee", last_name: "New" }),
     });
     const { data: created } = await dataProvider.create("applications", {
-      data: application({ job_id: 1, contact_id: 4 }),
+      data: application({ vacancy_id: 1, candidate_id: 4 }),
     });
 
     await dataProvider.moveApplication({
@@ -204,8 +204,8 @@ describe("submissions view", () => {
     const submissions = await listSubmissions();
     expect(submissions).toHaveLength(1);
     expect(submissions[0]).toMatchObject({
-      company_name: "Acme",
-      job_title: "Backend engineer",
+      unit_name: "Acme",
+      vacancy_title: "Backend engineer",
       stage_name: "Interview",
       submitted_by_name: "Jane Doe",
     });

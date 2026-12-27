@@ -4,27 +4,27 @@ test.describe("unit submissions", () => {
   test("a submitted candidate shows on the Submissions page and the unit page", async ({
     page,
     isMobile,
-    createSales,
-    createCompany,
-    createContact,
+    createStaff,
+    createUnit,
+    createCandidate,
   }) => {
     // The submission log is a desktop table; the mobile layout is not designed yet
     test.skip(isMobile, "Submissions table is desktop only");
-    const sales = await createSales({
+    const staff = await createStaff({
       first_name: "Rita",
       last_name: "Recruiter",
       email: "rita@agency.test",
       password: "password",
     });
-    const company = await createCompany({
+    const unit = await createUnit({
       name: "Globex Corp",
-      salesId: sales.id,
+      staffId: staff.id,
     });
-    const candidate = await createContact({
+    const candidate = await createCandidate({
       first_name: "Ada",
       last_name: "Lovelace",
       title: "Engineer",
-      sales_id: sales.id,
+      staff_id: staff.id,
     });
 
     const { data: pipeline } = await adminSupabase
@@ -38,26 +38,26 @@ test.describe("unit submissions", () => {
       .eq("pipeline_id", pipeline!.id)
       .order("position");
     const submittedStage = stages!.find((stage) => stage.kind === "interview");
-    const { data: job, error: jobError } = await adminSupabase
-      .from("jobs")
+    const { data: vacancy, error: vacancyError } = await adminSupabase
+      .from("vacancies")
       .insert({
         title: "Platform engineer",
-        company_id: company.id,
+        unit_id: unit.id,
         pipeline_id: pipeline!.id,
-        sales_id: sales.id,
+        staff_id: staff.id,
       })
       .select("id")
       .single();
-    expect(jobError).toBeNull();
+    expect(vacancyError).toBeNull();
     // What moveApplication stamps when a card enters the interview stage
     const { error: applicationError } = await adminSupabase
       .from("applications")
       .insert({
-        job_id: job!.id,
-        contact_id: candidate.id,
+        vacancy_id: vacancy!.id,
+        candidate_id: candidate.id,
         stage_id: submittedStage!.id,
         submitted_at: new Date().toISOString(),
-        submitted_by: sales.id,
+        submitted_by: staff.id,
       });
 
     expect(applicationError).toBeNull();
@@ -82,7 +82,7 @@ test.describe("unit submissions", () => {
       page.getByRole("cell", { name: "Ada Lovelace" }),
     ).toBeVisible();
 
-    await page.goto(`/#/companies/${company.id}/show/submissions`);
+    await page.goto(`/#/units/${unit.id}/show/submissions`);
     await expect(page.getByText("Ada Lovelace")).toBeVisible();
   });
 });

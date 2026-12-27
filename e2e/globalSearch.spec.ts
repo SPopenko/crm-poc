@@ -1,26 +1,26 @@
 import { expect, test } from "./fixtures";
 
 test.describe("global search", () => {
-  test.beforeEach(async ({ createSales, createContact }) => {
-    const sales = await createSales({
+  test.beforeEach(async ({ createStaff, createCandidate }) => {
+    const staff = await createStaff({
       first_name: "John",
       last_name: "Doe",
       email: "john@doe.com",
       password: "password",
     });
 
-    // The contact is created before its notes, so every note is newer
-    await createContact({
+    // The candidate is created before its notes, so every note is newer
+    await createCandidate({
       first_name: "Zebulon",
       last_name: "Durand",
-      sales_id: sales.id,
+      staff_id: staff.id,
       notes: Array.from({ length: 12 }, (_, index) => ({
         text: `Called Zebulon about the renewal (${index + 1})`,
       })),
     });
   });
 
-  test("finds an old contact despite many newer notes mentioning them", async ({
+  test("finds an old candidate despite many newer notes mentioning them", async ({
     page,
   }) => {
     await page.goto("/");
@@ -36,9 +36,11 @@ test.describe("global search", () => {
       )
       .fill("zebulon");
 
-    const contacts = page.getByRole("group", { name: "Candidates" });
-    await expect(contacts.getByRole("option")).toHaveCount(1);
-    await expect(contacts.getByRole("option")).toContainText("Zebulon Durand");
+    const candidates = page.getByRole("group", { name: "Candidates" });
+    await expect(candidates.getByRole("option")).toHaveCount(1);
+    await expect(candidates.getByRole("option")).toContainText(
+      "Zebulon Durand",
+    );
 
     // 3 notes, then the rest of the 10 fetched once expanded
     const notes = page.getByRole("group", { name: "Candidate notes" });

@@ -43,7 +43,7 @@ import {
   getSnippet,
   highlight,
 } from "./searchModel";
-import { RecentContactsGroup } from "./RecentContactsGroup";
+import { RecentCandidatesGroup } from "./RecentCandidatesGroup";
 
 // Whether the keyboard shortcut fired while the user is typing in a field, in
 // which case it must not open the dialog. contenteditable covers rich text
@@ -330,7 +330,7 @@ export const GlobalSearchDialog = ({
         }
       >
         {query.trim() === "" ? (
-          <RecentContactsGroup onSelect={handleSelect} fallback={hint} />
+          <RecentCandidatesGroup onSelect={handleSelect} fallback={hint} />
         ) : isTooShort ? (
           hint
         ) : error ? (

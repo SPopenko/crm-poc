@@ -35,26 +35,26 @@ export const NoteEditSheet = ({
   const translate = useTranslate();
   const getRedirectTo = (record: any) => {
     return createPath({
-      resource: "contacts",
+      resource: "candidates",
       type: "show",
-      id: record ? record[foreignKeyMapping["contacts"]] : undefined,
+      id: record ? record[foreignKeyMapping["candidates"]] : undefined,
     });
   };
-  const getContactRepresentation = useGetRecordRepresentation("contacts");
+  const getCandidateRepresentation = useGetRecordRepresentation("candidates");
 
   return (
     <EditSheet
-      resource="contact_notes"
+      resource="candidate_notes"
       id={noteId}
       title={
         <ReferenceField
-          source={foreignKeyMapping["contacts"]}
-          reference="contacts"
+          source={foreignKeyMapping["candidates"]}
+          reference="candidates"
           render={({ referenceRecord }) => (
             <span className="text-xl font-semibold truncate">
               {referenceRecord
                 ? translate("resources.notes.sheet.edit_for", {
-                    name: getContactRepresentation(referenceRecord),
+                    name: getCandidateRepresentation(referenceRecord),
                   })
                 : translate("resources.notes.sheet.edit")}
             </span>
@@ -87,7 +87,7 @@ const NoteEditMenuButton = ({
   const record = useRecordContext();
   const { handleDelete } = useDeleteController({
     record,
-    resource: "contact_notes",
+    resource: "candidate_notes",
     redirect: getRedirectTo(record),
     mutationMode: "undoable",
   });
