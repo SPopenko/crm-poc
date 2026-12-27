@@ -24,6 +24,7 @@ import { ATTACHMENTS_BUCKET } from "../commons/attachments";
 import { isSafeObjectName, safeExtension } from "./objectNames";
 import { config } from "../../root/config";
 import { getIsInitialized } from "./authProvider";
+import { toSearchFilter, withUniqueOrder } from "./listQuery";
 import { withCandidateSearch } from "../commons/candidateSearch";
 import { createRpcRecruitingMethods } from "./recruitingRpc";
 import { toSafeFilter } from "./safeFilters";
@@ -66,7 +67,8 @@ const getDataProviderWithCustomMethods = () => {
     async getList(resource: string, listParams: GetListParams) {
       const params = {
         ...listParams,
-        filter: toSafeFilter(listParams.filter),
+        filter: toSearchFilter(resource, toSafeFilter(listParams.filter)),
+        sort: withUniqueOrder(listParams.sort),
       };
       if (resource === "units") {
         return baseDataProvider.getList("units_summary", params);
@@ -95,7 +97,8 @@ const getDataProviderWithCustomMethods = () => {
     async getManyReference(resource: string, params: any) {
       return baseDataProvider.getManyReference(resource, {
         ...params,
-        filter: toSafeFilter(params.filter),
+        filter: toSearchFilter(resource, toSafeFilter(params.filter)),
+        sort: withUniqueOrder(params.sort),
       });
     },
     async getOne(resource: string, params: any) {
@@ -329,9 +332,6 @@ const lifeCycleCallbacks: ResourceCallbacks[] = [
   },
   {
     resource: "staff",
-    beforeGetList: async (params) => {
-      return applyFullTextSearch(["first_name", "last_name"])(params);
-    },
     beforeSave: async (data: StaffMember, _, __) => {
       if (data.avatar) {
         await uploadToBucket(data.avatar);
@@ -348,27 +348,9 @@ const lifeCycleCallbacks: ResourceCallbacks[] = [
       }
       return data;
     },
-    beforeGetList: async (params) => {
-      return applyFullTextSearch([
-        "first_name",
-        "last_name",
-        "unit_name",
-        "title",
-        "email",
-        "phone",
-        "background",
-        "current_company",
-        "location",
-      ])(params);
-    },
   },
   {
     resource: "units",
-    beforeGetList: async (params) => {
-      return applyFullTextSearch(["name", "phone_number", "website", "city"])(
-        params,
-      );
-    },
     beforeCreate: async (params) => {
       const createParams = await processUnitLogo(params);
 
@@ -382,20 +364,6 @@ const lifeCycleCallbacks: ResourceCallbacks[] = [
     },
     beforeUpdate: async (params) => {
       return await processUnitLogo(params);
-    },
-  },
-  {
-    resource: "candidates_summary",
-    beforeGetList: async (params) => {
-      return applyFullTextSearch(["first_name", "last_name"])(params);
-    },
-  },
-  {
-    resource: "vacancies_summary",
-    beforeGetList: async (params) => {
-      return applyFullTextSearch(["title", "position_code", "skills_text"])(
-        params,
-      );
     },
   },
 ];
@@ -424,41 +392,6 @@ export const getDataProvider = () => {
       ) as CrmDataProvider,
     ),
   );
-};
-
-const applyFullTextSearch = (columns: string[]) => (params: GetListParams) => {
-  if (!params.filter?.q) {
-    return params;
-  }
-  const { q: search, ...filter } = params.filter;
-  // these characters are part of the syntax of an "or" filter
-  const q = String(search)
-    .replace(/[,()"\\]/g, " ")
-    .trim();
-  if (!q) return { ...params, filter };
-  return {
-    ...params,
-    filter: {
-      ...filter,
-      "@or": columns.reduce((acc, column) => {
-        if (column === "email")
-          return {
-            ...acc,
-            [`email_fts@ilike`]: q,
-          };
-        if (column === "phone")
-          return {
-            ...acc,
-            [`phone_fts@ilike`]: q,
-          };
-        else
-          return {
-            ...acc,
-            [`${column}@ilike`]: q,
-          };
-      }, {}),
-    },
-  };
 };
 
 const uploadToBucket = async (fi: RAFile) => {
