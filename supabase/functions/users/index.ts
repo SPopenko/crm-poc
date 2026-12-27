@@ -11,6 +11,11 @@ import {
 } from "./secondaryEmails.ts";
 import { findForbiddenChange } from "./profileRules.ts";
 import { canInviteAgain } from "./invitationRules.ts";
+import { getStoredFileNames } from "../_shared/candidateNames.ts";
+import {
+  ATTACHMENTS_BUCKET,
+  getUnreferencedNames,
+} from "../_shared/unreferencedFiles.ts";
 
 const BAN_DURATION = "87600h";
 
@@ -124,6 +129,26 @@ async function updateStaffMemberAvatar(user_id: string, avatar: unknown) {
     throw staffError ?? new Error("Failed to update staff member");
   }
   return staff.at(0);
+}
+
+// Done here rather than by a database trigger: the request the trigger would
+// send takes the function address from a signed-in user's token, which this
+// function does not write with. A failure leaves an unused file behind, but must
+// not fail the save.
+async function removeReplacedPicture(previous: unknown) {
+  try {
+    const names = getStoredFileNames(previous);
+    if (names.length === 0) return;
+    // Checked after the save: a file that any row still uses is kept
+    const unused = await getUnreferencedNames(names);
+    if (unused.length === 0) return;
+    const { error } = await supabaseAdmin.storage
+      .from(ATTACHMENTS_BUCKET)
+      .remove(unused);
+    if (error) throw error;
+  } catch (error) {
+    console.error("Error removing the previous picture:", error);
+  }
 }
 
 function createStaffMemberResponse(staffMember: unknown) {
@@ -521,6 +546,7 @@ async function patchUser(req: Request, currentUserStaffMember: any) {
     // null removes the picture
     if (avatar !== undefined) {
       await updateStaffMemberAvatar(data.user.id, avatar);
+      await removeReplacedPicture(staffMember.avatar);
     }
 
     if (normalizedSecondaryEmails) {

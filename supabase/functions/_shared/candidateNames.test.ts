@@ -1,6 +1,10 @@
 // @vitest-environment node
 import { afterEach, describe, it, expect, vi } from "vitest";
-import { getCandidateNames, type WebhookPayload } from "./candidateNames";
+import {
+  getCandidateNames,
+  getStoredFileNames,
+  type WebhookPayload,
+} from "./candidateNames";
 
 const BUCKET_URL =
   "http://127.0.0.1:54321/storage/v1/object/public/attachments";
@@ -86,6 +90,23 @@ describe("getCandidateNames", () => {
     expect(names).toHaveLength(100);
     expect(names[0]).toBe("0.1.pdf");
     expect(names[99]).toBe("0.100.pdf");
+  });
+});
+
+describe("getStoredFileNames", () => {
+  it("names the file of a stored picture", () => {
+    expect(
+      getStoredFileNames({ path: "0.11.png", src: `${BUCKET_URL}/0.11.png` }),
+    ).toEqual(["0.11.png"]);
+  });
+
+  it.each([
+    ["there was no picture", null],
+    ["the picture is embedded", { src: "data:image/png;base64,iVBORw0KGgo=" }],
+    ["the picture is on another site", { src: "https://x.test/0.11.png" }],
+    ["the path has no storage URL", { path: "0.11.png" }],
+  ])("names nothing when %s", (_, picture) => {
+    expect(getStoredFileNames(picture)).toEqual([]);
   });
 });
 

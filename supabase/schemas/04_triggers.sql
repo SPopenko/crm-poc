@@ -73,14 +73,6 @@ create or replace trigger on_candidates_deleted_delete_files
     after delete on public.candidates
     for each row execute function public.cleanup_candidate_files();
 
--- Cleanup a replaced or removed staff picture. An embedded data: picture has no
--- file, and is too large to send
-create or replace trigger on_staff_avatar_updated_delete_file
-    after update on public.staff
-    for each row
-    when (old.avatar is distinct from new.avatar and old.avatar is not null and coalesce(old.avatar ->> 'src', '') not like 'data:%')
-    execute function public.cleanup_staff_files();
-
 -- Remove a deleted tag from every candidate that references it
 create or replace trigger on_tag_deleted
     after delete on public.tags

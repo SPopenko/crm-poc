@@ -73,10 +73,15 @@ test("profile picture and name show in the header at once", async ({
   await expect
     .poll(async () => (await readStaff(staff.id))?.avatar?.src)
     .toMatch(STORED_URL);
+  const { path } = (await readStaff(staff.id))!.avatar;
+  const fileExists = async () =>
+    (await adminSupabase.storage.from("attachments").exists(path)).data;
+  expect(await fileExists()).toBe(true);
 
   await page.getByRole("button", { name: "Change", exact: true }).click();
   await page.getByRole("button", { name: "Delete" }).click();
   await expect.poll(async () => (await readStaff(staff.id))?.avatar).toBeNull();
+  await expect.poll(fileExists).toBe(false);
   await page.reload();
   await expect(userMenu).toContainText("J");
   await expect(headerPicture).toHaveCount(0);

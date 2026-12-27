@@ -48,4 +48,4 @@ See [Migrations](../migrations/) for details.
 - The merge logic: the `merge_candidates` edge function and `providers/commons/mergeCandidates.ts`.
 - The FakeRest data generator in `providers/fakerest/dataGenerator/`.
 - For units or vacancies: their summary view, CSV sample and import.
-- A field that stores files in the attachments bucket must be added to the reference list in `supabase/functions/delete_note_attachments/index.ts`, otherwise a file it shares with a note is deleted with that note.
+- A field that stores files in the attachments bucket must be added to the reference list in `supabase/functions/_shared/unreferencedFiles.ts`, otherwise a file it shares with a note is deleted with that note.
