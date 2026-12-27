@@ -1,5 +1,11 @@
 import { spawnSync } from "node:child_process";
-import { chmodSync, mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import {
+  chmodSync,
+  existsSync,
+  mkdtempSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { describe, expect, test } from "vitest";
@@ -25,5 +31,72 @@ describe("apply-migrations", () => {
 
     expect(r.status).toBe(1);
     expect(r.stderr).toContain("failed");
+  });
+
+  const applyWith = (npxExit) => {
+    const dir = mkdtempSync(join(tmpdir(), "apply-migrations-"));
+    writeFileSync(join(dir, "npx"), `#!/bin/sh\nexit ${npxExit}\n`);
+    chmodSync(join(dir, "npx"), 0o755);
+    // An API that answers, so the script takes the `migration up` path.
+    writeFileSync(
+      join(dir, "up.mjs"),
+      "globalThis.fetch = async () => new Response();\n",
+    );
+    const git = (...a) =>
+      spawnSync(
+        "git",
+        ["-C", dir, "-c", "user.name=t", "-c", "user.email=t@t.t", ...a],
+        {
+          encoding: "utf8",
+        },
+      ).stdout.trim();
+    git("init", "-q");
+    git("commit", "-qm", "seed", "--allow-empty");
+    git("branch", "session/ab12cd34");
+    const approval = join(dir, "migration-approval.json");
+    writeFileSync(approval, "{}");
+    const r = spawnSync(
+      "node",
+      [
+        "--import",
+        join(dir, "up.mjs"),
+        SCRIPT,
+        "--session",
+        "ab12cd34",
+        "--approval",
+        approval,
+      ],
+      {
+        encoding: "utf8",
+        env: {
+          ...process.env,
+          APP_DIR: dir,
+          PATH: `${dir}:${process.env.PATH}`,
+        },
+        timeout: 20000,
+      },
+    );
+    const result = {
+      status: r.status,
+      recorded: git("config", "--get", "sessionbase.ab12cd34.appliedmigration"),
+      head: git("rev-parse", "HEAD"),
+      approvalLeft: existsSync(approval),
+    };
+    rmSync(dir, { recursive: true, force: true });
+    return result;
+  };
+
+  test("records a successful apply and retires the approval", () => {
+    const r = applyWith(0);
+    expect(r.status).toBe(0);
+    expect(r.recorded).toBe(r.head);
+    expect(r.approvalLeft).toBe(false);
+  });
+
+  test("records nothing and keeps the approval when the apply fails", () => {
+    const r = applyWith(1);
+    expect(r.status).toBe(1);
+    expect(r.recorded).toBe("");
+    expect(r.approvalLeft).toBe(true);
   });
 });

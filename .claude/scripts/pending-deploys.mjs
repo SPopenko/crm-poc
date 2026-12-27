@@ -2,10 +2,11 @@
 // pending-deploys: decide whether the session has deploy-relevant changes not
 // yet covered by the migrations dir.
 //
-//   pending-deploys --app <APP_DIR> --session <SESSION_SHORT>
+//   pending-deploys --app <APP_DIR> --session <SESSION_SHORT> [--stage]
 //
 // Prints a non-empty marker (the changed deploy-relevant paths) when a deploy is
-// worth offering; prints nothing otherwise.
+// worth offering; prints nothing otherwise. With --stage it prints one word
+// instead: none, schema, unmerged or unapplied.
 //
 // Exit codes:
 //   0 - decision made (stdout empty = nothing to deploy, non-empty = paths).
@@ -63,7 +64,10 @@ function main() {
     process.stderr.write(`pending-deploys: ${e.message}\n`);
     process.exit(3);
   }
-  if (!isDeployEnabled(cfg)) process.exit(0);
+  if (!isDeployEnabled(cfg)) {
+    if (args.includes("--stage")) process.stdout.write("none\n");
+    process.exit(0);
+  }
 
   if (!SESSION) {
     // Couldn't decide - exit 3, never 0 (0 + empty stdout reads as "nothing to
@@ -119,6 +123,7 @@ function main() {
       );
       process.exit(3);
     }
+    if (args.includes("--stage")) process.stdout.write("none\n");
     process.exit(0); // no session topology anywhere -> nothing to deploy
   }
 
@@ -135,34 +140,72 @@ function main() {
       .toString()
       .trim();
 
-  // A finished round leaves its migration on the base branch. From then on only
-  // what changed after that migration is still pending. A migration that is not
-  // on the base branch yet keeps the round open.
-  const promotedMigration = () => {
-    const commit = git(
+  const succeeds = (...args) => {
+    try {
+      git(...args);
+      return true;
+    } catch {
+      return false;
+    }
+  };
+
+  // apply-migrations records the session commit whose migrations it applied.
+  // Until then a migration stays pending, promoted or not.
+  const applied = () => {
+    const key = `sessionbase.${SESSION}.appliedmigration`;
+    if (!succeeds("config", "--get", key)) return "";
+    const commit = git("config", "--get", key);
+    return succeeds("merge-base", "--is-ancestor", commit, `session/${SESSION}`)
+      ? commit
+      : "";
+  };
+
+  const relevantSince = (from) =>
+    git("diff", "--name-only", `${from}..session/${SESSION}`)
+      .split("\n")
+      .filter((p) => p && SCHEMA_RE.test(p));
+
+  // What is left to do for the pending changes:
+  //   schema    - they have no migration yet (or one older than the last change)
+  //   unmerged  - the migration is the latest work, not yet on the base branch
+  //   unapplied - the migration is on the base branch, not yet applied
+  const stageOf = (since) => {
+    const migration = git(
       "log",
       "-1",
       "--format=%H",
       "--no-merges",
-      "--diff-filter=A",
-      `session-base/${SESSION}..session/${SESSION}`,
+      "--diff-filter=AM",
+      `${since}..session/${SESSION}`,
       "--",
       "supabase/migrations/",
     );
-    if (!commit) return "";
-    try {
-      const base = git("config", "--get", `sessionbase.${SESSION}.branch`);
-      git("merge-base", "--is-ancestor", commit, `refs/heads/${base}`);
-      return commit;
-    } catch {
-      return "";
-    }
+    if (!migration || relevantSince(migration).length) return "schema";
+    const key = `sessionbase.${SESSION}.branch`;
+    const onBase =
+      succeeds("config", "--get", key) &&
+      succeeds(
+        "merge-base",
+        "--is-ancestor",
+        migration,
+        `refs/heads/${git("config", "--get", key)}`,
+      );
+    if (onBase) return "unapplied";
+    const newer = git(
+      "log",
+      "--format=%H",
+      "--no-merges",
+      `${migration}..session/${SESSION}`,
+    );
+    return newer ? "schema" : "unmerged";
   };
 
-  let changed = "";
+  let relevant;
+  let stage = "none";
   try {
-    const since = promotedMigration() || `session-base/${SESSION}`;
-    changed = git("diff", "--name-only", `${since}..session/${SESSION}`);
+    const since = applied() || `session-base/${SESSION}`;
+    relevant = relevantSince(since);
+    if (args.includes("--stage") && relevant.length) stage = stageOf(since);
   } catch (e) {
     process.stderr.write(
       `pending-deploys: git diff failed for '${SESSION}': ${e.message}\n`,
@@ -170,13 +213,10 @@ function main() {
     process.exit(3);
   }
 
-  const relevant = changed
-    .split("\n")
-    .filter(Boolean)
-    .filter((p) => SCHEMA_RE.test(p));
   // (Idempotency against already-applied schema is enforced later by the
   // migration round, which cross-checks the migrations dir and may no-op.)
-  if (relevant.length) process.stdout.write(`${relevant.join("\n")}\n`);
+  if (args.includes("--stage")) process.stdout.write(`${stage}\n`);
+  else if (relevant.length) process.stdout.write(`${relevant.join("\n")}\n`);
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) main();

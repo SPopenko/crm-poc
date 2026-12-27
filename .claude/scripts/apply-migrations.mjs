@@ -4,7 +4,11 @@
 //  Supabase instance.
 //
 //  Usage:
-//    node apply-migrations.mjs
+//    node apply-migrations.mjs [--session <short>] [--approval <record.json>]
+//
+//    After a successful apply, --session records what was applied (git config
+//    sessionbase.<short>.appliedmigration, read by pending-deploys) and
+//    --approval retires the approval record, which covered that round only.
 //
 //  Behaviour:
 //    Migrations are already committed to supabase/migrations/ on
@@ -27,7 +31,7 @@
 //    same script works wherever the CLI is available (e.g. `make`).
 // ─────────────────────────────────────────────────────────────
 import { spawnSync } from "node:child_process";
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, renameSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
 
 // Resolve the repo root robustly. Prefer an explicit override / the env var, then
@@ -163,4 +167,34 @@ if (await isSupabaseUp()) {
   }
   log(`${GREEN}Supabase ready and all migrations applied.${NC}`);
   reloadSchemaCache();
+}
+
+// Only reached after a successful apply; every failure above exits non-zero.
+const argument = (flag) => {
+  const i = process.argv.indexOf(flag);
+  return i >= 0 ? process.argv[i + 1] : "";
+};
+
+const session = argument("--session");
+if (session) {
+  // The merge base with what is checked out: session work that never reached
+  // this checkout was not applied.
+  const applied = run("git", ["merge-base", `session/${session}`, "HEAD"]);
+  const record =
+    applied.code === 0 &&
+    run("git", [
+      "config",
+      "--local",
+      `sessionbase.${session}.appliedmigration`,
+      applied.out.trim(),
+    ]).code === 0;
+  if (!record) {
+    err(`${RED}Migrations applied, but not recorded for ${session}.${NC}`);
+    process.exit(1);
+  }
+}
+
+const approval = argument("--approval");
+if (approval && existsSync(approval)) {
+  renameSync(approval, approval.replace(/\.json$/, ".applied.json"));
 }

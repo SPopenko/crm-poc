@@ -185,26 +185,61 @@ describe("pending-deploys after a migration round", () => {
     return dir;
   };
 
-  test("stays pending while the migration is not on the base branch", () => {
-    const dir = migratedSession();
-    expect(run(dir, "--session", "ab12cd34")).toContain("01_tables.sql");
-    rmSync(dir, { recursive: true, force: true });
-  });
-
-  test("is empty once the migration reached the base branch", () => {
-    const dir = migratedSession();
-    git(dir, "branch", "-f", "main", "session/ab12cd34");
-    expect(run(dir, "--session", "ab12cd34")).toBe("");
-    rmSync(dir, { recursive: true, force: true });
-  });
-
-  test("reports a schema change made after the promoted migration", () => {
-    const dir = migratedSession();
-    git(dir, "branch", "-f", "main", "session/ab12cd34");
-    commit(dir, "supabase/schemas/03_views.sql", "-- v3\n");
-    expect(run(dir, "--session", "ab12cd34")).toBe(
-      "supabase/schemas/03_views.sql",
+  const stage = (dir) => run(dir, "--session", "ab12cd34", "--stage");
+  const promote = (dir) => git(dir, "branch", "-f", "main", "session/ab12cd34");
+  const recordApply = (dir) =>
+    git(
+      dir,
+      "config",
+      "sessionbase.ab12cd34.appliedmigration",
+      git(dir, "rev-parse", "session/ab12cd34").trim(),
     );
-    rmSync(dir, { recursive: true, force: true });
-  });
+  const check = (name, arrange, expected) =>
+    test(name, () => {
+      const dir = migratedSession();
+      arrange(dir);
+      expect(stage(dir)).toBe(expected);
+      expect(run(dir, "--session", "ab12cd34") === "").toBe(
+        expected === "none",
+      );
+      rmSync(dir, { recursive: true, force: true });
+    });
+
+  check(
+    "is unmerged while the migration is not on the base branch",
+    () => {},
+    "unmerged",
+  );
+  check("stays pending when promoted but never applied", promote, "unapplied");
+  check(
+    "is done once the apply is recorded",
+    (dir) => {
+      promote(dir);
+      recordApply(dir);
+    },
+    "none",
+  );
+  check(
+    "reports a schema change made after the applied migration",
+    (dir) => {
+      promote(dir);
+      recordApply(dir);
+      commit(dir, "supabase/schemas/03_views.sql", "-- v3\n");
+    },
+    "schema",
+  );
+  check(
+    "reports an edit of an already applied migration file",
+    (dir) => {
+      promote(dir);
+      recordApply(dir);
+      commit(dir, "supabase/migrations/1_v2.sql", "-- v2 edited\n");
+    },
+    "unmerged",
+  );
+  check(
+    "does not offer an old unmerged migration once newer work sits on it",
+    (dir) => commit(dir, "src/types.ts", "export type T = 1;\n"),
+    "schema",
+  );
 });
