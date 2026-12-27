@@ -2,7 +2,7 @@
 // over the built-in defaults, validates the shape (fail-closed on malformed),
 // and degrades to defaults when the file is missing.
 
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -152,5 +152,19 @@ describe("config loader", () => {
     expect(isDeployEnabled(cfg)).toBe(true);
     expect(roleModel(cfg, "quality-reviewer")).toBe("opus");
     expect(pipelineRoles(cfg)).toContain("test-writer");
+  });
+
+  test("every project of vitest.config.ts is part of validation", () => {
+    clearConfigCache();
+    const validated = loadConfig(REPO_ROOT).validation.steps.flatMap(
+      (step) => step.projects ?? [],
+    );
+    const source = readFileSync(join(REPO_ROOT, "vitest.config.ts"), "utf8");
+    const declared = [...source.matchAll(/^\s+name: "([^"]+)",$/gm)].map(
+      (match) => match[1],
+    );
+
+    expect(declared).toContain("claude");
+    expect(validated).toEqual(expect.arrayContaining(declared));
   });
 });

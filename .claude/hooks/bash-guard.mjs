@@ -9,6 +9,7 @@ import {
   isQualityReviewer,
 } from "./lib/teams.mjs";
 import { loadConfig, validationSteps, extraForbidden } from "./lib/config.mjs";
+import { startsE2eSuite } from "./lib/e2e-command.mjs";
 
 const input = JSON.parse(readFileSync(0, "utf8"));
 const ctx = createHookContext(input, "bash-guard");
@@ -93,9 +94,6 @@ const runsUnitTests = (c) =>
   /(npm\s+run\s+test(:unit)?(:[a-z]+)?|npm\s+test\b|npx\s+vitest|make\s+test(-unit)?(-[a-z]+)?)/.test(
     c,
   );
-const runsE2eTests = (c) =>
-  !/E2E_SMOKE_DRY=1/.test(c) &&
-  /(npx\s+playwright\s+test|make\s+test-e2e|e2e-smoke\.sh)/.test(c);
 const runsLint = (c) => /(make\s+lint\b|npm\s+run\s+lint\b)/.test(c);
 const runsBuild = (c) =>
   /(npx\s+vite\s+build|npm\s+run\s+build\b|make\s+build\b)/.test(c);
@@ -114,7 +112,7 @@ const CATEGORY_RULES = {
     "unit tests: the validation hooks run vitest automatically. In this sandbox vitest browser mode HANGS without CI=true (chromium headed waits for display). Trust the hooks.",
   ],
   e2e: [
-    runsE2eTests,
+    startsE2eSuite,
     "e2e tests: NO agent launches the suite, not even the orchestrator. The e2e-on-feature-review hook runs it once, on the integrated session worktree, only after the feature review APPROVED, and writes <session_dir>/e2e-result.json. Write the spec, read the result, don't run it.",
   ],
   lint: [
@@ -157,7 +155,7 @@ try {
 // launching the suite is a hook's job (e2e-on-feature-review.mjs), so an orchestrator
 // or a main-session Bash call must be refused too. Still config-driven — drop "e2e"
 // from validation.extraForbidden and this stops applying, like any other category.
-if (activeCategories.has("e2e") && runsE2eTests(cmd)) {
+if (activeCategories.has("e2e") && startsE2eSuite(cmd)) {
   ctx.block({
     reason: `Validation command forbidden: ${CATEGORY_RULES.e2e[1]} See .claude/rules/validation-commands.md.`,
     log: `e2e any-caller cmd=${cmd.slice(0, 120)}`,

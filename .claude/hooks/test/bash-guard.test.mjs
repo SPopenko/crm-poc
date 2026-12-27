@@ -164,6 +164,39 @@ describe("bash-guard hook", () => {
         expect(isBlocked(r)).toBe(false);
       });
 
+      test.each([
+        "rg e2e-smoke.sh .claude",
+        "cat .claude/scripts/e2e-smoke.sh",
+        "cat .claude/scripts/e2e-smoke.sh 2>&1 | head -20",
+        'git commit -m "fix: explain e2e-smoke.sh"',
+        'cd /tmp/wt && git add -A && git commit -m "e2e-smoke.sh; then more"',
+      ])("only reading or mentioning the script: '%s' → allowed", (command) => {
+        expect(isBlocked(runHook("developer", command))).toBe(false);
+      });
+
+      test.each([
+        "bash .claude/scripts/e2e-smoke.sh",
+        "sh .claude/scripts/e2e-smoke.sh",
+        "./.claude/scripts/e2e-smoke.sh",
+        "FOO=1 ./.claude/scripts/e2e-smoke.sh",
+        "cd /tmp/wt && bash .claude/scripts/e2e-smoke.sh",
+        "true; bash .claude/scripts/e2e-smoke.sh",
+        "echo go | bash .claude/scripts/e2e-smoke.sh",
+        "cat .claude/scripts/e2e-smoke.sh | bash",
+        'bash -c "bash .claude/scripts/e2e-smoke.sh"',
+        "echo $(bash .claude/scripts/e2e-smoke.sh)",
+        'git commit -m "`./e2e-smoke.sh`"',
+        "cat a # it's\nbash .claude/scripts/e2e-smoke.sh",
+        "rg --pre bash x .claude/scripts/e2e-smoke.sh",
+        "E2E_SMOKE_DRY=1 bash e2e-smoke.sh && bash e2e-smoke.sh",
+        "npx playwright test",
+        "make test-e2e",
+      ])("starting the suite: '%s' → blocked", (command) => {
+        for (const agent of ["", "developer", "orchestrator"]) {
+          expect(isBlocked(runHook(agent, command))).toBe(true);
+        }
+      });
+
       test("dropping e2e from the config unblocks it again", () => {
         const noE2e = {
           validation: {

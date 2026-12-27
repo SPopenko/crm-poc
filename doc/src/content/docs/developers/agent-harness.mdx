@@ -3,7 +3,7 @@ title: Agent Harness
 description: How to use the agent harness to implement CRM changes with a coordinated team of Claude Code agents.
 ---
 
-The repository ships an *agent harness*: a team of specialized Claude Code agents (planner, developer, reviewer, documenter) that turns a plain-English feature request into committed code through a deterministic pipeline. The agents share the same coding guidelines as maintainers, and add tools that cut token usage and speed up development.
+The repository ships an _agent harness_: a team of specialized Claude Code agents (planner, developer, reviewer, documenter) that turns a plain-English feature request into committed code through a deterministic pipeline. The agents share the same coding guidelines as maintainers, and add tools that cut token usage and speed up development.
 
 ## Prerequisites
 
@@ -38,17 +38,17 @@ Based on the complexity of the feature request, the main thread runs one of two 
 
 - **Simple**: a single cosmetic edit, a single-field change on an existing entity, or a filter reusing existing components. One developer agent, no planning overhead.
 - **Complex**: everything else. The planner decomposes it into tickets; developers, reviewers, and the merger run as a coordinated wave.
-:::
+  :::
 
 ## Decisions and Documentation
 
 The harness keeps written knowledge in the same places as everyone else who works on the project:
 
-| Question | Place | Written by |
-| --- | --- | --- |
-| Why did we decide this? | `adr/` | The developer agent, only for structural decisions |
-| How does it work now? | This documentation, in `doc/` | The developer agent, together with the code change |
-| Which short project facts does neither show? | `MEMORY.md` | The documentator agent, at the end of a session |
+| Question                                     | Place                         | Written by                                         |
+| -------------------------------------------- | ----------------------------- | -------------------------------------------------- |
+| Why did we decide this?                      | `adr/`                        | The developer agent, only for structural decisions |
+| How does it work now?                        | This documentation, in `doc/` | The developer agent, together with the code change |
+| Which short project facts does neither show? | `MEMORY.md`                   | The documentator agent, at the end of a session    |
 
 The reviewer rejects a change that leaves a documentation page wrong or makes a structural decision without a record. When a request comes from a GitHub issue, mention its number: the decision records are named after it.
 
@@ -89,3 +89,4 @@ make sessions               # list known sessions, newest first
 
 `make watch` re-renders a live view of the active agents, hook activity, and ticket statuses, useful to keep open in a second terminal while a COMPLEX session runs. `make monitor` prints the same information as a single snapshot.
 
+The commands run `.claude/scripts/harness-monitor.mjs`, which looks for sessions under `/tmp`. If the harness runs with `HARNESS_TMP_ROOT` set to another folder, set the same variable for these commands.
