@@ -14,7 +14,8 @@ const BY_ID = { field: "id", order: "ASC" } as const;
 
 /**
  * Demo version of the purge_expired_personal_data database function. The demo
- * keeps no audit log, so only candidate records are cleared.
+ * audit log holds no personal values to blank (a deleted letter is logged without
+ * its text), so only candidate records are cleared.
  */
 export const createRetentionPurge =
   (dataProvider: DataProvider, now = () => new Date()) =>

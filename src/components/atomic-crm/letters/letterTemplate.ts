@@ -182,7 +182,8 @@ const MAX_SEQUENCE = 999_999_999;
 
 /**
  * One more than the highest sequence the year has used. Read from the numbers
- * themselves, so a deleted letter never makes a later number repeat.
+ * themselves (deleted ones included, so none repeats). When a typed number has
+ * used up the top of the range, the first free one is taken instead.
  */
 export const nextLetterSequence = (
   numbers: string[],
@@ -197,13 +198,17 @@ export const nextLetterSequence = (
       .split("\\[sequence\\]")
       .join("(\\d+)")}$`,
   );
-  return (
+  const next =
     numbers.reduce((max, number) => {
       const sequence = Number(pattern.exec(number)?.[1] ?? 0);
       // a number typed far out of range does not move the sequence
       return sequence <= MAX_SEQUENCE ? Math.max(max, sequence) : max;
-    }, 0) + 1
-  );
+    }, 0) + 1;
+  if (next <= MAX_SEQUENCE) return next;
+  const used = new Set(numbers);
+  let free = 1;
+  while (used.has(formatLetterNumber(format, year, free))) free++;
+  return free;
 };
 
 /** "UA" becomes the country name; free text is kept as typed */
@@ -213,10 +218,38 @@ const countryName = (code: string, locale: string) =>
       code)
     : code;
 
-const formatDate = (value: string | null | undefined, locale: string) =>
+const DATE_ONLY = /^\d{4}-\d{2}-\d{2}$/;
+
+/**
+ * The long form of a date. A date-only value is a calendar date and is printed
+ * as stored; a timestamp is printed in the user's time zone.
+ */
+export const formatLetterDate = (
+  value: string | null | undefined,
+  locale: string,
+): string =>
   value
-    ? new Date(value).toLocaleDateString(locale, { dateStyle: "long" })
+    ? new Date(value).toLocaleDateString(locale, {
+        dateStyle: "long",
+        // a date-only value parses as midnight UTC
+        timeZone: DATE_ONLY.test(value) ? "UTC" : undefined,
+      })
     : "";
+
+/** The year of a date-only decision date, the one its number is counted in */
+export const letterYear = (decisionDate: string): number =>
+  Number(decisionDate.slice(0, 4));
+
+/** An interview up to the decision date still waits for its result */
+export const hasInterviewWithoutResult = (
+  interviews: Pick<Interview, "scheduled_at" | "status">[],
+  decisionDate: string,
+) =>
+  interviews.some(
+    (interview) =>
+      interview.status === "scheduled" &&
+      toLocalIsoDate(new Date(interview.scheduled_at)) <= decisionDate,
+  );
 
 /** The values of every letter field for one application */
 export const buildLetterValues = ({
@@ -251,36 +284,40 @@ export const buildLetterValues = ({
   documentTypeLabel?: string;
   locale?: string;
 }): LetterValues => {
-  // The letter words the interview as held: a later one is not mentioned
+  // The letter words the interview as held, so only a completed one is named
   const lastInterview = [...interviews]
     .filter(
       (interview) =>
-        interview.status !== "cancelled" &&
+        interview.status === "completed" &&
         toLocalIsoDate(new Date(interview.scheduled_at)) <= decisionDate,
     )
     .sort(
       (a, b) =>
         new Date(b.scheduled_at).getTime() - new Date(a.scheduled_at).getTime(),
     )[0];
-  const document = [
-    documentTypeLabel ?? candidate.document_type,
-    candidate.document_number,
-  ]
-    .filter(Boolean)
-    .join(" ");
+  // a type without a number identifies nobody: the field stays empty
+  const documentNumber = candidate.document_number?.trim();
+  const document = documentNumber
+    ? [documentTypeLabel ?? candidate.document_type, documentNumber]
+        .filter(Boolean)
+        .join(" ")
+    : "";
   return {
     "candidate.full_name": [candidate.first_name, candidate.last_name]
       .filter(Boolean)
       .join(" "),
-    "candidate.date_of_birth": formatDate(candidate.date_of_birth, locale),
+    "candidate.date_of_birth": formatLetterDate(
+      candidate.date_of_birth,
+      locale,
+    ),
     "candidate.citizenship": countryName(candidate.citizenship ?? "", locale),
     "candidate.id_document": document,
     "vacancy.title": vacancy.title,
     "vacancy.position_code": vacancy.position_code ?? "",
     "unit.name": unit?.name ?? "",
-    "application.date": formatDate(application.created_at, locale),
-    "interview.date": formatDate(lastInterview?.scheduled_at, locale),
-    "decision.date": formatDate(decisionDate, locale),
+    "application.date": formatLetterDate(application.created_at, locale),
+    "interview.date": formatLetterDate(lastInterview?.scheduled_at, locale),
+    "decision.date": formatLetterDate(decisionDate, locale),
     "decision.comment": comment.trim(),
     "recruiter.name": recruiterName,
   };

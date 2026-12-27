@@ -405,6 +405,8 @@ const applicationPanel: Record<keyof typeof applicationPanelMessages, string> =
     decision_comment: "Коментар",
     letter_attached_note:
       "Лист %{number} буде додано до картки кандидата. Брак даних блокує видачу.",
+    letter_interview_without_result:
+      "Співбесіда ще не має результату, тому в листі її не згадано. Якщо вона відбулася, спочатку внесіть результат.",
     letter_number_taken:
       "Цей номер листа вже використано. Перевірте новий номер і підтвердьте ще раз.",
     letter_missing: "Лист неможливо видати: у картці бракує %{fields}.",

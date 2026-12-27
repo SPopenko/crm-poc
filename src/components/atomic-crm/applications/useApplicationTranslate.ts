@@ -113,6 +113,8 @@ export const applicationPanelMessages = {
   decision_comment: "Comment",
   letter_attached_note:
     "Letter %{number} will be attached to the candidate record. Missing data blocks issuing.",
+  letter_interview_without_result:
+    "An interview has no result yet, so the letter does not mention it. Log its outcome first if it took place.",
   letter_number_taken:
     "This letter number is already used. Check the new number and confirm again.",
   letter_missing:

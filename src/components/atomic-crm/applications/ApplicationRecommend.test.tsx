@@ -1,4 +1,5 @@
 import { render } from "vitest-browser-react";
+import { commands } from "vitest/browser";
 
 import { buildUnit, buildCandidate, StoryWrapper } from "@/test/StoryWrapper";
 import { DEFAULT_USER } from "../providers/fakerest/authProvider";
@@ -35,7 +36,11 @@ const application: Application = {
   index: 0,
 };
 
-const renderPanel = (candidate: Partial<Candidate>, letters: unknown[] = []) =>
+const renderPanel = (
+  candidate: Partial<Candidate>,
+  letters: unknown[] = [],
+  interviews: unknown[] = [],
+) =>
   render(
     <StoryWrapper
       data={
@@ -46,7 +51,7 @@ const renderPanel = (candidate: Partial<Candidate>, letters: unknown[] = []) =>
           vacancies: [vacancy],
           applications: [application],
           application_stage_changes: [],
-          interviews: [],
+          interviews,
           recommendation_letters: letters,
         } as Partial<Db>
       }
@@ -60,6 +65,8 @@ const renderPanel = (candidate: Partial<Candidate>, letters: unknown[] = []) =>
   );
 
 describe("Recommending a candidate from the panel", () => {
+  afterEach(() => commands.setTimezone(""));
+
   it("blocks the recommendation while the letter lacks required candidate data", async () => {
     const screen = await renderPanel({});
 
@@ -103,6 +110,68 @@ describe("Recommending a candidate from the panel", () => {
     await expect
       .element(screen.getByText("RL-", { exact: false }).first())
       .toBeVisible();
+  });
+
+  it("says that an interview without a result is left out of the letter", async () => {
+    const screen = await renderPanel(
+      { document_type: "passport", document_number: "FE 482913" },
+      [],
+      [
+        {
+          id: 1,
+          application_id: 9,
+          scheduled_at: daysAgo(1),
+          status: "scheduled",
+        },
+      ],
+    );
+
+    await screen
+      .getByRole("combobox", { name: "Move Ada Lovelace to", exact: false })
+      .selectOptions(String(RECOMMENDED));
+
+    await expect
+      .element(screen.getByText("has no result yet", { exact: false }))
+      .toBeVisible();
+  });
+
+  it("does not issue a letter for a document type without a number", async () => {
+    const screen = await renderPanel({
+      date_of_birth: "1996-04-02",
+      document_type: "passport",
+      document_number: "  ",
+    });
+
+    await screen
+      .getByRole("combobox", { name: "Move Ada Lovelace to", exact: false })
+      .selectOptions(String(RECOMMENDED));
+    const dialog = screen.getByRole("dialog", {
+      name: "Recommend Ada Lovelace",
+    });
+
+    await expect
+      .element(dialog.getByText("ID document missing", { exact: false }))
+      .toBeVisible();
+    await expect
+      .element(dialog.getByRole("button", { name: "Confirm recommendation" }))
+      .toBeDisabled();
+  });
+
+  it("previews a 1 January number in its own year, west of UTC", async () => {
+    await commands.setTimezone("America/Los_Angeles");
+    const screen = await renderPanel({});
+
+    await screen
+      .getByRole("combobox", { name: "Move Ada Lovelace to", exact: false })
+      .selectOptions(String(RECOMMENDED));
+    const dialog = screen.getByRole("dialog", {
+      name: "Recommend Ada Lovelace",
+    });
+    await dialog.getByLabelText("Decision date").fill("2031-01-01");
+
+    await expect
+      .element(dialog.getByLabelText("Letter number"))
+      .toHaveValue("RL-2031-0001");
   });
 
   it("opens every letter issued for the application", async () => {
