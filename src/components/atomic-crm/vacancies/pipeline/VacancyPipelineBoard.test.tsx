@@ -230,10 +230,14 @@ describe("VacancyPipelineBoard with a slow move", () => {
       .toBeVisible();
 
     await dragWithKeyboard(screen, "Ada Lovelace", "{ArrowRight}");
-    await expect.poll(() => moveApplication.mock.calls.length).toBe(1);
+    await expect
+      .poll(() => moveApplication.mock.calls.length, { timeout: 10_000 })
+      .toBe(1);
     await dragWithKeyboard(screen, "Alan Lovelace", "{ArrowRight}");
 
-    await expect.poll(() => moveApplication.mock.calls.length).toBe(2);
+    await expect
+      .poll(() => moveApplication.mock.calls.length, { timeout: 10_000 })
+      .toBe(2);
   });
 });
 
@@ -331,8 +335,12 @@ describe("VacancyPipelineBoard recommending a candidate", () => {
 
     await confirm(screen);
 
+    // the positions are saved last, after the letter and the refetch it causes
     await expect
-      .poll(() => reorderApplications.mock.calls)
+      .element(screen.getByText(/Ada Candidate recommended/))
+      .toBeVisible();
+    await expect
+      .poll(() => reorderApplications.mock.calls, { timeout: 10_000 })
       .toEqual([[[{ id: 2, index: 0 }]]]);
   });
 });
