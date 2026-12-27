@@ -40,7 +40,6 @@ jobs:
             VITE_SB_PUBLISHABLE_KEY: ${{ secrets.SB_PUBLISHABLE_KEY || vars.SB_PUBLISHABLE_KEY }}
             VITE_IS_DEMO: ${{ vars.VITE_IS_DEMO }}
             VITE_INBOUND_EMAIL: ${{ vars.VITE_INBOUND_EMAIL }}
-            VITE_ATTACHMENTS_BUCKET: ${{ vars.VITE_ATTACHMENTS_BUCKET || 'attachments' }}
             VITE_GOOGLE_WORKPLACE_DOMAIN: ${{ secrets.VITE_GOOGLE_WORKPLACE_DOMAIN }}
             VITE_DISABLE_EMAIL_PASSWORD_AUTHENTICATION: ${{ vars.VITE_DISABLE_EMAIL_PASSWORD_AUTHENTICATION }}
             # Yields the literal 'true' or '', never the value of the last
@@ -119,7 +118,6 @@ jobs:
                   npx supabase secrets set "POSTMARK_WEBHOOK_PASSWORD=$POSTMARK_WEBHOOK_PASSWORD"
                   npx supabase secrets set "POSTMARK_WEBHOOK_AUTHORIZED_IPS=$POSTMARK_WEBHOOK_AUTHORIZED_IPS"
                   npx supabase secrets set "VITE_INBOUND_EMAIL=$VITE_INBOUND_EMAIL"
-                  npx supabase secrets set "VITE_ATTACHMENTS_BUCKET=$VITE_ATTACHMENTS_BUCKET"
 
             - if: ${{ env.IS_SUPABASE_CONFIGURED }}
               name: 📡 Deploy supabase functions
@@ -228,12 +226,13 @@ jobs:
               run: |
                   echo "Deploying to pages to $DEPLOY_REPOSITORY"
                   git remote set-url origin "$DEPLOY_REMOTE"
-                  git remote add production "$DEPLOY_REMOTE"
                   git config --global user.email support+actions@github.com
                   git config --global user.name github-actions-bot
 
             - if: ${{ env.IS_SUPABASE_CONFIGURED }}
               name: 📡 Deploy GitHub pages
-              run: npx gh-pages --remote production -d dist -b ${{ vars.DEPLOY_BRANCH || 'gh-pages' }}
+              # Publishes to the origin remote set above
+              run: npm run ghpages:deploy
               env:
+                  DEPLOY_BRANCH: ${{ vars.DEPLOY_BRANCH || 'gh-pages' }}
                   GITHUB_TOKEN: ${{ secrets.DEPLOY_TOKEN || secrets.GITHUB_TOKEN }}

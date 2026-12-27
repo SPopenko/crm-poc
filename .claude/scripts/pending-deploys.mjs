@@ -49,7 +49,7 @@ function main() {
     const i = args.indexOf(flag);
     return i >= 0 ? args[i + 1] : def;
   };
-  const APP = get("--app", process.env.CLAUDE_PROJECT_DIR || "/app");
+  const APP = get("--app", process.env.CLAUDE_PROJECT_DIR || process.cwd());
   const SESSION = get("--session", "");
 
   // Pluggable deploy phase: the migration round exists ONLY if this

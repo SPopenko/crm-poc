@@ -65,7 +65,6 @@ beforeAll(() => {
   marker = join(sessionDir, "merger-stage.json");
   mkdirSync(sessionDir, { recursive: true });
   env = { ...process.env, APP_DIR, HARNESS_TMP_ROOT };
-  delete env.CHAT_SESSION_DIR;
   delete env.CLAUDE_AGENT_NAME;
 });
 

@@ -54,7 +54,8 @@ export const ScheduleInterviewDialog = ({
       onSkip={onClose}
       onCancel={onClose}
       confirmLabel={t("schedule")}
-      confirmDisabled={!isInterviewFormValid(values) || isSaving}
+      isBusy={isSaving}
+      confirmDisabled={!isInterviewFormValid(values)}
       onConfirm={handleConfirm}
     >
       <InterviewFields

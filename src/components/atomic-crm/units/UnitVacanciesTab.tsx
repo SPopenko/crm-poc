@@ -1,31 +1,37 @@
+import { useState } from "react";
 import { useRecordContext, useTranslate } from "ra-core";
 import { Plus } from "lucide-react";
-import { Link } from "react-router";
 import { DataTable } from "@/components/admin/data-table";
 import { ReferenceManyField } from "@/components/admin/reference-many-field";
-import { buttonVariants } from "@/components/ui/button";
-import { cn } from "@/lib/utils";
+import { Button } from "@/components/ui/button";
 
 import type { Unit, VacancySummary } from "../types";
+import { VacancyCreateSheet } from "../vacancies/VacancyCreateSheet";
 import { useUnitApplications } from "./useUnitApplications";
 import { countFilledByVacancy } from "./unitStats";
 
 export const NewVacancyButton = () => {
   const translate = useTranslate();
   const unit = useRecordContext<Unit>();
+  const [isOpen, setIsOpen] = useState(false);
   if (!unit) return null;
   return (
-    <Link
-      to="/vacancies/create"
-      state={{ record: { unit_id: unit.id } }}
-      className={cn(
-        buttonVariants({ variant: "outline", size: "sm" }),
-        "flex items-center gap-2",
-      )}
-    >
-      <Plus className="h-4 w-4" />
-      {translate("units.new_vacancy", { _: "New vacancy" })}
-    </Link>
+    <>
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onClick={() => setIsOpen(true)}
+      >
+        <Plus className="h-4 w-4" />
+        {translate("units.new_vacancy", { _: "New vacancy" })}
+      </Button>
+      <VacancyCreateSheet
+        open={isOpen}
+        onOpenChange={setIsOpen}
+        unitId={unit.id}
+      />
+    </>
   );
 };
 

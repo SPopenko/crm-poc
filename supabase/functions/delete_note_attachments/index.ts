@@ -1,11 +1,9 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { sql } from "https://esm.sh/kysely@0.27.2";
 import { db } from "../_shared/db.ts";
+import { ATTACHMENTS_BUCKET } from "../_shared/storageTypes.ts";
 import { supabaseAdmin } from "../_shared/supabaseAdmin.ts";
 import { getCandidateNames, type WebhookPayload } from "./candidateNames.ts";
-
-const ATTACHMENTS_BUCKET =
-  Deno.env.get("VITE_ATTACHMENTS_BUCKET") || "attachments";
 
 // The note and candidate triggers call this function when files are dropped,
 // sending the files as they were before the change. Only the database can call

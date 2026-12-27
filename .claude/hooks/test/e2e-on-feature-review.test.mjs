@@ -76,7 +76,6 @@ beforeEach(() => {
   sessionDir = join(TMP_ROOT, sanitizePath(APP_DIR), SESSION_ID);
   mkdirSync(join(sessionDir, "_session"), { recursive: true });
   env = { ...process.env, APP_DIR, HARNESS_TMP_ROOT: TMP_ROOT };
-  delete env.CHAT_SESSION_DIR;
   delete env.CLAUDE_AGENT_NAME;
   delete env.CLAUDE_PROJECT_DIR;
 });

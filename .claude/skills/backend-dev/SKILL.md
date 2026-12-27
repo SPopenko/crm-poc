@@ -24,23 +24,23 @@ Prefer frontend-only solutions via custom dataProvider methods calling the Postg
 
 When backend logic is needed:
 
-- **Aggregation/read optimization**: Create a database view (`CREATE OR REPLACE VIEW` in a new migration). PostgREST exposes views like tables. When underlying table columns change, update the `candidates_summary` and `units_summary` views too.
-- **Complex mutations** (multi-table writes): Create a Supabase edge function in Deno. Stored procedures via RPC are less preferred (code lives in migrations, harder to maintain). On the frontend, expose the edge function as a custom dataProvider method (using `httpClient(`${supabaseUrl}/functions/v1/<name>`)`) and call it via react-query. (e.g. `staffCreate()` → `/functions/v1/users`, `mergeCandidates()` → `/functions/v1/merge_candidates`)
+- **Aggregation/read optimization**: Create a database view (`CREATE OR REPLACE VIEW` in `supabase/schemas/03_views.sql`; the migration is generated at deploy time). PostgREST exposes views like tables. When underlying table columns change, update the `candidates_summary` and `units_summary` views too.
+- **Complex mutations** (multi-table writes): Create a Supabase edge function in Deno. Stored procedures via RPC are less preferred (code lives in migrations, harder to maintain). On the frontend, expose the edge function as a custom dataProvider method (using `getSupabaseClient().functions.invoke("<name>")`) and call it via react-query. (e.g. `staffCreate()` → `/functions/v1/users`, `mergeCandidates()` → `/functions/v1/merge_candidates`)
 
 ## Edge function conventions
 
 - Shared utils in `supabase/functions/_shared/` — reuse `authentication.ts`, `supabaseAdmin.ts`, `cors.ts`, `utils.ts`
-- Follow the middleware chain pattern: CORS preflight → `authenticate()` → handler
-- `verify_jwt = false` in config.toml, so JWT validation is manual via `authenticate()`
+- Follow the middleware chain pattern: `OptionsMiddleware` (CORS preflight) → `AuthMiddleware` → `UserMiddleware` → handler
+- `verify_jwt = false` in config.toml, so JWT validation is manual via `AuthMiddleware`
 
 ## Other conventions
 
-- New tables need RLS policies and the auto-set `staff_id` trigger (see migration `20260108160722`)
+- New tables need RLS policies, and those with a `staff_id` column the auto-set trigger (`set_staff_id_default`, wired in `supabase/schemas/04_triggers.sql`)
 
 ## RLS enforcement pitfalls (security-critical)
 
-- A trigger/function that **counts rows to enforce a limit** (capacity, quota, balance, subscription depletion) must be `SECURITY DEFINER` with a fixed `search_path`, or delegate to one. A `SECURITY INVOKER` count runs under the caller's RLS, sees only the rows that caller may read, under-counts, and the limit silently never fires (e.g. `session_booked_count` is DEFINER for exactly this reason).
-- A `WITH CHECK` clause must constrain **every column a non-admin may set**, not just ownership. `with check (candidate_id = current_user_candidate())` alone lets the caller forge any other column (`status`, `type`, amounts, flags) via PostgREST — privilege escalation / payment bypass. Whitelist allowed values in the policy, a trigger, or a `CHECK` constraint; never trust a client-chosen `status`/`type`.
+- A trigger/function that **counts rows to enforce a limit** (capacity, quota, balance, subscription depletion) must be `SECURITY DEFINER` with a fixed `search_path`, or delegate to one. A `SECURITY INVOKER` count runs under the caller's RLS, sees only the rows that caller may read, under-counts, and the limit silently never fires (e.g. `claim_apply_slot` is DEFINER: it counts rows of `apply_throttle`, which has no policies).
+- A `WITH CHECK` clause must constrain **every column a non-admin may set**, not just ownership. `with check (public.can_work_application(application_id))` alone lets the caller forge any other column (`status`, `type`, amounts, flags) via PostgREST — privilege escalation / payment bypass. Whitelist allowed values in the policy, a trigger, or a `CHECK` constraint; never trust a client-chosen `status`/`type`.
 
 ## Red Flags
 
@@ -49,7 +49,7 @@ When backend logic is needed:
 - A new table without RLS policies or the `staff_id` trigger.
 - A row-counting limit enforced by a `SECURITY INVOKER` function it under-counts and never fires.
 - A `WITH CHECK` that constrains only ownership while leaving `status`/`type`/amounts client-settable.
-- An edge function handler that runs before `authenticate()` in the middleware chain.
+- An edge function handler that runs before `AuthMiddleware` in the middleware chain.
 
 ## Verification
 
@@ -58,4 +58,4 @@ When backend logic is needed:
 - [ ] New tables have RLS policies and the `staff_id` trigger.
 - [ ] Any limit-enforcing count runs `SECURITY DEFINER` with a fixed `search_path`.
 - [ ] Every column a non-admin can set is constrained by policy, trigger, or `CHECK`.
-- [ ] Edge functions follow CORS → `authenticate()` → handler.
+- [ ] Edge functions follow `OptionsMiddleware` → `AuthMiddleware` → `UserMiddleware` → handler.

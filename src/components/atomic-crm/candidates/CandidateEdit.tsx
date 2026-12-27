@@ -27,8 +27,15 @@ export const CandidateEdit = ({
   return (
     <EditBase
       redirect="show"
-      transform={(data: Candidate) =>
-        flagPossibleDuplicate(dataProvider, cleanupCandidateForEdit(data))
+      transform={(
+        data: Candidate,
+        { previousData }: { previousData?: Candidate } = {},
+      ) =>
+        flagPossibleDuplicate(
+          dataProvider,
+          cleanupCandidateForEdit(data),
+          previousData,
+        )
       }
       mutationMode={mutationMode}
     >

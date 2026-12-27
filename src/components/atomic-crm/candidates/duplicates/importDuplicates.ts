@@ -2,7 +2,11 @@ import type { DataProvider } from "ra-core";
 
 import type { Candidate, Tag } from "../../types";
 import { fetchRecordsWithCache } from "../../dataImport/fetchRecordsWithCache";
-import { type DuplicateProbe, findDuplicateMatches } from "./duplicateMatching";
+import {
+  type DuplicateProbe,
+  findDuplicateMatches,
+  haveSameIdentifiers,
+} from "./duplicateMatching";
 import { fetchDuplicateCandidates } from "./fetchDuplicateCandidates";
 
 /** Tag put on records that share a document number or a phone with another */
@@ -57,7 +61,8 @@ export const createPossibleDuplicateTagResolver = (
 /**
  * Edit transform: adds the possible-duplicate tag when the saved record
  * shares a document number or phone with another one. It never removes the
- * tag; a recruiter clears it by hand or by merging.
+ * tag; a recruiter clears it by hand or by merging. No lookup runs when the
+ * phone numbers and document number match those of `previous`.
  */
 export const flagPossibleDuplicate = async <
   T extends Pick<Candidate, "id" | "tags" | "document_number"> & {
@@ -66,11 +71,13 @@ export const flagPossibleDuplicate = async <
 >(
   dataProvider: DataProvider,
   record: T,
+  previous?: DuplicateProbe,
 ): Promise<T> => {
   const probe: DuplicateProbe = {
     document_number: record.document_number,
     phone_jsonb: record.phone_jsonb ?? undefined,
   };
+  if (previous && haveSameIdentifiers(probe, previous)) return record;
   const candidates = await fetchDuplicateCandidates(dataProvider);
   if (findDuplicateMatches(probe, candidates, record.id).length === 0) {
     return record;
