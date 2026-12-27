@@ -25,6 +25,20 @@ jobs:
       id-token: write
       actions: read # Required for Claude to read CI results on PRs
     steps:
+      # Must stay the first step: nothing from a pull request may be checked out
+      # or run before it, and the run holds repository secrets.
+      - name: Allow only branches of this repository
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number || (github.event.issue.pull_request && github.event.issue.number) }}
+        run: |
+          [ -z "$PR_NUMBER" ] && exit 0
+          head_repo=$(gh api "repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER" --jq .head.repo.full_name)
+          if [ "$head_repo" != "$GITHUB_REPOSITORY" ]; then
+            echo "::error::Claude does not run on pull requests from forks"
+            exit 1
+          fi
+
       - name: Checkout repository
         uses: actions/checkout@v7
         with:
