@@ -709,6 +709,8 @@ export const englishCrmMessages = {
       dark_mode_logo: "Dark Mode Logo",
       light_mode_logo: "Light Mode Logo",
       reset_defaults: "Reset to Defaults",
+      save_conflict:
+        "The settings were changed elsewhere, so your edits were not saved. The stored values are shown now.",
       save_error: "Failed to save configuration",
       saved: "Configuration saved successfully",
       saving: "Saving...",
