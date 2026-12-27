@@ -13,22 +13,21 @@ import { findForbiddenChange } from "./profileRules.ts";
 
 const BAN_DURATION = "87600h";
 
-async function updateStaffMemberDisabled(user_id: string, disabled: boolean) {
-  return await supabaseAdmin
-    .from("staff")
-    .update({ disabled: disabled ?? false })
-    .eq("user_id", user_id);
-}
-
-async function updateStaffMemberAdministrator(
+/** Writes the flags in the name of the administrator, for the audit log */
+async function updateStaffMemberAccess(
+  actorUserId: string,
   user_id: string,
-  administrator: boolean,
+  flags: { administrator?: boolean; disabled?: boolean },
 ) {
-  const { data: staff, error: staffError } = await supabaseAdmin
-    .from("staff")
-    .update({ administrator })
-    .eq("user_id", user_id)
-    .select("*");
+  const { data: staff, error: staffError } = await supabaseAdmin.rpc(
+    "set_staff_access",
+    {
+      p_actor: actorUserId,
+      p_user_id: user_id,
+      p_administrator: flags.administrator,
+      p_disabled: flags.disabled,
+    },
+  );
 
   if (!staff?.length || staffError) {
     console.error("Error updating user:", staffError);
@@ -41,11 +40,8 @@ async function createStaffMember(
   user_id: string,
   data: {
     email: string;
-    password: string;
     first_name: string;
     last_name: string;
-    disabled: boolean;
-    administrator: boolean;
   },
 ) {
   const { data: staff, error: staffError } = await supabaseAdmin
@@ -130,7 +126,8 @@ async function updateStaffMemberAvatar(user_id: string, avatar: string) {
 }
 
 async function inviteUser(req: Request, currentUserStaffMember: any) {
-  const { email, password, first_name, last_name, disabled, administrator } =
+  // A password is never taken from the request: the invited person sets it
+  const { email, first_name, last_name, disabled, administrator } =
     await req.json();
 
   if (!currentUserStaffMember.administrator) {
@@ -161,7 +158,6 @@ async function inviteUser(req: Request, currentUserStaffMember: any) {
   const { data, error: userError } = await supabaseAdmin.auth.admin.createUser({
     id,
     email,
-    password,
     user_metadata: { first_name, last_name },
     ...(disabled && { ban_duration: BAN_DURATION }),
   });
@@ -209,14 +205,12 @@ async function inviteUser(req: Request, currentUserStaffMember: any) {
         }
       }
 
-      const staffMember = await createStaffMember(user.id, {
-        email,
-        password,
-        first_name,
-        last_name,
-        disabled,
-        administrator,
-      });
+      await createStaffMember(user.id, { email, first_name, last_name });
+      const staffMember = await updateStaffMemberAccess(
+        currentUserStaffMember.user_id,
+        user.id,
+        { administrator, disabled },
+      );
 
       return new Response(
         JSON.stringify({
@@ -260,10 +254,10 @@ async function inviteUser(req: Request, currentUserStaffMember: any) {
   }
 
   try {
-    await updateStaffMemberDisabled(user.id, disabled);
-    const staffMember = await updateStaffMemberAdministrator(
+    const staffMember = await updateStaffMemberAccess(
+      currentUserStaffMember.user_id,
       user.id,
-      administrator,
+      { administrator, disabled },
     );
 
     return new Response(
@@ -392,6 +386,22 @@ async function patchUser(req: Request, currentUserStaffMember: any) {
     );
   }
 
+  if (emailChanged) {
+    // the database refuses a login email change nobody approved
+    const { error: approvalError } = await supabaseAdmin
+      .from("auth_email_change_approvals")
+      .upsert({
+        user_id: staffMember.user_id,
+        new_email: email.trim().toLowerCase(),
+        approved_by: currentUserStaffMember.user_id,
+        created_at: new Date().toISOString(),
+      });
+    if (approvalError) {
+      console.error("Error approving the email change:", approvalError);
+      return createErrorResponse(500, "Internal Server Error");
+    }
+  }
+
   const { data, error: userError } =
     await supabaseAdmin.auth.admin.updateUserById(staffMember.user_id, {
       ...(emailChanged && { email }),
@@ -401,6 +411,14 @@ async function patchUser(req: Request, currentUserStaffMember: any) {
         }),
       user_metadata: { first_name, last_name },
     });
+
+  if (emailChanged) {
+    // used up by the database on success: nothing may stay open after a failure
+    await supabaseAdmin
+      .from("auth_email_change_approvals")
+      .delete()
+      .eq("user_id", staffMember.user_id);
+  }
 
   if (!data?.user || userError) {
     console.error("Error patching user:", userError);
@@ -449,12 +467,13 @@ async function patchUser(req: Request, currentUserStaffMember: any) {
       ? administrator
       : staffMember.administrator;
   try {
-    if (typeof disabled === "boolean") {
-      await updateStaffMemberDisabled(data.user.id, disabled);
-    }
-    const updatedStaffMember = await updateStaffMemberAdministrator(
+    const updatedStaffMember = await updateStaffMemberAccess(
+      currentUserStaffMember.user_id,
       data.user.id,
-      isAdministratorAfter,
+      {
+        administrator: isAdministratorAfter,
+        disabled: typeof disabled === "boolean" ? disabled : undefined,
+      },
     );
     return new Response(
       JSON.stringify({

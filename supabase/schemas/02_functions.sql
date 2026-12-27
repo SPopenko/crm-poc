@@ -8,12 +8,10 @@ CREATE OR REPLACE FUNCTION "public"."request_attachments_cleanup"("files" "jsonb
     SET "search_path" TO ''
     AS $$
 begin
-  -- Only changes made through the API by a signed-in request clean up files:
-  -- direct SQL (merges, migrations, maintenance) leaves them in place
-  if coalesce(
-    (nullif(current_setting('request.headers', true), '')::jsonb) ->> 'authorization',
-    ''
-  ) = '' then
+  -- Only changes made on behalf of a request (the API or the assistant
+  -- connection, both set its claims) clean up files: direct SQL (merges,
+  -- migrations, maintenance) leaves them in place
+  if coalesce(current_setting('request.jwt.claims', true), '') = '' then
     return;
   end if;
 
@@ -399,12 +397,14 @@ declare
   old_row jsonb := case when tg_op <> 'INSERT' then to_jsonb(old) end;
   new_row jsonb := case when tg_op <> 'DELETE' then to_jsonb(new) end;
   row_id bigint := (coalesce(new_row, old_row) ->> 'id')::bigint;
+  -- an account that disables itself is still the actor
+  actor constant bigint := (select s.id from public.staff s where s.user_id = auth.uid());
   snapshot jsonb;
   changed record;
 begin
   if tg_op = 'INSERT' then
     insert into public.audit_log (entity, entity_id, action, staff_id)
-    values (entity_name, row_id, 'create', public.current_staff_id());
+    values (entity_name, row_id, 'create', actor);
     return new;
   end if;
 
@@ -418,7 +418,7 @@ begin
       else old_row - ignored - masked
     end;
     insert into public.audit_log (entity, entity_id, action, old_value, staff_id)
-    values (entity_name, row_id, 'delete', snapshot, public.current_staff_id());
+    values (entity_name, row_id, 'delete', snapshot, actor);
     return old;
   end if;
 
@@ -439,7 +439,7 @@ begin
       changed.field,
       case when changed.field <> all (masked) then changed.old_value end,
       case when changed.field <> all (masked) then changed.new_value end,
-      public.current_staff_id()
+      actor
     );
   end loop;
   return new;
@@ -590,19 +590,12 @@ begin
   select a.candidate_id, a.vacancy_id into new.candidate_id, new.vacancy_id
     from public.applications a where a.id = new.application_id;
   if not public.is_admin() then
-    if tg_op = 'INSERT' then
-      new.issued_by := public.current_staff_id();
-      new.prepared_by := (
-        select s.first_name || ' ' || s.last_name from public.staff s where s.id = new.issued_by
-      );
-      new.issued_at := now();
-      new.created_at := now();
-    else
-      new.issued_by := old.issued_by;
-      new.prepared_by := old.prepared_by;
-      new.issued_at := old.issued_at;
-      new.created_at := old.created_at;
-    end if;
+    new.issued_by := public.current_staff_id();
+    new.prepared_by := (
+      select s.first_name || ' ' || s.last_name from public.staff s where s.id = new.issued_by
+    );
+    new.issued_at := now();
+    new.created_at := now();
   end if;
   return new;
 end;
@@ -894,6 +887,8 @@ declare
     '\[sequence\]', '([0-9]+)'
   ) || '$';
   serial numeric := 0;
+  number text;
+  restarted boolean := false;
 begin
   if position('[sequence]' in filled) = 0 then
     return filled;
@@ -905,8 +900,19 @@ begin
   ) found
   -- a number typed far out of range does not move the sequence
   where found.value <= 999999999;
-  serial := serial + 1;
-  return replace(filled, '[sequence]', lpad(serial::text, greatest(4, length(serial::text)), '0'));
+  loop
+    serial := serial + 1;
+    number := replace(filled, '[sequence]', lpad(serial::text, greatest(4, length(serial::text)), '0'));
+    -- the table refuses such a number: a typed one has used up the top of the
+    -- range, so the first free number is taken instead
+    if not restarted and serial > 1 and (length(number) > 64 or number ~ '[0-9]{10}') then
+      restarted := true;
+      serial := 0;
+      continue;
+    end if;
+    exit when not exists (select 1 from public.recommendation_letters l where l.letter_number = number);
+  end loop;
+  return number;
 end;
 $$;
 
@@ -1096,5 +1102,55 @@ begin
     'candidates', cardinality(cleared),
     'logEntries', cardinality(log_ids),
     'letters', cardinality(letter_ids));
+end;
+$$;
+
+-- Login emails change only with an administrator's approval, recorded by the
+-- users function. The auth server's own email change (PUT /user) has none.
+-- Single sign-on accounts follow their identity provider.
+create or replace function public.guard_auth_email_change() returns trigger
+    language plpgsql
+    security definer
+    set search_path to ''
+    as $$
+declare
+  approver uuid;
+begin
+  if new.is_sso_user then
+    return new;
+  end if;
+  delete from public.auth_email_change_approvals a
+  where a.user_id = new.id
+    and a.new_email = lower(new.email)
+    and a.created_at > now() - interval '5 minutes'
+  returning a.approved_by into approver;
+  if approver is null then
+    raise exception 'Only an administrator can change a login email' using errcode = '42501';
+  end if;
+  -- the audit log records the administrator as the one who changed it
+  perform set_config('request.jwt.claim.sub', approver::text, true);
+  return new;
+end;
+$$;
+
+-- Administrator and disabled flags, written by the users function on behalf of
+-- the administrator it has verified, so the audit log names that person
+create or replace function public.set_staff_access(
+    p_actor uuid,
+    p_user_id uuid,
+    p_administrator boolean default null,
+    p_disabled boolean default null
+) returns setof public.staff
+    language plpgsql
+    set search_path to ''
+    as $$
+begin
+  perform set_config('request.jwt.claim.sub', p_actor::text, true);
+  return query
+    update public.staff s set
+      administrator = coalesce(p_administrator, s.administrator),
+      disabled = coalesce(p_disabled, s.disabled)
+    where s.user_id = p_user_id
+    returning s.*;
 end;
 $$;

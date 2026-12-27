@@ -303,6 +303,28 @@ export type Database = {
         };
         Relationships: [];
       };
+      auth_email_change_approvals: {
+        Row: {
+          approved_by: string;
+          created_at: string;
+          new_email: string;
+          user_id: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          approved_by: string;
+          created_at?: string;
+          new_email: string;
+          user_id: string;
+        };
+        Update: {
+          approved_by?: string;
+          created_at?: string;
+          new_email?: string;
+          user_id?: string;
+        };
+        Relationships: [];
+      };
       candidate_id_aliases: {
         Row: {
           alias_code: string;
@@ -1897,6 +1919,31 @@ export type Database = {
       search_document: { Args: { parts: string[] }; Returns: unknown };
       search_query: { Args: { query: string }; Returns: unknown };
       search_unaccent: { Args: { value: string }; Returns: string };
+      set_staff_access: {
+        Args: {
+          p_actor: string;
+          p_administrator?: boolean;
+          p_disabled?: boolean;
+          p_user_id: string;
+        };
+        Returns: {
+          administrator: boolean;
+          avatar: Json | null;
+          disabled: boolean;
+          email: string;
+          first_name: string;
+          id: number;
+          last_name: string;
+          secondary_emails: NonNullable<Json>;
+          user_id: string;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "staff";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
     };
     Enums: {
       [_ in never]: never;

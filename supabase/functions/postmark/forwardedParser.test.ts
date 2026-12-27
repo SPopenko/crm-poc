@@ -348,3 +348,31 @@ describe("getForwardedSender", () => {
     expect(getForwardedSender(forward(line))).toBeNull();
   });
 });
+
+describe("getForwardedSender with unusual input", () => {
+  it.each([
+    "From: ann@example.com <j=@example.org>",
+    "From: ann@example.com <j@exämple.org>",
+    'From: ann@example.com <"a b"@example.org>',
+  ])("returns nothing for %s", (line) => {
+    expect(getForwardedSender(line)).toBeNull();
+  });
+
+  it("reads the first From line, not one quoted further down", () => {
+    const body = [
+      "________________________________",
+      "From: Jane <jane@example.org>",
+      "",
+      "---------- Forwarded message ---------",
+      "From: ann@example.com",
+    ].join("\n");
+
+    expect(getForwardedSender(body)?.email).toBe("jane@example.org");
+  });
+
+  it("reads a From line written in bold", () => {
+    expect(getForwardedSender("*From:* Jane <jane@example.org>")?.email).toBe(
+      "jane@example.org",
+    );
+  });
+});
