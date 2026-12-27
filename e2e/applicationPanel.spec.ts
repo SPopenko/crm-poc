@@ -60,6 +60,54 @@ test.describe("application panel", () => {
     applicationId = application.id;
   });
 
+  for (const meanwhile of ["closed", "reassigned"] as const) {
+    test(`a refused save keeps the person signed in when the vacancy was ${meanwhile}`, async ({
+      page,
+      isMobile,
+      createStaff,
+    }) => {
+      test.skip(isMobile, "The mobile app has no vacancy pages");
+      await page.goto("/");
+      await page.getByLabel("Email").fill("john@doe.com");
+      await page.getByLabel("Password").fill("password");
+      await page.getByRole("button", { name: "Sign in" }).click();
+      await expect(page.getByLabel("Email")).toBeHidden();
+      await page.goto(
+        `/#/vacancies/${vacancyId}/show?application=${applicationId}`,
+      );
+      await page.getByRole("button", { name: "Schedule interview" }).click();
+      await page.getByLabel("Notes").fill("Bring the signed form");
+
+      let change: object = { status: "filled" };
+      if (meanwhile === "reassigned") {
+        const other = await createStaff({
+          first_name: "Rita",
+          last_name: "Recruiter",
+          email: "rita@doe.com",
+          password: "password",
+        });
+        change = { staff_id: other.id };
+      }
+      const { error } = await admin
+        .from("vacancies")
+        .update(change)
+        .eq("id", vacancyId);
+      expect(error).toBeNull();
+
+      const dialog = page.getByRole("dialog").last();
+      await dialog.getByRole("button", { name: "Schedule" }).click();
+
+      await expect(
+        page.getByText("You are not allowed to do this"),
+      ).toBeVisible();
+      await expect(dialog.getByLabel("Notes")).toHaveValue(
+        "Bring the signed form",
+      );
+      await expect(page).toHaveURL(/application=/);
+      await expect(page.getByLabel("Password")).toBeHidden();
+    });
+  }
+
   test("schedule an interview from the panel", async ({ page, isMobile }) => {
     test.skip(isMobile, "The mobile app has no vacancy pages");
     await page.goto("/");

@@ -87,7 +87,8 @@ export const SignupPage = () => {
   }
 
   // For the moment, we only allow one user to sign up. Other users must be created by the administrator.
-  if (isInitialized) {
+  // A failed request leaves the value unknown: no sign-up form then either
+  if (isInitialized !== false) {
     return <Navigate to="/login" />;
   }
 

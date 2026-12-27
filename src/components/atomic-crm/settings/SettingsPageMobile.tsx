@@ -171,10 +171,10 @@ const ProfileSection = () => {
       );
 
       try {
+        // Only the changed field: the loaded record may be out of date
         await dataProvider.staffUpdate(identity.id, {
-          ...data,
           [field]: value,
-        } as StaffFormData);
+        } as Partial<StaffFormData>);
         refetchIdentity();
         refetchUser();
       } catch (error) {
