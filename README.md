@@ -108,7 +108,7 @@ Pushing to `main` deploys automatically once the **Check** workflow is green: th
 
 ## Upstream Changes
 
-This project started from the Atomic CRM template and has diverged from it substantially (renamed entities, recruiting resources, a different dashboard and settings). Upstream changes are ported by hand: see [Getting Updates](./doc/src/content/docs/developers/getting-updates.mdx). Do not overwrite the sources from the Atomic CRM shadcn registry, which would bring back the template's names. The repository still generates its own `registry.json` as a pre-commit hook (`make registry-gen`).
+This project started from the Atomic CRM template and has diverged from it substantially (renamed entities, recruiting resources, a different dashboard and settings). Upstream changes are ported by hand: see [Getting Updates](./doc/src/content/docs/developers/getting-updates.mdx).
 
 ## License
 

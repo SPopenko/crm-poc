@@ -13,7 +13,6 @@ const draft = (...kinds: StageKind[]): DraftStage[] =>
     name: `Stage ${index}`,
     kind,
     color: "#000000",
-    sla_days: null,
   }));
 
 const messages = (stages: DraftStage[]) =>
@@ -87,7 +86,6 @@ describe("diffStages", () => {
       kind: "in_progress",
       position: 0,
       color: "#000000",
-      sla_days: null,
     },
     {
       id: 2,
@@ -96,7 +94,6 @@ describe("diffStages", () => {
       kind: "recommended",
       position: 1,
       color: "#000000",
-      sla_days: null,
     },
     {
       id: 3,
@@ -105,7 +102,6 @@ describe("diffStages", () => {
       kind: "declined",
       position: 2,
       color: "#000000",
-      sla_days: null,
     },
   ];
   const asDraft = (stage: PipelineStage): DraftStage => ({
@@ -114,7 +110,6 @@ describe("diffStages", () => {
     name: stage.name,
     kind: stage.kind,
     color: "#000000",
-    sla_days: null,
   });
 
   it("reports nothing when the draft matches", () => {
@@ -130,7 +125,6 @@ describe("diffStages", () => {
       name: "New",
       kind: "interview",
       color: "#111111",
-      sla_days: 3,
     };
 
     const changes = diffStages(9, saved, [{ ...a, name: "A2" }, added, b]);
@@ -144,7 +138,6 @@ describe("diffStages", () => {
           kind: "interview",
           position: 1,
           color: "#111111",
-          sla_days: 3,
         },
       },
     ]);

@@ -29,7 +29,6 @@ export interface CandidatesTable {
   avatar: unknown | null; // JSONB
   first_seen: Date | null;
   last_seen: Date | null;
-  has_newsletter: boolean | null;
   status: string | null;
   tags: number[] | null;
   unit_id: number | null;

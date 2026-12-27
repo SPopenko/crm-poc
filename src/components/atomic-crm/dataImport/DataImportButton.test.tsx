@@ -122,16 +122,15 @@ describe("DataImportButton", () => {
       .toHaveAttribute("download", "crm_units_sample.csv");
   });
 
-  it("imports units, mapping sector labels and ignoring removed columns", async () => {
+  it("imports units, ignoring removed columns", async () => {
     const { dataProvider, screen } = await renderImport(useUnitImport, [
       {
         name: "Acme",
-        sector: "Information Technology",
         size: 50,
         city: "New York",
         website: "https://acme.example",
       },
-      { name: "Globex", sector: "Not a sector", size: null, city: null },
+      { name: "Globex", size: null, city: null },
     ]);
 
     await screen.getByRole("button", { name: "run import" }).click();
@@ -142,11 +141,8 @@ describe("DataImportButton", () => {
     expect(units[0]).toMatchObject({
       city: "New York",
       name: "Acme",
-      sector: "information-technology",
       website: "https://acme.example",
     });
-    // An unknown sector is dropped rather than stored as a free-text value
-    expect(units[1].sector).toBeUndefined();
     // A column the unit form no longer has is not stored
     expect(units[0].size).toBeUndefined();
   });

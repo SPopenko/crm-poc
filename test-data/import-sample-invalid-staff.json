@@ -18,8 +18,6 @@
       "city": "A city",
       "country": "A country",
       "address": "An address",
-      "zipcode": "A zipcode",
-      "state_abbr": "A state abbreviation",
       "staff_id": 123
     }
   ],

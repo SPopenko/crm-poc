@@ -21,7 +21,7 @@ export interface PipelineColumnProps {
   onCollapse?: () => void;
 }
 
-/** One stage of the vacancy board: header (name, count, kind icon, SLA) and cards */
+/** One stage of the vacancy board: header (name, count, kind icon) and cards */
 export const PipelineColumn = ({
   stage,
   cards,

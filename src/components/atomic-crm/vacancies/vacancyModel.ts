@@ -61,19 +61,6 @@ export const getFilledLabelArgs = (
   vacancy: Pick<VacancySummary, "placed_count" | "openings">,
 ) => ({ filled: vacancy.placed_count ?? 0, openings: vacancy.openings ?? 1 });
 
-/** Salary range of a vacancy as text, null when no bound is set */
-export const formatSalaryRange = (
-  min: number | null | undefined,
-  max: number | null | undefined,
-  locale?: string,
-): string | null => {
-  const format = (value: number) => value.toLocaleString(locale);
-  if (min && max) return `${format(min)} – ${format(max)}`;
-  if (min) return `≥ ${format(min)}`;
-  if (max) return `≤ ${format(max)}`;
-  return null;
-};
-
 export type MiniBarSegment = {
   stageId: Identifier;
   name: string;

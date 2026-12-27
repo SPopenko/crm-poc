@@ -181,7 +181,6 @@ const recruitingMessages: Record<string, string> = {
   "resources.units.fields.candidate_name": "Ім’я",
   "resources.units.fields.days_open": "Днів відкрита",
   "resources.units.fields.email": "Електронна пошта",
-  "resources.units.fields.industry": "Галузь",
   "resources.units.fields.vacancies": "Вакансії",
   "resources.units.fields.nb_open_vacancies": "Відкриті вакансії",
   "resources.units.fields.owned_vacancies": "Вакансії",

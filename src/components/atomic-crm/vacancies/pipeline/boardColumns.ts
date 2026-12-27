@@ -72,12 +72,6 @@ export const matchesBoardFilter = (
   );
 };
 
-/** True when the card has been in its stage longer than the stage's SLA */
-export const isOverSla = (
-  daysInStage: number | null | undefined,
-  slaDays: number | null | undefined,
-): boolean => slaDays != null && slaDays > 0 && (daysInStage ?? 0) > slaDays;
-
 /**
  * Moves a card locally (optimistic update before the server answers):
  * removes it from the source column and inserts it at the destination

@@ -12,7 +12,7 @@ Candidates, units and vacancies have an **Import CSV** button on their list page
 Unknown columns are ignored. Units and tags named in the file are matched, or created. `date_of_birth` must be a valid date, and `consent_source` defaults to "CSV import". Likely duplicates are imported and tagged `possible-duplicate`.
 
 ```csv
-first_name,last_name,gender,title,background,first_seen,last_seen,has_newsletter,status,tags,linkedin_url,unit,email_work,email_home,email_other,phone_work,phone_home,phone_other,current_company,location,skills,expected_salary,available_from,source,pronouns,date_of_birth,citizenship,civilian_job,city,document_type,document_number,consent_source
+first_name,last_name,gender,title,background,first_seen,last_seen,status,tags,linkedin_url,unit,email_work,email_home,email_other,phone_work,phone_home,phone_other,current_company,location,skills,expected_salary,available_from,source,pronouns,date_of_birth,citizenship,civilian_job,city,document_type,document_number,consent_source
 ```
 
 `test-data/candidates.csv` in the repository is a sample you can import into a local stack.
@@ -20,10 +20,10 @@ first_name,last_name,gender,title,background,first_seen,last_seen,has_newsletter
 ### Units
 
 ```csv
-name,sector,linkedin_url,website,phone_number,address,city,country,description
+name,website,phone_number,address,city,country,description
 ```
 
-`name` is required. `sector` is matched against the sectors configured in the application, by value or label.
+`name` is required.
 
 ### Vacancies
 

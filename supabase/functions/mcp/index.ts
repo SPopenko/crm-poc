@@ -1,4 +1,4 @@
-// Atomic CRM MCP server.
+// Recruiting CRM MCP server.
 //
 // Exposes the CRM database to AI assistants over the Model Context Protocol.
 // The `query` and `mutate` tools execute SQL written by the model, so the
@@ -332,7 +332,7 @@ function sqlToolResult(
 
 function createMcpServer(postgres: RlsPostgres, userId: string): McpServer {
   const server = new McpServer({
-    name: "atomic-crm",
+    name: "recruiting-crm",
     version: "1.0.0",
   });
 
@@ -341,7 +341,7 @@ function createMcpServer(postgres: RlsPostgres, userId: string): McpServer {
     {
       title: "Get Database Schema",
       description:
-        "Retrieve the database schema for the user's Atomic CRM instance including all tables, views, columns, types, and foreign key relationships. Views (like candidates_summary, units_summary) are read-only and provide pre-joined/aggregated data. Use them for search and list queries.",
+        "Retrieve the database schema for the user's Recruiting CRM instance including all tables, views, columns, types, and foreign key relationships. Views (like candidates_summary, units_summary) are read-only and provide pre-joined/aggregated data. Use them for search and list queries.",
       annotations: { readOnlyHint: true },
     },
     async () => {
@@ -381,7 +381,7 @@ Examples:
 - "SELECT id, first_name, last_name, email_fts FROM candidates_summary WHERE email_fts LIKE '%@unit.com%'"
 - "SELECT title, unit_name, active_count FROM vacancies_summary WHERE status = 'active' ORDER BY active_count DESC"
 - "SELECT COUNT(*) as total_tasks, type FROM tasks WHERE done_date IS NULL GROUP BY type"
-- "SELECT c.first_name, c.last_name, co.name as unit_name FROM candidates c JOIN units co ON c.unit_id = co.id WHERE co.sector = 'Technology'"`,
+- "SELECT c.first_name, c.last_name, co.name as unit_name FROM candidates c JOIN units co ON c.unit_id = co.id WHERE co.city = 'Kyiv'"`,
       inputSchema: z.object({
         sql: z
           .string()

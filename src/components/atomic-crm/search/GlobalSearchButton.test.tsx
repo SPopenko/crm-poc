@@ -20,8 +20,8 @@ const PLACEHOLDER = "Search candidates, vacancies, units, tasks and notes...";
 
 const data = {
   units: [
-    { id: 1, name: "Boulangerie Martin", sector: "Food" },
-    { id: 2, name: "Acme Corp", sector: "Tech" },
+    { id: 1, name: "Boulangerie Martin" },
+    { id: 2, name: "Acme Corp" },
   ],
   candidates: [
     buildCandidate({ unit_id: 1, unit_name: "Boulangerie Martin", id: 1 }),
@@ -71,7 +71,7 @@ const data = {
 
 // Every record on id 0, the id the FakeRest generators start from.
 const zeroIdData = {
-  units: [{ id: 0, name: "Zero Corp", sector: "Food" }],
+  units: [{ id: 0, name: "Zero Corp" }],
   candidates: [buildCandidate({ unit_id: 0, unit_name: "Zero Corp", id: 0 })],
   candidate_notes: [
     {
@@ -366,7 +366,6 @@ describe("GlobalSearchDialog with many results in a group", () => {
     units: Array.from({ length: 5 }, (_, index) => ({
       id: index + 1,
       name: `Bakery ${index + 1}`,
-      sector: "Food",
       created_at: `2025-01-0${index + 1}T10:00:00.000Z`,
     })),
     candidate_notes: [

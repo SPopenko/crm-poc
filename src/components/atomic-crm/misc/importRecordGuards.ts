@@ -24,8 +24,6 @@ export type UnitImport = {
   city?: string;
   country?: string;
   address?: string;
-  sector?: string;
-  linkedin_url?: string;
   website?: string;
   phone_number?: string;
   unit_type?: string;
@@ -37,7 +35,6 @@ export type UnitImport = {
     phone?: string;
     email?: string;
   }>;
-  context_links?: string[];
   created_at?: string;
   updated_at?: string;
 };
@@ -60,7 +57,6 @@ export type CandidateImport = {
   linkedin_url?: string;
   avatar?: string;
   gender?: string;
-  has_newsletter?: boolean;
   emails: Array<{ email: string; type: string }>;
   phones: PhoneNumberAndType[];
   tags: Array<string>;

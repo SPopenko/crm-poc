@@ -25,7 +25,6 @@ export const generateVacancies = (db: Db): Vacancy[] =>
   STATUSES.map((status, index) => {
     const unit = db.units[index % db.units.length];
     const { title, skills } = random.arrayElement(VACANCY_TITLES);
-    const salaryMin = datatype.number({ min: 50, max: 140 }) * 1000;
     const openedAt = new Date(
       Date.now() - datatype.number({ min: 10, max: 150 }) * DAY_MS,
     );
@@ -43,14 +42,6 @@ export const generateVacancies = (db: Db): Vacancy[] =>
       pipeline_id: db.pipelines.find((pipeline) => pipeline.is_default)!.id,
       status,
       location: random.arrayElement(LOCATIONS),
-      workplace: random.arrayElement(["on_site", "hybrid", "remote"]),
-      employment_type: random.arrayElement([
-        "permanent",
-        "contract",
-        "temporary",
-      ] as const),
-      salary_min: salaryMin,
-      salary_max: salaryMin + datatype.number({ min: 10, max: 40 }) * 1000,
       // a few vacancies hire several people, so "filled" needs several recommendations
       openings: index % 7 === 0 ? 2 : 1,
       skills,

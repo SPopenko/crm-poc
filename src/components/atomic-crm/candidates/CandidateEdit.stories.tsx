@@ -6,7 +6,7 @@ import { buildCandidate, StoryWrapper } from "@/test/StoryWrapper";
 import type { DataProvider } from "ra-core";
 
 const meta = {
-  title: "Atomic CRM/Candidates/Candidate Edit",
+  title: "Recruiting CRM/Candidates/Candidate Edit",
   parameters: {
     layout: "fullscreen",
   },

@@ -17,7 +17,6 @@ describe("toExportedCandidate", () => {
       email_jsonb: [{ email: "ira@example.com", type: "Work" }],
       phone_jsonb: [],
       unit_id: 9,
-      has_newsletter: true,
       avatar: { src: "x" },
     } as unknown as Candidate;
 

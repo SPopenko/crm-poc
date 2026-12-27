@@ -316,7 +316,6 @@ export const StageSettingsEditor = ({
             name: "",
             kind: "in_progress",
             color: DEFAULT_STAGE_COLOR,
-            sla_days: null,
           };
           const at = insertIndex === -1 ? draft.length : insertIndex;
           setDraft([...draft.slice(0, at), stage, ...draft.slice(at)]);

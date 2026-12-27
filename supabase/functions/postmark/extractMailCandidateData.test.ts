@@ -9,7 +9,7 @@ describe("extractMailCandidateData", () => {
     expect(
       extractMailCandidateData([
         {
-          Email: "firstname.lastname@marmelab.com",
+          Email: "firstname.lastname@example.com",
           Name: "Firstname Lastname",
         },
       ]),
@@ -17,10 +17,10 @@ describe("extractMailCandidateData", () => {
       {
         firstName: "Firstname",
         lastName: "Lastname",
-        email: "firstname.lastname@marmelab.com",
-        domain: "marmelab.com",
-        unitName: "Marmelab",
-        website: "https://marmelab.com",
+        email: "firstname.lastname@example.com",
+        domain: "example.com",
+        unitName: "Example",
+        website: "https://example.com",
       },
     ]);
   });
@@ -140,7 +140,7 @@ describe("extractMailCandidateData", () => {
     expect(
       extractMailCandidateData([
         {
-          Email: "Firstname.Lastname@marmelab.com",
+          Email: "Firstname.Lastname@example.com",
           Name: "Firstname Lastname",
         },
       ]),
@@ -148,21 +148,21 @@ describe("extractMailCandidateData", () => {
       {
         firstName: "Firstname",
         lastName: "Lastname",
-        email: "firstname.lastname@marmelab.com",
-        domain: "marmelab.com",
-        unitName: "Marmelab",
-        website: "https://marmelab.com",
+        email: "firstname.lastname@example.com",
+        domain: "example.com",
+        unitName: "Example",
+        website: "https://example.com",
       },
     ]);
   });
 
   describe("extractUnitName", () => {
     it("extracts unit name from lowercase domain", () => {
-      expect(extractUnitName("marmelab.com")).toBe("Marmelab");
+      expect(extractUnitName("example.com")).toBe("Example");
     });
 
     it("extracts unit name from uppercase domain", () => {
-      expect(extractUnitName("Marmelab.com")).toBe("Marmelab");
+      expect(extractUnitName("Example.com")).toBe("Example");
     });
 
     it("extracts unit name from common free email provider", () => {

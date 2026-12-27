@@ -5,7 +5,7 @@ import type { Application, Vacancy } from "../../types";
 import { StoryWrapper, buildUnit, buildCandidate } from "@/test/StoryWrapper";
 
 const meta = {
-  title: "Atomic CRM/Vacancies/Pipeline board",
+  title: "Recruiting CRM/Vacancies/Pipeline board",
   parameters: { layout: "fullscreen" },
 } satisfies Meta;
 
@@ -35,8 +35,6 @@ const vacancy: Vacancy = {
   unit_id: 1,
   pipeline_id: 1,
   status: "active",
-  workplace: "hybrid",
-  employment_type: "permanent",
   openings: 1,
   skills: ["React"],
   opened_at: daysAgo(30),

@@ -10,7 +10,7 @@ import {
 } from "@/test/StoryWrapper";
 
 const meta = {
-  title: "Atomic CRM/Candidates/Candidate List",
+  title: "Recruiting CRM/Candidates/Candidate List",
   parameters: {
     layout: "fullscreen",
   },

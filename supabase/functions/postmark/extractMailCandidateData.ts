@@ -25,7 +25,7 @@ export function extractUnitName(domain: string) {
  * Example:
  *   "ToFull": [
  *     {
- *       "Email": "firstname.lastname@marmelab.com",
+ *       "Email": "firstname.lastname@example.com",
  *       "Name": "Firstname Lastname"
  *     }
  *   ]
@@ -34,8 +34,8 @@ export function extractUnitName(domain: string) {
  *  {
  *    firstName: "Firstname",
  *    lastName: "Lastname",
- *    email: "firstname.lastname@marmelab.com",
- *    domain: "marmelab.com"
+ *    email: "firstname.lastname@example.com",
+ *    domain: "example.com"
  * }
  *
  */

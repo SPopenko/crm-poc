@@ -110,7 +110,6 @@ export const duplicatePipeline = async (
         kind: stage.kind,
         position: stage.position,
         color: stage.color ?? null,
-        sla_days: stage.sla_days ?? null,
       },
     });
   }
