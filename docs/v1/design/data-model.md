@@ -56,7 +56,7 @@ erDiagram
 stay but are hidden. `last_seen` = last activity (existing triggers keep it).
 
 Because `resume` stores a file in the attachments bucket, add `resume` to the
-reference list in `supabase/functions/delete_note_attachments/index.ts`
+reference list in `supabase/functions/_shared/unreferencedFiles.ts`
 (AGENTS.md "Adding Custom Fields" step 10).
 
 ### `companies` (UI: Clients)

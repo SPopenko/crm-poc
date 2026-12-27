@@ -20,10 +20,6 @@ create or replace trigger set_task_staff_id_trigger
     before insert or update on public.tasks
     for each row execute function public.enforce_author();
 
-create or replace trigger set_vacancies_staff_id_trigger
-    before insert on public.vacancies
-    for each row execute function public.set_staff_id_default();
-
 create or replace trigger set_applications_staff_id_trigger
     before insert or update on public.applications
     for each row execute function public.enforce_author();

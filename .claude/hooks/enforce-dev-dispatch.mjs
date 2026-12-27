@@ -8,7 +8,7 @@
 // the worktree is finished). Keeps the orchestrator on the STATE B dispatch
 // template instead of improvising a free-form prompt.
 //
-// A developer dispatch on the <short>/simple branch (single-shot rollback /
+// A developer dispatch on the <short>/simple branch (single-shot SIMPLE change /
 // migration) is intentionally NOT gated here: setup-worktree derives its fixed
 // <short>/simple worktree from the session, so those templates don't need a
 // per-ticket WORKTREE_PATH (the per-ticket wave developer has no such fallback —

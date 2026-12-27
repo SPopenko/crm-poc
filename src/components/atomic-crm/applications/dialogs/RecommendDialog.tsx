@@ -52,6 +52,7 @@ const today = () => toLocalIsoDate(new Date());
 export const RecommendDialog = ({
   application,
   toStage,
+  isBusy,
   onConfirm,
   onCancel,
 }: StageDialogProps) => {
@@ -211,7 +212,7 @@ export const RecommendDialog = ({
       }),
       { type: "success" },
     );
-    onConfirm({ moved: true });
+    onConfirm({ moved: true, vacancyClosed: markFilled });
   };
 
   return (
@@ -222,7 +223,8 @@ export const RecommendDialog = ({
       onSkip={onCancel}
       onCancel={onCancel}
       confirmLabel={t("confirm_recommend")}
-      confirmDisabled={!isReady || !letterNumber.trim() || isSaving}
+      isBusy={isSaving || isBusy}
+      confirmDisabled={!isReady || !letterNumber.trim()}
       onConfirm={handleConfirm}
     >
       <div className="space-y-3">

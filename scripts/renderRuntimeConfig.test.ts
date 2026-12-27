@@ -20,16 +20,18 @@ describe("renderRuntimeConfig", () => {
         VITE_SUPABASE_URL: "https://acme.supabase.co",
         VITE_SB_PUBLISHABLE_KEY: "sb_publishable_acme",
         VITE_INBOUND_EMAIL: "crm@inbound.acme.com",
-        VITE_ATTACHMENTS_BUCKET: "files",
         VITE_GOOGLE_WORKPLACE_DOMAIN: "acme.com",
       }),
     ).toEqual({
       supabaseUrl: "https://acme.supabase.co",
       supabasePublishableKey: "sb_publishable_acme",
       inboundEmail: "crm@inbound.acme.com",
-      attachmentsBucket: "files",
       googleWorkplaceDomain: "acme.com",
     });
+  });
+
+  it("ignores a bucket name, which is fixed", () => {
+    expect(loadConfig({ VITE_ATTACHMENTS_BUCKET: "files" })).toEqual({});
   });
 
   it("never writes other environment variables, which may be secrets", () => {

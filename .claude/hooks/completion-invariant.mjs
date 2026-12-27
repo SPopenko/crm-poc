@@ -4,7 +4,7 @@
 // but if the orchestrator ever stops with APPROVED dev work NOT merged into the session
 // branch, that is an orphaned / incomplete pipeline. Reject the stop a few times (keep
 // it alive to finish the merges FOREGROUND); if it still stops orphaned, drop a
-// `needs-recovery` marker so the LAUNCHING SURFACE (main thread / chat-service, which IS
+// `needs-recovery` marker so the LAUNCHING SURFACE (main thread, which IS
 // re-invokable) re-runs <intent>recovery</intent>. Fail-open: any doubt or error accepts
 // the stop, so this never wedges a legitimate completion.
 //
@@ -119,10 +119,7 @@ try {
 function rejectOnceOnRedE2e() {
   let result;
   try {
-    const p = join(
-      process.env.CHAT_SESSION_DIR || ctx.sessionDir,
-      "e2e-result.json",
-    );
+    const p = join(ctx.sessionDir, "e2e-result.json");
     if (!existsSync(p)) return; // not run this round -> nothing to react to
     result = JSON.parse(readFileSync(p, "utf8"));
   } catch {

@@ -15,7 +15,8 @@ export type SignUpData = {
 };
 
 export type StaffFormData = {
-  avatar?: string;
+  /** null removes the picture, undefined leaves it as it is */
+  avatar?: RAFile | null;
   email: string;
   secondary_emails?: string[];
   password?: string;
@@ -29,7 +30,7 @@ export type StaffMember = {
   first_name: string;
   last_name: string;
   administrator: boolean;
-  avatar?: RAFile;
+  avatar?: RAFile | null;
   disabled?: boolean;
   user_id: string;
 
@@ -74,12 +75,12 @@ export type Unit = {
 
 export type EmailAndType = {
   email: string;
-  type: "Work" | "Home" | "Other";
+  type: "Work" | "Home" | "Other" | "Mobile";
 };
 
 export type PhoneNumberAndType = {
   number: string;
-  type: "Work" | "Home" | "Other";
+  type: "Work" | "Home" | "Other" | "Mobile";
 };
 
 export type Candidate = {

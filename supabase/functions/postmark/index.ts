@@ -16,6 +16,7 @@ import {
 import { extractMailCandidateData } from "./extractMailCandidateData.ts";
 import { getExpectedAuthorization } from "./getExpectedAuthorization.ts";
 import { getNoteContent } from "./getNoteContent.ts";
+import { filterRecipients } from "./filterRecipients.ts";
 import {
   extractAndUploadAttachments,
   removeUploadedAttachments,
@@ -121,9 +122,22 @@ Deno.serve(async (req) => {
     Subject = stripSubjectForwardingPrefix(Subject);
   }
 
+  // After the forwarding branch, which needs the original single recipient
+  const recipients = filterRecipients<{ Email: string; Name: string }>(ToFull, {
+    inboundEmail: INBOUND_EMAIL,
+    staffEmails,
+  });
+  if (recipients.length === 0) {
+    // Return a 403 to let Postmark know that it's no use to retry this request
+    // https://postmarkapp.com/developer/webhooks/inbound-webhook#errors-and-retries
+    return new Response("No recipient to file this email under", {
+      status: 403,
+    });
+  }
+
   const noteContent = getNoteContent(Subject, TextBody);
 
-  const candidates = extractMailCandidateData(ToFull);
+  const candidates = extractMailCandidateData(recipients);
 
   const { data: staff, error: fetchStaffError } =
     await findActiveStaffMemberByEmail(staffEmail);

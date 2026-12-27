@@ -132,9 +132,9 @@ toRemove.forEach((e) => {
 toRemove.map((e) => e.branch).forEach(deleteBranch);
 
 // Drop the merged worktrees from the editor's workspace folders (setup-worktree
-// added them on a technical run). No-op under a managed launcher or a mono-folder
-// window (no `.code-workspace` to edit; `code --remove` does not exist).
-if (!process.env.CHAT_SESSION_DIR && toRemove.length) {
+// added them on a technical run). No-op in a mono-folder window (no
+// `.code-workspace` to edit; `code --remove` does not exist).
+if (toRemove.length) {
   const removed = new Set(toRemove.map((e) => e.path));
   removeWorktreeFolders(ctx.repo, (p) => removed.has(p));
 }

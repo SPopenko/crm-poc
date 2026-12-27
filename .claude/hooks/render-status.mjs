@@ -11,9 +11,9 @@
 //
 // Gated to #technical-harness runs: renders ONLY when the technical-only
 // harness-progress.log exists (orchestrator.md writes it under PERSONA: technical),
-// so a normal / web-chat run never drops a board into the repo. Per-session
-// subdir (SESSION_SHORT_ID) keeps concurrent sessions from colliding. No-op under
-// a managed launcher (owns its own UI). Never throws: a view must not break a run.
+// so a normal run never drops a board into the repo. Per-session
+// subdir (SESSION_SHORT_ID) keeps concurrent sessions from colliding. Never
+// throws: a view must not break a run.
 
 import {
   existsSync,
@@ -29,8 +29,6 @@ import { REPO } from "./lib/paths.mjs";
 import { reviewsDir } from "./lib/reviews.mjs";
 import { getBaseBranch, git } from "./lib/git.mjs";
 import { sessionBaseBranch, sessionBranch } from "./lib/topology.mjs";
-
-if (process.env.CHAT_SESSION_DIR) process.exit(0);
 
 let input = {};
 try {
@@ -94,10 +92,7 @@ const approved = (id) =>
 const E2E_ICON = { passed: "✅", skipped: "⏭", failed: "❌" };
 function e2eLine() {
   try {
-    const p = join(
-      process.env.CHAT_SESSION_DIR || ctx.sessionDir,
-      "e2e-result.json",
-    );
+    const p = join(ctx.sessionDir, "e2e-result.json");
     if (!existsSync(p)) return "_not run this round_";
     const r = JSON.parse(readFileSync(p, "utf8"));
     return `${E2E_ICON[r.status] ?? "?"} **${r.status}**${r.finishedAt ? ` · ${r.finishedAt}` : ""}`;

@@ -1,4 +1,4 @@
-// Tests for restrict-documentator-write.mjs — the DOCUMENTATOR_RUN=1 allowlist (ledger, settings.local.json, MEMORY.md, CONFIG_DIR/local/**) and pass-through when inactive (vitest, Node project).
+// Tests for restrict-documentator-write.mjs — the documentator may write MEMORY.md only, and pass-through when inactive (vitest, Node project).
 
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -11,7 +11,7 @@ const HOOK = join(HERE, "..", "restrict-documentator-write.mjs");
 const baseEnv = {
   ...process.env,
   CLAUDE_PROJECT_DIR: "/app",
-  CLAUDE_CONFIG_DIR: "/home/developer/.claude",
+  CLAUDE_CONFIG_DIR: "/home/user/.claude",
 };
 delete baseEnv.APP_DIR;
 
@@ -36,70 +36,50 @@ describe("restrict-documentator-write hook", () => {
     expect(
       runHook(
         "",
-        '{"tool_name":"Write","tool_input":{"file_path":"/home/developer/.claude/agents/anything.md"}}',
+        '{"tool_name":"Write","tool_input":{"file_path":"/home/user/.claude/agents/anything.md"}}',
       ),
     ).toBe(0);
   });
 
-  test("ledger write → allowed", () => {
+  test("MEMORY.md write → allowed", () => {
     expect(
       runHook(
         "1",
-        '{"tool_name":"Write","tool_input":{"file_path":"/app/docs/learnings/patterns.md"}}',
+        '{"tool_name":"Write","tool_input":{"file_path":"/app/MEMORY.md"}}',
       ),
     ).toBe(0);
   });
 
-  test("settings.local.json write → allowed", () => {
+  test("documentator recognised by agent_type, source code → blocked", () => {
     expect(
       runHook(
-        "1",
-        '{"tool_name":"Write","tool_input":{"file_path":"/home/developer/.claude/settings.local.json"}}',
+        "",
+        '{"tool_name":"Edit","agent_type":"documentator","tool_input":{"file_path":"/app/src/App.tsx"}}',
       ),
-    ).toBe(0);
+    ).toBe(2);
   });
 
-  test("local/agents file → allowed", () => {
+  test.each([
+    "/app/adr/ADR-0001-example.md",
+    "/app/doc/src/content/docs/index.mdx",
+    "/app/docs/learnings/patterns.md",
+    "/app/.claude/rules/my-rule.md",
+    "/home/user/.claude/settings.local.json",
+    "/home/user/.claude/local/rules/my-rule.md",
+  ])("%s → blocked", (file_path) => {
     expect(
       runHook(
         "1",
-        '{"tool_name":"Write","tool_input":{"file_path":"/home/developer/.claude/local/agents/my-agent.md"}}',
+        JSON.stringify({ tool_name: "Write", tool_input: { file_path } }),
       ),
-    ).toBe(0);
-  });
-
-  test("local/skills file → allowed", () => {
-    expect(
-      runHook(
-        "1",
-        '{"tool_name":"Write","tool_input":{"file_path":"/home/developer/.claude/local/skills/my-skill/SKILL.md"}}',
-      ),
-    ).toBe(0);
-  });
-
-  test("local/hooks file → allowed", () => {
-    expect(
-      runHook(
-        "1",
-        '{"tool_name":"Write","tool_input":{"file_path":"/home/developer/.claude/local/hooks/my-hook.mjs"}}',
-      ),
-    ).toBe(0);
-  });
-
-  test("local/rules file → allowed", () => {
-    expect(
-      runHook(
-        "1",
-        '{"tool_name":"Write","tool_input":{"file_path":"/home/developer/.claude/local/rules/my-rule.md"}}',
-      ),
-    ).toBe(0);
+    ).toBe(2);
   });
 
   test("base agents/ write → blocked", () => {
     expect(
       runHook(
         "1",
-        '{"tool_name":"Write","tool_input":{"file_path":"/home/developer/.claude/agents/foo.md"}}',
+        '{"tool_name":"Write","tool_input":{"file_path":"/home/user/.claude/agents/foo.md"}}',
       ),
     ).toBe(2);
   });
@@ -108,7 +88,7 @@ describe("restrict-documentator-write hook", () => {
     expect(
       runHook(
         "1",
-        '{"tool_name":"Write","tool_input":{"file_path":"/home/developer/.claude/settings.json"}}',
+        '{"tool_name":"Write","tool_input":{"file_path":"/home/user/.claude/settings.json"}}',
       ),
     ).toBe(2);
   });
@@ -117,7 +97,7 @@ describe("restrict-documentator-write hook", () => {
     expect(
       runHook(
         "1",
-        '{"tool_name":"Write","tool_input":{"file_path":"/home/developer/.claude/hooks/foo.mjs"}}',
+        '{"tool_name":"Write","tool_input":{"file_path":"/home/user/.claude/hooks/foo.mjs"}}',
       ),
     ).toBe(2);
   });
@@ -154,21 +134,14 @@ describe("restrict-documentator-write hook", () => {
     expect(runHook("1", "not-json{")).toBe(2);
   });
 
-  test("path that contains 'local/' but not under base local/ → blocked", () => {
-    expect(
-      runHook(
-        "1",
-        '{"tool_name":"Write","tool_input":{"file_path":"/app/some/local/file.md"}}',
-      ),
-    ).toBe(2);
-  });
-
-  test("ledger lookalike (subpath) → blocked", () => {
-    expect(
-      runHook(
-        "1",
-        '{"tool_name":"Write","tool_input":{"file_path":"/app/docs/learnings/patterns.md.bak"}}',
-      ),
-    ).toBe(2);
+  test("MEMORY.md lookalikes → blocked", () => {
+    for (const file_path of ["/app/MEMORY.md.bak", "/app/docs/MEMORY.md"]) {
+      expect(
+        runHook(
+          "1",
+          JSON.stringify({ tool_name: "Write", tool_input: { file_path } }),
+        ),
+      ).toBe(2);
+    }
   });
 });

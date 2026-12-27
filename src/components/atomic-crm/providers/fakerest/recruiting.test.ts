@@ -460,6 +460,45 @@ describe("mergeCandidates", () => {
     expect((await getApplication(dataProvider, 1)).stage_id).toBe(PLACED);
   });
 
+  it("keeps the submission of a declined duplicate application", async () => {
+    const stage_entered_at = "2026-12-10T10:00:00.000Z";
+    const dataProvider = setup({
+      applications: [
+        {
+          id: 1,
+          vacancy_id: 1,
+          candidate_id: 1,
+          stage_id: SOURCED,
+          stage_entered_at,
+          index: 0,
+        },
+        {
+          id: 2,
+          vacancy_id: 1,
+          candidate_id: 2,
+          stage_id: REJECTED,
+          rejection_reason: "other",
+          rejected_at: "2026-12-05T10:00:00.000Z",
+          submitted_at: "2026-12-01T10:00:00.000Z",
+          submitted_by: 7,
+          index: 0,
+        },
+      ],
+    });
+
+    await dataProvider.mergeCandidates(2, 1);
+
+    const kept = await getApplication(dataProvider, 1);
+    expect(kept).toMatchObject({
+      stage_id: SOURCED,
+      stage_entered_at,
+      submitted_at: "2026-12-01T10:00:00.000Z",
+      submitted_by: 7,
+    });
+    expect(kept.rejection_reason).toBeUndefined();
+    expect(kept.rejected_at).toBeUndefined();
+  });
+
   it("drops the loser's duplicate application and keeps the winner's", async () => {
     const dataProvider = setup({
       vacancies: [

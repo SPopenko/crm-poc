@@ -34,7 +34,7 @@ if (
 }
 
 // Task branches under refs/heads/<short>/ with commits not on the session branch.
-// <short>/simple is excluded: the single-shot rollback/migration round promotes it
+// <short>/simple is excluded: the single-shot SIMPLE/migration round promotes it
 // straight to main, never into the session branch, so it is legitimately "ahead"
 // of session/<short> and must not block a wave promotion. Fails CLOSED — a
 // branch whose rev-list count can't be read is reported as unmerged.

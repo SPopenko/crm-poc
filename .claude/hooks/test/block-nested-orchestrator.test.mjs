@@ -65,19 +65,11 @@ describe("block-nested-orchestrator — Rule 1 (orchestrator allowlist)", () => 
     expect(run("orchestrator-abc12", "Explore", "orch-1").blocked).toBe(true);
     expect(run("orchestrator-abc12", "planner", "orch-1").blocked).toBe(false);
   });
-
-  test("chat-orchestrator dispatching planner → allowed", () => {
-    expect(run("chat-orchestrator", "planner", "chat-1").blocked).toBe(false);
-  });
 });
 
 describe("block-nested-orchestrator — Rule 2 (no nested orchestrator)", () => {
   test("a subagent dispatching orchestrator → blocked", () => {
     expect(run("general-purpose", "orchestrator", "gp-1").blocked).toBe(true);
-  });
-
-  test("a subagent dispatching chat-orchestrator → blocked", () => {
-    expect(run("developer", "chat-orchestrator", "dev-1").blocked).toBe(true);
   });
 
   test("the main thread (no agent_id) dispatching orchestrator → allowed", () => {
