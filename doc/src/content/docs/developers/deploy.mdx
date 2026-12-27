@@ -13,7 +13,7 @@ After [configuring your Supabase instance](../supabase-configuration), you can d
 make supabase-deploy
 ```
 
-Make sure you access the frontend once to initialize the main admin account.
+Make sure you access the frontend once to initialize the main admin account. The functions also need their [settings](../supabase-configuration#edge-function-settings).
 
 ## Testing Production Mode
 
@@ -39,13 +39,16 @@ make build
 
 This will create a `dist` directory with the built application made of static HTML, CSS, and JS files. Upload this directory to the CDN of your choice (e.g. Netlify, Vercel, etc.).
 
-If you want to deploy it to GitHub pages, you can use the following command:
+If you want to deploy it to GitHub pages, add the documentation site to the build, then publish both:
 
 ```sh
+make doc-build-dist
 npm run ghpages:deploy
 ```
 
-The CRM will be available at `https://<username>.github.io/<repository>/`.
+The command replaces the whole content of the `gh-pages` branch with `dist`, and refuses to run if the documentation is missing from it.
+
+The CRM will be available at `https://<username>.github.io/<repository>/`, and its documentation at `https://<username>.github.io/<repository>/doc/`. In your own copy, set `base` in `doc/astro.config.mjs` to `/<repository>/doc/`, or the documentation pages load without their styles.
 
 ## Runtime Configuration
 
@@ -74,7 +77,6 @@ window._atomicCrmConfig = {
 | `VITE_SUPABASE_URL`                          | `supabaseUrl`                        |
 | `VITE_SB_PUBLISHABLE_KEY`                    | `supabasePublishableKey`             |
 | `VITE_INBOUND_EMAIL`                         | `inboundEmail`                       |
-| `VITE_ATTACHMENTS_BUCKET`                    | `attachmentsBucket`                  |
 | `VITE_GOOGLE_WORKPLACE_DOMAIN`               | `googleWorkplaceDomain`              |
 | `VITE_DISABLE_EMAIL_PASSWORD_AUTHENTICATION` | `disableEmailPasswordAuthentication` |
 | `VITE_IS_DEMO`                               | `isDemo`                             |
@@ -91,17 +93,17 @@ If you've modified the code, run the following command to deploy a new version o
 make prod-deploy
 ```
 
-It will apply migrations, deploy edge functions and push the built applications to the `gh-pages` branch.
+It will apply migrations, deploy edge functions and push the built app and its documentation to the `gh-pages` branch.
 
 ## Automating Deployments With GitHub Actions
 
-The repository contains GitHub actions for continuous integration and delivery. On every push to the `main` branch, the check GitHub action builds the frontend once and runs the tests against that build. Once all checks pass, the deploy action updates the Supabase instance and deploys that same build to GitHub Pages, with a `config.js` generated from the secrets and variables below (see [Runtime Configuration](#runtime-configuration)).
+The repository contains GitHub actions for continuous integration and delivery. On every push to the `main` branch, the check GitHub action builds the frontend and the documentation once and runs the tests against that build. Once all checks pass, the deploy action updates the Supabase instance and deploys that same build to GitHub Pages, with a `config.js` generated from the secrets and variables below (see [Runtime Configuration](#runtime-configuration)).
 
 The deploy action skips the deployment until Supabase is configured. To enable it:
 
 1. Create a project on [supabase.com](https://supabase.com/dashboard), or run `make supabase-remote-init` (see [Supabase Configuration](../supabase-configuration)).
 
-2. In your GitHub repository, go to **Settings** > **Secrets and variables** > **Actions**, and create the following secrets (`VITE_INBOUND_EMAIL` and `VITE_ATTACHMENTS_BUCKET` go in the **Variables** tab):
+2. In your GitHub repository, go to **Settings** > **Secrets and variables** > **Actions**, and create the following secrets (`VITE_INBOUND_EMAIL` goes in the **Variables** tab):
 
     ```bash
     SUPABASE_ACCESS_TOKEN: Your personal access token, can be found at https://supabase.com/dashboard/account/tokens
@@ -113,26 +115,27 @@ The deploy action skips the deployment until Supabase is configured. To enable i
     POSTMARK_WEBHOOK_PASSWORD: Password configured in Postmark to secure the webhook
     POSTMARK_WEBHOOK_AUTHORIZED_IPS: List of IPs (comma separated) authorized to send requests to the Postmark webhook
     VITE_INBOUND_EMAIL: The email address configured in Postmark to receive inbound emails
-    VITE_ATTACHMENTS_BUCKET: The name of the bucket used to store attachments. Optional default to `attachments`
     ```
 
     > **Note:** `SUPABASE_PROJECT_ID`, `SUPABASE_URL` and `SB_PUBLISHABLE_KEY` are public values, so they can also be set in the **Variables** tab.
 
     > **Note:** The `POSTMARK_*` and `VITE_INBOUND_EMAIL` variables are required for the inbound email features. Have a look at the [inbound email configuration](../inbound-email-configuration) to learn more about their usage and setup.
 
-3. Push to the `main` branch, or re-run the latest deploy action.
+3. Before the first deploy, create the `SMOKE_ADMIN_PASSWORD` secret and set the `SMOKE_ADMIN_EMAIL` variable to an address you can read: on an empty project the [smoke test](#smoke-testing-the-deployment) creates that user as the first administrator. Without the secret the smoke test is skipped.
 
-4. If GitHub Pages isn't enabled yet, go to **Settings** > **Pages**, choose **Deploy from a branch**, then select the `gh-pages` branch and the `/ (root)` folder.
+4. Push to the `main` branch, or re-run the latest deploy action.
 
-5. The deploy action sets the Site URL (`<frontend URL>auth-callback.html`) and the redirect allow-list of your Supabase instance through the Management API (see [Setting The Login Callback](../supabase-configuration#setting-the-login-callback)). It defaults to the GitHub Pages URL; set the `APP_URL` variable (**Variables** tab) if the frontend is served elsewhere, e.g. a custom domain.
+5. If GitHub Pages isn't enabled yet, go to **Settings** > **Pages**, choose **Deploy from a branch**, then select the `gh-pages` branch and the `/ (root)` folder.
 
-6. The same step applies the sign-up rules. While the project has no user, sign-up is open so that the first administrator can be created. From the next deploy on, the auth server refuses every sign-up (invitations still work), except when a [SSO](../sso/) workplace domain is set, and email addresses must be confirmed. **Re-run the deploy action once the first administrator exists.** Setting the `VITE_DISABLE_EMAIL_PASSWORD_AUTHENTICATION` variable to `true` also turns off password sign-in on the auth server.
+6. The deploy action sets the Site URL (`<frontend URL>auth-callback.html`) and the redirect allow-list of your Supabase instance through the Management API (see [Setting The Login Callback](../supabase-configuration#setting-the-login-callback)). It defaults to the GitHub Pages URL; set the `APP_URL` variable (**Variables** tab) if the frontend is served elsewhere, e.g. a custom domain.
+
+7. The same step applies the sign-up rules. While the project has no user, sign-up is open so that the first administrator can be created. From the next deploy on, the auth server refuses every sign-up (invitations still work), except when a [SSO](../sso/) workplace domain is set, and email addresses must be confirmed. **Re-run the deploy action once the first administrator exists.** Setting the `VITE_DISABLE_EMAIL_PASSWORD_AUTHENTICATION` variable to `true` also turns off password sign-in on the auth server.
 
 The CRM will be available at `https://<username>.github.io/<repository>/`.
 
 ## Smoke Testing The Deployment
 
-After each successful deploy, the smoke test GitHub action opens the deployed CRM in a headless browser, signs in as `SMOKE_ADMIN_EMAIL` (a repository variable, `smoke-admin@example.com` by default) with the `SMOKE_ADMIN_PASSWORD` secret, and creates, edits and deletes a candidate, and opens the recruiting pages. On a fresh instance it creates that user as the first administrator. The workflow uploads no screenshots, because they show live records. You can also run it locally:
+After each successful deploy, the smoke test GitHub action opens the deployed CRM in a headless browser, signs in as `SMOKE_ADMIN_EMAIL` (a repository variable, `smoke-admin@example.com` by default) with the `SMOKE_ADMIN_PASSWORD` secret, and creates, edits and deletes a candidate, and opens the recruiting pages. On a fresh instance it creates that user as the first administrator. So set the `SMOKE_ADMIN_PASSWORD` secret before the first deploy, with `SMOKE_ADMIN_EMAIL` set to an address you can read. Without the secret the smoke test is skipped, with a warning. The workflow uploads no screenshots, because they show live records. You can also run it locally:
 
 ```sh
 APP_URL=https://<username>.github.io/<repository>/ \

@@ -17,6 +17,10 @@ jobs:
         timeout-minutes: 15
         # Runs after every successful deploy, or on demand.
         if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.conclusion == 'success' }}
+        env:
+            # A presence flag, not the value: the `secrets` context is not
+            # available in a step `if:`. Yields the literal 'true' or ''.
+            HAS_SMOKE_ADMIN_PASSWORD: ${{ secrets.SMOKE_ADMIN_PASSWORD && 'true' || '' }}
 
         steps:
             - name: 📥 Checkout repo
@@ -36,11 +40,19 @@ jobs:
             - name: 🎭 Install Chromium
               run: npx playwright install --with-deps chromium
 
+            # On a fresh instance the test creates the first user, who becomes
+            # the administrator: only with a password the owner knows.
+            - name: ⚠️ Smoke test skipped
+              if: ${{ !env.HAS_SMOKE_ADMIN_PASSWORD }}
+              run: |
+                  message="Smoke test skipped: the SMOKE_ADMIN_PASSWORD secret is missing"
+                  echo "::warning::$message"
+                  echo ":warning: $message" >> "$GITHUB_STEP_SUMMARY"
+
             # Signs in as SMOKE_ADMIN_EMAIL, or creates it as the first user on
-            # a fresh instance, then runs a contact CRUD pass. Without the
-            # SMOKE_ADMIN_PASSWORD secret, a random one is used: enough for the
-            # first run, which creates the user, but later runs need the secret.
+            # a fresh instance, then runs a candidate CRUD pass.
             - name: 🔥 Run smoke test
+              if: ${{ env.HAS_SMOKE_ADMIN_PASSWORD }}
               env:
                   APP_URL: ${{ vars.APP_URL }}
                   REPO_OWNER: ${{ github.repository_owner }}
@@ -48,12 +60,6 @@ jobs:
                   SMOKE_ADMIN_EMAIL: ${{ vars.SMOKE_ADMIN_EMAIL || 'smoke-admin@example.com' }}
                   SMOKE_ADMIN_PASSWORD: ${{ secrets.SMOKE_ADMIN_PASSWORD }}
               run: |
-                  if [ -z "$SMOKE_ADMIN_PASSWORD" ]; then
-                      SMOKE_ADMIN_PASSWORD="$(openssl rand -base64 24)"
-                      echo "::add-mask::$SMOKE_ADMIN_PASSWORD"
-                      echo ':warning:SMOKE_ADMIN_PASSWORD secret is missing, using a random password' >> "$GITHUB_STEP_SUMMARY"
-                  fi
-                  export SMOKE_ADMIN_PASSWORD
                   export APP_URL="${APP_URL:-https://${REPO_OWNER,,}.github.io/${REPO_NAME}/}"
                   node scripts/smoke-test.mjs
 
