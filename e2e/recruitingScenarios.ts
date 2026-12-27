@@ -74,6 +74,7 @@ export interface World {
     data: { status?: string; scheduled_at?: string },
   ): Promise<unknown>;
   unassignVacancy(): Promise<unknown>;
+  deleteLetter(id: Id): Promise<void>;
 }
 
 const PAST = "2020-05-04T10:00:00.000Z";
@@ -165,7 +166,21 @@ const entry = (status: string, done: boolean, due = FUTURE) => ({
 });
 
 const NOT_YOURS = "Only the working recruiter or an administrator can do this";
-const FORMAT = "RL-[year]-[sequence]";
+
+/** A tag no earlier run has used: numbers of deleted letters stay taken */
+export const uniqueTag = () =>
+  `T${Math.random().toString(36).slice(2, 8).toUpperCase()}`;
+
+/** A letter number format of its own for one scenario run */
+const numbering = () => {
+  const tag = uniqueTag();
+  return {
+    format: `${tag}-[year]-[sequence]`,
+    typed: (sequence: string) => `${tag}-2031-${sequence}`,
+    /** The number without the tag, to compare with what is expected */
+    short: (number: string) => number.replace(`${tag}-`, ""),
+  };
+};
 
 const errorOf = async (step: Promise<unknown>) => {
   try {
@@ -326,6 +341,7 @@ export const SCENARIOS: {
     name: "issues the letter, closes the vacancy and keeps it closed",
     run: async (world) => {
       const [ann, bob, cid] = world.candidates;
+      const { format, short } = numbering();
       await world.owner.addCandidatesToVacancy({
         vacancyId: world.vacancyId,
         candidateIds: [ann, bob],
@@ -335,7 +351,7 @@ export const SCENARIOS: {
         toStageId: world.stages.recommended,
         decisionDate: "2031-03-04",
         body: "Recommended",
-        numberFormat: FORMAT,
+        numberFormat: format,
         closeVacancy: {
           declineRest: true,
           closureReason: "candidate-recommended",
@@ -344,11 +360,13 @@ export const SCENARIOS: {
       });
       const [vacancy] = await world.read("vacancies");
       return {
-        number: letter.letter_number,
-        next: await world.owner.nextLetterNumber({
-          numberFormat: FORMAT,
-          year: 2031,
-        }),
+        number: short(letter.letter_number),
+        next: short(
+          await world.owner.nextLetterNumber({
+            numberFormat: format,
+            year: 2031,
+          }),
+        ),
         status: vacancy.status,
         board: await board(world),
         add: await errorOf(
@@ -369,8 +387,8 @@ export const SCENARIOS: {
       };
     },
     expected: {
-      number: "RL-2031-0001",
-      next: "RL-2031-0002",
+      number: "2031-0001",
+      next: "2031-0002",
       status: "filled",
       board: [card("recommended"), card("declined", "position-filled")],
       add: "The vacancy is closed",
@@ -382,6 +400,7 @@ export const SCENARIOS: {
     name: "moves nobody when the letter number is taken",
     run: async (world) => {
       const [ann, bob] = world.candidates;
+      const { format, typed } = numbering();
       await world.owner.addCandidatesToVacancy({
         vacancyId: world.vacancyId,
         candidateIds: [ann, bob],
@@ -392,8 +411,8 @@ export const SCENARIOS: {
           toStageId: world.stages.recommended,
           decisionDate: "2031-03-04",
           body: "Recommended",
-          numberFormat: FORMAT,
-          letterNumber: "RL-2031-0042",
+          numberFormat: format,
+          letterNumber: typed("0042"),
         });
       await issue(0);
       const taken = await errorOf(issue(1));
@@ -407,6 +426,66 @@ export const SCENARIOS: {
       taken: true,
       board: [card("recommended"), card("applied")],
       letters: 1,
+    },
+  },
+  {
+    name: "never hands out the number of a deleted letter",
+    run: async (world) => {
+      const [ann, bob] = world.candidates;
+      const { format, typed, short } = numbering();
+      await world.owner.addCandidatesToVacancy({
+        vacancyId: world.vacancyId,
+        candidateIds: [ann, bob],
+      });
+      const issue = async (candidate: number, letterNumber?: string) =>
+        world.owner.issueRecommendationLetter({
+          applicationId: await applicationOf(world, candidate),
+          toStageId: world.stages.recommended,
+          decisionDate: "2031-03-04",
+          body: "Recommended",
+          numberFormat: format,
+          letterNumber,
+        });
+      const next = async () =>
+        short(
+          await world.owner.nextLetterNumber({
+            numberFormat: format,
+            year: 2031,
+          }),
+        );
+      const deleteLetter = async (number: string) => {
+        const letters = await world.read("recommendation_letters");
+        await world.deleteLetter(
+          letters.find((row) => row.letter_number === number)!.id,
+        );
+      };
+
+      const first = (await issue(0)).letter.letter_number;
+      await deleteLetter(first);
+      const afterDelete = await next();
+      const refused = await errorOf(issue(1, first));
+      const boardAfterRefusal = await board(world);
+      // the same application gets a new number for its corrected letter
+      const corrected = (await issue(0)).letter.letter_number;
+      // a deleted number typed far out of range does not stop the numbering
+      await issue(1, typed("999999999"));
+      await deleteLetter(typed("999999999"));
+      return {
+        first: short(first),
+        afterDelete,
+        refused: refused.includes("recommendation_letters_letter_number_key"),
+        boardAfterRefusal,
+        corrected: short(corrected),
+        afterOutOfRange: await next(),
+      };
+    },
+    expected: {
+      first: "2031-0001",
+      afterDelete: "2031-0002",
+      refused: true,
+      boardAfterRefusal: [card("recommended"), card("applied")],
+      corrected: "2031-0002",
+      afterOutOfRange: "2031-0003",
     },
   },
   {

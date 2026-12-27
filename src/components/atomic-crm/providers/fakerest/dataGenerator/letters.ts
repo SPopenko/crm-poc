@@ -1,7 +1,10 @@
 import { isRecommendedKind } from "../../../pipelines/stageKinds";
 import type { RecommendationLetter } from "../../../types";
-import { renderLetterBody } from "../../../letters/letterTemplate";
-import { DEFAULT_LETTER_TEMPLATE } from "../../../letters/letterTemplate";
+import {
+  DEFAULT_LETTER_TEMPLATE,
+  letterYear,
+  renderLetterBody,
+} from "../../../letters/letterTemplate";
 import type { Db } from "./types";
 
 /** One issued letter for every demo application already at Recommended */
@@ -18,7 +21,8 @@ export const generateLetters = (db: Db): RecommendationLetter[] => {
         (item) => item.id === application.vacancy_id,
       );
       const issuedAt = application.stage_entered_at;
-      const year = new Date(issuedAt).getFullYear();
+      const decisionDate = issuedAt.slice(0, 10);
+      const year = letterYear(decisionDate);
       return {
         id: index + 1,
         application_id: application.id,
@@ -26,7 +30,7 @@ export const generateLetters = (db: Db): RecommendationLetter[] => {
         vacancy_id: application.vacancy_id,
         letter_number: `RL-${year}-${String(index + 1).padStart(4, "0")}`,
         issued_at: issuedAt,
-        decision_date: issuedAt.slice(0, 10),
+        decision_date: decisionDate,
         comment: null,
         body: renderLetterBody(DEFAULT_LETTER_TEMPLATE.body, {
           "vacancy.title": vacancy?.title ?? "",

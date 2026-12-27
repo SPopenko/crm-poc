@@ -37,6 +37,8 @@
   Everything else is for administrators, as is the history of a candidate who
   has been deleted or merged away.
 - An issued letter is never edited. A recruiter can delete it and issue a new one.
+  The number of a deleted letter is never used again, not even for the same
+  application: the audit log keeps it, also after the retention purge.
 - A recruiter changes applications, interviews, stage history and letters only
   while the vacancy is open.
 

@@ -126,6 +126,12 @@ for (const scenario of SCENARIOS) {
             .throwOnError(),
         read: async (resource) =>
           (await adminSupabase.from(resource).select().order("id")).data!,
+        deleteLetter: async (id) => {
+          await adminSupabase
+            .from("recommendation_letters")
+            .delete()
+            .eq("id", id);
+        },
       })
       .finally(async () => {
         await adminSupabase.from("vacancies").delete().eq("id", vacancy.id);

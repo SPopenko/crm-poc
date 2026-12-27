@@ -931,6 +931,41 @@ begin
 end;
 $$;
 
+-- The numbers of deleted letters, read from the audit log (administrators only):
+-- this gives out the numbers and nothing else. A request without a user is the
+-- server's own (anon cannot execute it).
+create or replace function public.deleted_letter_numbers() returns setof text
+    language sql stable security definer
+    set search_path to ''
+    as $$
+  select a.old_value ->> 'letter_number'
+  from public.audit_log a
+  where a.entity = 'letter' and a.action = 'delete'
+    and a.old_value ->> 'letter_number' is not null
+    and (auth.uid() is null or public.is_active_user());
+$$;
+
+-- A letter number is never used again, not even after its letter is deleted.
+-- Checked after the insert: a delete committed while the insert waited on the
+-- unique index is then visible.
+create or replace function public.check_letter_number_unused() returns trigger
+    language plpgsql security definer
+    set search_path to ''
+    as $$
+begin
+  if exists (
+    select 1 from public.audit_log a
+    where a.entity = 'letter' and a.action = 'delete'
+      and a.old_value ->> 'letter_number' = new.letter_number
+  ) then
+    -- the text of the unique constraint, which the app recognizes
+    raise exception 'duplicate key value violates unique constraint "recommendation_letters_letter_number_key"'
+      using errcode = '23505';
+  end if;
+  return new;
+end;
+$$;
+
 -- One more than the highest sequence the year has used in the given format
 create or replace function public.next_letter_number(
     p_format text,
@@ -948,14 +983,21 @@ declare
   serial numeric := 0;
   number text;
   restarted boolean := false;
+  deleted text[];
 begin
   if position('[sequence]' in filled) = 0 then
     return filled;
   end if;
+  -- read once: the audit log holds every change in the CRM
+  deleted := array(select public.deleted_letter_numbers());
   select coalesce(max(found.value), 0) into serial
   from (
-    select (regexp_match(l.letter_number, pattern))[1]::numeric as value
-    from public.recommendation_letters l
+    select (regexp_match(used.letter_number, pattern))[1]::numeric as value
+    from (
+      select l.letter_number from public.recommendation_letters l
+      union all
+      select unnest(deleted)
+    ) used
   ) found
   -- a number typed far out of range does not move the sequence
   where found.value <= 999999999;
@@ -969,7 +1011,8 @@ begin
       serial := 0;
       continue;
     end if;
-    exit when not exists (select 1 from public.recommendation_letters l where l.letter_number = number);
+    exit when not (number = any (deleted))
+      and not exists (select 1 from public.recommendation_letters l where l.letter_number = number);
   end loop;
   return number;
 end;
