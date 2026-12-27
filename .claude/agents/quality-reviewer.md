@@ -412,14 +412,14 @@ category-level checks a generic pass adds. Same bar as B (realistic attack vecto
   trusted id, never from a raw client filename that can carry `../` or an absolute path (attachments).
 - **Untrusted parsing** (CSV import, inbound-email webhook, uploads): size/shape validated before
   processing; a malformed row fails that row, not the batch; CSV *export* neutralizes formula
-  injection (a cell starting with `= + - @` is prefixed) so an exported contact can't run in Excel.
+  injection (a cell starting with `= + - @` is prefixed) so an exported candidate can't run in Excel.
 
 ---
 
 ## Part C — QA / runtime validation
 
 Verify the implementation works to the extent the local environment allows.
-Authoritative validation runs in CI on the PR (`make start-supabase-e2e`); this
+Authoritative validation runs in CI on the PR (`make test-e2e-ci`); this
 is the local pre-filter. Behavior-verifiable acceptance criteria, integration
 wiring, and e2e presence are yours to check here.
 
@@ -451,7 +451,7 @@ Router / App registration:
 - Nav menu entry in `Header.tsx`?
 
 Component exports:
-- `src/components/atomic-crm/[entity]/index.ts` exports the resource config?
+- `src/components/atomic-crm/[entity]/index.ts(x)` exports the resource config?
 - All referenced components actually created?
 
 Renaming sanity:
@@ -495,14 +495,12 @@ interactively via the Playwright MCP against a demo-mode server you start inside
    stalls the SubagentStop validation chain.
 
 A red criterion verified here is a `[FAIL]` → REJECTED. For a single static shot
-with no interaction, use `browser_navigate` + `browser_take_screenshot` as above:
-there is no `npx playwright screenshot` CLI in the pinned Playwright (1.60 exposes
-only `playwright trace screenshot`).
+with no interaction, use `browser_navigate` + `browser_take_screenshot` as above.
 
 ### C.4 e2e spec sanity (read-only)
 
 Execution happens once at end-of-feature, on the integrated `_session` worktree
-(`.claude/scripts/e2e-smoke.sh`, driven by the orchestrator); the per-ticket
+(`.claude/scripts/e2e-smoke.sh`, run by the `e2e-on-feature-review` hook); the per-ticket
 SubagentStop chain does NOT run e2e.
 Here you only verify the spec file exists when acceptance criteria require it and
 that it targets the right route/component. (Presence of a test for every new
