@@ -70,15 +70,15 @@ The CRM requires that you set up an email provider on your Supabase instance. If
 
 The edge functions read these settings from the project secrets (`npx supabase secrets set NAME=value`):
 
-| Setting                           | Purpose                                                                                                                                | Required                                             |
-| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
-| `SB_PUBLISHABLE_KEY`              | Publishable key of the project, used to identify the signed-in user in the user management functions                                  | Yes                                                  |
+| Setting                           | Purpose                                                                                                                              | Required                                             |
+| --------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------ | ---------------------------------------------------- |
+| `SB_PUBLISHABLE_KEY`              | Publishable key of the project, used to identify the signed-in user in the user management functions                                 | Yes                                                  |
 | `APP_URL`                         | Public address of the app, for the application form links of the public vacancies API and the candidate links of the assistant tasks | Yes for the public API; otherwise links are optional |
-| `POSTMARK_WEBHOOK_USER`           | User of the inbound email webhook                                                                                                      | For [inbound email](../inbound-email-configuration)  |
-| `POSTMARK_WEBHOOK_PASSWORD`       | Password of the inbound email webhook                                                                                                  | For inbound email                                    |
-| `POSTMARK_WEBHOOK_AUTHORIZED_IPS` | Comma-separated IP addresses allowed to call the webhook                                                                               | For inbound email                                    |
-| `VITE_INBOUND_EMAIL`              | Inbound email address, to recognize forwarded emails                                                                                   | For forwarded emails                                 |
-| `APPLY_SENDER_HEADER`             | Request header holding the sender's IP address, for the rate limit of the public application form                                      | No: chosen from the project address                  |
+| `POSTMARK_WEBHOOK_USER`           | User of the inbound email webhook                                                                                                    | For [inbound email](../inbound-email-configuration)  |
+| `POSTMARK_WEBHOOK_PASSWORD`       | Password of the inbound email webhook                                                                                                | For inbound email                                    |
+| `POSTMARK_WEBHOOK_AUTHORIZED_IPS` | Comma-separated IP addresses allowed to call the webhook                                                                             | For inbound email                                    |
+| `VITE_INBOUND_EMAIL`              | Inbound email address, to recognize forwarded emails                                                                                 | For forwarded emails                                 |
+| `APPLY_SENDER_HEADER`             | Request header holding the sender's IP address, for the rate limit of the public application form                                    | No: chosen from the project address                  |
 
 Supabase itself provides `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` and `SUPABASE_DB_URL`. `SB_JWT_ISSUER` is for local development only.
 
@@ -155,15 +155,15 @@ If you are using Postmark in **Test Mode**, by default, it will only allow you t
 
 Go to the [Authentication settings page](https://supabase.com/dashboard/project/_/auth/smtp) of your Supabase project, and enable **Custom SMTP** with the following configuration:
 
-| Field                     | Value                                                                   |
-| ------------------------- | ----------------------------------------------------------------------- |
-| Sender email address      | The email address you want to send from (e.g. `recruiting@example.com`) |
-| Sender name               | The sender name you want to display in the emails (e.g. `Recruiting CRM`)   |
-| Host                      | `smtp.postmarkapp.com`                                                  |
-| Port number               | `587`                                                                   |
-| Minimum interval per user | You can keep the default value (60 seconds)                             |
-| Username                  | Use the Server API token you copied in Step 1 as the username           |
-| Password                  | Use the Server API token you copied in Step 1 as the password           |
+| Field                     | Value                                                                     |
+| ------------------------- | ------------------------------------------------------------------------- |
+| Sender email address      | The email address you want to send from (e.g. `recruiting@example.com`)   |
+| Sender name               | The sender name you want to display in the emails (e.g. `Recruiting CRM`) |
+| Host                      | `smtp.postmarkapp.com`                                                    |
+| Port number               | `587`                                                                     |
+| Minimum interval per user | You can keep the default value (60 seconds)                               |
+| Username                  | Use the Server API token you copied in Step 1 as the username             |
+| Password                  | Use the Server API token you copied in Step 1 as the password             |
 
 :::tip
 Check out the [Postmark documentation](https://postmarkapp.com/developer/user-guide/send-email-with-smtp) for alternative SMTP settings.
@@ -230,3 +230,7 @@ If you want more information on how to customize email templates, check the [Cus
 This warning informs you that the `init_state` state view is public and can be called by everybody.
 
 This view is required to test if the CRM has been setup correctly. It doesn't expose any data, so you can ignore the Security Advisor error.
+
+## File cleanup address
+
+The database asks the `delete_note_attachments` function to remove files no record uses. After a change made with a service key it takes the project address from the Vault secret `project_url`, which `make supabase-remote-init` and the deploy workflow store. When you deploy another way, create it once: `select vault.create_secret('https://<ref>.supabase.co', 'project_url');`.

@@ -50,6 +50,8 @@ async function initRemoteProject() {
     databasePassword,
   });
 
+  await storeProjectUrl({ projectRef });
+
   await setupSupabaseSecrets({
     projectRef,
     publishableKey,
@@ -290,6 +292,30 @@ async function fetchApiKeys({ projectRef }) {
   }
 
   return { publishableKey };
+}
+
+// File cleanup calls the functions at this address after a change made with a
+// service key
+async function storeProjectUrl({ projectRef }) {
+  const response = await fetch(
+    `https://api.supabase.com/v1/projects/${projectRef}/database/query`,
+    {
+      method: "POST",
+      headers: {
+        Authorization: `Bearer ${process.env.SUPABASE_ACCESS_TOKEN}`,
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        query: `select vault.create_secret('https://${projectRef}.supabase.co', 'project_url')
+          where not exists (select 1 from vault.secrets where name = 'project_url')`,
+      }),
+    },
+  );
+  if (!response.ok) {
+    throw new Error(
+      `Failed to store the project address (${response.status}): ${await response.text()}`,
+    );
+  }
 }
 
 async function setupSupabaseSecrets({ projectRef, publishableKey, appUrl }) {
