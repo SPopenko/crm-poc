@@ -181,6 +181,62 @@ describe("VacancyPipelineBoard", () => {
   });
 });
 
+describe("VacancyPipelineBoard with a slow move", () => {
+  beforeAll(() => {
+    page.viewport(1600, 900);
+  });
+
+  it("moves a second card while the first move is still running", async () => {
+    const moveApplication = vi.fn(() => new Promise<never>(() => {}));
+    const screen = await render(
+      <StoryWrapper
+        data={
+          {
+            units: [buildUnit({ id: 1 })],
+            candidates: ["Ada", "Alan"].map((first_name, index) =>
+              buildCandidate({ id: index + 1, first_name }),
+            ),
+            vacancies: [
+              {
+                id: 1,
+                title: "Systems technician",
+                unit_id: 1,
+                pipeline_id: 1,
+                status: "active",
+                openings: 1,
+                skills: [],
+                opened_at: "2026-11-01",
+                staff_id: DEFAULT_USER.id,
+              },
+            ],
+            applications: [1, 2].map((id) => ({
+              id,
+              vacancy_id: 1,
+              candidate_id: id,
+              stage_id: 1,
+              stage_entered_at: new Date().toISOString(),
+              index: id - 1,
+            })),
+          } as Partial<Db>
+        }
+        dataProvider={{ moveApplication }}
+        initialEntries={["/vacancies/1/show"]}
+      >
+        <></>
+      </StoryWrapper>,
+    );
+    await expect
+      .element(column(screen, "Applied").getByText("Ada Lovelace"))
+      .toBeVisible();
+
+    await dragWithKeyboard(screen, "Ada Lovelace", "{ArrowRight}");
+    await expect.poll(() => moveApplication.mock.calls.length).toBe(1);
+    await dragWithKeyboard(screen, "Alan Lovelace", "{ArrowRight}");
+
+    await expect.poll(() => moveApplication.mock.calls.length).toBe(2);
+  });
+});
+
 describe("VacancyPipelineBoard recommending a candidate", () => {
   beforeAll(() => {
     page.viewport(1600, 900);

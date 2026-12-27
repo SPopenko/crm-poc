@@ -1,4 +1,10 @@
-import { createElement, useCallback, useState, type ReactNode } from "react";
+import {
+  createElement,
+  useCallback,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { useDataProvider, useNotify } from "ra-core";
 
 import { onEnterStage } from "../pipelines/stageKinds";
@@ -92,22 +98,37 @@ export const useStageMove = (): {
     [performMove],
   );
 
+  // One confirm or skip per opened dialog: a second click must not move the
+  // card again. Tied to the dialog, so other cards can still be moved.
+  const answeredRef = useRef<PendingMove | null>(null);
+  const [answered, setAnswered] = useState<PendingMove | null>(null);
+  const answer = useCallback(
+    async (move: PendingMove, result: StageDialogResult) => {
+      if (answeredRef.current === move) return;
+      answeredRef.current = move;
+      setAnswered(move);
+      const outcome = await performMove(move, result);
+      setPending(null);
+      move.resolve(outcome);
+    },
+    [performMove],
+  );
+
   let dialog: ReactNode = null;
   if (pending) {
     const behaviour = onEnterStage(pending.toStage.kind);
-    const close = (outcome: StageMoveOutcome) => {
-      setPending(null);
-      pending.resolve(outcome);
-    };
     if (behaviour.dialog) {
       dialog = createElement(stageDialogRegistry[behaviour.dialog], {
         application: pending.application,
         toStage: pending.toStage,
         skippable: behaviour.skippable,
-        onConfirm: async (result: StageDialogResult) =>
-          close(await performMove(pending, result)),
-        onSkip: async () => close(await performMove(pending, {})),
-        onCancel: () => close(false),
+        isBusy: answered === pending,
+        onConfirm: (result: StageDialogResult) => void answer(pending, result),
+        onSkip: () => void answer(pending, {}),
+        onCancel: () => {
+          setPending(null);
+          pending.resolve(false);
+        },
       });
     }
   }
