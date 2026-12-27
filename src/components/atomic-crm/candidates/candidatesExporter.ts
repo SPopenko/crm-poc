@@ -3,6 +3,7 @@ import type { Exporter } from "ra-core";
 import { downloadSafeCsv } from "@/lib/csv";
 
 import type { Candidate, StaffMember, Tag } from "../types";
+import { type ContactType, joinContactCell } from "./candidateContacts";
 
 type ExportedCandidate = Record<string, string | undefined>;
 
@@ -18,10 +19,16 @@ export const toExportedCandidate = (
   staff: Record<string, StaffMember>,
   tags: Record<string, Tag>,
 ): ExportedCandidate => {
-  const email = (type: string) =>
-    candidate.email_jsonb?.find((item) => item?.type === type)?.email;
-  const phone = (type: string) =>
-    candidate.phone_jsonb?.find((item) => item?.type === type)?.number;
+  const emails = (candidate.email_jsonb ?? []).map((item) => ({
+    value: item?.email,
+    type: item?.type,
+  }));
+  const phones = (candidate.phone_jsonb ?? []).map((item) => ({
+    value: item?.number,
+    type: item?.type,
+  }));
+  const email = (type: ContactType) => joinContactCell(emails, type);
+  const phone = (type: ContactType) => joinContactCell(phones, type);
   const recruiter =
     candidate.staff_id != null ? staff[candidate.staff_id] : undefined;
   return {
@@ -51,9 +58,11 @@ export const toExportedCandidate = (
     email_work: email("Work"),
     email_home: email("Home"),
     email_other: email("Other"),
+    email_mobile: email("Mobile"),
     phone_work: phone("Work"),
     phone_home: phone("Home"),
     phone_other: phone("Other"),
+    phone_mobile: phone("Mobile"),
     background: candidate.background || undefined,
     consent_legal_basis: candidate.consent_legal_basis ?? undefined,
     consent_date: candidate.consent_date ?? undefined,

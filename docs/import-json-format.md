@@ -12,6 +12,8 @@ Sections (all optional, but the file must hold at least one record). Vacancies a
 | `notes` | `candidate_id`, `staff_id`, `text`, `date` | `candidate_id` refers to a `candidates[].id` of the same file. |
 | `tasks` | `candidate_id`, `staff_id`, `text` | Optional `due_date`, `done_date`. |
 
+`tags` is a list of tag names. A tag is matched by name and created when missing.
+
 `id` values in the file only link records to each other; the database assigns its own.
 
 A candidate that shares a document number or a phone with an existing record (or with an earlier one in the file) gets the `possible-duplicate` tag; it is still imported.
