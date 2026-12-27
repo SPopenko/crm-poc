@@ -46,6 +46,7 @@ const payload = {
   country: null,
   document_number: "FX482913",
   email: null,
+  consent: true,
   language: "en",
 } as ApplicationPayload;
 

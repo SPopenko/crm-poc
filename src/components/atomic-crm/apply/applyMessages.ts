@@ -45,6 +45,7 @@ export interface ApplyMessages {
   vacancyMissing: string;
   tooMany: string;
   failed: string;
+  retry: string;
   language: string;
 }
 
@@ -82,6 +83,7 @@ export const applyMessages: Record<ApplyLanguage, ApplyMessages> = {
       "This vacancy is not open for applications. Please go back to the website and pick another one.",
     tooMany: "Too many applications from this connection. Try again later.",
     failed: "Something went wrong. Please try again in a few minutes.",
+    retry: "Try again",
     language: "Language",
   },
   es: {
@@ -119,6 +121,7 @@ export const applyMessages: Record<ApplyLanguage, ApplyMessages> = {
       "Esta vacante no admite solicitudes. Vuelve al sitio web y elige otra.",
     tooMany: "Demasiadas solicitudes desde esta conexión. Inténtalo más tarde.",
     failed: "Algo salió mal. Inténtalo de nuevo en unos minutos.",
+    retry: "Reintentar",
     language: "Idioma",
   },
   pt: {
@@ -155,6 +158,7 @@ export const applyMessages: Record<ApplyLanguage, ApplyMessages> = {
       "Esta vaga não aceita candidaturas. Volte ao site e escolha outra.",
     tooMany: "Muitas candidaturas desta conexão. Tente novamente mais tarde.",
     failed: "Algo deu errado. Tente novamente em alguns minutos.",
+    retry: "Tentar novamente",
     language: "Idioma",
   },
   uk: {
@@ -190,6 +194,7 @@ export const applyMessages: Record<ApplyLanguage, ApplyMessages> = {
       "Ця вакансія не приймає анкети. Поверніться на сайт і оберіть іншу.",
     tooMany: "Забагато анкет з цього підключення. Спробуйте пізніше.",
     failed: "Щось пішло не так. Спробуйте ще раз за кілька хвилин.",
+    retry: "Спробувати ще раз",
     language: "Мова",
   },
 };

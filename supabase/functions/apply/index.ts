@@ -57,21 +57,25 @@ const hashAddress = async (address: string) => {
     .slice(0, 32);
 };
 
+/** A failed lookup is reported apart from a vacancy that is not open */
 const findOpenVacancy = async (id: number) => {
-  const { data } = await supabaseAdmin
+  const { data, error } = await supabaseAdmin
     .from("vacancies")
     .select("id, title, status, is_public, who_can_apply, units(name)")
     .eq("id", id)
     .maybeSingle();
-  return data && data.status === "active" && data.is_public ? data : null;
+  if (error) console.error("apply: vacancy lookup failed", error);
+  const isOpen = data?.status === "active" && data.is_public;
+  return { vacancy: isOpen ? data : null, failed: Boolean(error) };
 };
 
 const handleGet = async (req: Request) => {
   const id = Number(new URL(req.url).searchParams.get("vacancy"));
-  if (!Number.isInteger(id) || id <= 0) {
+  if (!Number.isSafeInteger(id) || id <= 0) {
     return createErrorResponse(400, "Invalid vacancy");
   }
-  const vacancy = await findOpenVacancy(id);
+  const { vacancy, failed } = await findOpenVacancy(id);
+  if (failed) return createErrorResponse(500, "Could not load the vacancy");
   if (!vacancy) return createErrorResponse(404, "Vacancy not found");
   const unit = Array.isArray(vacancy.units) ? vacancy.units[0] : vacancy.units;
   return json({
@@ -97,7 +101,10 @@ const handlePost = async (req: Request) => {
   }
   const input = result.value;
 
-  const vacancy = await findOpenVacancy(input.vacancyId);
+  const { vacancy, failed } = await findOpenVacancy(input.vacancyId);
+  if (failed) {
+    return createErrorResponse(500, "Could not save the application");
+  }
   if (!vacancy) return createErrorResponse(404, "Vacancy not found");
 
   const address = senderAddress(req.headers, SENDER_HEADER);

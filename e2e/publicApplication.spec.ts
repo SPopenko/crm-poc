@@ -81,6 +81,44 @@ const expectNothingSaved = async () => {
   }
 };
 
+test.describe("the public form in the browser", () => {
+  test("marks a refused document number and accepts the correction", async ({
+    page,
+  }) => {
+    const vacancy = await createVacancy();
+    await page.goto(`/#/apply?vacancy=${vacancy.id}&lang=en`);
+    await page.getByLabel(/Full name/).fill("Olena Shevchenko");
+    await page.getByLabel(/Date of birth/).fill("1994-03-12");
+    await page.getByLabel(/Phone/).fill("+380501234567");
+    const document = page.getByLabel(/Ukrainian passport or ID card number/);
+    await document.fill("12.345.678");
+    await page.getByRole("checkbox").check();
+
+    await page.getByRole("button", { name: "Submit" }).click();
+    await expect(document).toHaveAttribute("aria-invalid", "true");
+    await expect(page.getByRole("alert")).toHaveText("Please check this value");
+
+    await document.fill("AB123456");
+    await page.getByRole("button", { name: "Submit" }).click();
+
+    await expect(page.getByText(/^A-[2-9A-HJ-NP-Z]{8}$/)).toBeVisible();
+  });
+
+  test("offers a retry when the vacancy cannot be loaded", async ({ page }) => {
+    const vacancy = await createVacancy();
+    const functionUrl = "**/functions/v1/apply?**";
+    await page.route(functionUrl, (route) => route.abort());
+    await page.goto(`/#/apply?vacancy=${vacancy.id}&lang=en`);
+    const retry = page.getByRole("button", { name: "Try again" });
+    await expect(retry).toBeVisible({ timeout: 10_000 });
+
+    await page.unroute(functionUrl);
+    await retry.click();
+
+    await expect(page.getByLabel(/Full name/)).toBeVisible();
+  });
+});
+
 test.describe("saving a public application", () => {
   // Server behaviour only, no browser: one project is enough
   test.beforeEach(({ isMobile }) => {
