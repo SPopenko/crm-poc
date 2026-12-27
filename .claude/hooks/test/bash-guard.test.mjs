@@ -321,9 +321,9 @@ describe("bash-guard hook", () => {
       expect(isBlocked(r)).toBe(false);
     });
 
-    test("chat-orchestrator variant touching a review flag → blocked", () => {
+    test("suffixed orchestrator name touching a review flag → blocked", () => {
       const r = runHook(
-        "chat-orchestrator",
+        "orchestrator-abc12",
         `touch ${SD}/reviews/TASK-001-quality-reviewer`,
       );
       expect(isBlocked(r)).toBe(true);

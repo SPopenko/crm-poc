@@ -44,11 +44,9 @@ const setup = ({ withWorkspaceFile = true } = {}) => {
   }
   const linkPath = join(workspaceRoot, LINK_NAME);
   const sessionDirFor = (id) => join(tmpRoot, sanitize(repo), id);
-  const run = (sessionId, extraEnv = {}) => {
+  const run = (sessionId) => {
     const env = { ...process.env, APP_DIR: repo, HARNESS_TMP_ROOT: tmpRoot };
-    delete env.CHAT_SESSION_DIR;
     delete env.CLAUDE_AGENT_NAME;
-    Object.assign(env, extraEnv);
     return spawnSync("node", [HOOK], {
       input: JSON.stringify({ session_id: sessionId }),
       env,
@@ -90,12 +88,5 @@ describe("link-session-workspace", () => {
     run("sess-1");
     expect(lstatSync(linkPath).isSymbolicLink()).toBe(false);
     expect(existsSync(join(linkPath, "keep.txt"))).toBe(true);
-  });
-
-  test("is a no-op under a managed launcher (CHAT_SESSION_DIR set)", () => {
-    const { linkPath, run } = setup();
-    const r = run("sess-1", { CHAT_SESSION_DIR: "/tmp/managed-session-xyz" });
-    expect(r.status).toBe(0);
-    expect(existsSync(linkPath)).toBe(false);
   });
 });

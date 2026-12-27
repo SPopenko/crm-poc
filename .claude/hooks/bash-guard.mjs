@@ -8,12 +8,7 @@ import {
   isOrchestrator,
   isQualityReviewer,
 } from "./lib/teams.mjs";
-import {
-  loadConfig,
-  validationSteps,
-  extraForbidden,
-  launcher,
-} from "./lib/config.mjs";
+import { loadConfig, validationSteps, extraForbidden } from "./lib/config.mjs";
 
 const input = JSON.parse(readFileSync(0, "utf8"));
 const ctx = createHookContext(input, "bash-guard");
@@ -194,31 +189,14 @@ if (violation) {
 // Write/Edit tools, never Bash redirection/in-place edits. Bash writes bypass the
 // Write|Edit-only block-migration-writes guard (a developer could otherwise write a migration in
 // bash).
-// The managed-launcher log dir (e.g. CRM Builder's /chat-service/logs) is a
-// launcher extension point: config.launcher.logsDir. A redirect into it is
-// exempt (agents legitimately append their logs there). When unset, only
-// /dev/null is exempt and no chat-service path is hardcoded.
-let logsDir = "";
-try {
-  logsDir = launcher(loadConfig()).logsDir || "";
-} catch {
-  logsDir = "";
-}
-const escapeRe = (s) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-const logsAlt = logsDir ? `${escapeRe(logsDir)}\\/\\S*|` : "";
-const REDIRECT_TARGET_RE = new RegExp(
-  `(^|[^0-9&])>>?\\s*(\\/dev\\/null\\b|${logsAlt}\\/|\\.\\.?\\/|~\\/|[a-zA-Z0-9._-]+\\/|[a-zA-Z0-9._-]+\\.[a-zA-Z0-9]+)`,
-  "g",
-);
+const REDIRECT_TARGET_RE =
+  /(^|[^0-9&])>>?\s*(\/dev\/null\b|\/|\.\.?\/|~\/|[a-zA-Z0-9._-]+\/|[a-zA-Z0-9._-]+\.[a-zA-Z0-9]+)/g;
 const writesRedirect = (c) => {
-  // Evaluate the /dev/null and logs exemptions PER redirect, so an unrelated
+  // Evaluate the /dev/null exemption PER redirect, so an unrelated
   // `cmd 2>/dev/null` can't disarm detection of a real `> file` write in the
   // same command.
   for (const m of c.matchAll(REDIRECT_TARGET_RE)) {
-    const target = m[2];
-    if (target === "/dev/null") continue;
-    if (logsDir && target.startsWith(logsDir + "/")) continue;
-    return true;
+    if (m[2] !== "/dev/null") return true;
   }
   return false;
 };

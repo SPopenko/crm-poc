@@ -83,13 +83,6 @@ schema impact, write **nothing** and report `NO_MIGRATION_NEEDED`.
 yet deployed. Once it is pushed / promoted it is immutable; a later change is a NEW
 forward migration, never an edit of the pushed one.
 
-**Surface note.** Technical-harness writes to `supabase/migrations/`. On the web-chat
-surface (CRM Builder) the launcher stages migrations in `supabase/migrations-pending/`
-and promotes them to `supabase/migrations/` after the user confirms: follow the
-launcher's staging, do not invent your own pending/promoted handling. The
-regenerate-one-net-migration rule above applies either way (it is about NOT stacking,
-independent of which directory the launcher stages into).
-
 **Checkpoint:** at most ONE session-owned migration file exists, and its SQL is the
 full net delta from `session-base` (not an increment on a prior session migration).
 

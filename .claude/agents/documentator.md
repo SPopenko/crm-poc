@@ -23,7 +23,7 @@ Only `$CLAUDE_PROJECT_DIR/MEMORY.md`. The planner and the developer read it whol
    Bash("git -C $CLAUDE_PROJECT_DIR diff --stat <SESSION_DIFF_BASE>")
    ```
 2. `Read("$CLAUDE_PROJECT_DIR/MEMORY.md")` to avoid duplicates. Treat as empty if missing.
-3. Read the diff's domain-relevant files (types, schema, dataProvider, resource definitions, entity-naming copy). Skip styling, formatting, infra. `SESSION_LOG` can be large: read targeted ranges with `Read(offset, limit)`.
+3. Read the diff's domain-relevant files (types, schema, dataProvider, resource definitions, entity-naming copy). Skip styling, formatting, infra.
 4. **Route each candidate learning to its correct home.** Do not funnel everything into `MEMORY.md`:
 
    | Learning | Destination | Action |

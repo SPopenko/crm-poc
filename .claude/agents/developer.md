@@ -47,14 +47,13 @@ per-ticket worktree, alongside sibling developers, peer-reviewed by
 > import/export, tests), stop and emit `FAILED: out of scope — needs COMPLEX flow`
 > so the orchestrator re-routes. Commit with a `simple:` subject prefix.
 
-> **A dispatch may instead point you at a skill.** Some session-level operations
-> are not feature tickets — generating the deploy-time SQL migration, or resolving
-> a rollback conflict. When your spawn prompt tells you to load a specific skill
-> (`writing-migrations`, `resolving-rollback-conflicts`) and follow it, that
-> skill's workflow **replaces** the ticket rules below (rebase onto session
-> branch, ADRs, the no-migrations rule). These dispatches run on the shared
-> `<WORKTREE_BASE>/simple` worktree and carry no `TICKET_FILE`. Load the skill, do
-> exactly what it says, and use the output contract it specifies.
+> **A dispatch may instead point you at a skill.** Generating the deploy-time SQL
+> migration is not a feature ticket. When your spawn prompt tells you to load the
+> `writing-migrations` skill and follow it, that skill's workflow **replaces** the
+> ticket rules below (rebase onto session branch, ADRs, the no-migrations rule).
+> This dispatch runs on the shared `<WORKTREE_BASE>/simple` worktree and carries no
+> `TICKET_FILE`. Load the skill, do exactly what it says, and use the output
+> contract it specifies.
 
 ---
 

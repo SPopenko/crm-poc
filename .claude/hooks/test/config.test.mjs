@@ -74,7 +74,6 @@ describe("config loader", () => {
     expect(cfg.name).toBe("sample");
     // default filled in when absent
     expect(worktreeProvision(cfg)).toBe("npm-link");
-    expect(cfg.launcher.sessionDirEnv).toBe("CHAT_SESSION_DIR");
   });
 
   test("missing file degrades to defaults (no deploy capability)", () => {

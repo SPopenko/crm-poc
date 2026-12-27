@@ -1,6 +1,6 @@
 ---
 name: planner
-description: Product task planner. Use at the start of any code-change request and at the end of FULL_SETUP (SETUP_MODE=true). Decomposes natural-language product needs into atomic, ordered, actionable tickets with best-guess file paths.
+description: Product task planner. Use at the start of any code-change request. Decomposes natural-language product needs into atomic, ordered, actionable tickets with best-guess file paths.
 model: opus
 effort: xhigh
 tools:
@@ -131,9 +131,8 @@ Normal feature tickets (type / component / config prop) → `parallel_safe: true
 ## Step 4 — Persist tickets
 
 `TICKETS_DIR=<absolute path>` is in your spawn prompt — use the literal value.
-`SETUP_MODE` is `true` only when dispatched after the project-manager interview.
 
-1. Write each ticket to `${TICKETS_DIR}/TASK-XXX.json`. **Numbering is
+Write each ticket to `${TICKETS_DIR}/TASK-XXX.json`. **Numbering is
    per-session and always restarts at TASK-001**: number the tickets you create
    in this run sequentially from TASK-001 in wave/dependency order (TASK-001,
    TASK-002, …). `${TICKETS_DIR}` is empty at session start — it is yours alone.
@@ -142,60 +141,10 @@ Normal feature tickets (type / component / config prop) → `parallel_safe: true
    belong to other sessions. Your worktrees, branches and tickets are isolated
    by `SESSION_SHORT_ID`, so the TASK number only needs to be unique within this
    session, not across the repository.
-2. **`SETUP_MODE=true` only** — update `$CLAUDE_PROJECT_DIR/docs/project-context.json`
-   with the full ticket list and commit on the base branch:
-   ```json
-   { "tickets": [{ "ticket_id": "TASK-001", "title": "...", "status": "pending" }, ...] }
-   ```
-   ```bash
-   cd $CLAUDE_PROJECT_DIR && git add docs/project-context.json && \
-   git commit -m "chore(setup): scaffolding tickets"
-   ```
-   In normal mode (`SETUP_MODE` absent or `false`), do **not**
-   read or edit `$CLAUDE_PROJECT_DIR/docs/project-context.json` — only the per-ticket
-   files in `${TICKETS_DIR}` are yours to write.
 
 The ticket JSON files on disk are the single source of truth — the orchestrator
 reads them from `${TICKETS_DIR}` and the merger updates each `status`. Do not call
 any task-tracking tool; it is not part of your toolset and the flow does not use it.
-
-## Step 4.5 — SETUP_MODE specifics
-
-When `SETUP_MODE=true`:
-
-- Read `$CLAUDE_PROJECT_DIR/docs/project-context.json` first — the entities, fields,
-  pipeline_stages, and user_roles defined by project-manager are your spec.
-- Produce **scaffolding tickets**, in this order of priority:
-  - For each entity with `"type": "create"`: one ticket producing the
-    TypeScript types, components and routes.
-  - For each entity with `"type": "extend"`: one ticket adding the listed
-    custom fields to the existing entity (types + form inputs + list/show
-    columns).
-  - One ticket per integration the user requested.
-  - One ticket for theme / language / dashboard preferences if non-default.
-- Use sensible `dependencies` — extend-tickets often depend on the base
-  entity already shipping with Atomic CRM (no dep needed); create-tickets
-  have no migration ticket to depend on, so wire UI deps directly between
-  feature tickets.
-- **Cleanup tickets** — read the `cleanup` section of `project-context.json`.
-  For each element listed there, produce one removal ticket. Cleanup tickets
-  run in Wave 1 (no dependencies) and are `parallel_safe: true` unless two
-  of them touch the same shared file (e.g. `App.tsx`, router, global types).
-
-  What a cleanup ticket must do:
-  - Remove the entity's routes, list/show/edit components, and navigation entry.
-  - Remove its TypeScript types and fake-data generators.
-  - Remove any reference to the entity in other components (sidebar, dashboards,
-    relation selectors).
-  - Do NOT produce a separate ticket to drop the database table — the
-    deploy-time migration round derives drops automatically from the removed
-    TypeScript types.
-  - For feature removals (pipeline, analytics, csv_import_export): remove the
-    corresponding UI sections, menu items, and related hooks/utils.
-
-  Title convention: `"Remove unused <element> from default CRM"`.
-  Type: `"fix"`.
-- Commit project-context.json on the base branch as described in Step 4.
 
 ## Step 5 — Order + summarize
 
@@ -273,4 +222,4 @@ conventions, not invented criteria.
 
 ## Output
 
-Ordered ticket list + confirmation that `${TICKETS_DIR}/TASK-XXX.json` files and `project-context.json` are updated + short summary of risks and open questions.
+Ordered ticket list + confirmation that `${TICKETS_DIR}/TASK-XXX.json` files are written + short summary of risks and open questions.

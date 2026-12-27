@@ -74,7 +74,7 @@ describe("record-merger-stage", () => {
     expect(marker().mode).toBe("promote");
   });
 
-  test.each(["SIMPLE", "MIGRATION", "ROLLBACK"])(
+  test.each(["SIMPLE", "MIGRATION"])(
     "the %s single-shot merger is recorded as authorized",
     (taskId) => {
       run("merger", `ROLE: merger\nTASK_ID: ${taskId}\n`);

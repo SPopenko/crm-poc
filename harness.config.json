@@ -1,10 +1,5 @@
 {
   "name": "atomic-crm",
-  "layout": {
-    "src": "src",
-    "e2e": "e2e",
-    "adr": "adr"
-  },
   "validation": {
     "steps": [
       {
@@ -53,48 +48,19 @@
   "app": {
     "smokeCommand": "npm run dev:demo",
     "portBase": 5300,
-    "portArg": "--port",
-    "strictPortArg": "--strictPort",
-    "hashRouting": true,
-    "demoMode": true
+    "hashRouting": true
   },
   "deploy": {
     "adapter": "supabase",
-    "relevantGlobs": ["supabase/**"],
-    "schemaDir": "supabase/schemas",
-    "migrationsDir": "supabase/migrations"
-  },
-  "skills": {
-    "developerMenu": [
-      "frontend-dev",
-      "backend-dev",
-      "shadcn-customization",
-      "e2e-conventions",
-      "playwright-testing",
-      "adr-writing"
-    ]
+    "relevantGlobs": ["supabase/**"]
   },
   "roles": {
     "orchestrator": { "model": "sonnet", "pipeline": false, "debounce": false },
     "planner": { "model": "opus", "pipeline": true, "debounce": false },
     "developer": { "model": "sonnet", "pipeline": true, "debounce": true },
-    "simple-developer": {
-      "model": "sonnet",
-      "pipeline": true,
-      "debounce": false
-    },
     "test-writer": { "model": "sonnet", "pipeline": true, "debounce": false },
     "quality-reviewer": { "model": "opus", "pipeline": true, "debounce": true },
     "merger": { "model": "haiku", "pipeline": true, "debounce": true },
     "documentator": { "model": "sonnet", "pipeline": false, "debounce": false }
-  },
-  "documentator": {
-    "author": { "name": "Documentator", "email": "documentator@harness.local" }
-  },
-  "launcher": {
-    "sessionDirEnv": "CHAT_SESSION_DIR",
-    "turnSentinelDir": "/tmp/pty-sentinels",
-    "postCheckoutScript": "/entrypoint-helpers/apply-app-variant.sh",
-    "logsDir": "/chat-service/logs"
   }
 }
