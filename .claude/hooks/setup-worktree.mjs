@@ -8,7 +8,7 @@
 //
 // Identity: a real TASK id (TASK-001) from the prompt's TASK_ID line or the
 // dispatch name (developer-TASK-001) → <base>/<TASK_ID> (per-ticket wave); a
-// developer dispatch on the <short>/simple branch (rollback-conflict / migration,
+// developer dispatch on the <short>/simple branch (SIMPLE change / migration,
 // no task) → <base>/simple. Paths are derived from topology (authoritative),
 // matching the value the orchestrator substitutes into WORKTREE_PATH.
 //
@@ -61,7 +61,7 @@ if (d.subagentType !== "developer") {
 }
 
 // A developer dispatch whose branch/worktree is <short>/simple runs single-shot on
-// the shared <base>/simple worktree (rollback-conflict replay, deploy-time
+// the shared <base>/simple worktree (SIMPLE change, deploy-time
 // migration) instead of a per-ticket one. The /simple branch is the discriminator;
 // every other developer dispatch is a per-ticket wave developer.
 const isSimple =
@@ -243,12 +243,9 @@ toProvision.push(worktreePath);
 // Surface this worktree in the editor (files + live Source Control) for a
 // technical run, so the developer can watch the code being modified. Done under
 // the session lock so a parallel wave's edits to the shared .code-workspace do
-// not race. No-op under a managed launcher (owns its own UI) or a non-technical
-// run (no progress log), matching the render-status board's gating.
-if (
-  !process.env.CHAT_SESSION_DIR &&
-  existsSync(join(ctx.sessionDir, "harness-progress.log"))
-) {
+// not race. No-op on a non-technical run (no progress log), matching the
+// render-status board's gating.
+if (existsSync(join(ctx.sessionDir, "harness-progress.log"))) {
   addWorktreeFolder(
     ctx.repo,
     worktreePath,

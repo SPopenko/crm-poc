@@ -57,11 +57,10 @@ const setup = () => {
   writeFileSync(join(testResults, ".last-run.json"), "{}");
 
   const env = { ...process.env, APP_DIR: app, HARNESS_TMP_ROOT: tmpRoot };
-  delete env.CHAT_SESSION_DIR;
-  const run = (extraEnv = {}) =>
+  const run = () =>
     spawnSync("node", [HOOK], {
       input: JSON.stringify({ session_id: SESSION_ID }),
-      env: { ...env, ...extraEnv },
+      env,
       encoding: "utf8",
     });
   const worktreeList = () => g("worktree", "list", "--porcelain").stdout;
@@ -137,13 +136,5 @@ describe("cleanup-session", () => {
     const r = run();
     expect(r.status).toBe(0);
     expect(existsSync(base)).toBe(true);
-  });
-
-  test("is a no-op under a managed launcher (CHAT_SESSION_DIR set)", () => {
-    const { base, promoteLock, run } = setup();
-    const r = run({ CHAT_SESSION_DIR: "/tmp/managed-session-xyz" });
-    expect(r.status).toBe(0);
-    expect(existsSync(base)).toBe(true);
-    expect(existsSync(promoteLock)).toBe(true);
   });
 });

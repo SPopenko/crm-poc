@@ -1,5 +1,9 @@
 import { decode } from "base64-arraybuffer";
-import { MAX_FILE_BYTES, toStoredType } from "../_shared/storageTypes.ts";
+import {
+  ATTACHMENTS_BUCKET,
+  MAX_FILE_BYTES,
+  toStoredType,
+} from "../_shared/storageTypes.ts";
 import { supabaseAdmin } from "../_shared/supabaseAdmin.ts";
 import { getSafeExtension } from "./getSafeExtension.ts";
 
@@ -65,7 +69,7 @@ export const extractAndUploadAttachments = async (
 
         const fileName = `${Math.random()}${getSafeExtension(Name)}`;
         const { error: uploadError } = await supabaseAdmin.storage
-          .from("attachments")
+          .from(ATTACHMENTS_BUCKET)
           .upload(fileName, decodedContent, {
             contentType: toStoredType(ContentType),
           });
@@ -76,7 +80,7 @@ export const extractAndUploadAttachments = async (
         }
 
         const { data } = supabaseAdmin.storage
-          .from("attachments")
+          .from(ATTACHMENTS_BUCKET)
           .getPublicUrl(fileName);
 
         return {
@@ -107,7 +111,7 @@ export const removeUploadedAttachments = async (attachments: Attachment[]) => {
     return;
   }
   const { error } = await supabaseAdmin.storage
-    .from("attachments")
+    .from(ATTACHMENTS_BUCKET)
     .remove(attachments.map((attachment) => attachment.path));
   if (error) {
     console.error("Could not remove the uploaded attachments", error);

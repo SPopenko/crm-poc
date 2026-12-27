@@ -5,6 +5,15 @@
 
 export const TASK_LIST_UI_URI = "ui://atomic-crm/task-list";
 
+/**
+ * The guest page, with candidate names linking to the app at `appUrl`. An empty
+ * address leaves them as plain text.
+ */
+export const renderTaskListHtml = (appUrl: string): string => {
+  const baseUrl = appUrl.replace(/\/+$/, "");
+  return TASK_LIST_HTML.replace(/__CRM_BASE_URL__/g, () => baseUrl);
+};
+
 export const TASK_LIST_HTML = /*html*/ `
 <!DOCTYPE html>
 <html lang="en">

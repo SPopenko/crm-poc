@@ -52,6 +52,18 @@ export const getDuplicateReasons = (
   return reasons;
 };
 
+const identifiersKey = (record: DuplicateProbe) =>
+  [
+    normalizeDocumentNumber(record.document_number),
+    ...[...new Set(phonesOf(record))].sort(),
+  ].join("|");
+
+/** True when a save cannot change what `findDuplicateMatches` would find */
+export const haveSameIdentifiers = (
+  a: DuplicateProbe,
+  b: DuplicateProbe,
+): boolean => identifiersKey(a) === identifiersKey(b);
+
 export const findDuplicateMatches = (
   probe: DuplicateProbe,
   candidates: Candidate[],

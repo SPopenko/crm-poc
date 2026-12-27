@@ -3,7 +3,7 @@
 //
 // Its existence is the technical-run gate: the orchestrator creates
 // <sessionDir>/harness-progress.log under PERSONA: technical, render-status reads it,
-// and a web-chat / normal run has none. Enrichers (validate-on-stop) call this to
+// and a normal run has none. Enrichers (validate-on-stop) call this to
 // fill the otherwise-silent stretches BETWEEN the orchestrator's milestones, e.g.
 // the multi-minute validation chain a developer runs on stop, so a `tail -f`, the
 // board's "Recent activity", or a Monitor shows what is happening instead of going

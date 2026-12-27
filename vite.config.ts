@@ -6,6 +6,7 @@ import { defineConfig } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 import createHtmlPlugin from "vite-plugin-simple-html";
 import { runtimeConfig } from "./scripts/renderRuntimeConfig.ts";
+import { NAVIGATE_FALLBACK_DENYLIST } from "./scripts/serviceWorkerRoutes.ts";
 
 // https://vitejs.dev/config/
 export default defineConfig({
@@ -36,6 +37,7 @@ export default defineConfig({
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024, // 5 MiB
         // config.js is rewritten at deploy time: a precached copy would go stale.
         globIgnores: ["**/node_modules/**/*", "config.js"],
+        navigateFallbackDenylist: NAVIGATE_FALLBACK_DENYLIST,
         // It blocks the app's startup: on a stalled network, fall back to the
         // cached copy instead of waiting for the request to fail.
         runtimeCaching: [

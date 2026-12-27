@@ -24,7 +24,7 @@ try {
 
 // Scope validation to the stopping subagent's OWN worktree: a per-ticket
 // developer-TASK-XXX validates <base>/TASK-XXX, a single-shot simple developer (on
-// the <short>/simple branch — rollback / migration) validates <base>/simple. Avoids the
+// the <short>/simple branch — SIMPLE change or migration) validates <base>/simple. Avoids the
 // "shared brakes" failure where one ticket's broken state blocks an unrelated
 // developer and N stops each re-validate every session worktree. Falls back to
 // all session worktrees when the identity can't be resolved.
@@ -80,11 +80,7 @@ const ownWorktree = taskId
     : "";
 
 // Diff each worktree against session/<short>, not the repo's checked-out base
-// branch, so validation sees a per-ticket developer's OWN change set. (A
-// single-shot simple developer is the exception: resolving-rollback-conflicts does
-// `git reset --hard <BASE_BRANCH>`, re-forking <short>/simple onto the default
-// branch, so its diff against session/<short> can span unrelated files — accepted
-// noise, since the rollback's whole point is to diverge from the session.)
+// branch, so validation sees the developer's OWN change set.
 // Empty base → validation.mjs falls back to the repo base branch (e.g. before the
 // session branch exists).
 const sessionRef = sessionBranch(ctx);
@@ -95,7 +91,7 @@ const base =
     : "";
 
 ctx.log(
-  `START REPO=${ctx.repo} MODE=${process.env.MODE || ""} wt=${ownWorktree || "all"} base=${base || "repo-default"}`,
+  `START REPO=${ctx.repo} wt=${ownWorktree || "all"} base=${base || "repo-default"}`,
 );
 
 const result = runValidationSteps(ctx, { worktree: ownWorktree, base });

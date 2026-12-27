@@ -74,7 +74,6 @@ const setup = ({ withProgressLog = true } = {}) => {
   mkdirSync(join(base, "TASK-002"), { recursive: true });
 
   const env = { ...process.env, APP_DIR: app, HARNESS_TMP_ROOT: tmpRoot };
-  delete env.CHAT_SESSION_DIR;
   delete env.TICKETS_DIR;
   const run = (extraEnv = {}) =>
     spawnSync("node", [HOOK], {
@@ -203,13 +202,6 @@ describe("render-status", () => {
   test("is inert when there is no technical progress log", () => {
     const { app, run } = setup({ withProgressLog: false });
     const r = run();
-    expect(r.status).toBe(0);
-    expect(existsSync(join(app, ".harness"))).toBe(false);
-  });
-
-  test("is a no-op under a managed launcher (CHAT_SESSION_DIR set)", () => {
-    const { app, run } = setup();
-    const r = run({ CHAT_SESSION_DIR: "/tmp/managed-session-xyz" });
     expect(r.status).toBe(0);
     expect(existsSync(join(app, ".harness"))).toBe(false);
   });

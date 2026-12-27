@@ -25,7 +25,6 @@
 //
 // Only the CURRENT session's paths are touched, never another session's (a
 // second VS Code window is its own session and may be running concurrently).
-// No-op under a managed launcher (CHAT_SESSION_DIR owns its own lifecycle).
 // Never throws. No file logging: this hook's log file lives inside the base dir
 // it deletes, so writing after removal would recreate the dir we tear down.
 
@@ -36,8 +35,6 @@ import { REPO } from "./lib/paths.mjs";
 import { removeWorktreesUnder } from "./lib/worktree.mjs";
 import { detectInflight } from "./lib/session-state.mjs";
 import { removeWorktreeFolders } from "./lib/workspace-folders.mjs";
-
-if (process.env.CHAT_SESSION_DIR) process.exit(0);
 
 let raw = "";
 try {

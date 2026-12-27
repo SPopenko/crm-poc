@@ -1,4 +1,9 @@
 import { render } from "vitest-browser-react";
+import { Route, Routes } from "react-router";
+
+import { buildCandidate, createCrmDb, StoryWrapper } from "@/test/StoryWrapper";
+import { createDataProvider } from "../providers/fakerest";
+import { CandidateEdit } from "./CandidateEdit";
 import {
   CandidateEditBasic,
   CandidateEditWithEmailsAndPhones,
@@ -172,6 +177,54 @@ describe("CandidateEdit", () => {
       // of its own, which the locator would resolve to once this one is gone.
       await expect.poll(() => element.isConnected).toBe(false);
       expect(document.querySelector('[data-slot="select-content"]')).toBeNull();
+    });
+  });
+  describe("duplicate lookup on save", () => {
+    beforeAll(() => {
+      page.viewport(1600, 900);
+    });
+
+    const saveAfter = async (phone?: string) => {
+      const provider = createDataProvider({
+        db: createCrmDb({
+          candidates: [
+            buildCandidate({
+              id: 1,
+              phone_jsonb: [{ number: "0123456789", type: "Work" }],
+            }),
+          ],
+        }),
+        silent: true,
+      });
+      const getList = vi.spyOn(provider, "getList");
+      const update = vi.spyOn(provider, "update");
+      const screen = await render(
+        <StoryWrapper
+          silent
+          initialEntries={["/candidates/1"]}
+          dataProvider={provider}
+        >
+          <Routes>
+            <Route path="/candidates/:id" element={<CandidateEdit />} />
+          </Routes>
+        </StoryWrapper>,
+      );
+      const phoneInput = screen.getByPlaceholder("Phone number");
+      await expect.element(phoneInput).toHaveValue("0123456789");
+      await phoneInput.fill(phone ?? "012 345 6789");
+      await screen.getByRole("button", { name: /^save$/i }).click();
+      await expect.poll(() => update.mock.calls.length).toBe(1);
+      return getList.mock.calls.filter(
+        ([resource]) => resource === "candidates",
+      );
+    };
+
+    it("sends no candidates list request when the numbers are the same", async () => {
+      expect(await saveAfter()).toEqual([]);
+    });
+
+    it("looks for duplicates when a phone number changed", async () => {
+      expect(await saveAfter("0987654321")).toHaveLength(1);
     });
   });
   describe("mobile", () => {
