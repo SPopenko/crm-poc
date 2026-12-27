@@ -143,9 +143,16 @@ test.describe("vacancy pipeline board", () => {
       .getByRole("region", { name: "Interview", exact: true })
       .getByRole("listitem", { name: "Ada Lovelace" });
     await expect(card).toBeVisible();
+    // a drag cannot reach a column that is scrolled out of view
+    await page
+      .getByRole("region", { name: "Recommended", exact: true })
+      .scrollIntoViewIfNeeded();
+    // each key must wait for the drag to take the previous one
     await card.focus();
     await page.keyboard.press("Space");
+    await expect(page.getByText(/You have lifted an item/)).toBeAttached();
     await page.keyboard.press("ArrowRight");
+    await expect(page.getByText(/You have moved the item/)).toBeAttached();
     await page.keyboard.press("Space");
     await page.getByRole("button", { name: "Confirm recommendation" }).click();
 

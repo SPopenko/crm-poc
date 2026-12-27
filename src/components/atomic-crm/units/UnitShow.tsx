@@ -56,7 +56,7 @@ const UnitShowContentMobile = () => {
         <div className="mb-6">
           <div className="flex items-center mb-4">
             <UnitAvatar />
-            <div className="mx-3 flex-1">
+            <div className="mx-3 flex-1 min-w-0 break-words">
               <h2 className="text-2xl font-bold">{record.name}</h2>
             </div>
             <NewVacancyButton />
