@@ -3,6 +3,7 @@ import { useGetList, useTranslate } from "ra-core";
 import { Link } from "react-router";
 import { Badge } from "@/components/ui/badge";
 
+import { LoadError } from "../misc/LoadError";
 import type { VacancySummary } from "../types";
 import { stageChips } from "./dashboardMetrics";
 import { DashboardSection } from "./DashboardSection";
@@ -19,6 +20,8 @@ export const OpenVacancies = () => {
     data: vacancies,
     total,
     isPending,
+    isLoadingError,
+    refetch,
   } = useGetList<VacancySummary>(
     "vacancies_summary",
     {
@@ -44,7 +47,9 @@ export const OpenVacancies = () => {
         </Link>
       }
     >
-      {isPending ? null : !vacancies?.length ? (
+      {isPending ? null : isLoadingError ? (
+        <LoadError className="p-4" onRetry={() => void refetch()} />
+      ) : !vacancies?.length ? (
         <p className="p-4 text-sm text-muted-foreground">
           {translate("crm.dashboard.open_vacancies.empty", {
             _: "No open vacancies",

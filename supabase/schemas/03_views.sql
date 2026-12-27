@@ -242,12 +242,15 @@ select
     co.first_name,
     co.last_name,
     j.title as vacancy_title,
-    c.name as unit_name
+    c.name as unit_name,
+    ps.kind as stage_kind,
+    j.status as vacancy_status
 from public.interviews i
     join public.applications a on a.id = i.application_id
     join public.candidates co on co.id = a.candidate_id
     join public.vacancies j on j.id = a.vacancy_id
-    left join public.units c on c.id = j.unit_id;
+    left join public.units c on c.id = j.unit_id
+    join public.pipeline_stages ps on ps.id = a.stage_id;
 
 create or replace view public.recommendation_letters_summary with (security_invoker = on) as
 select
