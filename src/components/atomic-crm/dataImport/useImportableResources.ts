@@ -30,6 +30,7 @@ export function useImportableResources(): ImportableResource[] {
         "phone_work",
         "phone_home",
         "phone_other",
+        "phone_mobile",
         "document_number",
         // kept as written, so a refused row can name the value
         "first_seen",

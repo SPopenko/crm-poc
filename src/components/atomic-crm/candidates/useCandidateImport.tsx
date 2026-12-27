@@ -15,6 +15,11 @@ import {
   toTimestamp,
 } from "../dataImport/parseCell";
 import type { ImportCell } from "../dataImport/types";
+import {
+  CONTACT_TYPES,
+  type ContactType,
+  splitContactCell,
+} from "./candidateContacts";
 import { consentLegalBases } from "./candidateFields";
 import type { DuplicateProbe } from "./duplicates/duplicateMatching";
 import {
@@ -31,9 +36,11 @@ export type CandidateImportSchema = {
   email_work: string;
   email_home: string;
   email_other: string;
+  email_mobile?: string;
   phone_work: string;
   phone_home: string;
   phone_other: string;
+  phone_mobile?: string;
   background: string;
   avatar: string;
   first_seen: string;
@@ -109,118 +116,100 @@ export function useCandidateImport() {
       const { created, errors } = await createEachRowDetailed(
         // async, so a row that cannot be read is refused on its own instead of
         // failing the batch
-        batch.map(
-          async (
-            {
+        batch.map(async (row, index) => {
+          const {
+            first_name,
+            last_name,
+            gender,
+            title,
+            background,
+            first_seen,
+            last_seen,
+            status,
+            unit: unitName,
+            tags: tagNames,
+            linkedin_url,
+            current_company,
+            location,
+            skills,
+            expected_salary,
+            available_from,
+            source,
+            pronouns,
+            date_of_birth,
+            citizenship,
+            civilian_job,
+            city,
+            document_type,
+            document_number,
+            consent_legal_basis,
+            consent_date,
+            consent_source,
+          } = row;
+          if (!toText(first_name) || !toText(last_name)) {
+            throw new Error("First name and last name are required");
+          }
+          if (date_of_birth && !toIsoDate(date_of_birth)) {
+            throw new Error(`Invalid date of birth "${date_of_birth}"`);
+          }
+          const consentBasis = toEnum(
+            consent_legal_basis,
+            consentLegalBases.map(({ id }) => id),
+          );
+          if (toText(consent_legal_basis) && !consentBasis) {
+            throw new Error(
+              `Invalid consent legal basis "${consent_legal_basis}"`,
+            );
+          }
+          const consentDay = toIsoDate(consent_date)?.slice(0, 10);
+          if (toText(consent_date) && !consentDay) {
+            throw new Error(`Invalid consent date "${consent_date}"`);
+          }
+          const email_jsonb = toEmails(row);
+          const phone_jsonb = toPhones(row);
+          const unit = units.get(toText(unitName) ?? "");
+          const tagList = [
+            ...parseTags(tagNames),
+            ...(duplicateFlags[index] ? [POSSIBLE_DUPLICATE_TAG] : []),
+          ]
+            .map((name) => tags.get(name))
+            .filter((tag): tag is Tag => !!tag);
+
+          return dataProvider.create("candidates", {
+            data: {
               first_name,
               last_name,
               gender,
               title,
-              email_work,
-              email_home,
-              email_other,
-              phone_work,
-              phone_home,
-              phone_other,
+              email_jsonb,
+              phone_jsonb,
               background,
-              first_seen,
-              last_seen,
+              first_seen: readTimestamp(first_seen, "first_seen") ?? today,
+              last_seen: readTimestamp(last_seen, "last_seen") ?? today,
               status,
-              unit: unitName,
-              tags: tagNames,
-              linkedin_url,
-              current_company,
-              location,
-              skills,
-              expected_salary,
-              available_from,
-              source,
-              pronouns,
-              date_of_birth,
-              citizenship,
-              civilian_job,
-              city,
-              document_type,
-              document_number,
-              consent_legal_basis,
-              consent_date,
-              consent_source,
+              unit_id: unit?.id,
+              tags: tagList.map((tag) => tag.id),
+              staff_id: user?.identity?.id,
+              linkedin_url: toWebUrl(linkedin_url),
+              current_company: toText(current_company),
+              location: toText(location),
+              skills: parseTags(skills),
+              expected_salary: toInteger(expected_salary),
+              available_from: toIsoDate(available_from)?.slice(0, 10),
+              source: toText(source),
+              pronouns: toText(pronouns),
+              date_of_birth: toIsoDate(date_of_birth)?.slice(0, 10),
+              citizenship: toText(citizenship),
+              civilian_job: toText(civilian_job),
+              city: toText(city),
+              document_type: toText(document_type),
+              document_number: toText(document_number),
+              consent_legal_basis: consentBasis,
+              consent_date: consentDay,
+              consent_source: toText(consent_source) ?? "CSV import",
             },
-            index,
-          ) => {
-            if (!toText(first_name) || !toText(last_name)) {
-              throw new Error("First name and last name are required");
-            }
-            if (date_of_birth && !toIsoDate(date_of_birth)) {
-              throw new Error(`Invalid date of birth "${date_of_birth}"`);
-            }
-            const consentBasis = toEnum(
-              consent_legal_basis,
-              consentLegalBases.map(({ id }) => id),
-            );
-            if (toText(consent_legal_basis) && !consentBasis) {
-              throw new Error(
-                `Invalid consent legal basis "${consent_legal_basis}"`,
-              );
-            }
-            const consentDay = toIsoDate(consent_date)?.slice(0, 10);
-            if (toText(consent_date) && !consentDay) {
-              throw new Error(`Invalid consent date "${consent_date}"`);
-            }
-            const email_jsonb = [
-              { email: email_work, type: "Work" },
-              { email: email_home, type: "Home" },
-              { email: email_other, type: "Other" },
-            ].filter(({ email }) => email);
-            const phone_jsonb = [
-              { number: phone_work, type: "Work" },
-              { number: phone_home, type: "Home" },
-              { number: phone_other, type: "Other" },
-            ].filter(({ number }) => number);
-            const unit = units.get(toText(unitName) ?? "");
-            const tagList = [
-              ...parseTags(tagNames),
-              ...(duplicateFlags[index] ? [POSSIBLE_DUPLICATE_TAG] : []),
-            ]
-              .map((name) => tags.get(name))
-              .filter((tag): tag is Tag => !!tag);
-
-            return dataProvider.create("candidates", {
-              data: {
-                first_name,
-                last_name,
-                gender,
-                title,
-                email_jsonb,
-                phone_jsonb,
-                background,
-                first_seen: readTimestamp(first_seen, "first_seen") ?? today,
-                last_seen: readTimestamp(last_seen, "last_seen") ?? today,
-                status,
-                unit_id: unit?.id,
-                tags: tagList.map((tag) => tag.id),
-                staff_id: user?.identity?.id,
-                linkedin_url: toWebUrl(linkedin_url),
-                current_company: toText(current_company),
-                location: toText(location),
-                skills: parseTags(skills),
-                expected_salary: toInteger(expected_salary),
-                available_from: toIsoDate(available_from)?.slice(0, 10),
-                source: toText(source),
-                pronouns: toText(pronouns),
-                date_of_birth: toIsoDate(date_of_birth)?.slice(0, 10),
-                citizenship: toText(citizenship),
-                civilian_job: toText(civilian_job),
-                city: toText(city),
-                document_type: toText(document_type),
-                document_number: toText(document_number),
-                consent_legal_basis: consentBasis,
-                consent_date: consentDay,
-                consent_source: toText(consent_source) ?? "CSV import",
-              },
-            });
-          },
-        ),
+          });
+        }),
       );
       return { created, duplicates, errors };
     },
@@ -230,11 +219,23 @@ export function useCandidateImport() {
   return processBatch;
 }
 
+const toPhones = (row: CandidateImportSchema) =>
+  CONTACT_TYPES.flatMap((type) =>
+    splitContactCell(
+      row[`phone_${type.toLowerCase() as Lowercase<ContactType>}`],
+    ).map((number) => ({ number, type })),
+  );
+
+const toEmails = (row: CandidateImportSchema) =>
+  CONTACT_TYPES.flatMap((type) =>
+    splitContactCell(
+      row[`email_${type.toLowerCase() as Lowercase<ContactType>}`],
+    ).map((email) => ({ email, type })),
+  );
+
 const toDuplicateProbe = (row: CandidateImportSchema): DuplicateProbe => ({
   document_number: toText(row.document_number) ?? undefined,
-  phone_jsonb: [row.phone_work, row.phone_home, row.phone_other]
-    .filter(Boolean)
-    .map((number) => ({ number: String(number), type: "Other" as const })),
+  phone_jsonb: toPhones(row),
 });
 
 const parseTags = (cell: ImportCell) =>
