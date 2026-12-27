@@ -1,9 +1,9 @@
 ---
 title: Migrations
-description: This document explains how to create and manage database migrations in Atomic CRM.
+description: This document explains how to create and manage database migrations in the CRM.
 ---
 
-Atomic CRM uses [declarative database schemas](https://supabase.com/docs/guides/local-development/declarative-database-schemas) to manage its database structure. The schema is defined in `.sql` files under `supabase/schemas/`, and migrations are auto-generated from those files.
+The CRM uses [declarative database schemas](https://supabase.com/docs/guides/local-development/declarative-database-schemas) to manage its database structure. The schema is defined in `.sql` files under `supabase/schemas/`, and migrations are auto-generated from those files.
 
 ## Schema Files
 
@@ -20,6 +20,7 @@ The `supabase/schemas/` directory contains the **source of truth** for the datab
 </style>
 | File | Contents |
 |------|----------|
+| `00_default_privileges.sql` | Default privileges |
 | `01_tables.sql` | Tables, foreign keys, indexes, extensions |
 | `02_functions.sql` | All PL/pgSQL functions |
 | `03_views.sql` | Views (`candidates_summary`, `units_summary`, `activity_log`, `init_state`) |
@@ -27,6 +28,8 @@ The `supabase/schemas/` directory contains the **source of truth** for the datab
 | `05_policies.sql` | Row Level Security policies |
 | `06_grants.sql` | Grants and default privileges |
 | `07_storage.sql` | Storage bucket policies |
+| `08_search.sql` | Global search columns, indexes and function |
+| `09_api_guard.sql` | Limits on what the API accepts |
 
 Files are numbered to control load order (tables must exist before functions that reference them).
 
@@ -108,6 +111,14 @@ Then copy the function's exact format from the dump output into `02_functions.sq
 
 ## Updating The Import Feature
 
-From the frontend UI, users can import contacts and companies via a csv file.
+From the frontend UI, users can import candidates, units and vacancies from CSV files.
 
-If you change the data structure for a contact, don't forget to modify the sample CSV file located at [`src/components/atomic-crm/candidates/candidates_export.csv`](https://github.com/marmelab/atomic-crm/blob/main/src/components/atomic-crm/contacts/contacts_export.csv). You'll also need to modify the import function found in [`src/components/atomic-crm/candidates/useCandidateImport.tsx`](https://github.com/marmelab/atomic-crm/blob/main/src/components/atomic-crm/contacts/useContactImport.tsx).
+If you change the data structure of one of these, update its sample file and import:
+
+| Entity     | Sample CSV                                 | Import                                  |
+| ---------- | ------------------------------------------ | --------------------------------------- |
+| Candidates | `candidates/candidates_export.csv`         | `candidates/useCandidateImport.tsx`     |
+| Units      | `dataImport/units_sample.csv`              | `dataImport/useUnitImport.ts`           |
+| Vacancies  | `vacancies/import/vacancies_sample.csv`    | `vacancies/import/useVacancyImport.ts`  |
+
+Paths are relative to `src/components/atomic-crm/`. After a schema change, run `npm run gen:types` and `npm run check:schema-drift` (it resets the local database).

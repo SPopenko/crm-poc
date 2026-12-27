@@ -1,19 +1,13 @@
 ---
 title: Data Providers
-description: This document explains the data providers used in the development of Atomic CRM.
+description: This document explains the data providers used in the CRM.
 ---
 
-By default, the Atomic CRM uses [Supabase](https://supabase.com) for the backend API. Supabase is an open-source alternative to Firebase, built on top of Postgres. It provides a REST API and a real-time subscription system. The generous free tier allows you to run a small CRM for free.
+By default, the CRM uses [Supabase](https://supabase.com) for the backend: a Postgres database with a REST API, authentication, storage and edge functions.
 
 ## Using Test Data
 
-Developing features with an empty database can be challenging. To help with this, Atomic CRM includes a CSV file with test data that can be imported into the application.
-
-To import the test data, follow these steps:
-
-1. Go to the contacts page.
-2. Click the "Import" button.
-3. Select the file located at `test-data/candidates.csv`.
+On a local stack, `make seed-demo` creates demo units, vacancies, candidates, applications and recruiters. To load candidates only, use **Import CSV** on the Candidates page with `test-data/candidates.csv`.
 
 ## Using A Fake API For Development
 
@@ -24,16 +18,12 @@ For development purposes, you can use an alternative data provider called [FakeR
 Type the following command to start the application with the FakeRest data provider:
 
 ```bash
-npm run dev:demo
+make start-demo
 ```
 
 This will start the application on [http://localhost:5173/](http://localhost:5173/) using FakeRest as the data provider. You will be logged in as a demo user with admin rights. The CRM will be pre-filled with random test data. You can modify the data, but it will be reset when you reload the page.
 
-If you add custom fields and want them to be included in the FakeRest data, you can modify the data generator logic located in the [`src/components/atomic-crm/providers/fakerest/dataGenerator`](https://github.com/marmelab/atomic-crm/blob/main/src/components/atomic-crm/providers/fakerest/dataGenerator/) directory.
-
-:::tip
-The [Atomic CRM demo](https://marmelab.com/atomic-crm-demo/) also uses FakeRest. Check it out to see how it works!
-:::
+If you add custom fields and want them to be included in the FakeRest data, you can modify the data generator logic located in the [`src/components/atomic-crm/providers/fakerest/dataGenerator`](https://github.com/SPopenko/crm-poc/blob/main/src/components/atomic-crm/providers/fakerest/dataGenerator/) directory.
 
 ### Setting Up The FakeRest Data Provider
 
@@ -57,6 +47,6 @@ export default App;
 
 ### Filters Syntax
 
-The list filters used in this project MUST follow the [`ra-data-postgrest`](https://github.com/raphiniert-com/ra-data-postgrest) convention, where the filter operator is concatenated to the field name with an `@`. For example, to filter contacts by first name, you would use the `first_name@eq` filter.
+The list filters used in this project MUST follow the [`ra-data-postgrest`](https://github.com/raphiniert-com/ra-data-postgrest) convention, where the filter operator is concatenated to the field name with an `@`. For example, to filter candidates by first name, you would use the `first_name@eq` filter.
 
-When using FakeRest, the filters are mapped at runtime to the FakeRest filter syntax by the the [`supabaseAdapter`](https://github.com/marmelab/atomic-crm/blob/main/src/components/atomic-crm/providers/fakerest/internal/supabaseAdapter.ts) file. If a filter is not yet supported by the adapter, you have to modify this file to add support for it.
+When using FakeRest, the filters are mapped at runtime to the FakeRest filter syntax by the [`supabaseAdapter`](https://github.com/SPopenko/crm-poc/blob/main/src/components/atomic-crm/providers/fakerest/internal/supabaseAdapter.ts) file. If a filter is not yet supported by the adapter, you have to modify this file to add support for it.

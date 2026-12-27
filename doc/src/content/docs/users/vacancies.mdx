@@ -1,0 +1,40 @@
+---
+title: Vacancies and the Pipeline
+description: Create vacancies, move candidates through the recruitment pipeline, recommend and decline.
+---
+
+## The Vacancy List
+
+![Vacancies](../../images/vacancies.png)
+
+Filter by state (Active, Filled, Cancelled), by unit, by title, position code or skills, and switch on **Mine** to see your own. Create a vacancy with **New vacancy**, or [upload several as CSV](../import-data#vacancies).
+
+Every recruiter sees every vacancy. A vacancy has at most one working recruiter: any recruiter can **take** an unassigned vacancy or release their own, and an administrator can reassign it. Only the working recruiter or an administrator moves its candidates, schedules interviews and issues letters.
+
+## The Pipeline
+
+![Vacancy pipeline](../../images/vacancy-pipeline.png)
+
+Each vacancy has a board with one column per stage. All vacancies share one pipeline, by default: Applied, Screening call, Documents check, Tests, Interview, Recommended, Declined. An administrator edits the stages in [Settings](../settings).
+
+Add people with **Add candidates**, then drag cards between columns; any move is allowed. Cards show the number of days in the stage. Some stages open a dialog:
+
+| Stage kind  | Dialog                                                   |
+| ----------- | -------------------------------------------------------- |
+| Interview   | Schedule the interview (can be skipped)                  |
+| Recommended | Recommendation letter, built from the template           |
+| Declined    | Decline reason, required                                 |
+
+Click a card to open the application panel: stage history, interviews, letter and notes. A letter is printed or saved as PDF from the browser.
+
+## Closing a Vacancy
+
+Change the state from the vacancy header to **Filled** or **Cancelled**, with a closure reason. You can decline the remaining candidates at the same time. A closed vacancy is not reopened: use **Duplicate as new**.
+
+## The Public Application Form
+
+A vacancy that is Active and marked **Public** accepts applications from a form that needs no sign-in, in Ukrainian, English, Spanish and Portuguese. Its address is `<app URL>#/apply?vacancy=<id>`; add `&lang=en` to choose the language.
+
+![Application form](../../images/apply-form.png)
+
+A unit website can list open vacancies and their form links with the read-only [public API](https://github.com/SPopenko/crm-poc/blob/main/docs/public-api.md).

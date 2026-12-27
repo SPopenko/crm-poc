@@ -76,7 +76,7 @@ If you need to debug the backend, you can access the following services:
 ## Documentation
 
 - Product design and business rules (v1.1): [`docs/design/`](./docs/design/README.md), with the implementation backlog in [`docs/backlog/`](./docs/backlog/README.md).
-- User and developer documentation inherited from Atomic CRM (settings, import, global search, user management, deployment, customizing, migrations...): [`doc/`](./doc/), or online at [https://marmelab.com/atomic-crm/doc/](https://marmelab.com/atomic-crm/doc/). Pages about deals and the original sales workflow describe the template, not this product.
+- User and developer documentation (using the CRM, import, search, users, deployment, customizing, migrations...): [`doc/`](./doc/), run it with `make doc`.
 
 ## Testing
 
@@ -106,12 +106,9 @@ Unit test files are named `*.test.ts` or `*.test.tsx` and live next to the code 
 
 Pushing to `main` deploys automatically once the **Check** workflow is green: the database migrations and edge functions go to Supabase, the built app goes to GitHub Pages, and the **Smoke test** workflow then verifies the deployed app. The **Seed demo data** workflow can be run by hand to fill the hosted project with demo data. See [`deploy.yml`](./.github/workflows/deploy.yml) for the secrets and variables it needs, and the [deployment guide](./doc/src/content/docs/developers/deploy.mdx) for deploying by hand (`make supabase-deploy`, `npm run ghpages:deploy`).
 
-## Upgrading
+## Upstream Changes
 
-This project started from the Atomic CRM template and has diverged from it substantially (recruiting resources, a different dashboard, new settings). Pulling in upstream changes is therefore a manual, reviewed process:
-
-- Read the [Upgrade Guide](./doc/src/content/docs/developers/upgrade.mdx) for the manual steps of each major version, for example the switch to Base UI and the runtime `config.js` that came with Atomic CRM v2.0, and the [Getting Updates](./doc/src/content/docs/developers/getting-updates.mdx) chapter.
-- Database changes are made in `supabase/schemas/` and turned into migrations, see [Migrations](./doc/src/content/docs/developers/migrations.mdx).
+This project started from the Atomic CRM template and has diverged from it substantially (renamed entities, recruiting resources, a different dashboard and settings). Upstream changes are ported by hand: see [Getting Updates](./doc/src/content/docs/developers/getting-updates.mdx).
 
 ## License
 

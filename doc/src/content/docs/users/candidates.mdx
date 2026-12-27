@@ -1,0 +1,26 @@
+---
+title: Candidates
+description: The candidate list, the candidate record, permanent IDs, consent and retention.
+---
+
+## The Candidate List
+
+![Candidates](../../images/candidates.png)
+
+Search by name, ID, skills and more, and filter by skills, location, citizenship, availability and status. Select several candidates to tag them, export them or add them to a vacancy. [Import and export](../import-data) work from the same page.
+
+## The Candidate Record
+
+![Candidate record](../../images/candidate-record.png)
+
+The record holds the profile, documents, consent, tags and tasks, the candidate's applications and an activity timeline. Call, WhatsApp, email and **Log activity** shortcuts add to the timeline; notes can have attachments.
+
+Creating a candidate requires a first name, last name, date of birth and citizenship. Each candidate gets a permanent ID when saved: `UA-######-c` for Ukrainian citizens and `FN-######-L` for others. The ID never changes, and after a [merge](../merging-candidates) the old ID still finds the kept record.
+
+## Possible Duplicates
+
+A record that shares an identity document number or a phone number with another one is tagged `possible-duplicate`. Review it and [merge](../merging-candidates) if it is the same person.
+
+## Personal Data
+
+No record is erased automatically. Twelve months after a candidate's last application closed, an administrator can erase the document number and birth date from **Settings > Data retention**. See [data handling](https://github.com/SPopenko/crm-poc/blob/main/docs/design/data-handling.md) for what the change log keeps.
