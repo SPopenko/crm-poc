@@ -172,6 +172,26 @@ describe("OAuthConsentPage", () => {
     expect(approve).toHaveBeenCalledWith("auth-123");
   });
 
+  it("does not present an app's own address as a website (scan F40)", async () => {
+    const screen = await renderConsentPage({
+      getAuthorizationDetails: () =>
+        Promise.resolve({
+          data: {
+            ...authorizationDetails,
+            redirect_uri: "evilapp://example.com/callback",
+          },
+          error: null,
+        }),
+    });
+
+    await expect
+      .element(screen.getByText(/app on this device \(evilapp:\)/))
+      .toBeVisible();
+    await expect
+      .element(screen.getByText("example.com", { exact: true }))
+      .not.toBeInTheDocument();
+  });
+
   it("refuses an id that is not one the server issues (FS-F15)", async () => {
     const getDetails = vi.fn();
     const screen = await renderConsentPage(

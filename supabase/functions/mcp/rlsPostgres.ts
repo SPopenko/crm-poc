@@ -7,6 +7,8 @@
 // as `mcp_authenticator` instead (see mcpLogin.ts), a role that can only become
 // `authenticated`: no statement can raise its own rights.
 //
+import { ALLOWED_FUNCTIONS } from "./allowedFunctions.ts";
+
 // This module has no npm: imports on purpose: it only needs the `query` and
 // `release` shape of a pg client, so the unit tests drive it with a stub.
 
@@ -32,6 +34,16 @@ export interface SqlPool {
   connect(): Promise<SqlClient>;
 }
 
+// Names in a statement that only the catalog can judge.
+export interface SqlReferences {
+  // Names written before a dot: schemas among them must be allowed ones.
+  qualifiers: string[];
+  // Names written after a dot, which Postgres may run as functions.
+  members: string[];
+  // Tables the statement modifies: they must belong to `public`.
+  targets: string[];
+}
+
 export interface QueryOptions {
   // Runs the statement in a READ ONLY transaction: Postgres then refuses any
   // write, including those hidden inside a volatile function called from a
@@ -40,6 +52,11 @@ export interface QueryOptions {
   // For model-written SQL: keep at most MAX_ROWS rows and MAX_RESULT_BYTES of
   // them. A read is fetched through a cursor, so the rest is never loaded.
   limitResult?: boolean;
+  // Checked against the catalog, in the same transaction, before the statement.
+  references?: SqlReferences;
+  // For a write that returns rows: where its main INSERT, UPDATE or DELETE
+  // starts, so that the rows can be bounded inside the database.
+  returningFrom?: number;
 }
 
 export interface RlsPostgres {
@@ -67,9 +84,27 @@ export const STATEMENT_TIMEOUT = "8s";
 // `public` carry their own `SET search_path`, so they are unaffected.
 export const SEARCH_PATH = "public";
 
+// A statement waiting on another transaction's lock gives up sooner.
+export const LOCK_TIMEOUT = "2s";
+
+// Time for the whole call of a query read in batches.
+const DEADLINE_MS = 8000;
+
+// Schemas a statement may name. `extensions` (http) and `net` (pg_net) can make
+// the database issue HTTP requests, and other platform schemas are not the CRM.
+export const ALLOWED_SCHEMAS = [
+  "public",
+  "pg_catalog",
+  "auth",
+  "information_schema",
+];
+// A name after a dot that matches one of their columns is read as that column.
+const COLUMN_SCHEMAS = ["public", "information_schema", "pg_catalog"];
+
 export const MAX_ROWS = 1000;
 export const MAX_RESULT_BYTES = 500_000;
 const FETCH_SIZE = 50;
+const ROW_TOO_LARGE = "MCP_ROW_TOO_LARGE";
 
 const PERMISSION_DENIED = "42501";
 
@@ -104,23 +139,100 @@ function markTruncated(rows: unknown[]): unknown[] {
   ];
 }
 
+// Keeps a row larger than the whole result budget in the database: the cast
+// fails, naming the reason, before the row is sent.
+function boundedRows(source: string): string {
+  return `select * from ${source} as mcp_r where case when pg_catalog.octet_length(row(mcp_r.*)::text) <= ${MAX_RESULT_BYTES} then true else ('${ROW_TOO_LARGE} ' || pg_catalog.octet_length(row(mcp_r.*)::text))::boolean end`;
+}
+
+// The write becomes the last CTE, so that the database returns a bounded number
+// of bounded rows. It still applies to every row it matches.
+function boundedWrite(sql: string, mainAt: number): string {
+  const ctes = sql.slice(0, mainAt).trimEnd();
+  const main = `mcp_write as (${sql.slice(mainAt)}\n)`;
+  const head = ctes ? `${ctes}, ${main}` : `with ${main}`;
+  return `${head} ${boundedRows("mcp_write")} limit ${MAX_ROWS + 1}`;
+}
+
 async function fetchLimited(
   client: SqlClient,
   text: string,
 ): Promise<unknown[]> {
+  const deadline = Date.now() + DEADLINE_MS;
   // The extended protocol keeps this a single statement.
   await client.query({
-    text: `declare mcp_result no scroll cursor for ${text}`,
+    text: `declare mcp_result no scroll cursor for ${boundedRows(`(${text}\n)`)}`,
     queryMode: "extended",
   });
   const kept: unknown[] = [];
   let bytes = 0;
   for (;;) {
+    const left = deadline - Date.now();
+    if (left <= 0) throw new Error("The query took too long.");
+    // The timeout restarts with each statement: give it what is left.
+    await client.query(`set local statement_timeout = ${Math.ceil(left)}`);
     const { rows } = await client.query(`fetch ${FETCH_SIZE} from mcp_result`);
     const taken = takeWithinLimits(rows, kept, bytes);
     if (taken.truncated) return markTruncated(kept);
     if (rows.length < FETCH_SIZE) return kept;
     bytes = taken.bytes;
+  }
+}
+
+async function checkReferences(
+  client: SqlClient,
+  { qualifiers, members, targets }: SqlReferences,
+): Promise<void> {
+  if (!qualifiers.length && !members.length && !targets.length) return;
+  const { rows } = await client.query(
+    `select
+       (select nspname from pg_catalog.pg_namespace
+         where nspname = any($1::text[]) and nspname <> all($4::text[])
+         limit 1) as schema,
+       (select p.proname from pg_catalog.pg_proc p
+         where p.proname = any($2::text[])
+           and p.pronargs >= 1 and p.pronargs - p.pronargdefaults <= 1
+           and p.proname <> all($5::text[])
+           and not exists (
+             select 1 from pg_catalog.pg_attribute a
+               join pg_catalog.pg_class c on c.oid = a.attrelid
+               join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+             where a.attname = p.proname and not a.attisdropped
+               and n.nspname = any($6::text[]))
+         limit 1) as function,
+       (select t.name from pg_catalog.unnest($3::text[]) as t(name)
+         where not exists (
+           select 1 from pg_catalog.pg_class c
+             join pg_catalog.pg_namespace n on n.oid = c.relnamespace
+           where n.nspname = 'public' and c.relname = t.name
+             and c.relkind in ('r', 'p', 'v'))
+         limit 1) as target`,
+    [
+      qualifiers,
+      members,
+      targets,
+      ALLOWED_SCHEMAS,
+      [...ALLOWED_FUNCTIONS],
+      COLUMN_SCHEMAS,
+    ],
+  );
+  const found = (rows[0] ?? {}) as {
+    schema?: string | null;
+    function?: string | null;
+    target?: string | null;
+  };
+  if (found.schema) {
+    throw new Error(
+      `Reference to "${found.schema}" is not allowed: only objects from the ${ALLOWED_SCHEMAS.join(", ")} schemas can be used.`,
+    );
+  }
+  if (found.function) {
+    throw new Error(
+      `"${found.function}" after a dot would call a function that is not allowed. If it is an alias, rename it.`,
+    );
+  }
+  if (found.target) {
+    throw new Error(`"${found.target}" is not a table of the CRM.`);
   }
 }
 
@@ -135,7 +247,10 @@ async function execute(
   }
   // The extended query protocol runs the text as a single statement.
   const { rows } = await client.query({
-    text,
+    text:
+      options.returningFrom === undefined
+        ? text
+        : boundedWrite(text, options.returningFrom),
     values: params,
     queryMode: "extended",
   });
@@ -161,8 +276,12 @@ async function runInTransaction(
   // The SQL checks read plain string literals the standard way.
   await client.query("set local standard_conforming_strings = on");
   await client.query(`set local statement_timeout = '${STATEMENT_TIMEOUT}'`);
+  await client.query(`set local lock_timeout = '${LOCK_TIMEOUT}'`);
   if (options.readOnly) {
     await client.query("set transaction read only");
+  }
+  if (options.references) {
+    await checkReferences(client, options.references);
   }
   const rows = await execute(client, text, params, options);
   await client.query("commit");
@@ -193,6 +312,10 @@ export function createRlsPostgres(
         } catch {
           // The connection is in an unknown state: drop it from the pool.
           poisoned = true;
+        }
+        if (error instanceof Error && error.message.includes(ROW_TOO_LARGE)) {
+          error.message =
+            "A result row is larger than the result limit. Select fewer or shorter columns.";
         }
         if (
           error instanceof Error &&
