@@ -95,6 +95,8 @@ grant all on table public.favicons_excluded_domains to service_role;
 
 revoke all on table public.user_invitations from anon, authenticated;
 grant all on table public.user_invitations to service_role;
+revoke all on table public.auth_email_change_approvals from anon, authenticated;
+grant all on table public.auth_email_change_approvals to service_role;
 
 -- View grants
 grant all on table public.activity_log to authenticated;
@@ -121,7 +123,8 @@ grant all on table public.application_stage_changes to service_role;
 grant all on table public.interviews to authenticated;
 grant all on table public.interviews to service_role;
 
-grant all on table public.recommendation_letters to authenticated;
+revoke all on table public.recommendation_letters from authenticated;
+grant select, insert, delete on table public.recommendation_letters to authenticated;
 grant all on table public.recommendation_letters to service_role;
 
 grant all on table public.unit_contact_points to authenticated;
@@ -244,3 +247,7 @@ revoke all on function public.purge_expired_personal_data(boolean) from public;
 revoke all on function public.purge_expired_personal_data(boolean) from anon;
 grant execute on function public.purge_expired_personal_data(boolean) to authenticated;
 grant execute on function public.purge_expired_personal_data(boolean) to service_role;
+revoke all on function public.guard_auth_email_change() from public, anon, authenticated;
+grant execute on function public.guard_auth_email_change() to service_role;
+revoke all on function public.set_staff_access(uuid, uuid, boolean, boolean) from public, anon, authenticated;
+grant execute on function public.set_staff_access(uuid, uuid, boolean, boolean) to service_role;
