@@ -25,13 +25,15 @@ export type Rpc = (
  */
 export const rpcInUserTimeZone =
   (client: Pick<SupabaseClient, "rpc">): Rpc =>
-  (fn, args) =>
-    client
-      .rpc(fn, args)
-      .setHeader(
-        "Prefer",
-        `timezone=${Intl.DateTimeFormat().resolvedOptions().timeZone}`,
-      );
+  (fn, args) => {
+    const call = client.rpc(fn, args);
+    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone;
+    // A browser that cannot tell its zone reports none or "Etc/Unknown", which
+    // the server refuses: such a call keeps the server's UTC dates
+    return !zone || zone === "Etc/Unknown"
+      ? call
+      : call.setHeader("Prefer", `timezone=${zone}`);
+  };
 
 /**
  * The recruiting steps as database functions, one transaction each. The demo
