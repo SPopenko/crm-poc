@@ -1,7 +1,8 @@
 import type { Identifier } from "ra-core";
 
 /**
- * Who may work a vacancy (story #52, decisions D8 and D9).
+ * Who may work a vacancy (story #52, decisions D8 and D9 of
+ * adr/ADR-0036-product-decisions.md).
  *
  * - Every recruiter sees everything.
  * - A vacancy has at most one working recruiter (`staff_id`). Any recruiter can

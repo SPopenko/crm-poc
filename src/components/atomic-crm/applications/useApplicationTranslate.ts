@@ -2,10 +2,10 @@ import { useCallback } from "react";
 import { useTranslate } from "ra-core";
 
 /**
- * English defaults of the application panel strings (E06). Keys live under
+ * English defaults of the application panel strings. Keys live under
  * `crm.application_panel.*` so a locale catalog can override them; until then
- * every locale falls back to these. Kept here, not in the shared message
- * catalogs, so parallel epics don't collide on those files.
+ * every locale falls back to these. Kept here, apart from the shared message
+ * catalogs.
  */
 export const applicationPanelMessages = {
   candidate_at_vacancy: "%{vacancy} at %{unit}",

@@ -20,7 +20,7 @@ interface PendingMove extends StageMoveRequest {
 }
 
 /**
- * Moves an application to a stage the way every screen must (flows.md §2):
+ * Moves an application to a stage the way every screen must:
  * opens the dialog that onEnterStage(kind) asks for, then calls
  * moveApplication. Render `dialog` somewhere in the component;
  * `requestMove` resolves true once moved, false when the user cancelled

@@ -30,7 +30,7 @@ export const RatingStars = ({ rating }: { rating: number }) => {
 };
 
 /**
- * Interviews of the application (flows.md §3): list, "Schedule interview",
+ * Interviews of the application: list, "Schedule interview",
  * and "Log outcome" on past or unlogged ones. An "advance" outcome offers the
  * next stage, a "reject" outcome opens the rejection modal.
  */

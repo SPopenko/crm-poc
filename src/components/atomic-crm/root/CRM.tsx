@@ -338,7 +338,7 @@ const MobileAdmin = (
         <Resource name="units" list={MobileUnitList} show={UnitShow} />
         <Resource name="submissions" list={MobileSubmissionList} />
         <Resource name="tasks" list={MobileTasksList} />
-        {/* the vacancy page, so its board works on mobile (E05) */}
+        {/* the vacancy page, so its board works on mobile */}
         <Resource
           name="vacancies"
           list={MobileVacancyList}

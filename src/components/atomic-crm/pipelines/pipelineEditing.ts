@@ -50,7 +50,7 @@ export const newPipelineStages = (): DraftStage[] =>
     color,
   }));
 
-/** Rules 1-2 of pipelines.md, plus a name on every stage */
+/** The rules of validatePipelineStages, plus a name on every stage */
 export const validateDraftStages = (
   stages: DraftStage[],
 ): PipelineValidationError[] => {

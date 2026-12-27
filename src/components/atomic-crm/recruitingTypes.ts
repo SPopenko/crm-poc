@@ -1,8 +1,8 @@
 import type { Identifier, RaRecord } from "ra-core";
 
 /**
- * Recruiting resources (docs/design/data-model.md). Re-exported from types.ts,
- * which stays the single import path; feature epics append to this file.
+ * Recruiting resources (doc/src/content/docs/developers/data-model.mdx).
+ * Re-exported from types.ts, which stays the single import path.
  */
 
 export type StageKind =
@@ -192,7 +192,7 @@ export type Submission = {
   stage_kind: StageKind;
 } & Pick<RaRecord, "id">;
 
-/** Parameters and results of the recruiting dataProvider methods (docs/v1/design/flows.md) */
+/** Parameters and results of the recruiting dataProvider methods */
 export interface MoveApplicationParams {
   applicationId: Identifier;
   toStageId: Identifier;

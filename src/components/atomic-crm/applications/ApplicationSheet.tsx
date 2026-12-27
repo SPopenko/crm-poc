@@ -24,7 +24,7 @@ import { candidateName } from "./dialogs/candidateName";
 import { useApplicationTranslate } from "./useApplicationTranslate";
 
 /**
- * The application panel (E06, screens.md § Application panel): a right sheet
+ * The application panel: a right sheet
  * over the vacancy board with everything about this candidate in this vacancy. The
  * vacancy page keeps the open application in the URL (`?application=id`).
  */

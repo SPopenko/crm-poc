@@ -42,7 +42,7 @@ import type { StageDialogProps } from "./types";
 const today = () => toLocalIsoDate(new Date());
 
 /**
- * Recommend (D12, D21): decision date, comment and the letter generated from
+ * Recommend (D20, D21): decision date, comment and the letter generated from
  * the Settings template. Confirming issues the letter, moves the candidate to
  * Recommended and, when asked, closes the vacancy as Filled through the shared
  * closeVacancy (declining the other active candidates). No Skip.

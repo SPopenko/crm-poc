@@ -2,6 +2,7 @@
  * The attachments bucket is private. Records keep a stable (public-shaped) URL
  * that identifies the file but does not open it: it is swapped for an expiring
  * signed URL when data is read, and swapped back before data is saved.
+ * See adr/ADR-0139-private-attachments.md
  */
 import type { DataProvider } from "ra-core";
 

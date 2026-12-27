@@ -7,7 +7,10 @@ const URL_ = process.env.VITE_SUPABASE_URL ?? "http://127.0.0.1:54341";
 
 const documentedSql = () => {
   const page = readFileSync(
-    new URL("../docs/public-api.md", import.meta.url),
+    new URL(
+      "../doc/src/content/docs/developers/public-api.mdx",
+      import.meta.url,
+    ),
     "utf8",
   );
   const blocks = [...page.matchAll(/```sql\n([\s\S]*?)```/g)];

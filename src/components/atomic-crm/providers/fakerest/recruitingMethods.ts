@@ -124,7 +124,7 @@ export const createRecruitingMethods = ({
     });
 
   /**
-   * Writes the move of one application (flows.md §2): stage, time in stage,
+   * Writes the move of one application: stage, time in stage,
    * index, history row, submission stamp (first entry into a submitted stage
    * only) and rejection fields (set on entering rejected, cleared on leaving).
    */

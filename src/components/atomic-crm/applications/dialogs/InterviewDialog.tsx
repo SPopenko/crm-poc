@@ -11,7 +11,7 @@ import { useScheduleInterview } from "./useScheduleInterview";
 
 /**
  * "Schedule interview" dialog shown when a card enters an interview stage
- * (flows.md §3): Schedule creates the interview for the target stage, then
+ * Schedule creates the interview for the target stage, then
  * the card moves; Skip moves without one.
  */
 export const InterviewDialog = ({
