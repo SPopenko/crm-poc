@@ -1,12 +1,8 @@
-import type { DataProvider, Identifier } from "ra-core";
+import chunk from "lodash/chunk";
+import type { DataProvider } from "ra-core";
 
 /** How many ids one request carries */
 const ID_BATCH_SIZE = 500;
-
-const inBatches = (ids: Identifier[]): Identifier[][] =>
-  Array.from({ length: Math.ceil(ids.length / ID_BATCH_SIZE) }, (_, index) =>
-    ids.slice(index * ID_BATCH_SIZE, (index + 1) * ID_BATCH_SIZE),
-  );
 
 /**
  * `getMany` and `deleteMany` for any number of ids: a long list of them does
@@ -17,7 +13,7 @@ export const batchedIdMethods = (
 ): Pick<DataProvider, "getMany" | "deleteMany"> => ({
   async getMany(resource, params) {
     const responses = await Promise.all(
-      inBatches(params.ids).map((ids) =>
+      chunk(params.ids, ID_BATCH_SIZE).map((ids) =>
         dataProvider.getMany(resource, { ...params, ids }),
       ),
     );
@@ -26,7 +22,7 @@ export const batchedIdMethods = (
   async deleteMany(resource, params) {
     const deleted = [];
     // one batch at a time, so that a failure stops the deletion
-    for (const ids of inBatches(params.ids)) {
+    for (const ids of chunk(params.ids, ID_BATCH_SIZE)) {
       const { data } = await dataProvider.deleteMany(resource, {
         ...params,
         ids,
