@@ -40,6 +40,18 @@ Based on the complexity of the feature request, the main thread runs one of two 
 - **Complex**: everything else. The planner decomposes it into tickets; developers, reviewers, and the merger run as a coordinated wave.
 :::
 
+## Decisions and Documentation
+
+The harness keeps written knowledge in the same places as everyone else who works on the project:
+
+| Question | Place | Written by |
+| --- | --- | --- |
+| Why did we decide this? | `adr/` | The developer agent, only for structural decisions |
+| How does it work now? | This documentation, in `doc/` | The developer agent, together with the code change |
+| Which short project facts does neither show? | `MEMORY.md` | The documentator agent, at the end of a session |
+
+The reviewer rejects a change that leaves a documentation page wrong or makes a structural decision without a record. When a request comes from a GitHub issue, mention its number: the decision records are named after it.
+
 ## Inspecting a Change
 
 To see exactly what a harness session produced, use the diff command from within the session:
