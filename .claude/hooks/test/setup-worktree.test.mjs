@@ -211,4 +211,40 @@ describe("setup-worktree session-branch topology (PreToolUse/Agent)", () => {
     }
     expect(logTxt.includes("SESSION-BRANCH FAILED")).toBe(false);
   });
+
+  const commitIn = (wt, file) => {
+    writeFileSync(join(wt, file), `${file}\n`);
+    spawnSync("git", ["-C", wt, "add", "."]);
+    spawnSync("git", ["-C", wt, "commit", "-qm", file]);
+  };
+
+  test("an orphan branch with its own commits is checked out again, not deleted", () => {
+    dispatch({ taskId: "TASK-003" });
+    commitIn(join(WB, "TASK-003"), "approved.txt");
+    rmSync(join(WB, "TASK-003"), { recursive: true, force: true });
+    g("worktree", "prune");
+
+    expect(dispatch({ taskId: "TASK-003" }).status).toBe(0);
+
+    expect(existsSync(join(WB, "TASK-003", "approved.txt"))).toBe(true);
+  });
+
+  test("a merged simple worktree is brought up to the session branch", () => {
+    dispatch();
+    commitIn(join(WB, "_session"), "wave.txt");
+
+    dispatch();
+
+    expect(existsSync(join(WB, "simple", "wave.txt"))).toBe(true);
+  });
+
+  test("a simple worktree with commits of its own is left alone", () => {
+    commitIn(join(WB, "simple"), "mine.txt");
+    commitIn(join(WB, "_session"), "other.txt");
+
+    expect(dispatch().status).toBe(0);
+
+    expect(existsSync(join(WB, "simple", "mine.txt"))).toBe(true);
+    expect(existsSync(join(WB, "simple", "other.txt"))).toBe(false);
+  });
 });

@@ -12,7 +12,7 @@
 // Pure env-inspection + additionalContext: no MCP calls (MCP may be disabled in
 // hosted/headless runs), no git mutation, never throws.
 
-import { readFileSync, mkdirSync } from "node:fs";
+import { appendFileSync, readFileSync, mkdirSync } from "node:fs";
 import { createHookContext } from "./lib/context.mjs";
 import { detectInflight } from "./lib/session-state.mjs";
 
@@ -40,6 +40,20 @@ try {
 
 ctx.log(`SESSION-BOOTSTRAP session_dir=${sessionDir}`);
 
+// Claude Code sets CLAUDE_PROJECT_DIR for hooks, not for Bash tool commands, but
+// the orchestrator and merger commands use it. Export it through the env file.
+if (process.env.CLAUDE_ENV_FILE) {
+  try {
+    const quoted = `'${ctx.repo.replaceAll("'", `'\\''`)}'`;
+    appendFileSync(
+      process.env.CLAUDE_ENV_FILE,
+      `export CLAUDE_PROJECT_DIR=${quoted}\n`,
+    );
+  } catch (e) {
+    ctx.log(`SESSION-BOOTSTRAP env file not written: ${e.message}`);
+  }
+}
+
 // Resume banner: on a RESUMED session (same id → same namespace), the previous
 // orchestrator process is gone and nothing re-launches it, so an interrupted
 // harness would otherwise sit dead. If THIS session has in-flight harness state
@@ -49,7 +63,9 @@ ctx.log(`SESSION-BOOTSTRAP session_dir=${sessionDir}`);
 let resume = "";
 try {
   const { inflight, phase } = detectInflight(ctx);
-  if (inflight === true) {
+  // After a compaction the orchestrator may still be running: never offer a
+  // second one.
+  if (inflight === true && input.source !== "compact") {
     ctx.log(`SESSION-BOOTSTRAP resume-available phase=${phase}`);
     resume =
       `\n<harness_resume>` +

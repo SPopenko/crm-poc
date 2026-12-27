@@ -1,7 +1,8 @@
-// Tests for reinject-invariants.mjs, a PostCompact hook that re-injects the
+// Tests for reinject-invariants.mjs, a SessionStart(compact) hook that re-injects the
 // load-bearing harness invariants via hookSpecificOutput.additionalContext.
 // It must always exit 0 (fail-open), emit parseable JSON, and stay compact.
 
+import { readFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { spawnSync } from "node:child_process";
@@ -18,16 +19,26 @@ const runHook = (payload) =>
 
 const parse = (r) => JSON.parse(r.stdout);
 
+const SETTINGS = JSON.parse(
+  readFileSync(join(HERE, "..", "..", "settings.json"), "utf8"),
+);
+
 describe("reinject-invariants hook", () => {
-  test("emits additionalContext on a PostCompact payload", () => {
+  test("is registered where additionalContext is honoured", () => {
+    const registered = SETTINGS.hooks.SessionStart.filter((group) =>
+      JSON.stringify(group.hooks).includes("reinject-invariants"),
+    ).map((group) => group.matcher);
+    expect(registered).toEqual(["compact"]);
+  });
+
+  test("emits additionalContext on a compact SessionStart payload", () => {
     const r = runHook({
-      hook_event_name: "PostCompact",
-      trigger: "auto",
-      compact_summary: "previous work summary",
+      hook_event_name: "SessionStart",
+      source: "compact",
     });
     expect(r.status).toBe(0);
     const out = parse(r);
-    expect(out.hookSpecificOutput.hookEventName).toBe("PostCompact");
+    expect(out.hookSpecificOutput.hookEventName).toBe("SessionStart");
     expect(out.hookSpecificOutput.additionalContext).toMatch(
       /harness-invariants/,
     );
@@ -35,7 +46,11 @@ describe("reinject-invariants hook", () => {
 
   test("injected block covers the load-bearing invariants", () => {
     const out = parse(
-      runHook({ hook_event_name: "PostCompact", trigger: "manual" }),
+      runHook({
+        hook_event_name: "SessionStart",
+        source: "compact",
+        trigger: "manual",
+      }),
     );
     const ctx = out.hookSpecificOutput.additionalContext;
     expect(ctx).toMatch(/Worktree scope/);
@@ -46,7 +61,11 @@ describe("reinject-invariants hook", () => {
 
   test("injected block stays under 25 lines", () => {
     const out = parse(
-      runHook({ hook_event_name: "PostCompact", trigger: "auto" }),
+      runHook({
+        hook_event_name: "SessionStart",
+        source: "compact",
+        trigger: "auto",
+      }),
     );
     const lines = out.hookSpecificOutput.additionalContext.split("\n").length;
     expect(lines).toBeLessThanOrEqual(25);

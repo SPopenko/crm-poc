@@ -12,6 +12,7 @@ import {
 import { useApplicationTranslate } from "../applications/useApplicationTranslate";
 import type { RecommendationLetter } from "../types";
 import { LetterDocument } from "./LetterDocument";
+import { formatLetterDate } from "./letterTemplate";
 import { printLetter } from "./printLetter";
 
 /** The issued letter with "Print or save as PDF" */
@@ -35,9 +36,7 @@ export const LetterViewDialog = ({
           <LetterDocument
             unitName={letter.unit_name}
             number={letter.letter_number}
-            date={new Date(letter.decision_date).toLocaleDateString(locale, {
-              dateStyle: "long",
-            })}
+            date={formatLetterDate(letter.decision_date, locale)}
             body={letter.body}
             signedBy={letter.signed_by}
             preparedBy={letter.prepared_by}

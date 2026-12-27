@@ -150,6 +150,11 @@ create or replace trigger stamp_letter_trigger
     before insert or update on public.recommendation_letters
     for each row execute function public.stamp_letter();
 
+-- The number of a deleted letter is never used again, whoever inserts
+create or replace trigger check_letter_number_trigger
+    after insert on public.recommendation_letters
+    for each row execute function public.check_letter_number_unused();
+
 -- A Filled or Cancelled vacancy stays closed
 create or replace trigger protect_closed_vacancy_trigger
     before update on public.vacancies
