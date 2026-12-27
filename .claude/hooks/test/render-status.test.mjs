@@ -51,10 +51,10 @@ const setup = ({ withProgressLog = true } = {}) => {
     join(base, "tickets", "TASK-001.json"),
     JSON.stringify({
       id: "TASK-001",
-      title: "Rename the Add contact button",
+      title: "Rename the Add candidate button",
       status: "merged",
-      acceptance_criteria: ["button reads New contact"],
-      files_to_modify: ["src/contacts/Button.tsx"],
+      acceptance_criteria: ["button reads New candidate"],
+      files_to_modify: ["src/candidates/Button.tsx"],
       dependencies: [],
     }),
   );
@@ -65,7 +65,7 @@ const setup = ({ withProgressLog = true } = {}) => {
       title: "Add a Last activity column",
       status: "planned",
       acceptance_criteria: ["column visible", "sorted desc"],
-      files_to_modify: ["src/contacts/List.tsx"],
+      files_to_modify: ["src/candidates/List.tsx"],
       dependencies: ["TASK-001"],
     }),
   );
@@ -123,7 +123,7 @@ describe("render-status", () => {
     const md = readFileSync(join(outDir, "TICKETS.md"), "utf8");
     expect(md).toContain("## TASK-002 · Add a Last activity column");
     expect(md).toContain("column visible");
-    expect(md).toContain("src/contacts/List.tsx");
+    expect(md).toContain("src/candidates/List.tsx");
     expect(md).toContain("Depends on:** TASK-001");
   });
 
@@ -146,12 +146,12 @@ describe("render-status", () => {
     g("init", "-q", "-b", "main");
     g("config", "user.email", "t@t.t");
     g("config", "user.name", "t");
-    writeFileSync(join(app, "Button.tsx"), "label = 'Add contact'\n");
+    writeFileSync(join(app, "Button.tsx"), "label = 'Add candidate'\n");
     g("add", ".");
     g("commit", "-qm", "base");
     g("branch", `session-base/${SHORT}`);
     g("checkout", "-q", "-b", `session/${SHORT}`);
-    writeFileSync(join(app, "Button.tsx"), "label = 'New contact'\n");
+    writeFileSync(join(app, "Button.tsx"), "label = 'New candidate'\n");
     g("add", ".");
     g("commit", "-qm", "rename button");
     g("checkout", "-q", "main");
@@ -159,8 +159,8 @@ describe("render-status", () => {
     run();
     const patch = readFileSync(join(outDir, "session.diff"), "utf8");
     expect(patch).toContain("Button.tsx");
-    expect(patch).toContain("+label = 'New contact'");
-    expect(patch).toContain("-label = 'Add contact'");
+    expect(patch).toContain("+label = 'New candidate'");
+    expect(patch).toContain("-label = 'Add candidate'");
     const md = readFileSync(join(outDir, "STATUS.md"), "utf8");
     expect(md).toContain("## Changes");
     expect(md).toContain("Button.tsx");

@@ -20,7 +20,7 @@ set -uo pipefail
 
 REPO="${CLAUDE_PROJECT_DIR:-$(git rev-parse --show-toplevel 2>/dev/null || pwd)}"
 # Where to read the app + specs + schema FROM. A feature-smoke must run the INTEGRATED
-# session code, not the base-branch checkout ($REPO) - so the orchestrator passes
+# session code, not the base-branch checkout ($REPO) - so the e2e-on-feature-review hook passes
 # E2E_SMOKE_SRC=<WORKTREE_BASE>/_session (the session worktree, on session/<short>, with
 # node_modules already provisioned). Default $REPO = a base-branch baseline check.
 SRC="${E2E_SMOKE_SRC:-$REPO}"

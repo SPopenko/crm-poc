@@ -67,7 +67,7 @@ describe("block-migration-writes", () => {
   test("a developer writing application code → allowed", () => {
     const r = run(
       "developer-TASK-003",
-      `${WB}/TASK-003/src/components/atomic-crm/deals/DealList.tsx`,
+      `${WB}/TASK-003/src/components/atomic-crm/candidates/CandidateList.tsx`,
     );
     expect(isBlocked(r)).toBe(false);
   });
