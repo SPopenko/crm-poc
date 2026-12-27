@@ -9,10 +9,15 @@ Candidates, units and vacancies have an **Import CSV** button on their list page
 
 ### Candidates
 
-Unknown columns are ignored. Units and tags named in the file are matched, or created. `date_of_birth` must be a valid date, and `consent_source` defaults to "CSV import". Likely duplicates are imported and tagged `possible-duplicate`.
+Unknown columns are ignored. Units and tags named in the file are matched, or created. Likely duplicates are imported and tagged `possible-duplicate`. A row with a value that cannot be read is refused on its own, and the report names the value.
+
+- `date_of_birth` and `consent_date` are `YYYY-MM-DD` dates.
+- `first_seen` and `last_seen` are `YYYY-MM-DD` dates or ISO 8601 timestamps.
+- `consent_legal_basis` is `consent`, `legitimate_interest` or `contract`, or empty.
+- `consent_source` defaults to "CSV import".
 
 ```csv
-first_name,last_name,gender,title,background,first_seen,last_seen,status,tags,linkedin_url,unit,email_work,email_home,email_other,phone_work,phone_home,phone_other,current_company,location,skills,expected_salary,available_from,source,pronouns,date_of_birth,citizenship,civilian_job,city,document_type,document_number,consent_source
+first_name,last_name,gender,title,background,first_seen,last_seen,status,tags,linkedin_url,unit,email_work,email_home,email_other,phone_work,phone_home,phone_other,current_company,location,skills,expected_salary,available_from,source,pronouns,date_of_birth,citizenship,civilian_job,city,document_type,document_number,consent_legal_basis,consent_date,consent_source
 ```
 
 `test-data/candidates.csv` in the repository is a sample you can import into a local stack.

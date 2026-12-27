@@ -8,12 +8,14 @@ import { createEachRowDetailed } from "../dataImport/createEachRow";
 import { fetchRecordsWithCache } from "../dataImport/fetchRecordsWithCache";
 import { useUnitResolver } from "../dataImport/useUnitResolver";
 import {
+  toEnum,
   toInteger,
   toIsoDate,
   toText,
   toTimestamp,
 } from "../dataImport/parseCell";
 import type { ImportCell } from "../dataImport/types";
+import { consentLegalBases } from "./candidateFields";
 import type { DuplicateProbe } from "./duplicates/duplicateMatching";
 import {
   createImportDuplicateChecker,
@@ -52,6 +54,8 @@ export type CandidateImportSchema = {
   city?: string;
   document_type?: string;
   document_number?: string;
+  consent_legal_basis?: string;
+  consent_date?: string;
   consent_source?: string;
 };
 
@@ -138,6 +142,8 @@ export function useCandidateImport() {
               city,
               document_type,
               document_number,
+              consent_legal_basis,
+              consent_date,
               consent_source,
             },
             index,
@@ -147,6 +153,19 @@ export function useCandidateImport() {
             }
             if (date_of_birth && !toIsoDate(date_of_birth)) {
               throw new Error(`Invalid date of birth "${date_of_birth}"`);
+            }
+            const consentBasis = toEnum(
+              consent_legal_basis,
+              consentLegalBases.map(({ id }) => id),
+            );
+            if (toText(consent_legal_basis) && !consentBasis) {
+              throw new Error(
+                `Invalid consent legal basis "${consent_legal_basis}"`,
+              );
+            }
+            const consentDay = toIsoDate(consent_date)?.slice(0, 10);
+            if (toText(consent_date) && !consentDay) {
+              throw new Error(`Invalid consent date "${consent_date}"`);
             }
             const email_jsonb = [
               { email: email_work, type: "Work" },
@@ -195,6 +214,8 @@ export function useCandidateImport() {
                 city: toText(city),
                 document_type: toText(document_type),
                 document_number: toText(document_number),
+                consent_legal_basis: consentBasis,
+                consent_date: consentDay,
                 consent_source: toText(consent_source) ?? "CSV import",
               },
             });

@@ -34,6 +34,7 @@ export function useImportableResources(): ImportableResource[] {
         // kept as written, so a refused row can name the value
         "first_seen",
         "last_seen",
+        "consent_date",
         // "93" and "true" are names here, not a number or a boolean
         "unit",
         "tags",

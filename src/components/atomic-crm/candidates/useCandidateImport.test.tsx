@@ -84,6 +84,46 @@ describe("candidate CSV import", () => {
     },
   );
 
+  it("keeps the consent columns and leaves empty ones empty", async () => {
+    const created = renderImport([
+      row({
+        consent_legal_basis: "legitimate_interest",
+        consent_date: "2025-03-04",
+        consent_source: "Job fair",
+      }),
+      row({ consent_legal_basis: "", consent_date: "", consent_source: "" }),
+    ]);
+
+    const result = await runImport();
+
+    expect(result).toMatchObject({ created: 2, errors: [] });
+    expect(created[0]).toMatchObject({
+      consent_legal_basis: "legitimate_interest",
+      consent_date: "2025-03-04",
+      consent_source: "Job fair",
+    });
+    expect(created[1].consent_legal_basis).toBeUndefined();
+    expect(created[1].consent_date).toBeUndefined();
+    expect(created[1].consent_source).toBe("CSV import");
+  });
+
+  it("refuses only the row with an unknown consent basis or a bad consent date", async () => {
+    const created = renderImport([
+      row({ consent_legal_basis: "verbal" }),
+      row({ consent_date: "2025-02-31" }),
+      row({ consent_legal_basis: "contract" }),
+    ]);
+
+    const result = await runImport();
+
+    expect(result.created).toBe(1);
+    expect(result.errors).toEqual([
+      { index: 0, message: 'Invalid consent legal basis "verbal"' },
+      { index: 1, message: 'Invalid consent date "2025-02-31"' },
+    ]);
+    expect(created[0]).toMatchObject({ consent_legal_basis: "contract" });
+  });
+
   it("imports numeric and boolean unit, tags and skills cells as text", async () => {
     const created = renderImport([
       row({
