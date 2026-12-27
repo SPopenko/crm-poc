@@ -162,6 +162,17 @@ describe("candidate CSV import", () => {
     expect(created.every((data) => !("unit_id" in data))).toBe(true);
   });
 
+  it("imports a row of an older file that still has an expected_salary column", async () => {
+    const created = renderImport([
+      { ...row({}), expected_salary: "85000" } as CandidateImportSchema,
+    ]);
+
+    const result = await runImport();
+
+    expect(result).toMatchObject({ created: 1, errors: [] });
+    expect(created[0]).not.toHaveProperty("expected_salary");
+  });
+
   it("does not flag the corrected row after a refused one with the same phone", async () => {
     const created = renderImport([
       row({ phone_mobile: "555 010 9999", consent_legal_basis: "GDPR" }),

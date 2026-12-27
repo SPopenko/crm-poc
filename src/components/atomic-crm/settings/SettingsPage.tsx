@@ -92,7 +92,6 @@ const transformFormValues = (data: Record<string, any>) => ({
     title: data.title,
     lightModeLogo: data.lightModeLogo,
     darkModeLogo: data.darkModeLogo,
-    currency: data.currency,
     letterTemplate: data.letterTemplate,
     ...Object.fromEntries(
       LABELED_VALUE_KEYS.map((key) => [key, normalizeLabeledValues(data[key])]),

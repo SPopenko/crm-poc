@@ -252,7 +252,6 @@ const recruitingMessages: Record<string, string> = {
   "resources.candidates.intake.language": "Мова анкети",
   "resources.candidates.intake.received": "Отримано",
   "resources.candidates.profile.days_in_stage": "На цьому етапі: %{days} д",
-  "resources.candidates.profile.expects": "Очікує %{amount}",
   "resources.candidates.profile.vacancy": "Вакансія",
   "resources.candidates.profile.managed_vacancies":
     "Вакансії в роботі (%{count})",

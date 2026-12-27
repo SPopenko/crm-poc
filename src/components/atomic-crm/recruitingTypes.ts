@@ -18,7 +18,6 @@ export type Pipeline = {
   name: string;
   description?: string | null;
   is_default: boolean;
-  archived_at?: string | null;
   created_at?: string;
 } & Pick<RaRecord, "id">;
 
@@ -130,7 +129,6 @@ export type ApplicationSummary = Application & {
   unit_name?: string | null;
   stage_name: string;
   stage_kind: StageKind;
-  stage_position: number;
   days_in_stage: number;
   next_interview_at?: string | null;
 };

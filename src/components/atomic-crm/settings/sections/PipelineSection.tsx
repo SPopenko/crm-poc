@@ -28,9 +28,7 @@ export const PipelineSection = () => {
     });
   const pipeline = useMemo(
     () =>
-      pipelines?.find((candidate) => candidate.is_default) ??
-      pipelines?.find((candidate) => !candidate.archived_at) ??
-      pipelines?.[0],
+      pipelines?.find((candidate) => candidate.is_default) ?? pipelines?.[0],
     [pipelines],
   );
   const pipelineStages = useMemo(

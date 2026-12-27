@@ -207,7 +207,6 @@ export const computeApplicationsSummary = (
         unit_name: tables.units.get(String(vacancy.unit_id))?.name ?? null,
         stage_name: stage.name,
         stage_kind: stage.kind,
-        stage_position: stage.position,
         days_in_stage: Math.max(
           0,
           daysBetween(application.stage_entered_at, now),
@@ -378,16 +377,10 @@ const augmentRows = async (
       active_applications: activeByCandidate.get(String(candidate.id)) ?? 0,
     }));
   }
-  const [units, vacancies, contactPoints] = await Promise.all([
+  const [units, vacancies] = await Promise.all([
     getAll<Unit>(dataProvider, "units"),
     getAll<Vacancy>(dataProvider, "vacancies"),
-    getAll<UnitContactPoint>(dataProvider, "unit_contact_points"),
   ]);
-  const contactPointsByUnit = new Map<string, number>();
-  for (const point of contactPoints) {
-    const key = String(point.unit_id);
-    contactPointsByUnit.set(key, (contactPointsByUnit.get(key) ?? 0) + 1);
-  }
   const openVacanciesByUnit = new Map<string, number>();
   for (const vacancy of vacancies) {
     if (vacancy.status === "active") {
@@ -414,7 +407,6 @@ const augmentRows = async (
     open_recruiter_ids: [...(recruitersByUnit.get(String(unit.id)) ?? [])],
     nb_unassigned_open_vacancies: unassignedByUnit.get(String(unit.id)) ?? 0,
     nb_open_vacancies: openVacanciesByUnit.get(String(unit.id)) ?? 0,
-    nb_contact_points: contactPointsByUnit.get(String(unit.id)) ?? 0,
   }));
 };
 

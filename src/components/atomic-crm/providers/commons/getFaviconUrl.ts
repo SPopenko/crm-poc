@@ -1,7 +1,6 @@
 import { fetchWithTimeout } from "../../misc/fetchWithTimeout";
 
-// Same strategy as the get_domain_favicon database function:
-// try the favicon.ico of the domain first, then fall back to favicon.show
+// Try the favicon.ico of the domain first, then fall back to favicon.show
 // (no favicon.ico, unreachable website, or request blocked by CORS).
 export async function getFaviconUrl(domain: string): Promise<string> {
   const faviconUrl = `https://${domain}/favicon.ico`;

@@ -698,7 +698,6 @@ export const englishCrmMessages = {
         task_types: "Task types",
       },
       units: {
-        currency: "Currency",
         rejection_reasons: "Rejection reasons",
         unit_types: "Unit types",
         whole_days: "Enter a whole number of days",

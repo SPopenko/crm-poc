@@ -12,7 +12,6 @@ export const generateUnitContactPoints = (db: Db): UnitContactPoint[] =>
     Array.from(Array(CONTACT_POINTS_PER_UNIT).keys()).map((offset) => {
       const firstName = name.firstName();
       const lastName = name.lastName();
-      unit.nb_contact_points = (unit.nb_contact_points ?? 0) + 1;
       return {
         id: unitIndex * CONTACT_POINTS_PER_UNIT + offset + 1,
         unit_id: unit.id,

@@ -56,7 +56,6 @@ const candidate = (overrides: Partial<Candidate> = {}) =>
     document_type: "Passport",
     document_number: "AB123456",
     skills: ["React", "TypeScript"],
-    expected_salary: 85000,
     available_from: "2020-01-01",
     phone_jsonb: [{ number: "+44 7700 900123", type: "Work" }],
     ...overrides,
@@ -101,7 +100,6 @@ describe("Candidate profile", () => {
       .toBeVisible();
     await expect.element(screen.getByText("Available now")).toBeVisible();
     await expect.element(screen.getByText("TypeScript")).toBeVisible();
-    expect(screen.getByText(/Expects/).query()).toBeNull();
     expect(screen.getByRole("link", { name: "LinkedIn" }).query()).toBeNull();
     vi.useRealTimers();
   });

@@ -709,7 +709,6 @@ export const ukrainianCrmMessages = {
         task_types: "Типи завдань",
       },
       units: {
-        currency: "Валюта",
         rejection_reasons: "Причини відмови",
         unit_types: "Типи підрозділів",
         whole_days: "Введіть ціле число днів",
