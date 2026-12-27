@@ -31,6 +31,13 @@ export function useImportableResources(): ImportableResource[] {
         "phone_home",
         "phone_other",
         "document_number",
+        // kept as written, so a refused row can name the value
+        "first_seen",
+        "last_seen",
+        // "93" and "true" are names here, not a number or a boolean
+        "unit",
+        "tags",
+        "skills",
       ],
       // The candidate importer predates the shared ImportRow type and declares
       // its own all-string schema; it reads the same parsed cells.

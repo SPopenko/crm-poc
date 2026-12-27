@@ -54,7 +54,53 @@ const renderImport = (rows: CandidateImportSchema[]) => {
   return created;
 };
 
+const runImport = async () => {
+  await page.getByRole("button", { name: "run import" }).click();
+  const output = page.getByTestId("result");
+  await expect.poll(() => output.element().textContent).toContain("created");
+  return JSON.parse(output.element().textContent ?? "{}");
+};
+
 describe("candidate CSV import", () => {
+  it.each(["first_seen", "last_seen"] as const)(
+    "refuses only the row whose %s cannot be read, naming the value",
+    async (column) => {
+      const created = renderImport([
+        row({ [column]: "2024-07-01T11:54:49.95+00:00" }),
+        row({ [column]: "31.12.2024" }),
+        row({ [column]: "2024-07-01" }),
+      ]);
+
+      const result = await runImport();
+
+      expect(result.created).toBe(2);
+      expect(result.errors).toEqual([
+        { index: 1, message: `Invalid ${column} "31.12.2024"` },
+      ]);
+      expect(created.map((data) => data[column])).toEqual([
+        "2024-07-01T11:54:49.950Z",
+        "2024-07-01T00:00:00.000Z",
+      ]);
+    },
+  );
+
+  it("imports numeric and boolean unit, tags and skills cells as text", async () => {
+    const created = renderImport([
+      row({
+        unit: 93 as unknown as string,
+        tags: true as unknown as string,
+        skills: 93 as unknown as string,
+      }),
+    ]);
+
+    const result = await runImport();
+
+    expect(result).toMatchObject({ created: 1, errors: [] });
+    expect(created[0]).toMatchObject({ skills: ["93"] });
+    expect(created[0].unit_id).toBeDefined();
+    expect(created[0].tags).toHaveLength(1);
+  });
+
   it("maps the candidate columns, flags a shared document number and reports the refused row", async () => {
     const created = renderImport([
       row({

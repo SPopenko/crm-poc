@@ -7,7 +7,13 @@ import type { Tag } from "../types";
 import { createEachRowDetailed } from "../dataImport/createEachRow";
 import { fetchRecordsWithCache } from "../dataImport/fetchRecordsWithCache";
 import { useUnitResolver } from "../dataImport/useUnitResolver";
-import { toInteger, toIsoDate, toText } from "../dataImport/parseCell";
+import {
+  toInteger,
+  toIsoDate,
+  toText,
+  toTimestamp,
+} from "../dataImport/parseCell";
+import type { ImportCell } from "../dataImport/types";
 import type { DuplicateProbe } from "./duplicates/duplicateMatching";
 import {
   createImportDuplicateChecker,
@@ -89,20 +95,18 @@ export function useCandidateImport() {
       }
       const duplicates = duplicateFlags.filter(Boolean).length;
       const [units, tags] = await Promise.all([
-        getUnits(
-          batch
-            .map((candidate) => candidate.unit?.trim())
-            .filter((name) => name),
-        ),
+        getUnits(batch.flatMap((row) => toText(row.unit) ?? [])),
         getTags([
-          ...batch.flatMap((batch) => parseTags(batch.tags)),
+          ...batch.flatMap((row) => parseTags(row.tags)),
           ...(duplicates ? [POSSIBLE_DUPLICATE_TAG] : []),
         ]),
       ]);
 
       const { created, errors } = await createEachRowDetailed(
+        // async, so a row that cannot be read is refused on its own instead of
+        // failing the batch
         batch.map(
-          (
+          async (
             {
               first_name,
               last_name,
@@ -139,14 +143,10 @@ export function useCandidateImport() {
             index,
           ) => {
             if (!toText(first_name) || !toText(last_name)) {
-              return Promise.reject(
-                new Error("First name and last name are required"),
-              );
+              throw new Error("First name and last name are required");
             }
             if (date_of_birth && !toIsoDate(date_of_birth)) {
-              return Promise.reject(
-                new Error(`Invalid date of birth "${date_of_birth}"`),
-              );
+              throw new Error(`Invalid date of birth "${date_of_birth}"`);
             }
             const email_jsonb = [
               { email: email_work, type: "Work" },
@@ -158,9 +158,7 @@ export function useCandidateImport() {
               { number: phone_home, type: "Home" },
               { number: phone_other, type: "Other" },
             ].filter(({ number }) => number);
-            const unit = unitName?.trim()
-              ? units.get(unitName.trim())
-              : undefined;
+            const unit = units.get(toText(unitName) ?? "");
             const tagList = [
               ...parseTags(tagNames),
               ...(duplicateFlags[index] ? [POSSIBLE_DUPLICATE_TAG] : []),
@@ -177,12 +175,8 @@ export function useCandidateImport() {
                 email_jsonb,
                 phone_jsonb,
                 background,
-                first_seen: first_seen
-                  ? new Date(first_seen).toISOString()
-                  : today,
-                last_seen: last_seen
-                  ? new Date(last_seen).toISOString()
-                  : today,
+                first_seen: readTimestamp(first_seen, "first_seen") ?? today,
+                last_seen: readTimestamp(last_seen, "last_seen") ?? today,
                 status,
                 unit_id: unit?.id,
                 tags: tagList.map((tag) => tag.id),
@@ -190,7 +184,7 @@ export function useCandidateImport() {
                 linkedin_url: toWebUrl(linkedin_url),
                 current_company: toText(current_company),
                 location: toText(location),
-                skills: parseTags(skills ?? ""),
+                skills: parseTags(skills),
                 expected_salary: toInteger(expected_salary),
                 available_from: toIsoDate(available_from)?.slice(0, 10),
                 source: toText(source),
@@ -222,8 +216,17 @@ const toDuplicateProbe = (row: CandidateImportSchema): DuplicateProbe => ({
     .map((number) => ({ number: String(number), type: "Other" as const })),
 });
 
-const parseTags = (tags: string) =>
-  tags
+const parseTags = (cell: ImportCell) =>
+  toText(cell)
     ?.split(",")
-    ?.map((tag: string) => tag.trim())
-    ?.filter((tag: string) => tag) ?? [];
+    .map((tag) => tag.trim())
+    .filter((tag) => tag) ?? [];
+
+/** The timestamp of a date cell; a cell that cannot be read refuses its row */
+const readTimestamp = (cell: ImportCell, column: string) => {
+  const timestamp = toTimestamp(cell);
+  if (toText(cell) && !timestamp) {
+    throw new Error(`Invalid ${column} "${cell}"`);
+  }
+  return timestamp;
+};
