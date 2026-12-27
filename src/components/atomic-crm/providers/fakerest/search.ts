@@ -11,7 +11,7 @@ import type {
   Task,
 } from "../../types";
 import {
-  DESKTOP_SEARCH_RESOURCES,
+  SEARCH_RESOURCE_NAMES,
   getSearchTerms,
   matchesAllTerms,
 } from "../../search/searchModel";
@@ -68,7 +68,7 @@ const byNameMatchThenDateDesc = (a: RankedResult, b: RankedResult) =>
 export async function getSearchResults(
   dataProvider: DataProvider,
   query: string,
-  resources: readonly SearchResourceName[] = DESKTOP_SEARCH_RESOURCES,
+  resources: readonly SearchResourceName[] = SEARCH_RESOURCE_NAMES,
   maxResults = DEFAULT_MAX_RESULTS,
 ): Promise<SearchResult[]> {
   const terms = getSearchTerms(query);
