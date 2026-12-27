@@ -13,6 +13,8 @@ alter table public.tasks enable row level security;
 alter table public.configuration enable row level security;
 alter table public.favicons_excluded_domains enable row level security;
 alter table public.user_invitations enable row level security;
+-- No policies: only the service role (users function) and triggers use it
+alter table public.auth_email_change_approvals enable row level security;
 alter table public.pipelines enable row level security;
 alter table public.pipeline_stages enable row level security;
 alter table public.vacancies enable row level security;
@@ -96,13 +98,13 @@ create policy "Vacancy delete: administrator or working recruiter" on public.vac
 create policy "Enable read access for authenticated users" on public.applications for select to authenticated using (true);
 create policy "Application insert: administrator or working recruiter" on public.applications for insert to authenticated
     with check ((select public.is_admin()) or vacancy_id in (
-        select j.id from public.vacancies j where j.staff_id = (select public.current_staff_id())));
+        select j.id from public.vacancies j where j.staff_id = (select public.current_staff_id()) and j.status = 'active'));
 create policy "Application update: administrator or working recruiter" on public.applications for update to authenticated
     using ((select public.is_admin()) or vacancy_id in (
-        select j.id from public.vacancies j where j.staff_id = (select public.current_staff_id()))) with check ((select public.is_admin()) or vacancy_id in (
-        select j.id from public.vacancies j where j.staff_id = (select public.current_staff_id())));
+        select j.id from public.vacancies j where j.staff_id = (select public.current_staff_id()) and j.status = 'active')) with check ((select public.is_admin()) or vacancy_id in (
+        select j.id from public.vacancies j where j.staff_id = (select public.current_staff_id()) and j.status = 'active'));
 create policy "Application delete: administrator or working recruiter" on public.applications for delete to authenticated using ((select public.is_admin()) or vacancy_id in (
-        select j.id from public.vacancies j where j.staff_id = (select public.current_staff_id())));
+        select j.id from public.vacancies j where j.staff_id = (select public.current_staff_id()) and j.status = 'active'));
 
 -- application_stage_changes
 create policy "Enable read access for authenticated users" on public.application_stage_changes for select to authenticated using (true);
@@ -111,7 +113,7 @@ create policy "Stage change insert: administrator or working recruiter" on publi
     with check ((select public.is_admin()) or application_id in (
         select a.id from public.applications a
             join public.vacancies j on j.id = a.vacancy_id
-        where j.staff_id = (select public.current_staff_id())));
+        where j.staff_id = (select public.current_staff_id()) and j.status = 'active'));
 
 -- interviews
 create policy "Enable read access for authenticated users" on public.interviews for select to authenticated using (true);
@@ -119,19 +121,19 @@ create policy "Interview insert: administrator or working recruiter" on public.i
     with check ((select public.is_admin()) or application_id in (
         select a.id from public.applications a
             join public.vacancies j on j.id = a.vacancy_id
-        where j.staff_id = (select public.current_staff_id())));
+        where j.staff_id = (select public.current_staff_id()) and j.status = 'active'));
 create policy "Interview update: administrator or working recruiter" on public.interviews for update to authenticated
     using ((select public.is_admin()) or application_id in (
         select a.id from public.applications a
             join public.vacancies j on j.id = a.vacancy_id
-        where j.staff_id = (select public.current_staff_id()))) with check ((select public.is_admin()) or application_id in (
+        where j.staff_id = (select public.current_staff_id()) and j.status = 'active')) with check ((select public.is_admin()) or application_id in (
         select a.id from public.applications a
             join public.vacancies j on j.id = a.vacancy_id
-        where j.staff_id = (select public.current_staff_id())));
+        where j.staff_id = (select public.current_staff_id()) and j.status = 'active'));
 create policy "Interview delete: administrator or working recruiter" on public.interviews for delete to authenticated using ((select public.is_admin()) or application_id in (
         select a.id from public.applications a
             join public.vacancies j on j.id = a.vacancy_id
-        where j.staff_id = (select public.current_staff_id())));
+        where j.staff_id = (select public.current_staff_id()) and j.status = 'active'));
 
 -- Configuration (admin-only for writes)
 create policy "Enable read for authenticated" on public.configuration for select to authenticated using (true);
@@ -146,19 +148,12 @@ create policy "Enable read access for authenticated users" on public.recommendat
 create policy "Letter insert: administrator or working recruiter" on public.recommendation_letters for insert to authenticated with check ((select public.is_admin()) or application_id in (
         select a.id from public.applications a
             join public.vacancies j on j.id = a.vacancy_id
-        where j.staff_id = (select public.current_staff_id())));
-create policy "Letter update: administrator or working recruiter" on public.recommendation_letters for update to authenticated
-    using ((select public.is_admin()) or application_id in (
-        select a.id from public.applications a
-            join public.vacancies j on j.id = a.vacancy_id
-        where j.staff_id = (select public.current_staff_id()))) with check ((select public.is_admin()) or application_id in (
-        select a.id from public.applications a
-            join public.vacancies j on j.id = a.vacancy_id
-        where j.staff_id = (select public.current_staff_id())));
+        where j.staff_id = (select public.current_staff_id()) and j.status = 'active'));
+-- an issued letter is never edited: there is no update policy
 create policy "Letter delete: administrator or working recruiter" on public.recommendation_letters for delete to authenticated using ((select public.is_admin()) or application_id in (
         select a.id from public.applications a
             join public.vacancies j on j.id = a.vacancy_id
-        where j.staff_id = (select public.current_staff_id())));
+        where j.staff_id = (select public.current_staff_id()) and j.status = 'active'));
 
 -- unit_contact_points
 create policy "Enable read access for authenticated users" on public.unit_contact_points for select to authenticated using (true);
@@ -187,6 +182,9 @@ create policy "Enable read access for authenticated users" on public.audit_log f
         entity in ('candidate', 'vacancy', 'application')
         and action in ('update', 'merge', 'assign')
         and coalesce(field, '') not in ('document_number', 'date_of_birth', 'intake', 'merged_candidate', 'merged_into')
+        -- the history of a deleted candidate is for administrators only
+        and (entity <> 'candidate' or exists (
+            select 1 from public.candidates c where c.id = audit_log.entity_id))
     ));
 
 -- No policies: only the service role reads it

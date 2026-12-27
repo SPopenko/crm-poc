@@ -290,7 +290,14 @@ function ConsentRequest({
                 _: "Access is sent to",
               })}
             </p>
-            <p className="font-semibold break-all">{redirect.host}</p>
+            <p className="font-semibold break-all">
+              {redirect.appScheme
+                ? translate("ra-supabase.oauth.app_on_device", {
+                    scheme: redirect.appScheme,
+                    _: "An app on this device (%{scheme}), not a website",
+                  })
+                : redirect.host}
+            </p>
             <p className="text-xs text-muted-foreground break-all">
               {authDetails.redirect_uri}
             </p>

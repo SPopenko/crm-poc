@@ -138,6 +138,15 @@ create table public.user_invitations (
     user_id uuid primary key
 );
 
+-- A login email change an administrator has asked for, used up by the
+-- guard_auth_email_change trigger
+create table public.auth_email_change_approvals (
+    user_id uuid primary key,
+    new_email text not null,
+    approved_by uuid not null,
+    created_at timestamp with time zone not null default now()
+);
+
 --
 -- Recruiting
 --

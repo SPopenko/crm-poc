@@ -1,6 +1,11 @@
 // @vitest-environment node
 import { describe, it, expect } from "vitest";
-import { validateReadOnly, validateWrite } from "./validateSql";
+import {
+  prepareRead,
+  prepareWrite,
+  validateReadOnly,
+  validateWrite,
+} from "./validateSql";
 
 describe("validateReadOnly", () => {
   it.each([
@@ -139,23 +144,6 @@ describe("validateReadOnly", () => {
       "SELECT * FROM EXTENSIONS.HTTP_GET('http://127.0.0.1/')",
     ],
     [
-      "pg_net response table (SSRF read-back)",
-      "SELECT status_code, content FROM net._http_response",
-    ],
-    [
-      "pg_net table in a JOIN",
-      "SELECT c.id FROM candidates c JOIN net._http_response r ON r.id = c.id",
-    ],
-    [
-      "pg_net table in a CTE",
-      "WITH r AS (SELECT content FROM net._http_response) SELECT * FROM r",
-    ],
-    [
-      "pg_net table in a subquery",
-      "SELECT (SELECT content FROM net._http_response LIMIT 1)",
-    ],
-    ["extension-schema type in a cast", "SELECT 'x'::extensions.citext"],
-    [
       "query_to_xml executing SQL from a string (SSRF)",
       "SELECT query_to_xml('select net.http_get(''http://127.0.0.1/'')', false, true, '')",
     ],
@@ -175,13 +163,17 @@ describe("validateReadOnly", () => {
     expect(validateReadOnly(sql)).not.toBeNull();
   });
 
-  it("names the offending schema-qualified reference", () => {
-    expect(
-      validateReadOnly("SELECT * FROM extensions.http_get('http://x/')"),
-    ).toMatch(/"extensions\.http_get" is not allowed/);
-    expect(validateReadOnly("SELECT * FROM net._http_response")).toMatch(
-      /"net\._http_response" is not allowed/,
-    );
+  it.each([
+    ["a table", "SELECT content FROM net._http_response", "net"],
+    ["a joined table", "SELECT 1 FROM candidates c JOIN net.r ON true", "net"],
+    ["a table in a CTE", "WITH r AS (SELECT 1 FROM net.r) SELECT 1", "net"],
+    ["a type in a cast", "SELECT 'x'::extensions.citext", "extensions"],
+    ["a quoted schema", 'SELECT 1 FROM "net".r', "net"],
+    ["an unquoted schema in capitals", "SELECT 1 FROM NET.r", "net"],
+  ])("hands the schema of %s to the catalog check", (_label, sql, schema) => {
+    expect(prepareRead(sql)).toMatchObject({
+      references: { qualifiers: expect.arrayContaining([schema]) },
+    });
   });
 });
 
@@ -311,5 +303,83 @@ describe("checks that do not rely on the parser (FS-F2, BS-F1, BS-F2)", () => {
         "INSERT INTO public.candidates (first_name) VALUES (lower('A'))",
       ),
     ).toBeNull();
+  });
+});
+
+describe("names after a dot (scan F2)", () => {
+  it.each([
+    ["on an alias", "SELECT q.pg_sleep FROM lower('a') AS q"],
+    ["on an expression", "SELECT (lower('a')).pg_sleep"],
+    ["quoted, after a comment", 'SELECT q /* a */ . "pg_sleep" FROM q'],
+  ])("hands a name %s to the catalog check", (_label, sql) => {
+    expect(prepareRead(sql)).toMatchObject({
+      references: { members: expect.arrayContaining(["pg_sleep"]) },
+    });
+  });
+});
+
+describe("whitespace and nesting (scan F4, F6)", () => {
+  it("reads a non-breaking space as part of a name, as Postgres does", () => {
+    const sql =
+      "SELECT 1 FROM candidates AS x\u00a0ORDER\u00a0BY\u00a0id, net.r";
+
+    expect(prepareRead(sql)).toMatchObject({
+      references: { qualifiers: ["net"] },
+    });
+  });
+
+  it("answers deeply nested calls at once", () => {
+    const sql = `SELECT ${"substring(".repeat(400)}'a'${")".repeat(400)}`;
+
+    expect(validateReadOnly(sql)).toBeNull();
+  });
+});
+
+describe("tables a write may change (scan F41)", () => {
+  it.each([
+    ["an update", "UPDATE pg_settings SET setting = '1'", ["pg_settings"]],
+    ["a CTE", "WITH a AS (DELETE FROM x) UPDATE y SET b = 1", ["x", "y"]],
+    [
+      "an upsert",
+      "INSERT INTO t (a) VALUES (1) ON CONFLICT (a) DO UPDATE SET a = 2",
+      ["t"],
+    ],
+  ])(
+    "hands every target of %s to the catalog check",
+    (_label, sql, targets) => {
+      expect(prepareWrite(sql)).toMatchObject({ references: { targets } });
+    },
+  );
+
+  it.each([
+    ["a SELECT after the CTEs", "WITH d AS (DELETE FROM tasks) SELECT 1"],
+    ["another schema", "UPDATE auth.users SET email = 'a'"],
+    ["SELECT INTO", "WITH a AS (SELECT 1) SELECT 1 INTO x"],
+  ])("refuses %s", (_label, sql) => {
+    expect(validateWrite(sql)).not.toBeNull();
+  });
+});
+
+describe("values that could grow without bound (scan F10)", () => {
+  const nested = (depth: number) =>
+    `SELECT ${"replace(".repeat(depth)}'a'${", 'a', 'aa')".repeat(depth)}`;
+
+  it("allows a few replacements by short texts", () => {
+    expect(validateReadOnly(nested(4))).toBeNull();
+    expect(
+      validateReadOnly(
+        "SELECT string_agg(name, ', ' ORDER BY name) FROM units",
+      ),
+    ).toBeNull();
+  });
+
+  it.each([
+    ["many nested replacements", nested(5)],
+    ["a long replacement", `SELECT replace('a', 'a', '${"a".repeat(17)}')`],
+    ["a computed replacement", "SELECT replace(a, 'a', a) FROM t"],
+    ["a computed separator", "SELECT string_agg(a, a) FROM t"],
+    ["a very long concat", `SELECT concat(${Array(21).fill("a").join(", ")})`],
+  ])("refuses %s", (_label, sql) => {
+    expect(validateReadOnly(sql)).not.toBeNull();
   });
 });

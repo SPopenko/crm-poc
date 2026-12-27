@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isSenderAuthenticated } from "./senderAuth.ts";
+import { isSenderAuthenticated, isSingleAuthor } from "./senderAuth.ts";
 
 const tests = (value: string) => ({ Name: "X-Spam-Tests", Value: value });
 
@@ -17,5 +17,29 @@ describe("isSenderAuthenticated", () => {
     ["one failing result among two", [tests("DKIM_VALID_AU"), tests("SPF")]],
   ])("rejects %s", (_, headers) => {
     expect(isSenderAuthenticated(headers)).toBe(false);
+  });
+});
+
+describe("isSingleAuthor", () => {
+  const author = "ann@example.com";
+
+  it("accepts a From header that names the sender only", () => {
+    expect(isSingleAuthor(author, author, [])).toBe(true);
+    expect(isSingleAuthor('"Ann" <Ann@Example.com>', author, [])).toBe(true);
+    expect(isSingleAuthor(`${author} <${author}>`, author, [])).toBe(true);
+  });
+
+  it("refuses a From header that names another address too", () => {
+    expect(isSingleAuthor(`${author}, bob@example.org`, author, [])).toBe(
+      false,
+    );
+    expect(isSingleAuthor("bob@example.org", author, [])).toBe(false);
+    expect(isSingleAuthor(undefined, author, [])).toBe(false);
+  });
+
+  it("refuses a second From header", () => {
+    expect(
+      isSingleAuthor(author, author, [{ Name: "From", Value: author }]),
+    ).toBe(false);
   });
 });

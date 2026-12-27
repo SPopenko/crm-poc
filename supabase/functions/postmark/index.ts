@@ -21,7 +21,8 @@ import {
   removeUploadedAttachments,
 } from "./extractAndUploadAttachments.ts";
 import { supabaseAdmin } from "../_shared/supabaseAdmin.ts";
-import { isSenderAuthenticated } from "./senderAuth.ts";
+import { isSenderAuthenticated, isSingleAuthor } from "./senderAuth.ts";
+import { senderAddress, senderHeader } from "../apply/source.ts";
 
 const webhookUser = Deno.env.get("POSTMARK_WEBHOOK_USER");
 const webhookPassword = Deno.env.get("POSTMARK_WEBHOOK_PASSWORD");
@@ -65,7 +66,10 @@ Deno.serve(async (req) => {
     );
   }
 
-  if (!isSenderAuthenticated(json.Headers)) {
+  if (
+    !isSenderAuthenticated(json.Headers) ||
+    !isSingleAuthor(json.From, staffEmail, json.Headers)
+  ) {
     return new Response("Sender could not be verified (DKIM)", {
       status: 403,
     });
@@ -201,18 +205,16 @@ Deno.serve(async (req) => {
 });
 
 const checkRequestTypeAndHeaders = (req: Request) => {
-  // Only allow known IP addresses
-  // We can use the x-forwarded-for header as it is populated by Supabase
-  // https://supabase.com/docs/guides/api/securing-your-api#accessing-request-information
-  const forwardedFor = req.headers.get("x-forwarded-for");
-  if (!forwardedFor) {
-    return new Response("Unauthorized", { status: 401 });
-  }
-  const ips = forwardedFor.split(",").map((ip) => ip.trim());
+  // Only allow known IP addresses. A caller writes what it likes into
+  // x-forwarded-for, so only the address set by the platform's proxy counts
+  const address = senderAddress(
+    req.headers,
+    senderHeader(Deno.env.get("SUPABASE_URL"), undefined),
+  );
   const authorizedIPs = rawAuthorizedIPs
     .split(",")
     .map((ip: string) => ip.trim());
-  if (!ips.some((ip) => authorizedIPs.includes(ip))) {
+  if (!authorizedIPs.includes(address)) {
     return new Response("Unauthorized", { status: 401 });
   }
 

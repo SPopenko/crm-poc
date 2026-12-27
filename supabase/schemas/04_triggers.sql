@@ -83,6 +83,14 @@ create or replace trigger on_auth_user_created
     after insert on auth.users
     for each row execute function public.handle_new_user();
 
+create or replace trigger guard_auth_email_change_trigger
+    before update on auth.users
+    for each row
+    -- a pending change (email_change) counts too
+    when (old.email is distinct from new.email
+        or (coalesce(new.email_change, '') <> '' and new.email_change is distinct from old.email_change))
+    execute function public.guard_auth_email_change();
+
 create or replace trigger on_auth_user_updated
     after update on auth.users
     for each row execute function public.handle_update_user();

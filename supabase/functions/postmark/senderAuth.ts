@@ -22,3 +22,25 @@ export const isSenderAuthenticated = (
     )
   );
 };
+
+/**
+ * DKIM_VALID_AU names no address: with two authors it may vouch for either one.
+ * So the From header must name the address we act on and no other.
+ */
+export const isSingleAuthor = (
+  from: unknown,
+  fromEmail: string,
+  headers: MailHeader[] | null | undefined,
+): boolean => {
+  const extraFrom = (Array.isArray(headers) ? headers : []).some(
+    (header) => header?.Name?.toLowerCase() === "from",
+  );
+  if (typeof from !== "string" || extraFrom) return false;
+  const addresses = new Set(
+    from
+      .split(/[\s<>()[\],;:"']+/)
+      .filter((part) => part.includes("@"))
+      .map((part) => part.toLowerCase()),
+  );
+  return addresses.size === 1 && addresses.has(fromEmail.toLowerCase());
+};
