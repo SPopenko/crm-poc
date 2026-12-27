@@ -38,10 +38,9 @@ npx supabase secrets set POSTMARK_WEBHOOK_USER=<user>
 npx supabase secrets set POSTMARK_WEBHOOK_PASSWORD=<password>
 npx supabase secrets set POSTMARK_WEBHOOK_AUTHORIZED_IPS=<comma-separated list of IPs>
 npx supabase secrets set VITE_INBOUND_EMAIL=<your-postmark-inbound-email>
-npx supabase secrets set VITE_ATTACHMENTS_BUCKET=attachments
 ```
 
-These commands will push the secrets to your remote Supabase project.
+These commands will push the secrets to your remote Supabase project. All function settings are listed in [edge function settings](../supabase-configuration#edge-function-settings).
 
 > **Note:** The list of authorized Postmark IPs can be found in the [Postmark support pages](https://postmarkapp.com/support/article/800-ips-for-firewalls#webhooks).
 

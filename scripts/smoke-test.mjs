@@ -5,6 +5,7 @@
 //   SMOKE_ADMIN_EMAIL=admin@example.com SMOKE_ADMIN_PASSWORD=... \
 //   node scripts/smoke-test.mjs
 //
+// All three are required: without one it stops before opening a browser.
 // On a fresh instance it creates the first (administrator) user with these
 // credentials; otherwise it signs in with them. It then creates, reads,
 // updates and deletes a candidate, then opens every recruiting page (vacancies,

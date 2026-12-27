@@ -164,6 +164,70 @@ describe("bash-guard hook", () => {
         expect(isBlocked(r)).toBe(false);
       });
 
+      test.each([
+        "rg e2e-smoke.sh .claude",
+        "cat .claude/scripts/e2e-smoke.sh",
+        "cat .claude/scripts/e2e-smoke.sh 2>&1 | head -20",
+        'git commit -m "fix: explain e2e-smoke.sh"',
+        'cd /tmp/wt && git add -A && git commit -m "e2e-smoke.sh; then more"',
+        "cat .claude/scripts/e2e-smoke.sh 2>/dev/null",
+        'git commit -m "test: fix a flaky playwright test"',
+        'rg "npx playwright test" .claude',
+        "npx playwright install chromium",
+        "mkdir -p playwright test",
+        "rm -rf playwright test-results",
+        "rg 'playwright test' src | sort",
+        "git commit -m \"$(cat <<'EOF'\nfix: the playwright test\n\nIt's `e2e-smoke.sh`; make test-e2e.\nEOF\n)\"",
+        "E2E_SMOKE_DRY=1 bash .claude/scripts/e2e-smoke.sh > /tmp/dry.log 2>&1",
+        'E2E_SMOKE_DRY=1 bash "/tmp/my wt/.claude/scripts/e2e-smoke.sh"',
+      ])("only reading or mentioning the script: '%s' → allowed", (command) => {
+        // not a developer: its own rule refuses any redirection to a file
+        expect(isBlocked(runHook("orchestrator", command))).toBe(false);
+      });
+
+      test.each([
+        "bash .claude/scripts/e2e-smoke.sh",
+        "sh .claude/scripts/e2e-smoke.sh",
+        "./.claude/scripts/e2e-smoke.sh",
+        "FOO=1 ./.claude/scripts/e2e-smoke.sh",
+        "cd /tmp/wt && bash .claude/scripts/e2e-smoke.sh",
+        "true; bash .claude/scripts/e2e-smoke.sh",
+        "echo go | bash .claude/scripts/e2e-smoke.sh",
+        "cat .claude/scripts/e2e-smoke.sh | bash",
+        'bash -c "bash .claude/scripts/e2e-smoke.sh"',
+        "echo $(bash .claude/scripts/e2e-smoke.sh)",
+        'git commit -m "`./e2e-smoke.sh`"',
+        "cat a # it's\nbash .claude/scripts/e2e-smoke.sh",
+        "rg --pre bash x .claude/scripts/e2e-smoke.sh",
+        "E2E_SMOKE_DRY=1 bash e2e-smoke.sh && bash e2e-smoke.sh",
+        "npx playwright test",
+        "npx -y playwright test",
+        "npm exec playwright test",
+        "npm exec -- playwright test",
+        "node_modules/.bin/playwright test",
+        "playwright test",
+        "npx playwright --config x test",
+        'echo "playwright test" | bash',
+        'bash -c "npx playwright test"',
+        "echo $(npx playwright test)",
+        "cd /tmp/wt && CI=1 npx playwright test",
+        "timeout 600 npx playwright test",
+        "pnpm exec playwright test",
+        "yarn playwright test",
+        "git commit -m \"$(cat <<'EOF'\nx\nEOF\n)\" && npx playwright test",
+        "bash <<'EOF'\nnpx playwright test\nEOF",
+        "make test-e2e",
+        "make -C /tmp/wt test-e2e-ci",
+        "make -s test-e2e",
+        "make -s test-e2e-mobile",
+        "cat .claude/scripts/e2e-smoke.sh > /tmp/copy.sh",
+        "rg . .claude/scripts/e2e-smoke.sh >> run.sh",
+      ])("starting the suite: '%s' → blocked", (command) => {
+        for (const agent of ["", "developer", "orchestrator"]) {
+          expect(isBlocked(runHook(agent, command))).toBe(true);
+        }
+      });
+
       test("dropping e2e from the config unblocks it again", () => {
         const noE2e = {
           validation: {
@@ -321,9 +385,9 @@ describe("bash-guard hook", () => {
       expect(isBlocked(r)).toBe(false);
     });
 
-    test("chat-orchestrator variant touching a review flag → blocked", () => {
+    test("suffixed orchestrator name touching a review flag → blocked", () => {
       const r = runHook(
-        "chat-orchestrator",
+        "orchestrator-abc12",
         `touch ${SD}/reviews/TASK-001-quality-reviewer`,
       );
       expect(isBlocked(r)).toBe(true);

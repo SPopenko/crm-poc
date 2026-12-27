@@ -106,6 +106,10 @@ test.describe("duplicate candidates", () => {
     await expect(dialog.getByText(/stays as an alias/)).toContainText(
       mergedAwayCode,
     );
+    // The confirmation names the record that will be kept, with its ID
+    await expect(dialog.getByText(/All data moves to/)).toContainText(
+      /All data moves to Ada Lovelace \((UA-\d{6}-\d|FN-\d{6}-[A-Z])\)/,
+    );
     await dialog.getByRole("button", { name: "Merge", exact: true }).click();
     await expect(
       page.getByText("Candidates merged successfully"),

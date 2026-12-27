@@ -1,6 +1,7 @@
 import { input, password, select } from "@inquirer/prompts";
 import { execa } from "execa";
 import fs from "node:fs";
+import { defaultAppUrl, withTrailingSlash } from "./appUrl.ts";
 
 (async () => {
   // The Supabase CLI commands below read the token from the environment
@@ -21,6 +22,7 @@ async function initRemoteProject() {
     message: "Enter a database password:",
     default: generatePassword(16),
   });
+  const appUrl = await askAppUrl();
 
   const organizationId = await selectOrganization();
 
@@ -51,6 +53,7 @@ async function initRemoteProject() {
   await setupSupabaseSecrets({
     projectRef,
     publishableKey,
+    appUrl,
   });
 
   await persistSupabaseEnv({
@@ -62,6 +65,21 @@ async function initRemoteProject() {
   await execa("npx", ["supabase", "functions", "deploy"], {
     stdio: "inherit",
   });
+}
+
+async function askAppUrl() {
+  const { stdout, exitCode } = await execa(
+    "git",
+    ["remote", "get-url", "origin"],
+    { reject: false },
+  );
+  const answer = await input({
+    message: "Enter the public address of the app:",
+    default: defaultAppUrl(exitCode === 0 ? stdout : undefined),
+    validate: (value) =>
+      /^https?:\/\/\S+$/.test(value.trim()) || "Enter an http(s) address",
+  });
+  return withTrailingSlash(answer);
 }
 
 async function createProject({
@@ -274,7 +292,7 @@ async function fetchApiKeys({ projectRef }) {
   return { publishableKey };
 }
 
-async function setupSupabaseSecrets({ projectRef, publishableKey }) {
+async function setupSupabaseSecrets({ projectRef, publishableKey, appUrl }) {
   await execa(
     "npx",
     [
@@ -282,6 +300,7 @@ async function setupSupabaseSecrets({ projectRef, publishableKey }) {
       "secrets",
       "set",
       `SB_PUBLISHABLE_KEY=${publishableKey}`,
+      `APP_URL=${appUrl}`,
       "--project-ref",
       projectRef,
     ],

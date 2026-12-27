@@ -13,7 +13,8 @@ import tailwindcss from "@tailwindcss/vite";
 //                  installed npm equivalents. Aliases are scoped to this project.
 //   - "scripts":   tests of the Node build/deploy scripts in scripts/.
 // Run everything with `npm run test:unit:app`, or a single suite with
-// `npm run test:unit:claude` / `npm run test:unit:functions` (neither boots a browser).
+// `npm run test:unit:claude` / `npm run test:unit:functions` /
+// `npm run test:unit:scripts` (none boots a browser).
 export default defineConfig({
   test: {
     projects: [

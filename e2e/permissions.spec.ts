@@ -296,6 +296,81 @@ test("the database applies the recruiter rules to authorship, closed vacancies a
   expect(state.error).toBeNull();
 });
 
+test("a vacancy saved without a recruiter stays unassigned until someone takes it", async ({
+  isMobile,
+  createStaff,
+}) => {
+  test.skip(isMobile, "No user interface involved");
+  const admin = await createStaff({
+    administrator: true,
+    first_name: "Ada",
+    last_name: "Admin",
+    email: "ada@agency.test",
+    password: "password",
+  });
+  const creator = await createStaff({
+    first_name: "Olga",
+    last_name: "Owner",
+    email: "olga@agency.test",
+    password: "password",
+  });
+  const taker = await createStaff({
+    first_name: "Rita",
+    last_name: "Recruiter",
+    email: "rita@agency.test",
+    password: "password",
+  });
+  const signIn = async (email: string) => {
+    const supabase = client();
+    await supabase.auth.signInWithPassword({ email, password: "password" });
+    return supabase;
+  };
+  const { data: pipeline } = await adminSupabase
+    .from("pipelines")
+    .select("id")
+    .eq("is_default", true)
+    .single();
+  const takerClient = await signIn(taker.email);
+
+  for (const staff of [admin, creator]) {
+    const supabase = await signIn(staff.email);
+
+    // units and candidates still belong to whoever creates them
+    const unit = await supabase
+      .from("units")
+      .insert({ name: `Unit of ${staff.first_name}` })
+      .select("id, staff_id")
+      .single();
+    expect(unit.data?.staff_id).toBe(staff.id);
+    const candidate = await supabase
+      .from("candidates")
+      .insert({ first_name: "Grace", last_name: "Hopper" })
+      .select("staff_id")
+      .single();
+    expect(candidate.data?.staff_id).toBe(staff.id);
+
+    const vacancy = await supabase
+      .from("vacancies")
+      .insert({
+        title: "Systems technician",
+        unit_id: unit.data!.id,
+        pipeline_id: pipeline!.id,
+        staff_id: null,
+      })
+      .select("id, staff_id")
+      .single();
+    expect(vacancy.error).toBeNull();
+    expect(vacancy.data!.staff_id).toBeNull();
+
+    const taken = await takerClient
+      .from("vacancies")
+      .update({ staff_id: taker.id })
+      .eq("id", vacancy.data!.id)
+      .select("id");
+    expect(taken.data).toHaveLength(1);
+  }
+});
+
 test("codes, record ids and letter numbers come out right whatever the client sends", async ({
   isMobile,
   createStaff,

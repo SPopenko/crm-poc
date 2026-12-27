@@ -1,5 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { useDataProvider } from "ra-core";
+import { useDataProvider, useNotify } from "ra-core";
+import { useEffect } from "react";
 import { Navigate } from "react-router";
 
 import type { CrmDataProvider } from "../providers/types";
@@ -19,6 +20,11 @@ export const StartPage = () => {
       return dataProvider.isInitialized();
     },
   });
+
+  const notify = useNotify();
+  useEffect(() => {
+    if (error) notify("crm.auth.start_failed", { type: "error" });
+  }, [error, notify]);
 
   if (isPending) return <LoginSkeleton />;
   if (error) return <LoginPage />;

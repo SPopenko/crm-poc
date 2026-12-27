@@ -70,7 +70,6 @@ beforeEach(() => {
   g("branch", `session/${SHORT}`);
 
   env = { ...process.env, APP_DIR, HARNESS_TMP_ROOT: TMP_ROOT };
-  delete env.CHAT_SESSION_DIR;
   delete env.CLAUDE_AGENT_NAME;
 });
 

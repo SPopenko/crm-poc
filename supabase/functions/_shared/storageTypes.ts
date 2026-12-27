@@ -1,3 +1,6 @@
+/** Fixed: the storage policies and the bucket limits in SQL use this name */
+export const ATTACHMENTS_BUCKET = "attachments";
+
 /**
  * Types the attachments bucket accepts (see the bucket's allowed_mime_types).
  * Anything else is stored as a plain download, never served as a page or image.

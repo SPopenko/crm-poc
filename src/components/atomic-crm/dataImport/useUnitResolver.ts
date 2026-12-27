@@ -1,30 +1,25 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useRef } from "react";
 import { useDataProvider, useGetIdentity } from "ra-core";
 
 import type { Unit } from "../types";
 import { fetchRecordsWithCache } from "./fetchRecordsWithCache";
 
 /**
- * Resolves units by name, creating the missing ones. Importers that name
- * units in a text column share one cache: a unit named twice in a CSV
- * is created once.
+ * Resolves units by name, creating the missing ones. The batches of one import
+ * share a cache, so a unit named twice in a CSV is created once; `resetUnits`
+ * starts the next import with an empty one.
  */
 export function useUnitResolver() {
   const { identity } = useGetIdentity();
   const dataProvider = useDataProvider();
 
-  // Cache is dependent of dataProvider, so it's safe to use it as a dependency
-  const unitsCache = useMemo(
-    () => new Map<string, Unit>(),
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-    [dataProvider],
-  );
+  const cache = useRef(new Map<string, Unit>());
 
-  return useCallback(
+  const getUnits = useCallback(
     (names: string[]) =>
       fetchRecordsWithCache<Unit>(
         "units",
-        unitsCache,
+        cache.current,
         names,
         (name) => ({
           name,
@@ -33,6 +28,13 @@ export function useUnitResolver() {
         }),
         dataProvider,
       ),
-    [unitsCache, dataProvider, identity?.id],
+    [dataProvider, identity?.id],
   );
+
+  // a new map, not clear(): a stopped import may still be reading the old one
+  const resetUnits = useCallback(() => {
+    cache.current = new Map();
+  }, []);
+
+  return { getUnits, resetUnits };
 }

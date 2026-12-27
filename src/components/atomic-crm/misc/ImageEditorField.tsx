@@ -93,11 +93,16 @@ const ImageEditorDialog = (props: ImageEditorDialogProps) => {
 
   const updateImage = () => {
     const cropper = cropperRef.current?.cropper;
-    const croppedImage = cropper?.getCroppedCanvas().toDataURL();
+    // Pictures are shown small: a larger file only slows every page down
+    const croppedImage = cropper
+      ?.getCroppedCanvas({ maxWidth: 256, maxHeight: 256 })
+      .toDataURL();
     if (croppedImage) {
       setImageSrc(croppedImage);
 
-      const newFile = file ?? new File([], initialValue?.src);
+      // Never the old URL as a name: it would keep the old file referenced
+      const newFile =
+        file ?? new File([], "picture.png", { type: "image/png" });
       setValue(
         props.source,
         {
