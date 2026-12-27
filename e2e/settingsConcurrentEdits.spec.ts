@@ -144,9 +144,8 @@ test.describe("settings: concurrent edits", () => {
         page.getByRole("button", { name: "Delete Tests" }),
       ).toBeVisible({ timeout: 30_000 });
       await save.click({ timeout: 30_000 });
-      await expect(
-        page.getByText("Configuration saved successfully"),
-      ).toBeVisible();
+      // only the stages changed, so the configuration is not written
+      await expect(page.getByText("Pipeline saved")).toBeVisible();
 
       // Assert
       const { data } = await adminSupabase
