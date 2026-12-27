@@ -206,7 +206,7 @@ const seedStaff = async (supabase: SupabaseClient, db: Db): Promise<IdMap> => {
       );
       continue;
     }
-    // example.com never delivers, unlike the faker-generated recruiter domains
+    // example.com never delivers, unlike the generated addresses
     const email =
       `${staffMember.first_name}.${staffMember.last_name}@example.com`
         .toLowerCase()

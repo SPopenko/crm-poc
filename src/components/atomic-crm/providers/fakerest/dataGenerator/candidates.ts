@@ -61,7 +61,7 @@ export const generateCandidates = (
       title: random.arrayElement(CANDIDATE_TITLES),
       email_jsonb: [
         {
-          email: internet.email(first_name, last_name),
+          email: internet.exampleEmail(first_name, last_name),
           type: getRandomCandidateDetailsType(),
         },
       ],

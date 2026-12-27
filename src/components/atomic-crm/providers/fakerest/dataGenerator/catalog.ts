@@ -79,7 +79,7 @@ export const CURRENT_COMPANIES = [
   "Sunrise Auto Service",
   "Lakeside School",
   "Maple Software",
-  "Harbor Energy",
+  "Harbor Workshop",
   "Self-employed",
 ];
 

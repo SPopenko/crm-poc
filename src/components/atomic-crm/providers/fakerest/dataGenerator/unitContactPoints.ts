@@ -19,7 +19,7 @@ export const generateUnitContactPoints = (db: Db): UnitContactPoint[] =>
         name: `${firstName} ${lastName}`,
         role: random.arrayElement(CONTACT_POINT_ROLES),
         phone: phone.phoneNumber(),
-        email: internet.email(firstName, lastName).toLowerCase(),
+        email: internet.exampleEmail(firstName, lastName).toLowerCase(),
         created_at: unit.created_at,
       };
     }),

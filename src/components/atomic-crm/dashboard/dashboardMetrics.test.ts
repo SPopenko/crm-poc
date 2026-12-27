@@ -17,7 +17,7 @@ const NOW = local(9, 10);
 const stage = (overrides: Partial<PipelineStage>): PipelineStage => ({
   id: 1,
   pipeline_id: 1,
-  name: "Sourced",
+  name: "Applied",
   kind: "in_progress",
   position: 0,
   ...overrides,
@@ -59,8 +59,8 @@ describe("weekRange", () => {
 describe("stageChips", () => {
   it("lists the vacancy's non-empty stages in pipeline order without rejected", () => {
     const stages = [
-      stage({ id: 3, name: "Submitted", position: 2, kind: "in_progress" }),
-      stage({ id: 1, name: "Sourced", position: 0 }),
+      stage({ id: 3, name: "Interview", position: 2, kind: "in_progress" }),
+      stage({ id: 1, name: "Applied", position: 0 }),
       stage({ id: 2, name: "Screening", position: 1 }),
       stage({ id: 4, name: "Rejected", position: 3, kind: "declined" }),
       stage({ id: 9, pipeline_id: 2, name: "Other", position: 0 }),
@@ -73,8 +73,8 @@ describe("stageChips", () => {
     );
 
     expect(chips.map(({ stage, count }) => `${count} ${stage.name}`)).toEqual([
-      "4 Sourced",
-      "3 Submitted",
+      "4 Applied",
+      "3 Interview",
     ]);
   });
 });
