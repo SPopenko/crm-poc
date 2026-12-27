@@ -1,4 +1,4 @@
-import { useDataProvider, useTranslate } from "ra-core";
+import { RecordContextProvider, useDataProvider, useTranslate } from "ra-core";
 import type { Identifier } from "ra-core";
 
 import { CreateSheet } from "../misc/CreateSheet";
@@ -44,19 +44,24 @@ export const VacancyCreateSheet = ({
   };
 
   return (
-    <CreateSheet
-      resource="vacancies"
-      open={open}
-      onOpenChange={onOpenChange}
-      title={translate("resources.vacancies.action.new", { _: "New vacancy" })}
-      defaultValues={getNewVacancyDefaults(unitId)}
-      transform={async (data: Partial<Vacancy>) => ({
-        ...(await withPipeline(data)),
-        opened_at: data.opened_at ?? today(),
-        created_at: new Date().toISOString(),
-      })}
-    >
-      <VacancyInputs />
-    </CreateSheet>
+    // no record: the form must not start from the page's record (e.g. a unit)
+    <RecordContextProvider value={undefined}>
+      <CreateSheet
+        resource="vacancies"
+        open={open}
+        onOpenChange={onOpenChange}
+        title={translate("resources.vacancies.action.new", {
+          _: "New vacancy",
+        })}
+        defaultValues={getNewVacancyDefaults(unitId)}
+        transform={async (data: Partial<Vacancy>) => ({
+          ...(await withPipeline(data)),
+          opened_at: data.opened_at ?? today(),
+          created_at: new Date().toISOString(),
+        })}
+      >
+        <VacancyInputs />
+      </CreateSheet>
+    </RecordContextProvider>
   );
 };

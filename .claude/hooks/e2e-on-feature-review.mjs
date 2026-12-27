@@ -30,11 +30,7 @@ import { sessionBranch, sessionWorktreePath } from "./lib/topology.mjs";
 const FEATURE_REVIEW_KEY = "FEATURE";
 const E2E_TIMEOUT_MS = 15 * 60 * 1000;
 
-// Mirrors reviews.mjs: on a managed launcher the orchestrator's <session_dir> is
-// CHAT_SESSION_DIR, not the recomputed /tmp/<repo>/<id> path, so the result file has to
-// land where the orchestrator will actually look for it.
-const e2eResultPath = (ctx) =>
-  join(process.env.CHAT_SESSION_DIR || ctx.sessionDir, "e2e-result.json");
+const e2eResultPath = (ctx) => join(ctx.sessionDir, "e2e-result.json");
 
 const classify = (status, output) =>
   status !== 0 ? "failed" : /^SKIP:/m.test(output) ? "skipped" : "passed";

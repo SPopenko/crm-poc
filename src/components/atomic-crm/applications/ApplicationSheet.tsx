@@ -22,6 +22,7 @@ import { ApplicationStageSection } from "./ApplicationStageSection";
 import { useApplicationPermissions } from "./useApplicationPermissions";
 import { candidateName } from "./dialogs/candidateName";
 import { useApplicationTranslate } from "./useApplicationTranslate";
+import { useRefreshRecruiting } from "./useRefreshRecruiting";
 
 /**
  * The application panel (E06, screens.md § Application panel): a right sheet
@@ -116,6 +117,7 @@ const RemoveFromPipelineButton = ({
   const notify = useNotify();
   const [isOpen, setIsOpen] = useState(false);
   const [deleteOne, { isPending }] = useDelete();
+  const refresh = useRefreshRecruiting();
   const { canWork } = useApplicationPermissions(application);
   const handleConfirm = () =>
     deleteOne(
@@ -126,6 +128,8 @@ const RemoveFromPipelineButton = ({
           setIsOpen(false);
           notify(t("removed"), { type: "info" });
           onRemoved();
+          // the board and the header counts read views of the applications
+          refresh();
         },
         onError: (error: unknown) =>
           notify(

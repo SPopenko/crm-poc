@@ -1,8 +1,7 @@
 #!/usr/bin/env node
 // SessionStart — bootstrap the harness session context so the orchestrator (or the
 // main thread acting as one) can run on ANY Claude Code surface (CLI, VS Code
-// extension, desktop), not only via a launch script that injects
-// --append-system-prompt.
+// extension, desktop).
 //
 // It injects `<session_dir>` via hookSpecificOutput.additionalContext, derived
 // from the REAL session id the harness assigns. Because every other hook
@@ -16,9 +15,6 @@
 import { readFileSync, mkdirSync } from "node:fs";
 import { createHookContext } from "./lib/context.mjs";
 import { detectInflight } from "./lib/session-state.mjs";
-
-// A managed launcher owns the session context — stay out of its way.
-if (process.env.CHAT_SESSION_DIR) process.exit(0);
 
 let input = {};
 try {
