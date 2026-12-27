@@ -16,16 +16,6 @@ export const toNumber = (cell: ImportCell): number | undefined => {
   return Number.isFinite(value) ? value : undefined;
 };
 
-/**
- * Cell content as a whole number, for the integer columns of the database: an
- * amount of `4500.50` would make PostgREST reject the whole row with
- * `invalid input syntax for type bigint`.
- */
-export const toInteger = (cell: ImportCell): number | undefined => {
-  const value = toNumber(cell);
-  return value === undefined ? undefined : Math.round(value);
-};
-
 const TRUE_VALUES = ["true", "yes", "y", "1"];
 const FALSE_VALUES = ["false", "no", "n", "0"];
 
