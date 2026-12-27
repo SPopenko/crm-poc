@@ -337,6 +337,78 @@ describe("ApplicationSheet", () => {
     await expect.element(interviews.getByText("Scheduled")).toBeVisible();
   });
 
+  const upcoming: Interview = {
+    id: 1,
+    application_id: 9,
+    stage_id: INTERVIEW,
+    scheduled_at: daysAgo(-2),
+    duration_minutes: 60,
+    format: "video",
+    status: "scheduled",
+  };
+
+  it("reschedules and then cancels an upcoming interview", async () => {
+    const screen = await renderPanel({
+      application: buildApplication({ stage_id: INTERVIEW }),
+      interviews: [upcoming],
+    });
+    const interviews = screen.getByRole("region", { name: "Interviews" });
+
+    await interviews.getByRole("button", { name: "Reschedule" }).click();
+    const dialog = screen.getByRole("dialog");
+    await dialog.getByLabelText(/^Date/).fill("2099-05-04");
+    await dialog.getByLabelText(/^Time/).fill("15:45");
+    await dialog.getByRole("button", { name: "Reschedule" }).click();
+
+    await expect.element(interviews.getByText(/2099.*3:45/)).toBeVisible();
+    await expect.element(interviews.getByText("Scheduled")).toBeVisible();
+
+    await interviews.getByRole("button", { name: "Cancel" }).click();
+    await screen
+      .getByRole("dialog")
+      .getByRole("button", { name: "Cancel interview" })
+      .click();
+
+    await expect.element(interviews.getByText("Cancelled")).toBeVisible();
+    await expect
+      .element(interviews.getByRole("button", { name: "Reschedule" }))
+      .not.toBeInTheDocument();
+    await expect
+      .element(interviews.getByRole("button", { name: "Log outcome" }))
+      .not.toBeInTheDocument();
+  });
+
+  it("neither schedules nor reschedules for a declined application", async () => {
+    const screen = await renderPanel({
+      application: buildApplication({ stage_id: DECLINED }),
+      interviews: [upcoming],
+    });
+    const interviews = screen.getByRole("region", { name: "Interviews" });
+
+    await expect
+      .element(interviews.getByRole("button", { name: "Cancel" }))
+      .toBeVisible();
+    await expect
+      .element(interviews.getByRole("button", { name: "Reschedule" }))
+      .not.toBeInTheDocument();
+    await expect
+      .element(interviews.getByRole("button", { name: "Schedule interview" }))
+      .not.toBeInTheDocument();
+  });
+
+  it("offers neither action to a recruiter who does not work the vacancy", async () => {
+    const screen = await renderPanel({
+      readOnly: true,
+      interviews: [upcoming],
+    });
+    const interviews = screen.getByRole("region", { name: "Interviews" });
+
+    await expect.element(interviews.getByText("Scheduled")).toBeVisible();
+    await expect
+      .element(interviews.getByRole("button"))
+      .not.toBeInTheDocument();
+  });
+
   it("logs an outcome with rating and feedback, then offers the Recommended stage", async () => {
     const screen = await renderPanel({
       application: buildApplication({ stage_id: INTERVIEW }),

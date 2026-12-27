@@ -10,6 +10,7 @@ import {
   useUpdate,
 } from "ra-core";
 import { Button } from "@/components/ui/button";
+import { allSettledInBatches } from "@/lib/allSettledInBatches";
 import { Badge } from "@/components/ui/badge";
 import {
   Dialog,
@@ -73,8 +74,9 @@ export function BulkTagButton() {
       setIsApplying(true);
 
       try {
-        await Promise.all(
-          candidatesToUpdate.map((candidate) =>
+        const results = await allSettledInBatches(
+          candidatesToUpdate,
+          (candidate) =>
             update("candidates", {
               id: candidate.id,
               data: {
@@ -84,8 +86,9 @@ export function BulkTagButton() {
               },
               previousData: candidate,
             }),
-          ),
         );
+        const failed = results.find((result) => result.status === "rejected");
+        if (failed) throw failed.reason;
 
         notify(
           isRemoving

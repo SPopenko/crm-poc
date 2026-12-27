@@ -120,7 +120,8 @@ create table public.tasks (
     done_date timestamp with time zone,
     staff_id bigint,
     created_at timestamp with time zone not null default now(),
-    application_id bigint
+    application_id bigint,
+    interview_id bigint
 );
 
 create table public.configuration (
@@ -395,6 +396,9 @@ alter table public.candidate_notes
 alter table public.tasks
     add constraint tasks_application_id_fkey foreign key (application_id) references public.applications(id) on delete set null;
 
+alter table public.tasks
+    add constraint tasks_interview_id_fkey foreign key (interview_id) references public.interviews(id) on delete set null;
+
 alter table public.pipeline_stages
     add constraint pipeline_stages_pipeline_id_fkey foreign key (pipeline_id) references public.pipelines(id) on delete cascade;
 
@@ -476,6 +480,7 @@ create index candidate_notes_candidate_id_idx on public.candidate_notes using bt
 create index candidates_unit_id_idx on public.candidates using btree (unit_id);
 create index candidate_notes_application_id_idx on public.candidate_notes using btree (application_id);
 create index tasks_application_id_idx on public.tasks using btree (application_id);
+create index tasks_interview_id_idx on public.tasks using btree (interview_id);
 create index pipeline_stages_pipeline_id_idx on public.pipeline_stages using btree (pipeline_id);
 create index vacancies_unit_id_idx on public.vacancies using btree (unit_id);
 create index applications_vacancy_id_idx on public.applications using btree (vacancy_id);

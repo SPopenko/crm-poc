@@ -1265,3 +1265,51 @@ begin
     returning s.*;
 end;
 $$;
+
+-- Cancelled interviews (docs/v1/design/flows.md §3). SECURITY DEFINER: row level
+-- security would silently skip the interviews and tasks of other staff members.
+CREATE OR REPLACE FUNCTION "public"."cancel_interviews_on_decline"() RETURNS "trigger"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+begin
+  if exists (select 1 from public.pipeline_stages s where s.id = new.stage_id and s.kind = 'declined') then
+    update public.interviews set status = 'cancelled'
+      where application_id = new.id and status = 'scheduled' and scheduled_at > now();
+  end if;
+  return null;
+end;
+$$;
+
+CREATE OR REPLACE FUNCTION "public"."cancel_interviews_on_vacancy_close"() RETURNS "trigger"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+begin
+  update public.interviews i set status = 'cancelled'
+    from public.applications a
+    where a.id = i.application_id and a.vacancy_id = new.id
+      and i.status = 'scheduled' and i.scheduled_at > now();
+  return null;
+end;
+$$;
+
+-- The task of an interview follows it. An interview scheduled before tasks were
+-- linked has its task matched by application and time.
+CREATE OR REPLACE FUNCTION "public"."sync_interview_task"() RETURNS "trigger"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+begin
+  update public.tasks t set
+    due_date = case when new.scheduled_at <> old.scheduled_at then new.scheduled_at else t.due_date end,
+    done_date = case when new.status = 'cancelled' and old.status <> 'cancelled' then now() else t.done_date end
+  where t.done_date is null and (
+    t.interview_id = old.id
+    or (t.interview_id is null and t.application_id = old.application_id
+      and t.type = 'interview' and t.due_date = old.scheduled_at
+      and not exists (select 1 from public.tasks linked where linked.interview_id = old.id))
+  );
+  return null;
+end;
+$$;
