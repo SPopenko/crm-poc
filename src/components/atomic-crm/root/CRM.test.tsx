@@ -62,6 +62,40 @@ describe("application wiring", () => {
         .toBeVisible();
     }
   });
+
+  it("keeps the configuration passed as props after signing out", async () => {
+    let signedIn = true;
+    const screen = await render(
+      <MemoryRouter>
+        <CRM
+          title="Acme Recruiting"
+          authProvider={{
+            ...createTestAuthProvider(),
+            checkAuth: async () => {
+              if (!signedIn) throw new Error("signed out");
+            },
+            logout: async () => {
+              signedIn = false;
+            },
+          }}
+          dataProvider={createDataProvider({ db: createCrmDb(), silent: true })}
+          i18nProvider={testI18nProvider}
+          store={memoryStore()}
+        />
+      </MemoryRouter>,
+    );
+    await expect.element(screen.getByText("Acme Recruiting")).toBeVisible();
+
+    await screen
+      .getByRole("button", { name: /Jane Doe|Profile|account/i })
+      .click();
+    await screen.getByRole("menuitem", { name: "Logout" }).click();
+
+    await expect
+      .element(screen.getByRole("button", { name: "Sign in" }))
+      .toBeVisible();
+    await expect.element(screen.getByText("Acme Recruiting")).toBeVisible();
+  });
 });
 
 const renderAt = async ([width, height]: [number, number], path: string) => {

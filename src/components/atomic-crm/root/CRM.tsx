@@ -6,7 +6,7 @@ import type {
   LayoutComponent,
 } from "ra-core";
 import { CustomRoutes, localStorageStore, Resource } from "ra-core";
-import { useEffect, useMemo, useState, type ComponentType } from "react";
+import { useMemo, useState, type ComponentType } from "react";
 import { Route } from "react-router";
 import { QueryClient } from "@tanstack/react-query";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
@@ -41,6 +41,7 @@ import {
 } from "./lazyPages";
 import {
   CONFIGURATION_STORE_KEY,
+  ConfigurationDefaultsContext,
   type ConfigurationContextValue,
 } from "./ConfigurationContext";
 import type { CrmDataProvider } from "../providers/types";
@@ -74,8 +75,8 @@ export type CRMProps = {
  * CRM Component
  *
  * This component sets up and renders the main CRM application using `ra-core`. It provides
- * a default configuration but allows for customization through props. The component
- * seeds the store with any custom prop values for backwards compatibility.
+ * a default configuration but allows for customization through props.
+ * Props override the code defaults; a configuration saved from the Settings page wins over both.
  *
  * @param {string} darkModeLogo - Logo shown in dark mode and on the auth pages. Must be an imported asset, an absolute URL, or a data URI — never a route-relative path like "./logos/x.svg", which breaks on nested routes such as /oauth/consent (issue #291).
  * @param {string} lightModeLogo - Logo shown in light mode. Same rule as darkModeLogo: imported asset, absolute URL, or data URI only.
@@ -112,17 +113,6 @@ export const CRM = ({
 }: CRMProps) => {
   // Only defined overrides: the admins spread these after their own defaults
   const rest = { ...(dashboard && { dashboard }), ...(layout && { layout }) };
-  // Seed the store with CRM prop values if not already stored
-  // (backwards compatibility for prop-based config)
-  useEffect(() => {
-    if (!store.getItem(CONFIGURATION_STORE_KEY)) {
-      store.setItem(CONFIGURATION_STORE_KEY, {
-        ...defaultConfiguration,
-        ...configurationProps,
-      } satisfies ConfigurationContextValue);
-    }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [store]);
 
   // on login, pre-fetch the configuration to avoid a flickering
   // when accessing the app for the first time
@@ -190,12 +180,16 @@ export const CRM = ({
   };
 
   return (
-    <PageLoadLayout>
-      {(isMobile) => {
-        const ResponsiveAdmin = isMobile ? MobileAdmin : DesktopAdmin;
-        return <ResponsiveAdmin {...adminProps} />;
-      }}
-    </PageLoadLayout>
+    <ConfigurationDefaultsContext.Provider
+      value={{ ...defaultConfiguration, ...configurationProps }}
+    >
+      <PageLoadLayout>
+        {(isMobile) => {
+          const ResponsiveAdmin = isMobile ? MobileAdmin : DesktopAdmin;
+          return <ResponsiveAdmin {...adminProps} />;
+        }}
+      </PageLoadLayout>
+    </ConfigurationDefaultsContext.Provider>
   );
 };
 

@@ -37,8 +37,8 @@ export function globToRegexSource(glob) {
 }
 
 // The single deploy-relevance matcher, built from config.deploy.relevantGlobs
-// (one definition, shared with the orchestrator's SIMPLE-review gate and
-// the planner's schema wording). Empty globs -> matches nothing.
+// (one definition, shared with the planner's schema wording and the
+// database part of the orchestrator's SIMPLE-review gate). Empty globs -> matches nothing.
 export function relevanceRegex(globs) {
   if (!globs.length) return /a^/; // never matches
   return new RegExp(globs.map(globToRegexSource).join("|"));

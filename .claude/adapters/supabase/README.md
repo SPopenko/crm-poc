@@ -16,7 +16,7 @@ under the optionality model:
 
 `config.deploy.relevantGlobs` (`supabase/**`) is the single definition of a
 deploy-relevant path, shared by `pending-deploys.mjs`, the orchestrator's
-SIMPLE-review gate, and the planner's schema wording. A real migration always
+SIMPLE-review gate (which also matches sign-in and permission code in `src/`), and the planner's schema wording. A real migration always
 requires a change under these globs (that is where the declarative DDL lives, and
 `supabase db diff` only fires on it), so the globs are both necessary and
 sufficient to decide whether to offer the migration round.
