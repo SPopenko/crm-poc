@@ -9,17 +9,17 @@ vi.mock("@/hooks/use-mobile", () => ({
   useIsMobile: mockIsMobile,
 }));
 
-// Pipeline 1 ("Agency – tech") of the seeded pipelines: stage ids 1..8
-const SOURCED = 1;
+// Stage ids of the seeded "Recruitment pipeline": Applied, then Screening call
+const APPLIED = 1;
 const SCREENING = 2;
 
 const buildVacancy = (overrides: Partial<Vacancy> = {}): Vacancy => ({
   id: 1,
-  title: "Senior React Engineer",
+  title: "IT support specialist",
   unit_id: 1,
   pipeline_id: 1,
   status: "active",
-  location: "London",
+  location: "Kyiv",
   openings: 1,
   skills: [],
   staff_id: 0,
@@ -45,17 +45,17 @@ const candidate = (overrides: Partial<Candidate> = {}) =>
     id: 1,
     first_name: "Ricky",
     last_name: "Rice",
-    title: "Frontend developer",
-    current_company: "Globex",
-    location: "Leeds, UK",
-    city: "Leeds",
+    title: "IT specialist",
+    current_company: "Riverside Clinic",
+    location: "Lviv, Ukraine",
+    city: "Lviv",
     civilian_job: "Warehouse operator",
     citizenship: "Colombia",
     date_of_birth: "1990-03-12",
     candidate_code: "FN-000213-K",
     document_type: "Passport",
     document_number: "AB123456",
-    skills: ["React", "TypeScript"],
+    skills: ["IT support", "Networking"],
     available_from: "2020-01-01",
     phone_jsonb: [{ number: "+44 7700 900123", type: "Work" }],
     ...overrides,
@@ -96,10 +96,10 @@ describe("Candidate profile", () => {
       )
       .toBeVisible();
     await expect
-      .element(screen.getByText("Leeds", { exact: true }))
+      .element(screen.getByText("Lviv", { exact: true }))
       .toBeVisible();
     await expect.element(screen.getByText("Available now")).toBeVisible();
-    await expect.element(screen.getByText("TypeScript")).toBeVisible();
+    await expect.element(screen.getByText("Networking")).toBeVisible();
     expect(screen.getByRole("link", { name: "LinkedIn" }).query()).toBeNull();
     vi.useRealTimers();
   });
@@ -111,10 +111,10 @@ describe("Candidate profile", () => {
       const screen = await renderProfile({ candidates: [candidate()] });
 
       await expect
-        .element(screen.getByText("Frontend developer at Globex"))
+        .element(screen.getByText("IT specialist at Riverside Clinic"))
         .toBeVisible();
       await expect
-        .element(screen.getByRole("link", { name: /Globex/ }))
+        .element(screen.getByRole("link", { name: /Riverside Clinic/ }))
         .not.toBeInTheDocument();
       mockIsMobile.mockReturnValue(false);
     },
@@ -185,10 +185,10 @@ describe("Candidate profile", () => {
     await screen.getByRole("link", { name: "Call" }).click();
     await screen
       .getByPlaceholder("Add a note")
-      .fill("Discussed the React role");
+      .fill("Discussed the support role");
     await screen.getByRole("combobox", { name: "Related vacancy" }).click();
     await screen
-      .getByRole("option", { name: "Senior React Engineer · Initech" })
+      .getByRole("option", { name: "IT support specialist · Initech" })
       .click();
     await screen.getByRole("button", { name: "Add this note" }).click();
 
@@ -200,7 +200,7 @@ describe("Candidate profile", () => {
       .toBeVisible();
     await expect
       .element(
-        screen.getByRole("link", { name: "Senior React Engineer · Initech" }),
+        screen.getByRole("link", { name: "IT support specialist · Initech" }),
       )
       .toBeVisible();
     const { data: notes } = await dataProvider!.getList("candidate_notes", {
@@ -209,7 +209,7 @@ describe("Candidate profile", () => {
       sort: { field: "id", order: "ASC" },
     });
     expect(notes).toMatchObject([
-      { type: "call", application_id: 1, text: "Discussed the React role" },
+      { type: "call", application_id: 1, text: "Discussed the support role" },
     ]);
   });
 
@@ -226,7 +226,7 @@ describe("Candidate profile", () => {
           text: "Called about documents",
           date: "2026-12-05T10:00:00Z",
           staff_id: 0,
-          status: "cold",
+          status: "not-looking",
           type: "call",
         },
       ],
@@ -272,7 +272,7 @@ describe("Candidate profile", () => {
 
     await expect.element(screen.getByText("Applications (1)")).toBeVisible();
     await expect
-      .element(screen.getByRole("link", { name: "Senior React Engineer" }))
+      .element(screen.getByRole("link", { name: "IT support specialist" }))
       .toBeVisible();
     await expect
       .element(screen.getByText("In this stage for 13d", { exact: false }))
@@ -308,7 +308,7 @@ describe("Candidate profile", () => {
       candidates: [candidate()],
       units: [buildUnit({ id: 1, name: "Initech" })],
       vacancies: [
-        buildVacancy({ id: 1, title: "Senior React Engineer" }),
+        buildVacancy({ id: 1, title: "IT support specialist" }),
         buildVacancy({ id: 2, title: "Closed role", status: "filled" }),
       ],
     });
@@ -319,7 +319,7 @@ describe("Candidate profile", () => {
       .not.toBeInTheDocument();
     await screen
       .getByRole("combobox", { name: "Vacancy" })
-      .selectOptions("Senior React Engineer · Initech");
+      .selectOptions("IT support specialist · Initech");
     await screen
       .getByRole("dialog")
       .getByRole("button", { name: "Add to vacancy" })
@@ -331,7 +331,7 @@ describe("Candidate profile", () => {
       pagination: { page: 1, perPage: 10 },
       sort: { field: "id", order: "ASC" },
     });
-    expect(applications).toMatchObject([{ vacancy_id: 1, stage_id: SOURCED }]);
+    expect(applications).toMatchObject([{ vacancy_id: 1, stage_id: APPLIED }]);
   });
 
   it("lists the identity document and the resume under Documents", async () => {
@@ -363,7 +363,7 @@ describe("Candidate profile", () => {
       candidates: [
         candidate({
           resume: { src: "https://example.com/cv.pdf", title: "cv.pdf" },
-          resume_text: "Ten years of React",
+          resume_text: "Ten years in support",
           consent_legal_basis: "legitimate_interest",
           consent_date: "2026-01-15",
           source: "linkedin",
@@ -376,6 +376,8 @@ describe("Candidate profile", () => {
       .toHaveAttribute("href", "https://example.com/cv.pdf");
     await expect.element(screen.getByText("Legitimate interest")).toBeVisible();
     await screen.getByRole("button", { name: "View text" }).click();
-    await expect.element(screen.getByText("Ten years of React")).toBeVisible();
+    await expect
+      .element(screen.getByText("Ten years in support"))
+      .toBeVisible();
   });
 });

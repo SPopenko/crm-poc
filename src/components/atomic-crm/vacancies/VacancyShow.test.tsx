@@ -6,7 +6,7 @@ import { StoryWrapper, buildUnit, buildCandidate } from "@/test/StoryWrapper";
 import { buildStaffMember } from "@/test/StoryWrapper";
 import type { Application, Vacancy } from "../types";
 
-const SOURCED = 1;
+const APPLIED = 1;
 
 const vacancy = (overrides: Partial<Vacancy> = {}): Vacancy => ({
   id: 1,
@@ -29,7 +29,7 @@ const candidateInFunnel: Application = {
   id: 1,
   vacancy_id: 1,
   candidate_id: 1,
-  stage_id: SOURCED,
+  stage_id: APPLIED,
   stage_entered_at: new Date().toISOString(),
   index: 0,
 };

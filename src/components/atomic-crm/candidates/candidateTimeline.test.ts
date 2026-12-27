@@ -11,7 +11,7 @@ const note = (id: number, date: string): CandidateNote => ({
   text: `note ${id}`,
   date,
   staff_id: 1,
-  status: "cold",
+  status: "not-looking",
 });
 const change = (id: number, changed_at: string): ApplicationStageChange => ({
   id,

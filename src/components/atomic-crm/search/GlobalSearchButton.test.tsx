@@ -30,7 +30,7 @@ const data = {
       date: "2025-02-01T10:00:00.000Z",
       id: 1,
       staff_id: 0,
-      status: "warm",
+      status: "open-to-offers",
       text: "Called about the sourdough contract",
     },
   ],
@@ -77,7 +77,7 @@ const zeroIdData = {
       date: "2025-02-01T10:00:00.000Z",
       id: 0,
       staff_id: 0,
-      status: "warm",
+      status: "open-to-offers",
       text: "Note on the zeroth candidate about sourdough",
     },
   ],
@@ -240,7 +240,9 @@ describe("GlobalSearchDialog", () => {
     const screen = await render(
       <Dialog
         data={{
-          candidates: [buildCandidate({ id: 1, current_company: "Globex" })],
+          candidates: [
+            buildCandidate({ id: 1, current_company: "Riverside Clinic" }),
+          ],
         }}
       />,
     );
@@ -249,12 +251,14 @@ describe("GlobalSearchDialog", () => {
 
     await expect
       .element(
-        screen.getByRole("group", { name: "Candidates" }).getByText("Globex"),
+        screen
+          .getByRole("group", { name: "Candidates" })
+          .getByText("Riverside Clinic"),
       )
       .toBeVisible();
   });
 
-  it("shows the vacancy's client as its subtitle", async () => {
+  it("shows the vacancy's unit as its subtitle", async () => {
     const screen = await render(<Dialog />);
 
     await screen.getByPlaceholder(PLACEHOLDER).fill("sourdough");
@@ -390,7 +394,7 @@ describe("GlobalSearchDialog with many results in a group", () => {
         date: "2025-02-01T10:00:00.000Z",
         id: 1,
         staff_id: 0,
-        status: "warm",
+        status: "open-to-offers",
         text: "Visited the bakery",
       },
     ],
@@ -479,7 +483,7 @@ describe("GlobalSearchDialog recently viewed candidates", () => {
         id: 2,
         first_name: "Alan",
         last_name: "Turing",
-        current_company: "Globex",
+        current_company: "Riverside Clinic",
       }),
     ],
   };
@@ -510,7 +514,7 @@ describe("GlobalSearchDialog recently viewed candidates", () => {
       expect.stringContaining("Alan Turing"),
       expect.stringContaining("Ada Lovelace"),
     ]);
-    await expect.element(group.getByText("Globex")).toBeVisible();
+    await expect.element(group.getByText("Riverside Clinic")).toBeVisible();
   });
 
   it("replaces them with search results once the user types", async () => {

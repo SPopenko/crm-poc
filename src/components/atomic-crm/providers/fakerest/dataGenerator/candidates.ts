@@ -16,16 +16,16 @@ import type { Candidate } from "../../../types";
 import { issueNextCandidateId } from "../../commons/candidateId";
 import {
   CANDIDATE_TITLES,
+  CITIES,
   CIVILIAN_JOBS,
+  CURRENT_COMPANIES,
   DOCUMENT_TYPES,
   FOREIGN_CITIZENSHIPS,
-  LOCATIONS,
   SKILLS,
 } from "./catalog";
 import type { Db } from "./types";
-import { randomDate, weightedBoolean } from "./utils";
+import { randomDate } from "./utils";
 
-const NB_AVAILABLE_PICTURES = 223;
 const DAY_MS = 24 * 60 * 60 * 1000;
 
 const getRandomCandidateDetailsType = () =>
@@ -40,24 +40,16 @@ export const generateCandidates = (
   db: Db,
   nbCandidates = 260,
 ): Required<Candidate>[] => {
-  let nbPictures = 0;
-
   const buildCandidate = (id: number): Required<Candidate> => {
-    const hasAvatar = weightedBoolean(35) && nbPictures < NB_AVAILABLE_PICTURES;
     const gender = random.arrayElement(candidateGender).value;
     const first_name = name.firstName(gender === "male" ? 0 : 1);
     const last_name = name.lastName();
-    const avatar = {
-      src: hasAvatar
-        ? `https://marmelab.com/posters/avatar-${223 - nbPictures}.jpeg`
-        : undefined,
-    };
-    if (hasAvatar) nbPictures++;
     const first_seen = randomDate().toISOString();
     const skills = random.arrayElements(
       SKILLS,
       datatype.number({ min: 2, max: 5 }),
     );
+    const city = random.arrayElement(CITIES);
     const availableInDays = random.arrayElement([-30, 0, 14, 30, 60, null]);
     const consentDate = randomDate(new Date(first_seen));
     return {
@@ -69,7 +61,7 @@ export const generateCandidates = (
       title: random.arrayElement(CANDIDATE_TITLES),
       email_jsonb: [
         {
-          email: internet.email(first_name, last_name),
+          email: internet.exampleEmail(first_name, last_name),
           type: getRandomCandidateDetailsType(),
         },
       ],
@@ -77,7 +69,8 @@ export const generateCandidates = (
         { number: phone.phoneNumber(), type: getRandomCandidateDetailsType() },
       ],
       background: `${datatype.number({ min: 2, max: 15 })} years of experience. ${lorem.sentence()}`,
-      avatar,
+      // no picture: the initials are shown
+      avatar: { src: undefined },
       first_seen,
       last_seen: first_seen,
       status: random.arrayElement(defaultCandidateStatuses).value,
@@ -88,17 +81,8 @@ export const generateCandidates = (
       nb_tasks: 0,
       linkedin_url:
         `https://www.linkedin.com/in/${first_name}-${last_name}`.toLowerCase(),
-      current_company: random.arrayElement([
-        "Acme Corp",
-        "Globex",
-        "Initech",
-        "Umbrella Labs",
-        "Hooli",
-        "Stark Industries",
-        "Wayne Tech",
-        "Freelance",
-      ]),
-      location: random.arrayElement(LOCATIONS),
+      current_company: random.arrayElement(CURRENT_COMPANIES),
+      location: city,
       skills,
       available_from:
         availableInDays != null
@@ -124,7 +108,7 @@ export const generateCandidates = (
           ? random.arrayElement(FOREIGN_CITIZENSHIPS)
           : "UA",
       civilian_job: random.arrayElement(CIVILIAN_JOBS),
-      city: random.arrayElement(LOCATIONS),
+      city,
       document_type: random.arrayElement(DOCUMENT_TYPES),
       document_number: random.alphaNumeric(9).toUpperCase(),
       consent_source: random.arrayElement([

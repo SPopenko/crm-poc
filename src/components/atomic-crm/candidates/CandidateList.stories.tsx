@@ -177,7 +177,7 @@ const dataForRecruiterFilter = {
     buildStaffMember({ administrator: true, first_name: "Jane", id: 0 }),
     buildStaffMember({
       administrator: false,
-      email: "mariecurie@atomic.dev",
+      email: "marie.curie@example.com",
       first_name: "Marie",
       id: 1,
       last_name: "Curie",

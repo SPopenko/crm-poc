@@ -11,42 +11,42 @@ import type { Db } from "./dataGenerator/types";
 import { createRecruitingMethods } from "./recruitingMethods";
 import { createDataProvider } from "./dataProvider";
 
-const SOURCED = 1;
-const SUBMITTED = 2;
-const PLACED = 3;
-const REJECTED = 4;
+const APPLIED = 1;
+const INTERVIEW = 2;
+const RECOMMENDED = 3;
+const DECLINED = 4;
 
 const buildDb = (overrides: Record<string, unknown> = {}) =>
   ({
     configuration: [{ id: 1, config: {} }],
     staff: [{ id: 7, first_name: "Rita", last_name: "Recruiter" }],
-    pipelines: [{ id: 1, name: "Agency", is_default: true }],
+    pipelines: [{ id: 1, name: "Recruitment pipeline", is_default: true }],
     pipeline_stages: [
       {
-        id: SOURCED,
+        id: APPLIED,
         pipeline_id: 1,
-        name: "Sourced",
+        name: "Applied",
         kind: "in_progress",
         position: 0,
       },
       {
-        id: SUBMITTED,
+        id: INTERVIEW,
         pipeline_id: 1,
-        name: "Submitted",
+        name: "Interview",
         kind: "interview",
         position: 1,
       },
       {
-        id: PLACED,
+        id: RECOMMENDED,
         pipeline_id: 1,
-        name: "Placed",
+        name: "Recommended",
         kind: "recommended",
         position: 2,
       },
       {
-        id: REJECTED,
+        id: DECLINED,
         pipeline_id: 1,
-        name: "Rejected",
+        name: "Declined",
         kind: "declined",
         position: 3,
       },
@@ -75,8 +75,8 @@ const buildDb = (overrides: Record<string, unknown> = {}) =>
       },
     ],
     applications: [
-      { id: 1, vacancy_id: 1, candidate_id: 1, stage_id: SOURCED, index: 0 },
-      { id: 2, vacancy_id: 1, candidate_id: 2, stage_id: SUBMITTED, index: 0 },
+      { id: 1, vacancy_id: 1, candidate_id: 1, stage_id: APPLIED, index: 0 },
+      { id: 2, vacancy_id: 1, candidate_id: 2, stage_id: INTERVIEW, index: 0 },
     ],
     application_stage_changes: [],
     interviews: [],
@@ -112,19 +112,19 @@ describe("moveApplication", () => {
 
     await dataProvider.moveApplication({
       applicationId: 1,
-      toStageId: SUBMITTED,
+      toStageId: INTERVIEW,
     });
 
     const application = await getApplication(dataProvider, 1);
-    expect(application.stage_id).toBe(SUBMITTED);
+    expect(application.stage_id).toBe(INTERVIEW);
     expect(application.stage_entered_at).toBeTruthy();
     const history = await getHistory(dataProvider);
     expect(history).toHaveLength(1);
     expect(history[0]).toMatchObject({
       application_id: 1,
-      from_stage_id: SOURCED,
-      to_stage_id: SUBMITTED,
-      to_stage_name: "Submitted",
+      from_stage_id: APPLIED,
+      to_stage_id: INTERVIEW,
+      to_stage_name: "Interview",
     });
   });
 
@@ -133,17 +133,17 @@ describe("moveApplication", () => {
 
     await dataProvider.moveApplication({
       applicationId: 1,
-      toStageId: SUBMITTED,
+      toStageId: INTERVIEW,
     });
     const firstSubmittedAt = (await getApplication(dataProvider, 1))
       .submitted_at;
     await dataProvider.moveApplication({
       applicationId: 1,
-      toStageId: SOURCED,
+      toStageId: APPLIED,
     });
     await dataProvider.moveApplication({
       applicationId: 1,
-      toStageId: SUBMITTED,
+      toStageId: INTERVIEW,
     });
 
     expect(firstSubmittedAt).toBeTruthy();
@@ -156,9 +156,9 @@ describe("moveApplication", () => {
     const dataProvider = setup();
 
     await expect(
-      dataProvider.moveApplication({ applicationId: 1, toStageId: REJECTED }),
+      dataProvider.moveApplication({ applicationId: 1, toStageId: DECLINED }),
     ).rejects.toThrow("A rejection reason is required");
-    expect((await getApplication(dataProvider, 1)).stage_id).toBe(SOURCED);
+    expect((await getApplication(dataProvider, 1)).stage_id).toBe(APPLIED);
   });
 
   it("records the rejection reason, and clears it when the candidate is brought back", async () => {
@@ -166,13 +166,13 @@ describe("moveApplication", () => {
 
     await dataProvider.moveApplication({
       applicationId: 1,
-      toStageId: REJECTED,
+      toStageId: DECLINED,
       rejectionReason: "salary-mismatch",
     });
     const rejected = await getApplication(dataProvider, 1);
     await dataProvider.moveApplication({
       applicationId: 1,
-      toStageId: SOURCED,
+      toStageId: APPLIED,
     });
     const restored = await getApplication(dataProvider, 1);
 
@@ -187,7 +187,7 @@ describe("moveApplication", () => {
 
     await dataProvider.moveApplication({
       applicationId: 1,
-      toStageId: SUBMITTED,
+      toStageId: INTERVIEW,
       note: { text: "Sent CV to the unit", type: "email" },
     });
 
@@ -222,11 +222,11 @@ describe("addCandidatesToVacancy", () => {
     expect(result.added).toHaveLength(1);
     expect(result.added[0]).toMatchObject({
       candidate_id: 3,
-      stage_id: SOURCED,
+      stage_id: APPLIED,
     });
     const history = await getHistory(dataProvider);
     expect(history).toEqual([
-      expect.objectContaining({ from_stage_id: null, to_stage_id: SOURCED }),
+      expect.objectContaining({ from_stage_id: null, to_stage_id: APPLIED }),
     ]);
   });
 });
@@ -235,13 +235,19 @@ describe("closeVacancyAsFilled", () => {
   it("closes the vacancy and rejects every open application as position filled", async () => {
     const dataProvider = setup({
       applications: [
-        { id: 1, vacancy_id: 1, candidate_id: 1, stage_id: SOURCED, index: 0 },
-        { id: 2, vacancy_id: 1, candidate_id: 2, stage_id: PLACED, index: 0 },
+        { id: 1, vacancy_id: 1, candidate_id: 1, stage_id: APPLIED, index: 0 },
+        {
+          id: 2,
+          vacancy_id: 1,
+          candidate_id: 2,
+          stage_id: RECOMMENDED,
+          index: 0,
+        },
         {
           id: 3,
           vacancy_id: 1,
           candidate_id: 3,
-          stage_id: REJECTED,
+          stage_id: DECLINED,
           rejection_reason: "not-qualified",
           index: 0,
         },
@@ -257,10 +263,10 @@ describe("closeVacancyAsFilled", () => {
     expect(vacancy.status).toBe("filled");
     expect(vacancy.closed_at).toBeTruthy();
     expect(await getApplication(dataProvider, 1)).toMatchObject({
-      stage_id: REJECTED,
+      stage_id: DECLINED,
       rejection_reason: "position-filled",
     });
-    expect((await getApplication(dataProvider, 2)).stage_id).toBe(PLACED);
+    expect((await getApplication(dataProvider, 2)).stage_id).toBe(RECOMMENDED);
     expect((await getApplication(dataProvider, 3)).rejection_reason).toBe(
       "not-qualified",
     );
@@ -272,7 +278,7 @@ describe("closeVacancyAsFilled for a vacancy", () => {
     id: 1,
     vacancy_id: 1,
     candidate_id: 1,
-    stage_id: SOURCED,
+    stage_id: APPLIED,
     index: 0,
   };
 
@@ -305,7 +311,7 @@ describe("closeVacancyAsFilled for a vacancy", () => {
     });
 
     expect(result.rejectedCount).toBe(0);
-    expect((await getApplication(dataProvider, 1)).stage_id).toBe(SOURCED);
+    expect((await getApplication(dataProvider, 1)).stage_id).toBe(APPLIED);
   });
 
   it("can be closed again after a decline failed midway", async () => {
@@ -338,8 +344,8 @@ describe("closeVacancyAsFilled for a vacancy", () => {
 
     const result = await dataProvider.closeVacancyAsFilled({ vacancyId: 1 });
     expect(result.vacancy.status).toBe("filled");
-    expect((await getApplication(dataProvider, 1)).stage_id).toBe(REJECTED);
-    expect((await getApplication(dataProvider, 2)).stage_id).toBe(REJECTED);
+    expect((await getApplication(dataProvider, 1)).stage_id).toBe(DECLINED);
+    expect((await getApplication(dataProvider, 2)).stage_id).toBe(DECLINED);
   });
 
   it("refuses to close a vacancy that is already filled or cancelled", async () => {
@@ -354,39 +360,39 @@ describe("closeVacancyAsFilled for a vacancy", () => {
 
 describe("replacePipelineStage", () => {
   it("moves every candidate of the stage to the target stage, logs it and deletes the stage", async () => {
-    // Arrange: Ann is in Sourced, Bob in Submitted
+    // Arrange: Ann is in Applied, Bob in Interview
     const dataProvider = setup();
 
-    // Act: delete "Submitted", sending its candidates to "Sourced"
+    // Act: delete "Interview", sending its candidates to "Applied"
     const result = await dataProvider.replacePipelineStage({
-      stageId: SUBMITTED,
-      targetStageId: SOURCED,
+      stageId: INTERVIEW,
+      targetStageId: APPLIED,
     });
 
     // Assert
     expect(result).toEqual({ movedCount: 1 });
-    expect((await getApplication(dataProvider, 2)).stage_id).toBe(SOURCED);
-    expect((await getApplication(dataProvider, 1)).stage_id).toBe(SOURCED);
+    expect((await getApplication(dataProvider, 2)).stage_id).toBe(APPLIED);
+    expect((await getApplication(dataProvider, 1)).stage_id).toBe(APPLIED);
     const history = await getHistory(dataProvider);
     expect(history).toHaveLength(1);
     expect(history[0]).toMatchObject({
       application_id: 2,
-      from_stage_id: SUBMITTED,
-      to_stage_id: SOURCED,
+      from_stage_id: INTERVIEW,
+      to_stage_id: APPLIED,
     });
     await expect(
-      dataProvider.getOne("pipeline_stages", { id: SUBMITTED }),
+      dataProvider.getOne("pipeline_stages", { id: INTERVIEW }),
     ).rejects.toThrow();
   });
 
-  it("keeps the rejection reason of candidates moved into a rejected stage", async () => {
+  it("keeps the rejection reason of candidates moved into a declined stage", async () => {
     const dataProvider = setup({
       applications: [
         {
           id: 1,
           vacancy_id: 1,
           candidate_id: 1,
-          stage_id: SUBMITTED,
+          stage_id: INTERVIEW,
           index: 0,
           rejection_reason: "not-qualified",
         },
@@ -394,15 +400,15 @@ describe("replacePipelineStage", () => {
           id: 2,
           vacancy_id: 1,
           candidate_id: 2,
-          stage_id: SUBMITTED,
+          stage_id: INTERVIEW,
           index: 1,
         },
       ],
     });
 
     await dataProvider.replacePipelineStage({
-      stageId: SUBMITTED,
-      targetStageId: REJECTED,
+      stageId: INTERVIEW,
+      targetStageId: DECLINED,
     });
 
     expect((await getApplication(dataProvider, 1)).rejection_reason).toBe(
@@ -416,7 +422,7 @@ describe("replacePipelineStage", () => {
   it("refuses a target stage of another pipeline and changes nothing", async () => {
     const dataProvider = setup({
       pipelines: [
-        { id: 1, name: "Agency", is_default: true },
+        { id: 1, name: "Recruitment pipeline", is_default: true },
         { id: 2, name: "In-house", is_default: false },
       ],
       pipeline_stages: [
@@ -433,15 +439,15 @@ describe("replacePipelineStage", () => {
 
     await expect(
       dataProvider.replacePipelineStage({
-        stageId: SUBMITTED,
+        stageId: INTERVIEW,
         targetStageId: 11,
       }),
     ).rejects.toThrow("same pipeline");
 
-    expect((await getApplication(dataProvider, 2)).stage_id).toBe(SUBMITTED);
+    expect((await getApplication(dataProvider, 2)).stage_id).toBe(INTERVIEW);
     expect(await getHistory(dataProvider)).toHaveLength(0);
     await expect(
-      dataProvider.getOne("pipeline_stages", { id: SUBMITTED }),
+      dataProvider.getOne("pipeline_stages", { id: INTERVIEW }),
     ).resolves.toBeTruthy();
   });
 });
@@ -450,14 +456,20 @@ describe("mergeCandidates", () => {
   it("keeps the further stage when both records are on one vacancy", async () => {
     const dataProvider = setup({
       applications: [
-        { id: 1, vacancy_id: 1, candidate_id: 1, stage_id: SOURCED, index: 0 },
-        { id: 2, vacancy_id: 1, candidate_id: 2, stage_id: PLACED, index: 0 },
+        { id: 1, vacancy_id: 1, candidate_id: 1, stage_id: APPLIED, index: 0 },
+        {
+          id: 2,
+          vacancy_id: 1,
+          candidate_id: 2,
+          stage_id: RECOMMENDED,
+          index: 0,
+        },
       ],
     });
 
     await dataProvider.mergeCandidates(2, 1);
 
-    expect((await getApplication(dataProvider, 1)).stage_id).toBe(PLACED);
+    expect((await getApplication(dataProvider, 1)).stage_id).toBe(RECOMMENDED);
   });
 
   it("keeps the submission of a declined duplicate application", async () => {
@@ -468,7 +480,7 @@ describe("mergeCandidates", () => {
           id: 1,
           vacancy_id: 1,
           candidate_id: 1,
-          stage_id: SOURCED,
+          stage_id: APPLIED,
           stage_entered_at,
           index: 0,
         },
@@ -476,7 +488,7 @@ describe("mergeCandidates", () => {
           id: 2,
           vacancy_id: 1,
           candidate_id: 2,
-          stage_id: REJECTED,
+          stage_id: DECLINED,
           rejection_reason: "other",
           rejected_at: "2026-12-05T10:00:00.000Z",
           submitted_at: "2026-12-01T10:00:00.000Z",
@@ -490,7 +502,7 @@ describe("mergeCandidates", () => {
 
     const kept = await getApplication(dataProvider, 1);
     expect(kept).toMatchObject({
-      stage_id: SOURCED,
+      stage_id: APPLIED,
       stage_entered_at,
       submitted_at: "2026-12-01T10:00:00.000Z",
       submitted_by: 7,
@@ -513,8 +525,14 @@ describe("mergeCandidates", () => {
         },
       ],
       applications: [
-        { id: 1, vacancy_id: 1, candidate_id: 1, stage_id: SOURCED, index: 0 },
-        { id: 2, vacancy_id: 1, candidate_id: 2, stage_id: PLACED, index: 0 },
+        { id: 1, vacancy_id: 1, candidate_id: 1, stage_id: APPLIED, index: 0 },
+        {
+          id: 2,
+          vacancy_id: 1,
+          candidate_id: 2,
+          stage_id: RECOMMENDED,
+          index: 0,
+        },
       ],
     });
 
@@ -535,9 +553,21 @@ describe("mergeCandidates", () => {
     const letter = { decision_date: "2026-12-01", body: "Recommended" };
     const dataProvider = setup({
       applications: [
-        { id: 1, vacancy_id: 1, candidate_id: 1, stage_id: SOURCED, index: 0 },
-        { id: 2, vacancy_id: 1, candidate_id: 2, stage_id: PLACED, index: 0 },
-        { id: 3, vacancy_id: 2, candidate_id: 2, stage_id: PLACED, index: 0 },
+        { id: 1, vacancy_id: 1, candidate_id: 1, stage_id: APPLIED, index: 0 },
+        {
+          id: 2,
+          vacancy_id: 1,
+          candidate_id: 2,
+          stage_id: RECOMMENDED,
+          index: 0,
+        },
+        {
+          id: 3,
+          vacancy_id: 2,
+          candidate_id: 2,
+          stage_id: RECOMMENDED,
+          index: 0,
+        },
       ],
       recommendation_letters: [
         { ...letter, id: 1, application_id: 2, candidate_id: 2, vacancy_id: 1 },
@@ -565,11 +595,22 @@ describe("mergeCandidates", () => {
   it("keeps the history and interviews of a dropped duplicate application", async () => {
     const dataProvider = setup({
       applications: [
-        { id: 1, vacancy_id: 1, candidate_id: 1, stage_id: SOURCED, index: 0 },
-        { id: 2, vacancy_id: 1, candidate_id: 2, stage_id: PLACED, index: 0 },
+        { id: 1, vacancy_id: 1, candidate_id: 1, stage_id: APPLIED, index: 0 },
+        {
+          id: 2,
+          vacancy_id: 1,
+          candidate_id: 2,
+          stage_id: RECOMMENDED,
+          index: 0,
+        },
       ],
       application_stage_changes: [
-        { id: 1, application_id: 2, from_stage_id: null, to_stage_id: PLACED },
+        {
+          id: 1,
+          application_id: 2,
+          from_stage_id: null,
+          to_stage_id: RECOMMENDED,
+        },
       ],
       interviews: [{ id: 1, application_id: 2, status: "scheduled" }],
     });

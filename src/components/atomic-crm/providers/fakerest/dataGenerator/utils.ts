@@ -1,8 +1,5 @@
 import faker from "faker/locale/en";
 
-export const weightedBoolean = (likelyhood: number) =>
-  faker.datatype.number(99) < likelyhood;
-
 export const randomDate = (minDate?: Date, maxDate?: Date) => {
   const minTs =
     minDate instanceof Date

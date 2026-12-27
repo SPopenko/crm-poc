@@ -45,8 +45,8 @@ describe("buildBoardColumns", () => {
     // Arrange
     const stages = [
       stage(3, "declined", 1, "Rejected"),
-      stage(2, "in_progress", 2, "Submitted"),
-      stage(1, "in_progress", 0, "Sourced"),
+      stage(2, "in_progress", 2, "Interview"),
+      stage(1, "in_progress", 0, "Applied"),
     ];
 
     // Act
@@ -54,8 +54,8 @@ describe("buildBoardColumns", () => {
 
     // Assert
     expect(columns.map((column) => column.stage.name)).toEqual([
-      "Sourced",
-      "Submitted",
+      "Applied",
+      "Interview",
       "Rejected",
     ]);
   });

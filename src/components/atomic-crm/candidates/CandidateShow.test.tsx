@@ -154,7 +154,7 @@ describe("CandidateShow", () => {
               text: "Met at the fair",
               date: "2025-01-01T10:00:00.000Z",
               staff_id: 0,
-              status: "warm",
+              status: "open-to-offers",
               attachments: [],
             },
           ],

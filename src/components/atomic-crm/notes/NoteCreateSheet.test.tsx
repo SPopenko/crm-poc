@@ -14,7 +14,7 @@ const setup = async (candidateId?: Identifier) => {
           id: 1,
           first_name: "Ada",
           last_name: "Lovelace",
-          status: "hot",
+          status: "actively-looking",
         }),
       ],
     }),
@@ -66,7 +66,7 @@ describe("NoteCreateSheet", () => {
     await expect
       .poll(async () => (await getCandidate()).last_seen)
       .not.toBe("2025-01-02T10:00:00.000Z");
-    expect((await getCandidate()).status).toBe("hot");
+    expect((await getCandidate()).status).toBe("actively-looking");
   });
 
   it("keeps a status changed elsewhere after the sheet was opened", async () => {
@@ -75,7 +75,7 @@ describe("NoteCreateSheet", () => {
     const previousData = await getCandidate();
     await provider.update("candidates", {
       id: 1,
-      data: { status: "cold" },
+      data: { status: "not-looking" },
       previousData,
     });
     const before = (await getCandidate()).last_seen;
@@ -85,6 +85,6 @@ describe("NoteCreateSheet", () => {
     await expect
       .poll(async () => (await getCandidate()).last_seen)
       .not.toBe(before);
-    expect((await getCandidate()).status).toBe("cold");
+    expect((await getCandidate()).status).toBe("not-looking");
   });
 });

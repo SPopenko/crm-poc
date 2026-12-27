@@ -5,7 +5,7 @@ import { toSafeFilter } from "./safeFilters";
 describe("toSafeFilter", () => {
   it("keeps the filters the screens use", () => {
     const filter = {
-      status: "hot",
+      status: "actively-looking",
       "tags@cs": "{1}",
       "intake->>reference@ilike": "A-1",
       "@or": { "first_name@ilike": "a", "last_name@ilike": "a" },
@@ -21,8 +21,8 @@ describe("toSafeFilter", () => {
         limit: 1,
         "order@eq": "id",
         nested: { "x@": "y" },
-        status: "hot",
+        status: "actively-looking",
       }),
-    ).toEqual({ status: "hot" });
+    ).toEqual({ status: "actively-looking" });
   });
 });

@@ -1,12 +1,7 @@
 import { datatype, lorem, random } from "faker/locale/en_US";
 
 import type { Vacancy, VacancyStatus } from "../../../types";
-import {
-  VACANCY_TITLES,
-  LOCATIONS,
-  POSITION_CODES,
-  WHO_CAN_APPLY,
-} from "./catalog";
+import { VACANCY_TITLES, POSITION_CODES, WHO_CAN_APPLY } from "./catalog";
 import type { Db } from "./types";
 
 const DAY_MS = 24 * 60 * 60 * 1000;
@@ -41,7 +36,7 @@ export const generateVacancies = (db: Db): Vacancy[] =>
       unit_id: unit.id,
       pipeline_id: db.pipelines.find((pipeline) => pipeline.is_default)!.id,
       status,
-      location: random.arrayElement(LOCATIONS),
+      location: unit.city!,
       // a few vacancies hire several people, so "filled" needs several recommendations
       openings: index % 7 === 0 ? 2 : 1,
       skills,

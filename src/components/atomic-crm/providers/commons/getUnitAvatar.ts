@@ -6,9 +6,7 @@ export async function getUnitAvatar(record: Partial<Unit>): Promise<{
   src: string;
   title: string;
 } | null> {
-  // TODO: Step 1: Try to get image from LinkedIn.
-
-  // Step 2: Fallback to the favicon from website domain
+  // The favicon of the website domain
   const websiteDomain = record.website
     ?.replace(/^https?:\/\//, "")
     .split("/")[0];

@@ -196,7 +196,7 @@ const seedStaff = async (supabase: SupabaseClient, db: Db): Promise<IdMap> => {
       const password =
         env("SEED_ADMIN_PASSWORD") ??
         (isLocal ? "password" : fail("set SEED_ADMIN_PASSWORD"));
-      // The generated address is on a real domain: only fine on a local stack
+      // The generated address never receives mail: only fine on a local stack
       const email =
         env("SEED_ADMIN_EMAIL") ??
         (isLocal ? staffMember.email : fail("set SEED_ADMIN_EMAIL"));
@@ -206,7 +206,7 @@ const seedStaff = async (supabase: SupabaseClient, db: Db): Promise<IdMap> => {
       );
       continue;
     }
-    // example.com never delivers, unlike the faker-generated domains
+    // a readable first.last address, on a domain that never delivers
     const email =
       `${staffMember.first_name}.${staffMember.last_name}@example.com`
         .toLowerCase()

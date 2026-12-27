@@ -37,8 +37,12 @@ describe("CandidateList", () => {
   it("renders candidates in a list", async () => {
     const screen = await render(<DesktopSuccess />);
 
-    await expect.element(screen.getByText("Ada Lovelace")).toBeVisible();
-    await expect.element(screen.getByText("Grace Hopper")).toBeVisible();
+    await expect
+      .element(screen.getByText("Ada Lovelace", { exact: false }))
+      .toBeVisible();
+    await expect
+      .element(screen.getByText("Grace Hopper", { exact: false }))
+      .toBeVisible();
     await expect
       .element(screen.getByRole("heading", { name: "No candidates found" }))
       .not.toBeInTheDocument();
@@ -59,9 +63,11 @@ describe("CandidateList", () => {
     await expect
       .element(screen.getByPlaceholder("City or country"))
       .toHaveValue("new york");
-    await expect.element(screen.getByText("Ada Lovelace")).toBeVisible();
     await expect
-      .element(screen.getByText("Grace Hopper"))
+      .element(screen.getByText("Ada Lovelace", { exact: false }))
+      .toBeVisible();
+    await expect
+      .element(screen.getByText("Grace Hopper", { exact: false }))
       .not.toBeInTheDocument();
   });
 
@@ -217,14 +223,18 @@ describe("CandidateList", () => {
 
       await screen.getByRole("button", { name: "Foreign" }).click();
 
-      await expect.element(screen.getByText("João Silva")).toBeVisible();
       await expect
-        .element(screen.getByText("Oleh Kravets"))
+        .element(screen.getByText("João Silva", { exact: false }))
+        .toBeVisible();
+      await expect
+        .element(screen.getByText("Oleh Kravets", { exact: false }))
         .not.toBeInTheDocument();
 
       await screen.getByRole("button", { name: "Foreign" }).click();
 
-      await expect.element(screen.getByText("Oleh Kravets")).toBeVisible();
+      await expect
+        .element(screen.getByText("Oleh Kravets", { exact: false }))
+        .toBeVisible();
     });
   });
 
@@ -236,14 +246,20 @@ describe("CandidateList", () => {
     it("restricts the list to the candidates of the recruiter an admin picks", async () => {
       const screen = await render(<AdminRecruiterFilter />);
 
-      await expect.element(screen.getByText("Ada Lovelace")).toBeVisible();
-      await expect.element(screen.getByText("Grace Hopper")).toBeVisible();
+      await expect
+        .element(screen.getByText("Ada Lovelace", { exact: false }))
+        .toBeVisible();
+      await expect
+        .element(screen.getByText("Grace Hopper", { exact: false }))
+        .toBeVisible();
 
       await screen.getByRole("button", { name: "Marie Curie" }).click();
 
-      await expect.element(screen.getByText("Grace Hopper")).toBeVisible();
       await expect
-        .element(screen.getByText("Ada Lovelace"))
+        .element(screen.getByText("Grace Hopper", { exact: false }))
+        .toBeVisible();
+      await expect
+        .element(screen.getByText("Ada Lovelace", { exact: false }))
         .not.toBeInTheDocument();
     });
 
@@ -252,13 +268,17 @@ describe("CandidateList", () => {
 
       await screen.getByRole("button", { name: "Marie Curie" }).click();
       await expect
-        .element(screen.getByText("Ada Lovelace"))
+        .element(screen.getByText("Ada Lovelace", { exact: false }))
         .not.toBeInTheDocument();
 
       await screen.getByRole("button", { name: "Marie Curie" }).click();
 
-      await expect.element(screen.getByText("Ada Lovelace")).toBeVisible();
-      await expect.element(screen.getByText("Grace Hopper")).toBeVisible();
+      await expect
+        .element(screen.getByText("Ada Lovelace", { exact: false }))
+        .toBeVisible();
+      await expect
+        .element(screen.getByText("Grace Hopper", { exact: false }))
+        .toBeVisible();
     });
 
     it("keeps the current user out of the recruiter list, offering only Me", async () => {
@@ -292,7 +312,9 @@ describe("CandidateList", () => {
     it("leaves name search to the global search, keeping filters", async () => {
       const screen = await render(<MobileSuccess />);
 
-      await expect.element(screen.getByText("Ada Lovelace")).toBeVisible();
+      await expect
+        .element(screen.getByText("Ada Lovelace", { exact: false }))
+        .toBeVisible();
       await expect
         .element(screen.getByRole("button", { name: "Search", exact: true }))
         .toBeVisible();
@@ -305,8 +327,12 @@ describe("CandidateList", () => {
     it("drops a name search it has no search box to show", async () => {
       const screen = await render(<MobileWithNameSearch />);
 
-      await expect.element(screen.getByText("Ada Lovelace")).toBeVisible();
-      await expect.element(screen.getByText("Grace Hopper")).toBeVisible();
+      await expect
+        .element(screen.getByText("Ada Lovelace", { exact: false }))
+        .toBeVisible();
+      await expect
+        .element(screen.getByText("Grace Hopper", { exact: false }))
+        .toBeVisible();
     });
 
     it("shows a chip for a tag that sorts after the first ten", async () => {
@@ -319,14 +345,18 @@ describe("CandidateList", () => {
 
     it("shows the location filter as a chip that clears it", async () => {
       const screen = await render(<MobileWithLocationFilter />);
-      await expect.element(screen.getByText("Ada Lovelace")).toBeVisible();
       await expect
-        .element(screen.getByText("Grace Hopper"))
+        .element(screen.getByText("Ada Lovelace", { exact: false }))
+        .toBeVisible();
+      await expect
+        .element(screen.getByText("Grace Hopper", { exact: false }))
         .not.toBeInTheDocument();
 
       await screen.getByRole("button", { name: "new york" }).click();
 
-      await expect.element(screen.getByText("Grace Hopper")).toBeVisible();
+      await expect
+        .element(screen.getByText("Grace Hopper", { exact: false }))
+        .toBeVisible();
     });
   });
 
@@ -342,15 +372,19 @@ describe("CandidateList", () => {
     it("picks a recruiter from inside the filter sheet", async () => {
       const screen = await render(<AdminRecruiterFilter />);
 
-      await expect.element(screen.getByText("Ada Lovelace")).toBeVisible();
+      await expect
+        .element(screen.getByText("Ada Lovelace", { exact: false }))
+        .toBeVisible();
 
       await screen.getByRole("button", { name: "Add filter" }).click();
       await screen.getByRole("button", { name: "Marie Curie" }).click();
       await screen.getByRole("button", { name: "Confirm" }).click();
 
-      await expect.element(screen.getByText("Grace Hopper")).toBeVisible();
       await expect
-        .element(screen.getByText("Ada Lovelace"))
+        .element(screen.getByText("Grace Hopper", { exact: false }))
+        .toBeVisible();
+      await expect
+        .element(screen.getByText("Ada Lovelace", { exact: false }))
         .not.toBeInTheDocument();
     });
   });

@@ -7,7 +7,7 @@ export const generateStaff = (_: Db): StaffMember[] => {
   const randomStaff = Array.from(Array(5).keys()).map((id) => {
     const first_name = name.firstName();
     const last_name = name.lastName();
-    const email = internet.email(first_name, last_name);
+    const email = internet.exampleEmail(first_name, last_name);
 
     return {
       id: id + 1,
@@ -27,7 +27,7 @@ export const generateStaff = (_: Db): StaffMember[] => {
       user_id: "0",
       first_name: "Jane",
       last_name: "Doe",
-      email: "janedoe@atomic.dev",
+      email: "jane.doe@example.com",
       secondary_emails: [],
       password: "demo",
       administrator: true,
