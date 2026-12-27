@@ -1,4 +1,4 @@
-import { useMemo } from "react";
+import { createContext, useContext, useMemo } from "react";
 import { useStore } from "ra-core";
 
 import type { CandidateStatus, LabeledValue } from "../types";
@@ -27,14 +27,16 @@ export interface ConfigurationContextValue {
   lightModeLogo: string;
 }
 
+/** The code defaults, overridden by the props of <CRM> */
+export const ConfigurationDefaultsContext = createContext(defaultConfiguration);
+
 export const useConfigurationContext = () => {
-  const [config] = useStore<ConfigurationContextValue>(
-    CONFIGURATION_STORE_KEY,
-    defaultConfiguration,
-  );
-  // Merge with defaults so that missing fields in stored config
-  // fall back to default values (e.g. when new settings are added)
-  return useMemo(() => ({ ...defaultConfiguration, ...config }), [config]);
+  const defaults = useContext(ConfigurationDefaultsContext);
+  // Not in the store: signing out empties it
+  const [config] = useStore<ConfigurationContextValue>(CONFIGURATION_STORE_KEY);
+  // Missing fields in stored config fall back to the defaults
+  // (e.g. when new settings are added)
+  return useMemo(() => ({ ...defaults, ...config }), [defaults, config]);
 };
 
 export const useConfigurationUpdater = () => {

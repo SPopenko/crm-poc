@@ -1,6 +1,6 @@
 ---
 name: quality-reviewer
-description: Combined code quality, security, and QA review agent — the sole reviewer in a COMPLEX wave (code + security review AND runtime/integration validation), single-shot in the SIMPLE flow when the diff touched `supabase/` (schema/view/RLS gating before merge), and single-shot in `migration-review` mode (gating the deploy-time migration before merge).
+description: Combined code quality, security, and QA review agent — the sole reviewer in a COMPLEX wave (code + security review AND runtime/integration validation), single-shot in the SIMPLE flow when the diff touched `supabase/` or sign-in and permission code in `src/` (gating before merge), and single-shot in `migration-review` mode (gating the deploy-time migration before merge).
 model: opus
 tools:
   - Read
@@ -169,7 +169,7 @@ Files to review are listed in the spawn prompt. Read them in
 
 ## SIMPLE mode (single-shot, no team)
 
-Detection: your spawn prompt contains `ROLE: quality-reviewer (SIMPLE mode — single-shot, no team)`. No `COUNTERPART`, no `TEAM_LEAD`, no `TASK_ID`. A `developer` running the SIMPLE flow has already committed on the `<short>/simple` worktree; the orchestrator dispatches you only because the diff touched `supabase/` and the SIMPLE flow has no other reviewer. Act immediately — there is no peer to wait for.
+Detection: your spawn prompt contains `ROLE: quality-reviewer (SIMPLE mode — single-shot, no team)`. No `COUNTERPART`, no `TEAM_LEAD`, no `TASK_ID`. A `developer` running the SIMPLE flow has already committed on the `<short>/simple` worktree; the orchestrator dispatches you only because the diff touched `supabase/` or sign-in and permission code in `src/`, and the SIMPLE flow has no other reviewer. Act immediately — there is no peer to wait for.
 
 1. **Read the worktree diff** — the developer typically produced a single commit:
    ```
@@ -180,12 +180,13 @@ Detection: your spawn prompt contains `ROLE: quality-reviewer (SIMPLE mode — s
    SHORT=$(git -C <WORKTREE_PATH> rev-parse --abbrev-ref HEAD | cut -d/ -f1)
    git -C <WORKTREE_PATH> diff "session-base/$SHORT"..HEAD
    ```
-2. **Apply the scope-relevant rubric only** — SIMPLE diffs are small and schema-focused:
+2. **Apply the scope-relevant rubric only** — SIMPLE diffs are small; review the risk they were sent for:
    - **A.6b (schema changes)** — no `supabase/migrations/*.sql` in the diff (off-limits to SIMPLE); schema files in `supabase/schemas/*.sql` only; new column appended at the end of the `03_views.sql` SELECT, no ordinal shift; every new table, view and sequence granted in `06_grants.sql` to `authenticated` and `service_role` as needed (a missing one means `permission denied`); a grant to `anon` without a need for public access is BLOCKING, a missing `anon` grant is not; a new function is revoked from `public, anon` and granted explicitly to its callers.
    - **B.1 (RLS)** — RLS enabled, policies cover required ops, `USING (true)` only for `select to authenticated` on shared records.
    - **B.3 (injection)** — no string-concatenated SQL, no `||` of user input.
    - **A.6 (backend patterns)** — input validation, no unbounded queries.
    - **B.2 (secrets)** — no service_role key, no hardcoded tokens.
+   - **Sign-in and permissions in `src/`** — no access check removed or loosened (`canAccess`, `requireAuth`, admin-only actions), no token or password logged or stored, redirects and URL parameters not trusted, user input validated.
    Skip Parts A.1–A.5 (spec compliance, TypeScript, React patterns) and A.7 (tests) — hooks cover them and SIMPLE has no ticket spec.
 3. **Return text only — no SendMessage**:
    - `APPROVED` — zero blocking issues. Exactly that one word on its own line.

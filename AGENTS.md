@@ -142,7 +142,7 @@ The `src/App.tsx` file renders the `<CRM>` component, which accepts props for do
 - `candidateStatuses`, `candidateSources`, `rejectionReasons`, `closureReasons`, `unitTypes`, `noteTypes`, `taskTypes`: Business lists
 - `letterTemplate`, `currency`
 
-Props only seed the store on first load; a configuration saved from the Settings page wins. See `doc/src/content/docs/developers/customizing.mdx`.
+Props override the code defaults; a configuration saved from the Settings page wins over both. See `doc/src/content/docs/developers/customizing.mdx`.
 
 #### Runtime Configuration
 

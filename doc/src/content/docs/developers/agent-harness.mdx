@@ -36,7 +36,7 @@ The subagents work in a temporary directory (in `/tmp/<repo-slug>`) to keep your
 :::tip
 Based on the complexity of the feature request, the main thread runs one of two workflows:
 
-- **Simple**: a single cosmetic edit, a single-field change on an existing entity, or a filter reusing existing components. One developer agent, no planning overhead.
+- **Simple**: a single cosmetic edit, a single-field change on an existing entity, or a filter reusing existing components. One developer agent, no planning overhead. A reviewer checks it when it touches `supabase/` or sign-in and permission code in `src/`.
 - **Complex**: everything else. The planner decomposes it into tickets; developers, reviewers, and the merger run as a coordinated wave.
   :::
 

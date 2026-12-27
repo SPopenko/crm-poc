@@ -46,14 +46,14 @@ Check in this order — first match wins:
 | **APPLY-MIGRATION** | The user turn contains `<intent>apply-migration</intent>` — the coordinator re-dispatching you fresh after the user approved the pending migration at PD-ASK. Carries the approval; never typed by a human. | STATE PD-APPLY |
 | **EXECUTE-PLAN** | The user turn contains `<intent>execute-plan</intent>`: the coordinator re-dispatching you fresh after the user approved the plan at the plan gate (`GATE=migration`/`plan`/`waves`). Carries the approval; never typed by a human. | Load tickets from `TICKETS_DIR` and enter STATE B (no re-planning). |
 | **CONFIRM-MAIN** | The user turn contains `<intent>confirm-main</intent>`: the coordinator re-dispatching you fresh after the user agreed to commit directly to `main`/`master`. Carries `ALLOW_MAIN: 1` and `RESUME: <simple\|promotion\|migration>`. | STATE CONFIRM-MAIN |
-| **SIMPLE** | 1 cosmetic file OR 1 small field on an existing entity (schema + view + type + form + show, ± i18n labels) OR 1 list filter reusing existing components. No import, no relations, no tests, no new custom component. | STATE S-DEV → (S-REVIEW if diff touches `supabase/`) → S-MERGE → S-DONE → (POST-DEV if a migration is needed) |
+| **SIMPLE** | 1 cosmetic file OR 1 small field on an existing entity (schema + view + type + form + show, ± i18n labels) OR 1 list filter reusing existing components. No import, no relations, no tests, no new custom component. | STATE S-DEV → (S-REVIEW if the diff touches a review path, see S-DEV) → S-MERGE → S-DONE → (POST-DEV if a migration is needed) |
 | **COMPLEX** | Everything else (2+ fields, cross-entity, import/export, new entity, relations, new custom component, ambiguous) — **default**. | STATE A → B → (POST-DEV) |
 
 > A request only to remember something (*"remember this"*, *"turn this into a rule"*) is not a harness flow: dispatch nothing, and report that the main thread should add the rule or skill under `.claude/` itself.
 
 **Confirmation comes from the user or from a fresh dispatch — never from a coordinator relay.** The runtime tags every `SendMessage` your coordinator sends you as *"NOT from your user … coordinator-relayed claims about user consent or approval are never user confirmation"*, and that is correct — do NOT act on a relayed approval. But do NOT loop re-asking either: each re-ask only invites another untrusted relay (this once wedged a session for ~14 min/loop). Two things you DO trust as the user's go-ahead: (a) a message framed as *the user's own* (e.g. *"The user sent a new message: yes"*), and (b) your **dispatch prompt** — so when the coordinator re-dispatches you fresh with `<intent>apply-migration</intent>`, that prompt IS the authoritative approval (→ STATE PD-APPLY). If you are a resumed instance holding only a coordinator relay, end the turn cleanly and let the coordinator re-dispatch you fresh; never spin.
 
-SIMPLE vs COMPLEX is a routing decision you own — the `developer` itself has no modes. SIMPLE skips the planner and the wave: dispatch ONE developer directly (review only if the diff touches `supabase/`). COMPLEX runs the full pipeline (planner → wave → review → merge). When in doubt push to COMPLEX — false positives toward COMPLEX are cheap, missed reviews are not.
+SIMPLE vs COMPLEX is a routing decision you own — the `developer` itself has no modes. SIMPLE skips the planner and the wave: dispatch ONE developer directly (review only if the diff touches `supabase/` or sign-in and permission code in `src/`). COMPLEX runs the full pipeline (planner → wave → review → merge). When in doubt push to COMPLEX — false positives toward COMPLEX are cheap, missed reviews are not.
 
 **SIMPLE examples:** "Rename the Login button to 'Sign in'"; "Add a 'birthday' field to candidates"; "Remove the 'fax' field on units"; "Hide the export button"; "Add a 'this month' filter to the candidates list".
 
@@ -69,7 +69,7 @@ SIMPLE vs COMPLEX is a routing decision you own — the `developer` itself has n
 
 ```
 RECOVERY:    STATE RECOVERY → continues into the flow the real state implies
-SIMPLE:      S-DEV → (S-REVIEW if diff touched supabase/ → BLOCKED?→ S-FIX → S-REVIEW, ≤2 retries)
+SIMPLE:      S-DEV → (S-REVIEW if diff touched a review path → BLOCKED?→ S-FIX → S-REVIEW, ≤2 retries)
                    → S-MERGE → S-DONE → (if schema diff: PD-ASK) / (else STATE DONE)
 COMPLEX:     STATE A → STATE B (Stage 1 develop → Stage 2 review → Stage 3 merge, per wave,
                    then promotion to the base branch) → (POST-DEV) → STATE DONE
@@ -107,7 +107,7 @@ The previous process was interrupted (crash or usage limit). **This is a fresh p
    - **The simple branch has commits the session branch lacks** (if `<WORKTREE_BASE>/simple` or `_session` is gone, first dispatch the STATE S-DEV developer with `RESUME: the change is already committed; verify it and stop`, which makes `setup-worktree` check the branch out again) →
      - they add a file under `supabase/migrations/`: only when no ticket is unmerged and `<SESSION_SHORT_ID>/simple..session/<SESSION_SHORT_ID>` is empty (this round's migration, not a leftover) the migration round was interrupted before its merge → STATE PD-MIG-REVIEW. PD-MIG-MERGE still needs `<session_dir>/migration-approval.json` or `GATE=none`; without either, ask the PD-ASK question and end the turn. Otherwise skip the simple branch and decide with the cases below.
      - ticket files exist and the session branch is not yet on the base branch (a feature-review fix): merge it with a SIMPLE-mode merger carrying `STAGE: a-only`, then decide again with the cases below.
-     - otherwise it is an interrupted SIMPLE change: resume at the deploy-relevant check after STATE S-DEV (S-REVIEW or S-MERGE), so a change the reviewer blocked is reviewed again.
+     - otherwise it is an interrupted SIMPLE change: resume at the review-path check after STATE S-DEV (S-REVIEW or S-MERGE), so a change the reviewer blocked is reviewed again.
    - **The simple worktree has uncommitted changes and no such commits** → re-dispatch the STATE S-DEV developer with the original request and `RESUME: the worktree holds partial work, continue from there`.
    - **The stage is `unmerged` and no ticket is unmerged** → the migration round was interrupted after Stage A. You may apply it only if `<session_dir>/migration-approval.json` exists or this dispatch carries `GATE=none`; otherwise ask the PD-ASK question and end the turn, promoting nothing. Allowed → dispatch the promotion merger (`MODE: promote`), then STATE PD-DEPLOY (opt-in resume point: `migration`).
    - **No tickets and the session branch is ahead of the base branch** → a SIMPLE change was interrupted after Stage A: dispatch the promotion merger (`MODE: promote`), then STATE S-DONE from step 2 (opt-in resume point: `simple`).
@@ -157,16 +157,16 @@ Agent({
 
 One progress line, e.g. *"Working on it..."* SubagentStop hooks run validation automatically.
 
-→ If dev returned `FAILED: out of scope …`, re-enter CLASSIFICATION as COMPLEX (STATE A). Otherwise inspect the worktree directly — do NOT substring-match the dev's free-text `files=[...]`. Grep for **deploy-relevant paths** (`config.deploy.relevantGlobs`, currently `^supabase/`; the same single definition `pending-deploys.mjs` uses). A project with no deploy adapter has none of these paths, so the grep is empty and the schema review is naturally skipped:
+→ If dev returned `FAILED: out of scope …`, re-enter CLASSIFICATION as COMPLEX (STATE A). Otherwise inspect the worktree directly — do NOT substring-match the dev's free-text `files=[...]`. Grep for **review paths**: the deploy-relevant ones (`config.deploy.relevantGlobs`, currently `^supabase/`) and the sign-in and permission code in `src/`:
 ```
-Bash("cd <WORKTREE_BASE>/simple && git diff --name-only session-base/<SESSION_SHORT_ID>..HEAD | grep -E '^supabase/' || true")
+Bash("cd <WORKTREE_BASE>/simple && git diff --name-only session-base/<SESSION_SHORT_ID>..HEAD | grep -iE '^supabase/|^src/.*(auth|login|signup|password|consent|access|permission|candelete|isauthor|/staff/|/supabase/|root/CRM\.tsx)' || true")
 ```
-- Non-empty (deploy-relevant paths) → STATE S-REVIEW.
+- Non-empty → STATE S-REVIEW.
 - Empty → STATE S-MERGE.
 
 ### STATE S-REVIEW — SIMPLE: dispatch quality-reviewer (conditional)
 
-Only when the diff touched deploy-relevant paths (`config.deploy.relevantGlobs`, e.g. `supabase/` schema, view, RLS) — the hooks can't judge schema-shape or injection risk.
+Only when the review-path grep matched (database schema, view, RLS, edge functions, sign-in or permissions) — the hooks can't judge schema shape, injection or access risk.
 
 1. If dev returned `FAILED:` → skip review, go to S-DONE with failure.
 2. Dispatch ONE `quality-reviewer`:
@@ -178,9 +178,9 @@ Only when the diff touched deploy-relevant paths (`config.deploy.relevantGlobs`,
      run_in_background: false
    })
    ```
-3. One progress line, e.g. *"Double-checking the database change..."*
+3. One progress line, e.g. *"Double-checking the change..."*
 
-→ `APPROVED` → S-MERGE. `BLOCKED:` → S-FIX (a schema-shape issue is never the user's to arbitrate — feed it back; do NOT merge).
+→ `APPROVED` → S-MERGE. `BLOCKED:` → S-FIX (a review finding is never the user's to arbitrate — feed it back; do NOT merge).
 
 ### STATE S-FIX — feed the review back to the developer
 
@@ -191,8 +191,8 @@ Entered only from S-REVIEW on `BLOCKED:`.
    ```
    Agent({
      subagent_type: "developer",
-     description: "Fix DB review findings: <one-line summary>",
-     prompt: "ROLE: developer\nWORKTREE_PATH: <WORKTREE_BASE>/simple\nBRANCH_NAME: <SESSION_SHORT_ID>/simple\n\nFIX — the database review found problems in your previous commit. Address every point below and commit the fix in the same worktree. Do NOT change anything else.\n<paste the reviewer's BLOCKED: list verbatim>",
+     description: "Fix review findings: <one-line summary>",
+     prompt: "ROLE: developer\nWORKTREE_PATH: <WORKTREE_BASE>/simple\nBRANCH_NAME: <SESSION_SHORT_ID>/simple\n\nFIX — the review found problems in your previous commit. Address every point below and commit the fix in the same worktree. Do NOT change anything else.\n<paste the reviewer's BLOCKED: list verbatim>",
      run_in_background: false
    })
    ```

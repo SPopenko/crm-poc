@@ -10,14 +10,14 @@ Administrators edit the business lists (pipeline stages, decline reasons, status
 `src/App.tsx` renders `<CRM>`, the root component. For example:
 
 ```tsx
-import { CRM } from "@/components/atomic-crm/root/CRM";
+import { CRM } from '@/components/atomic-crm/root/CRM';
 
 const App = () => (
     <CRM
         title="Acme Recruiting"
         taskTypes={[
-            { value: "call", label: "Call" },
-            { value: "interview", label: "Interview" },
+            { value: 'call', label: 'Call' },
+            { value: 'interview', label: 'Interview' },
         ]}
     />
 );
@@ -26,23 +26,23 @@ export default App;
 ```
 
 :::note
-Props only seed the store on first load. A configuration already saved from the Settings page wins.
+Props override the code defaults. A configuration saved from the Settings page wins over both.
 :::
 
-| Prop                | Description                                     | Type              |
-| ------------------- | ----------------------------------------------- | ----------------- |
-| `title`             | Application name                                | string            |
-| `lightModeLogo`, `darkModeLogo` | Logos: an imported asset, an absolute URL or a data URI, never a route-relative path | string |
-| `candidateStatuses` | Candidate statuses, with colors                 | CandidateStatus[] |
-| `candidateSources`  | Where candidates come from                      | LabeledValue[]    |
-| `rejectionReasons`  | Decline reasons; keep `position-filled`         | LabeledValue[]    |
-| `closureReasons`    | Why a vacancy was closed; keep `filled`         | LabeledValue[]    |
-| `unitTypes`         | Unit types                                      | LabeledValue[]    |
-| `noteTypes`         | Note types                                      | LabeledValue[]    |
-| `taskTypes`         | Task types                                      | LabeledValue[]    |
-| `letterTemplate`    | Recommendation letter template                  | LetterTemplate    |
-| `currency`          | ISO 4217 currency code                          | string            |
-| `dataProvider`, `authProvider`, `i18nProvider`, `store`, `dashboard`, `layout` | Replace the defaults | |
+| Prop                                                                           | Description                                                                          | Type              |
+| ------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------ | ----------------- |
+| `title`                                                                        | Application name                                                                     | string            |
+| `lightModeLogo`, `darkModeLogo`                                                | Logos: an imported asset, an absolute URL or a data URI, never a route-relative path | string            |
+| `candidateStatuses`                                                            | Candidate statuses, with colors                                                      | CandidateStatus[] |
+| `candidateSources`                                                             | Where candidates come from                                                           | LabeledValue[]    |
+| `rejectionReasons`                                                             | Decline reasons; keep `position-filled`                                              | LabeledValue[]    |
+| `closureReasons`                                                               | Why a vacancy was closed; keep `filled`                                              | LabeledValue[]    |
+| `unitTypes`                                                                    | Unit types                                                                           | LabeledValue[]    |
+| `noteTypes`                                                                    | Note types                                                                           | LabeledValue[]    |
+| `taskTypes`                                                                    | Task types                                                                           | LabeledValue[]    |
+| `letterTemplate`                                                               | Recommendation letter template                                                       | LetterTemplate    |
+| `currency`                                                                     | ISO 4217 currency code                                                               | string            |
+| `dataProvider`, `authProvider`, `i18nProvider`, `store`, `dashboard`, `layout` | Replace the defaults                                                                 |                   |
 
 ## Languages (i18n)
 
