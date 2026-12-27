@@ -67,7 +67,6 @@ export type Unit = {
   region?: string | null;
   notes?: string | null;
   /** From units_summary */
-  nb_contact_points?: number;
   open_recruiter_ids?: Identifier[];
   nb_unassigned_open_vacancies?: number;
 } & Pick<RaRecord, "id">;
@@ -101,7 +100,6 @@ export type Candidate = {
   current_company?: string | null;
   location?: string | null;
   skills?: string[];
-  expected_salary?: number | null;
   available_from?: string | null;
   source?: string | null;
   consent_legal_basis?: ConsentLegalBasis | null;

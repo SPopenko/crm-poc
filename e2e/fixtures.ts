@@ -22,7 +22,6 @@ const TABLES = [
   "candidates",
   "units",
   "tags",
-  "favicons_excluded_domains",
   "configuration",
   "staff",
   // every local submission of the public form counts against one sender

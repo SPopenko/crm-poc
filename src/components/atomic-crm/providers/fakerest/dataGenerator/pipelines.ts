@@ -46,7 +46,6 @@ export const generatePipelines = (
       name: seed.name,
       description: seed.description,
       is_default: seed.is_default,
-      archived_at: null,
       created_at: CREATED_AT,
     });
     seed.stages.forEach(([name, kind], position) => {

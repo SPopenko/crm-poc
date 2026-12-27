@@ -72,7 +72,7 @@ describe("Settings: the stored configuration", () => {
     });
     await userEvent.fill(await getInput("Send letter"), "Wrap-up");
     const { version } = await real.getConfigurationRecord();
-    await real.updateConfiguration({ currency: "EUR" } as never, version);
+    await real.updateConfiguration({ title: "Other" } as never, version);
     isDown = true;
 
     // Act
@@ -87,12 +87,12 @@ describe("Settings: the stored configuration", () => {
   });
 
   it("keeps the branding given to the app on the first save", async () => {
-    // Arrange: the app was started with its own title and currency
+    // Arrange: the app was started with its own title
     const Branded = () => {
       const update = useConfigurationUpdater();
       const { title } = useConfigurationContext();
       useEffect(() => {
-        update({ ...defaultConfiguration, title: "Own", currency: "UAH" });
+        update({ ...defaultConfiguration, title: "Own" });
       }, [update]);
       return title === "Own" ? <SettingsPage /> : null;
     };
@@ -112,7 +112,6 @@ describe("Settings: the stored configuration", () => {
       .poll(async () => (await provider.getConfigurationRecord()).config)
       .toMatchObject({
         title: "Own",
-        currency: "UAH",
         lightModeLogo: defaultConfiguration.lightModeLogo,
         darkModeLogo: defaultConfiguration.darkModeLogo,
       });

@@ -41,7 +41,6 @@ export const generateUnits = (db: Db, size = 24): Required<Unit>[] => {
       unit_type,
       region,
       notes: lorem.sentence(),
-      nb_contact_points: 0,
       open_recruiter_ids: [],
       nb_unassigned_open_vacancies: 0,
     };

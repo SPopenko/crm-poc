@@ -259,7 +259,7 @@ describe("addNoteToCandidate", () => {
       consoleSpy.mockRestore();
     });
 
-    it("surfaces a failure of the secondary lookup instead of reporting no sale", async () => {
+    it("surfaces a failure of the secondary lookup instead of reporting no staff member", async () => {
       mockFrom.mockReturnValueOnce(primaryLookupMiss).mockReturnValueOnce({
         select: () => ({
           contains: () => secondaryLookupResult([], { message: "DB error" }),
@@ -272,7 +272,7 @@ describe("addNoteToCandidate", () => {
       expect(result.error).toEqual({ message: "DB error" });
     });
 
-    it("returns no sale rather than an error when nothing matches", async () => {
+    it("returns no staff member rather than an error when nothing matches", async () => {
       mockFrom
         .mockReturnValueOnce({
           select: () => ({
@@ -391,7 +391,7 @@ describe("addNoteToCandidate", () => {
       expect(mockFrom).toHaveBeenNthCalledWith(3, "candidates");
     });
 
-    it("files the note under the sale it was given, without looking one up", async () => {
+    it("files the note under the staff member it was given, without looking one up", async () => {
       const insertNote = vi.fn().mockResolvedValue({ error: null });
 
       mockFrom

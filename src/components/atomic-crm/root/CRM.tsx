@@ -77,7 +77,6 @@ export type CRMProps = {
  * a default configuration but allows for customization through props. The component
  * seeds the store with any custom prop values for backwards compatibility.
  *
- * @param {string} currency - The ISO 4217 currency code used to format monetary values (e.g. "USD", "EUR", "GBP").
  * @param {string} darkModeLogo - Logo shown in dark mode and on the auth pages. Must be an imported asset, an absolute URL, or a data URI — never a route-relative path like "./logos/x.svg", which breaks on nested routes such as /oauth/consent (issue #291).
  * @param {string} lightModeLogo - Logo shown in light mode. Same rule as darkModeLogo: imported asset, absolute URL, or data URI only.
  * @param {CandidateStatus[]} candidateStatuses - The candidate statuses, with a colour.

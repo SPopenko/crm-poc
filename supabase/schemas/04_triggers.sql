@@ -43,7 +43,7 @@ create or replace trigger "10_lowercase_candidate_emails"
     for each row execute function public.lowercase_email_jsonb();
 
 -- Update candidate.last_seen when a candidate note is created
-create or replace trigger on_public_candidate_notes_created_or_updated
+create or replace trigger on_candidate_note_created
     after insert on public.candidate_notes
     for each row execute function public.handle_candidate_note_created_or_updated();
 
@@ -175,9 +175,6 @@ create or replace trigger "00_assign_record_id"
     for each row execute function public.assign_record_id();
 create or replace trigger "00_assign_record_id"
     before insert or update on public.candidates
-    for each row execute function public.assign_record_id();
-create or replace trigger "00_assign_record_id"
-    before insert or update on public.favicons_excluded_domains
     for each row execute function public.assign_record_id();
 create or replace trigger "00_assign_record_id"
     before insert or update on public.interviews

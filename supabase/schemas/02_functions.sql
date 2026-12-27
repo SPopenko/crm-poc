@@ -60,10 +60,6 @@ CREATE OR REPLACE FUNCTION "public"."get_domain_favicon"("domain_name" "text") R
 declare domain_host text;
 
 begin
-    if exists (select from favicons_excluded_domains as fav where fav.domain = domain_name) then
-        return null;
-    end if;
-
     -- The database never requests the site itself: it only builds the address the
     -- browser loads, and only for a public host name (not an IP or a local name)
     domain_host = lower((regexp_match(domain_name, '^(?:https?://)?(?:[^@/\n]+@)?(?:www\.)?([^:/?#\n]+)', 'i'))[1]);
@@ -157,7 +153,7 @@ begin
         return new;
     end if;
 
-    new.logo = concat('{"src":"', unit_logo, '","title":"Company favicon"}');
+    new.logo = concat('{"src":"', unit_logo, '","title":"Unit favicon"}');
     return new;
 end;
 $$;
@@ -478,16 +474,6 @@ CREATE OR REPLACE FUNCTION "public"."can_work_vacancy"("vacancy_id" bigint) RETU
   select public.is_admin() or exists (
     select 1 from public.vacancies j
     where j.id = vacancy_id and j.staff_id = public.current_staff_id()
-  );
-$$;
-
-CREATE OR REPLACE FUNCTION "public"."can_work_application"("application_id" bigint) RETURNS boolean
-    LANGUAGE "sql" STABLE SECURITY DEFINER
-    SET "search_path" TO ''
-    AS $$
-  select exists (
-    select 1 from public.applications a
-    where a.id = application_id and public.can_work_vacancy(a.vacancy_id)
   );
 $$;
 

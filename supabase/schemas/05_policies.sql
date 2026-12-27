@@ -11,7 +11,6 @@ alter table public.staff enable row level security;
 alter table public.tags enable row level security;
 alter table public.tasks enable row level security;
 alter table public.configuration enable row level security;
-alter table public.favicons_excluded_domains enable row level security;
 alter table public.user_invitations enable row level security;
 -- Only the service role (postmark function) uses it
 alter table public.inbound_email_receipts enable row level security;
@@ -71,15 +70,15 @@ create policy "Task Delete Policy" on public.tasks for delete to authenticated
 
 -- pipelines
 create policy "Enable read access for authenticated users" on public.pipelines for select to authenticated using (true);
-create policy "Enable insert for authenticated users only" on public.pipelines for insert to authenticated with check ((select public.is_admin()));
-create policy "Enable update for authenticated users only" on public.pipelines for update to authenticated using ((select public.is_admin())) with check ((select public.is_admin()));
-create policy "Enable delete for authenticated users only" on public.pipelines for delete to authenticated using ((select public.is_admin()));
+create policy "Pipeline insert: administrator" on public.pipelines for insert to authenticated with check ((select public.is_admin()));
+create policy "Pipeline update: administrator" on public.pipelines for update to authenticated using ((select public.is_admin())) with check ((select public.is_admin()));
+create policy "Pipeline delete: administrator" on public.pipelines for delete to authenticated using ((select public.is_admin()));
 
 -- pipeline_stages
 create policy "Enable read access for authenticated users" on public.pipeline_stages for select to authenticated using (true);
-create policy "Enable insert for authenticated users only" on public.pipeline_stages for insert to authenticated with check ((select public.is_admin()));
-create policy "Enable update for authenticated users only" on public.pipeline_stages for update to authenticated using ((select public.is_admin())) with check ((select public.is_admin()));
-create policy "Enable delete for authenticated users only" on public.pipeline_stages for delete to authenticated using ((select public.is_admin()));
+create policy "Pipeline stage insert: administrator" on public.pipeline_stages for insert to authenticated with check ((select public.is_admin()));
+create policy "Pipeline stage update: administrator" on public.pipeline_stages for update to authenticated using ((select public.is_admin())) with check ((select public.is_admin()));
+create policy "Pipeline stage delete: administrator" on public.pipeline_stages for delete to authenticated using ((select public.is_admin()));
 
 -- vacancies
 create policy "Enable read access for authenticated users" on public.vacancies for select to authenticated using (true);
@@ -142,9 +141,6 @@ create policy "Enable read for authenticated" on public.configuration for select
 create policy "Enable insert for admins" on public.configuration for insert to authenticated with check ((select public.is_admin()));
 create policy "Enable update for admins" on public.configuration for update to authenticated using ((select public.is_admin())) with check ((select public.is_admin()));
 
--- Favicons excluded domains
-create policy "Enable access for authenticated users only" on public.favicons_excluded_domains to authenticated using (true) with check (true);
-
 -- recommendation_letters
 create policy "Enable read access for authenticated users" on public.recommendation_letters for select to authenticated using (true);
 create policy "Letter insert: administrator or working recruiter" on public.recommendation_letters for insert to authenticated with check ((select public.is_admin()) or application_id in (
@@ -189,9 +185,6 @@ create policy "Enable read access for authenticated users" on public.audit_log f
             select 1 from public.candidates c where c.id = audit_log.entity_id))
     ));
 
--- No policies: only the service role reads it
-alter table public.applicant_source_archive enable row level security;
-
 -- No policies: only the service role (apply function) reads and writes it
 alter table public.apply_throttle enable row level security;
 
@@ -210,8 +203,6 @@ create policy "Active account required" on public.tags as restrictive for all to
 create policy "Active account required" on public.tasks as restrictive for all to authenticated
     using ((select public.is_active_user())) with check ((select public.is_active_user()));
 create policy "Active account required" on public.configuration as restrictive for all to authenticated
-    using ((select public.is_active_user())) with check ((select public.is_active_user()));
-create policy "Active account required" on public.favicons_excluded_domains as restrictive for all to authenticated
     using ((select public.is_active_user())) with check ((select public.is_active_user()));
 create policy "Active account required" on public.user_invitations as restrictive for all to authenticated
     using ((select public.is_active_user())) with check ((select public.is_active_user()));

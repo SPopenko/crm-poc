@@ -36,7 +36,6 @@ export interface CandidatesTable {
   current_company: string | null;
   location: string | null;
   skills: string[];
-  expected_salary: number | null;
   available_from: string | null;
   source: string | null;
   consent_legal_basis: string | null;

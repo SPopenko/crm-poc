@@ -84,7 +84,6 @@ export const generateCandidates = (
       current_company: random.arrayElement(CURRENT_COMPANIES),
       location: city,
       skills,
-      expected_salary: datatype.number({ min: 45, max: 180 }) * 1000,
       available_from:
         availableInDays != null
           ? toDateString(new Date(Date.now() + availableInDays * DAY_MS))
