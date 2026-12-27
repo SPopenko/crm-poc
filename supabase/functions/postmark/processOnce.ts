@@ -12,6 +12,8 @@ export const fingerprintEmail = async (
     date: string | undefined,
     subject: string,
     body: string,
+    recipients: (string | undefined)[],
+    attachments: unknown[],
   ],
 ): Promise<string> => {
   const digest = await crypto.subtle.digest(

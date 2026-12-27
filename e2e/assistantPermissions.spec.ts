@@ -118,6 +118,10 @@ test.describe("assistant permissions", () => {
     for (const sql of forbidden) {
       expect(await changed(recruiter, sql), sql).toBe(0);
     }
+    const admins = await callTool(recruiter, "query", {
+      sql: "SELECT first_name FROM staff WHERE administrator",
+    });
+    expect(JSON.parse(admins.last)).toEqual([{ first_name: "Ada" }]);
     const tasks = await callTool(recruiter, "query", {
       sql: "SELECT id FROM tasks",
     });

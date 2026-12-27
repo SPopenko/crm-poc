@@ -1,4 +1,4 @@
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   ABANDONED_AFTER_MS,
   fingerprintEmail,
@@ -71,6 +71,8 @@ const deliver = (
 ) => processOnce(client, async (claim) => (await claim("email-1")) ?? write());
 
 describe("processOnce", () => {
+  afterEach(() => vi.useRealTimers());
+
   it("processes an email on its first delivery only", async () => {
     const client = createReceipts();
     let writes = 0;
@@ -155,7 +157,6 @@ describe("processOnce", () => {
 
     expect(tooSoon.status).toBe(503);
     expect(await later.text()).toBe("OK");
-    vi.useRealTimers();
   });
 });
 
@@ -165,6 +166,8 @@ describe("fingerprintEmail", () => {
     "Thu, 5 Mar 2026 10:41:26 +0100",
     "Hello",
     "Body",
+    ["john@acme.test"],
+    [],
   ];
 
   it("is the same for the same email", async () => {
@@ -176,6 +179,15 @@ describe("fingerprintEmail", () => {
   it("differs when the body differs", async () => {
     expect(await fingerprintEmail(email)).not.toBe(
       await fingerprintEmail([email[0], email[1], email[2], "Other body"]),
+    );
+  });
+
+  it("differs for other recipients", async () => {
+    const other = [...email] as typeof email;
+    other[4] = ["jane@acme.test"];
+
+    expect(await fingerprintEmail(other)).not.toBe(
+      await fingerprintEmail(email),
     );
   });
 });

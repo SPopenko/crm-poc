@@ -86,6 +86,14 @@ const handleRequest = async (req: Request, claim: Claim) => {
     json.Date,
     json.Subject,
     json.TextBody,
+    // The same text to other people, or with other files, is another email
+    (json.ToFull ?? []).map((to: { Email?: string }) => to.Email).sort(),
+    (Attachments ?? []).map(
+      (file: { Name?: string; ContentLength?: number }) => [
+        file.Name,
+        file.ContentLength,
+      ],
+    ),
   ]);
 
   const allStaff = await supabaseAdmin
