@@ -1,5 +1,5 @@
 import type { AuthProvider, DataProvider } from "ra-core";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, onTestFinished, vi } from "vitest";
 
 import type {
   Application,
@@ -281,6 +281,24 @@ describe("closeVacancyAsFilled for a vacancy", () => {
     stage_id: APPLIED,
     index: 0,
   };
+
+  it("records the local date when closed after local midnight", async () => {
+    // 22:00 UTC on the 14th is 01:00 on the 15th at UTC+3
+    vi.useFakeTimers({ toFake: ["Date"] });
+    vi.setSystemTime(new Date("2026-06-14T22:00:00Z"));
+    vi.spyOn(Date.prototype, "getTimezoneOffset").mockReturnValue(-180);
+    onTestFinished(() => {
+      vi.restoreAllMocks();
+      vi.useRealTimers();
+    });
+    const dataProvider = setup({ applications: [openApplication] });
+
+    const { vacancy } = await dataProvider.closeVacancyAsFilled({
+      vacancyId: 1,
+    });
+
+    expect(vacancy.closed_at).toBe("2026-06-15");
+  });
 
   it("records the closure reason on the vacancy", async () => {
     const dataProvider = setup({ applications: [openApplication] });

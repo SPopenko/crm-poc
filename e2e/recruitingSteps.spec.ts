@@ -1,6 +1,9 @@
 import { createClient } from "@supabase/supabase-js";
 
-import { createRpcRecruitingMethods } from "../src/components/atomic-crm/providers/supabase/recruitingRpc";
+import {
+  createRpcRecruitingMethods,
+  rpcInUserTimeZone,
+} from "../src/components/atomic-crm/providers/supabase/recruitingRpc";
 import { test, expect, adminSupabase } from "./fixtures";
 import { SCENARIOS, type Steps } from "./recruitingScenarios";
 
@@ -18,9 +21,7 @@ const signedInClient = async (email: string) => {
 };
 
 const stepsOf = (supabase: ReturnType<typeof client>): Steps =>
-  createRpcRecruitingMethods((fn, args) =>
-    supabase.rpc(fn, args),
-  ) as unknown as Steps;
+  createRpcRecruitingMethods(rpcInUserTimeZone(supabase)) as unknown as Steps;
 
 const signedIn = async (email: string) => stepsOf(await signedInClient(email));
 
@@ -141,6 +142,54 @@ for (const scenario of SCENARIOS) {
     expect(observed).toEqual(scenario.expected);
   });
 }
+
+test("database: a vacancy closes on the user's local date", async ({
+  createStaff,
+  createUnit,
+}) => {
+  const owner = await createStaff({
+    first_name: "Olga",
+    last_name: "Owner",
+    email: "olga@agency.test",
+    password: "password",
+  });
+  const unit = await createUnit({ name: "Acme", staffId: owner.id });
+  const { data: pipeline } = await adminSupabase
+    .from("pipelines")
+    .select("id")
+    .eq("is_default", true)
+    .single();
+  const [vacancy] = await insert("vacancies", [
+    {
+      title: "Systems technician",
+      unit_id: unit.id,
+      pipeline_id: pipeline!.id,
+      staff_id: owner.id,
+      // long past, so the closing date is today and not the opening date
+      opened_at: "2000-01-01",
+    },
+  ]);
+  const steps = await signedIn(owner.email);
+  // UTC+14 or UTC-11: whichever is on another date than UTC right now
+  const zone =
+    new Date().getUTCHours() >= 10 ? "Pacific/Kiritimati" : "Pacific/Pago_Pago";
+  const localDate = () =>
+    new Intl.DateTimeFormat("en-CA", { timeZone: zone }).format(new Date());
+
+  const previousZone = process.env.TZ;
+  process.env.TZ = zone;
+  try {
+    const before = localDate();
+    const { vacancy: closed } = await steps.closeVacancyAsFilled({
+      vacancyId: vacancy.id,
+    });
+    // two dates only when the zone passes midnight during the call
+    expect([before, localDate()]).toContain(closed.closed_at);
+  } finally {
+    if (previousZone === undefined) delete process.env.TZ;
+    else process.env.TZ = previousZone;
+  }
+});
 
 test("database: a failing step changes nothing, and signing in is required", async ({
   createStaff,
