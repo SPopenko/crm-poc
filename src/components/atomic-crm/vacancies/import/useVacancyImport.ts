@@ -3,6 +3,7 @@ import { useDataProvider, useGetIdentity, useCanAccess } from "ra-core";
 import * as Papa from "papaparse";
 import { unescapeCsvCell } from "@/lib/csv";
 
+import { toLocalIsoDate } from "../../candidates/candidateProfile";
 import type { ImportRow } from "../../dataImport/types";
 import { VACANCY_FILLED_CLOSURE_REASON } from "../../root/defaultConfiguration";
 import { useConfigurationContext } from "../../root/ConfigurationContext";
@@ -66,7 +67,7 @@ export const useVacancyImport = () => {
           : null,
       });
 
-      const today = new Date().toISOString().slice(0, 10);
+      const today = toLocalIsoDate(new Date());
       const cancelReason = closureReasons.find(
         (reason) => reason.value !== VACANCY_FILLED_CLOSURE_REASON,
       )?.value;

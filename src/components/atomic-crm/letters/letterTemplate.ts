@@ -211,6 +211,29 @@ export const nextLetterSequence = (
   return free;
 };
 
+/**
+ * The number to offer. A format without [sequence] gives its own text while it
+ * is free; once used (or deleted) it continues as "<format>-[sequence]". Same
+ * rule as public.next_letter_number.
+ */
+export const nextFreeLetterNumber = (
+  numbers: string[],
+  format: string,
+  year: number,
+): string => {
+  let numbered = format;
+  if (!format.includes("[sequence]")) {
+    const plain = formatLetterNumber(format, year, 0);
+    if (!numbers.includes(plain)) return plain;
+    numbered = `${format}-[sequence]`;
+  }
+  return formatLetterNumber(
+    numbered,
+    year,
+    nextLetterSequence(numbers, numbered, year),
+  );
+};
+
 /** "UA" becomes the country name; free text is kept as typed */
 const countryName = (code: string, locale: string) =>
   /^[A-Z]{2}$/.test(code)

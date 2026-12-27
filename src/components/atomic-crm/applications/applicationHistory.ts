@@ -20,7 +20,7 @@ export const sortStageChanges = (
 
 /**
  * Where "Reopen" sends a rejected application: the stage it was in before
- * entering its current (rejected) stage, else the pipeline's first active stage.
+ * entering its current (Declined) stage, else the pipeline's first active stage.
  */
 export const findReopenStageId = ({
   changes,

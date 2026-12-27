@@ -3,12 +3,12 @@ import type { Application, PipelineStage } from "../../types";
 
 /** What a stage dialog hands back when the user confirms it */
 export interface StageDialogResult {
-  /** Required to enter a rejected stage */
+  /** Required to enter a Declined stage */
   rejectionReason?: string;
   /** Optional activity note saved with the move */
   note?: { text: string; type?: string };
   /**
-   * True when the dialog performed the move itself (the placement dialog
+   * True when the dialog performed the move itself (the recommend dialog
    * calls placeApplication, which moves the card), so useStageMove must not
    * call moveApplication again.
    */

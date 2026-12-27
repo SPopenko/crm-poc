@@ -10,7 +10,7 @@ export const SKILLS_FILTER = "skills@cs";
 /** The candidate's city and location together */
 export const LOCATION_FILTER = "location_text@ilike";
 export const AVAILABILITY_FILTER = "available_from@lte";
-/** Active applications: in a stage that is neither placed nor rejected */
+/** Active applications: in a stage that is neither recommended nor declined */
 export const PIPELINE_FILTERS = {
   in: { "active_applications@gt": 0 },
   out: { "active_applications@eq": 0 },
