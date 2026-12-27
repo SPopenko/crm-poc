@@ -260,7 +260,8 @@ export const computeInterviewsSummary = (tables: Tables) => {
     const application = applications.get(String(interview.application_id));
     const candidate = tables.candidates.get(String(application?.candidate_id));
     const vacancy = vacancies.get(String(application?.vacancy_id));
-    if (!application || !candidate || !vacancy) return [];
+    const stage = tables.stages.get(String(application?.stage_id));
+    if (!application || !candidate || !vacancy || !stage) return [];
     return [
       {
         ...interview,
@@ -271,6 +272,8 @@ export const computeInterviewsSummary = (tables: Tables) => {
         last_name: candidate.last_name,
         vacancy_title: vacancy.title,
         unit_name: tables.units.get(String(vacancy.unit_id))?.name ?? null,
+        stage_kind: stage.kind,
+        vacancy_status: vacancy.status,
       },
     ];
   });

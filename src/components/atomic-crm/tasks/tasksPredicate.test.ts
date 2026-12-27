@@ -5,7 +5,10 @@ import {
   isDueTomorrow,
   isDueThisWeek,
   isDueLater,
+  postponedDueDate,
 } from "./tasksPredicate";
+import { commands } from "vitest/browser";
+import { addDays, format, set } from "date-fns";
 import { startOfToday } from "date-fns/startOfToday";
 import { endOfToday } from "date-fns/endOfToday";
 import { endOfTomorrow } from "date-fns/endOfTomorrow";
@@ -174,7 +177,7 @@ describe("tasksPredicate", () => {
 
     it("should consider date equal to end of week as due later only", () => {
       const endOfWeekDate = endOfWeek(new Date(), {
-        weekStartsOn: 0,
+        weekStartsOn: 1,
       }).toISOString();
       expect(isOverdue(endOfWeekDate)).toBe(false);
       expect(isDueToday(endOfWeekDate)).toBe(false);
@@ -185,7 +188,7 @@ describe("tasksPredicate", () => {
 
     it("should consider date equal to end of week minus 1 ms as due this week only", () => {
       const justBeforeEndOfWeek = new Date(
-        endOfWeek(new Date(), { weekStartsOn: 0 }).getTime() - 1,
+        endOfWeek(new Date(), { weekStartsOn: 1 }).getTime() - 1,
       ).toISOString();
       expect(isOverdue(justBeforeEndOfWeek)).toBe(false);
       expect(isDueToday(justBeforeEndOfWeek)).toBe(false);
@@ -205,4 +208,91 @@ describe("tasksPredicate", () => {
       expect(isDueLater(twoDaysFromNow)).toBe(false);
     });
   });
+});
+
+const local = (iso: string) => format(new Date(iso), "yyyy-MM-dd HH:mm");
+
+// Each zone changes to daylight saving time the day after `beforeChange`
+describe.each([
+  {
+    zone: "Europe/Kyiv",
+    hour: 0,
+    minute: 30,
+    beforeChange: { month: 2, date: 28, tomorrow: "03-29", week: "04-04" },
+  },
+  {
+    zone: "America/New_York",
+    hour: 14,
+    minute: 0,
+    beforeChange: { month: 2, date: 7, tomorrow: "03-08", week: "03-14" },
+  },
+])("due dates in $zone", ({ zone, hour, minute, beforeChange }) => {
+  beforeEach(async () => {
+    await commands.setTimezone(zone);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+  });
+
+  afterAll(async () => {
+    await commands.setTimezone("");
+  });
+
+  it("postpones from the local today, keeping the local time of day", () => {
+    vi.setSystemTime(new Date(2026, 5, 10, hour, minute));
+    const due = new Date(2026, 4, 1, 15, 0).toISOString();
+
+    expect(local(postponedDueDate(due, 1))).toBe("2026-06-11 15:00");
+    expect(local(postponedDueDate(due, 7))).toBe("2026-06-17 15:00");
+    expect(postponedDueDate(due, 1)).toMatch(/T\d\d:00:00\.000Z$/);
+  });
+
+  it("keeps the time of day across a daylight saving change", () => {
+    const { month, date, tomorrow, week } = beforeChange;
+    vi.setSystemTime(new Date(2026, month, date, hour, minute));
+    const due = new Date(2026, month, date, 15, 0).toISOString();
+
+    expect(local(postponedDueDate(due, 1))).toBe(`2026-${tomorrow} 15:00`);
+    expect(local(postponedDueDate(due, 7))).toBe(`2026-${week} 15:00`);
+  });
+
+  it("gives a task without a due date the current time", () => {
+    vi.setSystemTime(new Date(2026, 5, 10, hour, minute));
+
+    expect(local(postponedDueDate(null, 1))).toBe(
+      local(new Date(2026, 5, 11, hour, minute).toISOString()),
+    );
+  });
+
+  // Monday 23 February to Sunday 1 March 2026
+  it.each([0, 1, 2, 3, 4, 5, 6])(
+    "puts every task in exactly one group, weekday %i",
+    (weekday) => {
+      const today = new Date(2026, 1, 23 + weekday, 12, 0);
+      vi.setSystemTime(today);
+      const dueDates = [""];
+      for (let offset = -10; offset <= 10; offset++) {
+        for (const time of [
+          { hours: 0, minutes: 0 },
+          { hours: 23, minutes: 59 },
+        ]) {
+          dueDates.push(set(addDays(today, offset), time).toISOString());
+        }
+      }
+      const groups = [
+        isOverdue,
+        isDueToday,
+        isDueTomorrow,
+        isDueThisWeek,
+        isDueLater,
+      ];
+
+      const counts = dueDates.map(
+        (due) => groups.filter((isInGroup) => isInGroup(due)).length,
+      );
+
+      expect(counts).toEqual(dueDates.map(() => 1));
+    },
+  );
 });

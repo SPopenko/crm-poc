@@ -1,11 +1,11 @@
 import { useGetList } from "ra-core";
 import type { Identifier } from "ra-core";
-import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 
 import type { UnitContactPoint } from "../../types";
 import { useApplicationTranslate } from "../useApplicationTranslate";
+import { DateTimeFields } from "./DateTimeFields";
 import type { InterviewFormValues } from "./interviewForm";
 
 /**
@@ -37,32 +37,7 @@ export const InterviewFields = ({
       onChange({ ...values, [field]: event.target.value });
   return (
     <div className="grid grid-cols-2 gap-3">
-      <div className="space-y-1">
-        <Label htmlFor="interview-date">
-          {t("date")}
-          <span aria-hidden="true"> *</span>
-        </Label>
-        <Input
-          id="interview-date"
-          type="date"
-          required
-          value={values.date}
-          onChange={set("date")}
-        />
-      </div>
-      <div className="space-y-1">
-        <Label htmlFor="interview-time">
-          {t("time")}
-          <span aria-hidden="true"> *</span>
-        </Label>
-        <Input
-          id="interview-time"
-          type="time"
-          required
-          value={values.time}
-          onChange={set("time")}
-        />
-      </div>
+      <DateTimeFields values={values} onChange={onChange} />
       <div className="col-span-2 space-y-1">
         <Label htmlFor="interview-contact-point">{t("contact_point")}</Label>
         <select
