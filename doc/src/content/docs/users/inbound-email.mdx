@@ -7,7 +7,7 @@ An email sent or forwarded to the CRM's inbound address becomes a note on the ca
 
 ## Usage
 
-- **When you write to a candidate**, add the inbound address in **Bcc**. The note is attached to the recipient.
+- **When you write to a candidate**, add the inbound address in **Bcc**. The note is attached to the recipient. Colleagues and the inbound address in **To** are ignored, and a message with no other recipient there is not filed.
 - **When a candidate writes to you**, forward the email to the inbound address alone. The candidate is read from the quoted `From` line, which is kept in the note.
 
 The CRM recognizes you by your sender address, which must be your login email or one of your secondary addresses. If no candidate has the address, one is created; if the address is on a company domain (not a public mail provider), a unit for that domain is matched or created. Check such records, since they have no date of birth or citizenship.

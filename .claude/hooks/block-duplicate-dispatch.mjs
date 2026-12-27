@@ -26,6 +26,10 @@ import { createHash } from "node:crypto";
 import { createHookContext } from "./lib/context.mjs";
 import { parseDispatch } from "./lib/dispatch-parse.mjs";
 import { pipelineRoleSet, debounceRoleSet } from "./lib/teams.mjs";
+import { git } from "./lib/git.mjs";
+import { exec } from "./lib/process.mjs";
+import { reviewFlag } from "./lib/reviews.mjs";
+import { sessionBranch } from "./lib/topology.mjs";
 
 // Sourced from harness.config.json (config.roles debounce/pipeline flags) via
 // teams.mjs, so these sets and force-foreground's share one source of truth.
@@ -65,6 +69,19 @@ const childRole = PIPELINE_ROLES.has(d.subagentType)
     ? d.role
     : "";
 if (childRole && input.tool_input?.run_in_background !== false) process.exit(0);
+
+// Session head, the dispatched worktree's head and the ticket's review flag.
+function dispatchState() {
+  const head = (r) => (r.status === 0 ? r.stdout.trim() : "");
+  const session = head(git(["rev-parse", "--verify", sessionBranch(ctx)]));
+  const worktree =
+    d.worktreePath && existsSync(d.worktreePath)
+      ? head(exec("git", ["-C", d.worktreePath, "rev-parse", "HEAD"]))
+      : "";
+  const reviewed =
+    d.taskId && existsSync(reviewFlag(ctx, d.taskId, "quality-reviewer"));
+  return `${session}:${worktree}:${reviewed ? "approved" : ""}`;
+}
 
 // ---- Concern 1: at most one planner per request -------------------------------
 if (d.subagentType === "planner") {
@@ -118,7 +135,11 @@ if (DEBOUNCE_ROLES.has(d.subagentType)) {
   // wrongly debounce a fast-failing ticket's legitimate re-dispatch). The
   // TASK id, when present, is kept as the human-readable label for messages.
   const label = d.taskId || `prompt:${sha(prompt)}`;
-  const idPart = `${d.taskId || "_"}::${sha(prompt)}`;
+  // A re-review or a merger retry reuses its prompt word for word. What tells it
+  // apart from a double dispatch is that the state it works on has changed. Not
+  // for the developer, whose own commits move the worktree while it runs.
+  const state = d.subagentType === "developer" ? "" : dispatchState();
+  const idPart = `${d.taskId || "_"}::${sha(prompt + state)}`;
   const marker = join(
     markerDir,
     `dispatch-${sha(`${caller}::${d.subagentType}::${idPart}`)}`,

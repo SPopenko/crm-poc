@@ -1816,6 +1816,10 @@ export type Database = {
       };
       create_api_key: { Args: { key_name: string }; Returns: string };
       current_staff_id: { Args: Record<PropertyKey, never>; Returns: number };
+      deleted_letter_numbers: {
+        Args: Record<PropertyKey, never>;
+        Returns: string[];
+      };
       get_domain_favicon: { Args: { domain_name: string }; Returns: string };
       get_note_attachments_function_url: {
         Args: Record<PropertyKey, never>;
@@ -1943,6 +1947,10 @@ export type Database = {
           isOneToOne: false;
           isSetofReturn: true;
         };
+      };
+      submit_public_application: {
+        Args: { p_candidate: Json; p_vacancy_id: number };
+        Returns: number;
       };
     };
     Enums: {
