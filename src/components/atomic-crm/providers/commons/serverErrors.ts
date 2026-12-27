@@ -15,7 +15,7 @@ const SERVER_ERRORS: [RegExp, string][] = [
   [/^A rejection reason is required$/, "rejection_reason_required"],
   [/^The target stage must belong to the same pipeline$/, "other_pipeline"],
   [/^This pipeline has no stage to add candidates to$/, "no_entry_stage"],
-  [/^This pipeline has no rejected stage$/, "no_rejected_stage"],
+  [/^This pipeline has no Declined stage$/, "no_rejected_stage"],
   [/^A letter is issued for a move to Recommended$/, "letter_stage"],
   [/^(Application|Vacancy|Stage) not found$/, "not_found"],
   [/^A record id cannot be changed$/, "forbidden"],

@@ -421,7 +421,7 @@ const applicationPanel: Record<keyof typeof applicationPanelMessages, string> =
     letter_missing: "Лист неможливо видати: у картці бракує %{fields}.",
     mark_filled: "Позначити вакансію заповненою",
     mark_filled_help:
-      "Заповнено %{filled} з %{openings} місць з цією рекомендацією",
+      "Заповнено %{filled} з %{openings} місця з цією рекомендацією |||| Заповнено %{filled} з %{openings} місць з цією рекомендацією |||| Заповнено %{filled} з %{openings} місць з цією рекомендацією",
     decline_rest:
       "Відхилити %{smart_count} іншого активного кандидата |||| Відхилити %{smart_count} інших активних кандидатів |||| Відхилити %{smart_count} інших активних кандидатів",
     decline_rest_help: "Вони переходять до «Відхилено» з причиною «%{reason}»",
