@@ -1,4 +1,12 @@
+import * as Papa from "papaparse";
+
+import unitsSample from "../../dataImport/units_sample.csv?raw";
+import type { ImportRow } from "../../dataImport/types";
 import { parseVacancyRows, type ImportLookups } from "./vacancyImportRows";
+import vacanciesSample from "./vacancies_sample.csv?raw";
+
+const parseCsv = (content: string) =>
+  Papa.parse<ImportRow>(content, { header: true, skipEmptyLines: true }).data;
 
 const lookups: ImportLookups = {
   units: [
@@ -70,6 +78,24 @@ describe("parseVacancyRows", () => {
       [6, "recruiter_not_found", "who@example.com"],
       [7, "duplicate", undefined],
     ]);
+  });
+
+  it("accepts every row of the shipped sample once the units sample is imported", () => {
+    const rows = parseCsv(vacanciesSample);
+
+    const { valid, rejected } = parseVacancyRows(rows, {
+      units: parseCsv(unitsSample).map((unit, index) => ({
+        id: index + 1,
+        name: String(unit.name),
+      })),
+      recruiters: [],
+      existing: [],
+      signedIn: { id: 1, administrator: false },
+    });
+
+    expect(rejected).toEqual([]);
+    expect(valid).toHaveLength(rows.length);
+    expect(rows).not.toHaveLength(0);
   });
 
   it("rejects a repeated row of the same file as a duplicate", () => {

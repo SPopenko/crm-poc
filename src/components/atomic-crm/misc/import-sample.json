@@ -11,7 +11,7 @@
     {
       "id": 10,
       "name": "North Unit",
-      "unit_type": "regional",
+      "unit_type": "regional-office",
       "region": "Lviv",
       "notes": "Main contact is available on weekdays.",
       "staff_id": 1,
@@ -27,7 +27,7 @@
     {
       "id": 11,
       "name": "South Unit",
-      "unit_type": "regional",
+      "unit_type": "field-unit",
       "region": "Odesa"
     }
   ],

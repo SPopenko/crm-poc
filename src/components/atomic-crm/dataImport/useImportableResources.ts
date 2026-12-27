@@ -54,7 +54,8 @@ export function useImportableResources(): ImportableResource[] {
       sampleCsv: unitsSampleCsv,
       // These are text columns whose leading zero must survive the parsing:
       // a "0155…" phone number would otherwise lose it.
-      textColumns: ["phone_number"],
+      // "93" and "true" are text here, and a refused row names its unit type
+      textColumns: ["name", "phone_number", "unit_type", "region", "notes"],
       processBatch: processUnits,
     },
   ];

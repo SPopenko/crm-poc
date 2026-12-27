@@ -5,6 +5,7 @@ import { useGetList } from "ra-core";
 
 import { createCrmDb, StoryWrapper } from "@/test/StoryWrapper";
 import { createDataProvider } from "../providers/fakerest";
+import { defaultUnitTypes } from "../root/defaultConfiguration";
 import type { Candidate, Tag } from "../types";
 import sample from "./import-sample.json";
 import { validateImportFile } from "./importFileValidation";
@@ -217,6 +218,14 @@ describe("import from JSON: employer", () => {
 describe("validateImportFile", () => {
   it("accepts the sample file", () => {
     expect(validateImportFile(JSON.stringify(sample))).toEqual([]);
+  });
+
+  it("uses only unit types of the default settings", () => {
+    const defaults = defaultUnitTypes.map(({ value }) => value);
+
+    expect(
+      sample.units.filter(({ unit_type }) => !defaults.includes(unit_type)),
+    ).toEqual([]);
   });
 
   it("reports text that is not JSON", () => {
