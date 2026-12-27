@@ -24,6 +24,7 @@ import {
   isNote,
   isStaffMember,
   isTask,
+  type UnitImport,
 } from "./importRecordGuards";
 
 export type ImportFromJsonStats = {
@@ -145,7 +146,8 @@ export const useImportFromJson = (): [
     });
 
     // an invalid file is refused as a whole, before anything is written
-    const fileErrors = validateImportFile(await file.text());
+    const text = await file.text();
+    const fileErrors = validateImportFile(text);
     if (fileErrors.length > 0) {
       setState({
         status: "error",
@@ -156,6 +158,9 @@ export const useImportFromJson = (): [
       });
       return;
     }
+    // read before the import: a candidate may precede its unit in the file, and
+    // the name counts even when the unit cannot be created
+    const unitNames = getUnitNames(text);
     const isDuplicate = createImportDuplicateChecker(dataProvider);
     const getTagId = createImportTagResolver(dataProvider);
 
@@ -414,9 +419,9 @@ export const useImportFromJson = (): [
             background: dataToImport.background?.trim(),
             linkedin_url: toWebUrl(dataToImport.linkedin_url),
             gender: gender || undefined,
-            unit_id: dataToImport.unit_id
-              ? idsMaps.units[dataToImport.unit_id]
-              : undefined,
+            current_company:
+              dataToImport.current_company?.trim() ||
+              unitNames.get(String(dataToImport.unit_id)),
             email_jsonb: Array.isArray(dataToImport.emails)
               ? dataToImport.emails
               : undefined,
@@ -728,6 +733,14 @@ export const useImportFromJson = (): [
   });
 
   return [state, importFile, reset];
+};
+
+/** Unit names by file id, from a file that passed validateImportFile */
+const getUnitNames = (text: string): Map<string, string> => {
+  const { units = [] } = JSON.parse(text) as { units?: UnitImport[] };
+  return new Map(
+    units.map((unit) => [String(unit.id), String(unit.name).trim()]),
+  );
 };
 
 const TYPES = ["staff", "units", "candidates", "notes", "tasks"] as const;

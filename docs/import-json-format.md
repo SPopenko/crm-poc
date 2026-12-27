@@ -8,9 +8,11 @@ Sections (all optional, but the file must hold at least one record). Vacancies a
 |---|---|---|
 | `staff` (users) | `id`, `email`, `first_name`, `last_name` | An existing email is reused. Imported users are not administrators. |
 | `units` (units) | `id`, `name` | Optional `unit_type`, `region`, `notes`, `staff_id`, and `contact_points`: a list of `{ name, role?, phone?, email? }`. |
-| `candidates` (candidates) | `id`, `first_name`, `last_name` | Optional `date_of_birth`, `citizenship`, `civilian_job`, `city`, `document_type`, `document_number`, `gender`, `emails`, `phones`, `tags`, `staff_id`. The candidate ID is issued by the database. |
+| `candidates` (candidates) | `id`, `first_name`, `last_name` | Optional `date_of_birth`, `citizenship`, `civilian_job`, `city`, `document_type`, `document_number`, `gender`, `emails`, `phones`, `tags`, `staff_id`, `current_company` (the employer's name, stored as text). The candidate ID is issued by the database. |
 | `notes` | `candidate_id`, `staff_id`, `text`, `date` | `candidate_id` refers to a `candidates[].id` of the same file. |
 | `tasks` | `candidate_id`, `staff_id`, `text` | Optional `due_date`, `done_date`. |
+
+Candidates never create Units; only the `units` section does. Older files that link a candidate with `unit_id` still work: without `current_company`, the candidate gets the name of the unit of the same file with that `id`.
 
 `tags` is a list of tag names. A tag is matched by name and created when missing.
 

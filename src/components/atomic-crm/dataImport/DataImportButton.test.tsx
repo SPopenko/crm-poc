@@ -208,7 +208,7 @@ describe("DataImportButton", () => {
     ]);
   });
 
-  it("looks tags and units up again on the next import", async () => {
+  it("looks tags up again on the next import, and creates no unit", async () => {
     const dataProvider = createDataProvider({
       db: createCrmDb(),
       latency: 0,
@@ -243,24 +243,21 @@ describe("DataImportButton", () => {
     };
 
     await importFile(rows);
-    const { data: units } = await listAll(dataProvider, "units");
     const { data: tags } = await listAll(dataProvider, "tags");
-    expect(units).toHaveLength(1);
     expect(tags).toHaveLength(1);
-    await dataProvider.delete("units", { id: units[0].id });
     await dataProvider.delete("tags", { id: tags[0].id });
 
     await importFile(rows * 2);
 
-    const { data: newUnits } = await listAll(dataProvider, "units");
+    const { data: units } = await listAll(dataProvider, "units");
     const { data: newTags } = await listAll(dataProvider, "tags");
-    expect(newUnits).toHaveLength(1);
+    expect(units).toHaveLength(0);
     expect(newTags).toHaveLength(1);
     const { data: candidates } = await listAll(dataProvider, "candidates");
     expect(candidates.slice(rows)).toEqual(
       Array.from({ length: rows }, () =>
         expect.objectContaining({
-          unit_id: newUnits[0].id,
+          current_company: "Acme",
           tags: [newTags[0].id],
         }),
       ),

@@ -6,7 +6,6 @@ import { toWebUrl } from "@/lib/urls";
 import type { Tag } from "../types";
 import { createEachRowDetailed } from "../dataImport/createEachRow";
 import { fetchRecordsWithCache } from "../dataImport/fetchRecordsWithCache";
-import { useUnitResolver } from "../dataImport/useUnitResolver";
 import {
   toEnum,
   toInteger,
@@ -32,7 +31,9 @@ export type CandidateImportSchema = {
   last_name: string;
   gender: string;
   title: string;
-  unit: string;
+  /** Older exports name the employer `unit` or `unit_name` */
+  unit?: string;
+  unit_name?: string;
   email_work: string;
   email_home: string;
   email_other: string;
@@ -71,10 +72,8 @@ export function useCandidateImport() {
   const user = useGetIdentity();
   const dataProvider = useDataProvider();
 
-  const { getUnits, resetUnits } = useUnitResolver();
-
   // Tags cache to avoid creating the same tag multiple times and costly
-  // roundtrips; like the units cache, it lasts for one import
+  // roundtrips; it lasts for one import
   const tagsCache = useRef(new Map<string, Tag>());
   const getTags = useCallback(
     async (names: string[]) =>
@@ -97,10 +96,9 @@ export function useCandidateImport() {
 
   /** Call when an import starts: records may have been deleted since the last */
   const resetCaches = useCallback(() => {
-    resetUnits();
     tagsCache.current = new Map();
     duplicateChecker.current = null;
-  }, [resetUnits]);
+  }, []);
 
   const processBatch = useCallback(
     async (batch: CandidateImportSchema[]) => {
@@ -116,12 +114,9 @@ export function useCandidateImport() {
         );
       }
       const duplicates = duplicateFlags.filter(Boolean).length;
-      const [units, tags] = await Promise.all([
-        getUnits(batch.flatMap((row) => toText(row.unit) ?? [])),
-        getTags([
-          ...batch.flatMap((row) => parseTags(row.tags)),
-          ...(duplicates ? [POSSIBLE_DUPLICATE_TAG] : []),
-        ]),
+      const tags = await getTags([
+        ...batch.flatMap((row) => parseTags(row.tags)),
+        ...(duplicates ? [POSSIBLE_DUPLICATE_TAG] : []),
       ]);
 
       const { created, errors } = await createEachRowDetailed(
@@ -137,7 +132,8 @@ export function useCandidateImport() {
             first_seen,
             last_seen,
             status,
-            unit: unitName,
+            unit,
+            unit_name,
             tags: tagNames,
             linkedin_url,
             current_company,
@@ -162,7 +158,6 @@ export function useCandidateImport() {
           }
           const email_jsonb = toEmails(row);
           const phone_jsonb = toPhones(row);
-          const unit = units.get(toText(unitName) ?? "");
           const tagList = [
             ...new Set([
               ...parseTags(tagNames),
@@ -184,11 +179,11 @@ export function useCandidateImport() {
               first_seen: toTimestamp(first_seen) ?? today,
               last_seen: toTimestamp(last_seen) ?? today,
               status,
-              unit_id: unit?.id,
               tags: tagList.map((tag) => tag.id),
               staff_id: user?.identity?.id,
               linkedin_url: toWebUrl(linkedin_url),
-              current_company: toText(current_company),
+              current_company:
+                toText(current_company) ?? toText(unit) ?? toText(unit_name),
               location: toText(location),
               skills: parseTags(skills),
               expected_salary: toInteger(expected_salary),
@@ -210,7 +205,7 @@ export function useCandidateImport() {
       );
       return { created, duplicates, errors };
     },
-    [dataProvider, getUnits, getTags, user?.identity?.id, today],
+    [dataProvider, getTags, user?.identity?.id, today],
   );
 
   return { processBatch, resetCaches };

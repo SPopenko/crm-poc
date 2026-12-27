@@ -37,7 +37,9 @@ export function useImportableResources(): ImportableResource[] {
         "last_seen",
         "consent_date",
         // "93" and "true" are names here, not a number or a boolean
+        "current_company",
         "unit",
+        "unit_name",
         "tags",
         "skills",
       ],

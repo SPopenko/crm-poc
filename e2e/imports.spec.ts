@@ -71,6 +71,18 @@ test.describe("imports", () => {
     await page.goto("/#/candidates");
     await expect(page.getByText("Olena Importova")).toBeVisible();
     await expect(page.getByText("Marta Importova")).toBeVisible();
+
+    // the `unit` column names the employer: it creates no Unit
+    const { data: candidates } = await adminSupabase
+      .from("candidates")
+      .select("current_company")
+      .eq("last_name", "Importova");
+    expect(candidates).toEqual([
+      { current_company: "North Unit" },
+      { current_company: "North Unit" },
+    ]);
+    const { data: units } = await adminSupabase.from("units").select("name");
+    expect(units).toEqual([]);
   });
 
   test("imports an exported candidate with two mobile phones", async ({
@@ -134,6 +146,12 @@ test.describe("imports", () => {
     await expect(
       page.getByText("All records were imported successfully."),
     ).toBeVisible();
+    const { data: candidate } = await adminSupabase
+      .from("candidates")
+      .select("current_company")
+      .eq("last_name", "Jsonov")
+      .single();
+    expect(candidate?.current_company).toBe("Json Unit");
     await page.goto("/#/candidates");
     await page.getByText("Ivan Jsonov").click();
     await expect(page.getByText("Imported note")).toBeVisible();

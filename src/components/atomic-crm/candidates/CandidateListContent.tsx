@@ -11,8 +11,6 @@ import {
 } from "ra-core";
 import { type MouseEvent, useCallback, useRef } from "react";
 import { Link } from "react-router";
-import { ReferenceField } from "@/components/admin/reference-field";
-import { TextField } from "@/components/admin/text-field";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Button } from "@/components/ui/button";
@@ -23,6 +21,7 @@ import { Status } from "../misc/Status";
 import { formatRelativeDate } from "../misc/RelativeDate";
 import type { Candidate } from "../types";
 import { Avatar } from "./Avatar";
+import { PositionLine } from "./CandidateHeader";
 import { TagsList } from "./TagsList";
 import { getSearchTerms, highlight } from "../search/searchModel";
 import {
@@ -346,20 +345,7 @@ const CandidateItemContentMobile = ({
           <div className="text-sm text-muted-foreground">
             <div className="flex flex-col gap-1">
               <span>
-                {candidate.title && candidate.unit_id != null
-                  ? `${translate("resources.candidates.position_at", {
-                      title: candidate.title,
-                    })} `
-                  : candidate.title}
-                {candidate.unit_id != null && (
-                  <ReferenceField
-                    source="unit_id"
-                    reference="units"
-                    link={false}
-                  >
-                    <TextField source="name" />
-                  </ReferenceField>
-                )}
+                <PositionLine record={candidate} />
               </span>
               {candidate.nb_tasks ? (
                 <span>

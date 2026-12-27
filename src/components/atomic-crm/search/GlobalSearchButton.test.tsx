@@ -459,7 +459,12 @@ describe("GlobalSearchDialog recently viewed candidates", () => {
   const twoCandidates = {
     candidates: [
       buildCandidate({ id: 1, first_name: "Ada", last_name: "Lovelace" }),
-      buildCandidate({ id: 2, first_name: "Alan", last_name: "Turing" }),
+      buildCandidate({
+        id: 2,
+        first_name: "Alan",
+        last_name: "Turing",
+        current_company: "Globex",
+      }),
     ],
   };
 
@@ -489,6 +494,7 @@ describe("GlobalSearchDialog recently viewed candidates", () => {
       expect.stringContaining("Alan Turing"),
       expect.stringContaining("Ada Lovelace"),
     ]);
+    await expect.element(group.getByText("Globex")).toBeVisible();
   });
 
   it("replaces them with search results once the user types", async () => {

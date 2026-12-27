@@ -106,6 +106,22 @@ describe("Candidate profile", () => {
     vi.useRealTimers();
   });
 
+  it.each([false, true])(
+    "shows the employer as text, with no link to a unit (mobile: %s)",
+    async (isMobile) => {
+      mockIsMobile.mockReturnValue(isMobile);
+      const screen = await renderProfile({ candidates: [candidate()] });
+
+      await expect
+        .element(screen.getByText("Frontend developer at Globex"))
+        .toBeVisible();
+      await expect
+        .element(screen.getByRole("link", { name: /Globex/ }))
+        .not.toBeInTheDocument();
+      mockIsMobile.mockReturnValue(false);
+    },
+  );
+
   it("flags the documents that are missing", async () => {
     const screen = await renderProfile({
       candidates: [candidate({ document_type: null, document_number: null })],

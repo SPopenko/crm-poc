@@ -1,12 +1,12 @@
-import { useRecordContext, useTranslate } from "ra-core";
+import { useRecordContext } from "ra-core";
 
 import { Avatar } from "../candidates/Avatar";
+import { PositionLine } from "../candidates/CandidateHeader";
 import type { Candidate } from "../types";
 
 // eslint-disable-next-line react-refresh/only-export-components
 const CandidateOptionRender = () => {
   const record: Candidate | undefined = useRecordContext();
-  const translate = useTranslate();
   if (!record) return null;
   return (
     <div className="flex flex-row gap-4 items-center justify-start whitespace-normal text-left">
@@ -21,12 +21,7 @@ const CandidateOptionRender = () => {
           )}
         </span>
         <span className="text-xs text-muted-foreground">
-          {record.title && record.unit_name
-            ? translate("resources.candidates.position_at_unit", {
-                title: record.title,
-                unit: record.unit_name,
-              })
-            : record.title || record.unit_name}
+          <PositionLine record={record} />
         </span>
       </div>
     </div>

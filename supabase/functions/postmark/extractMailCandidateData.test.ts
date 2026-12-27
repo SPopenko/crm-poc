@@ -1,11 +1,11 @@
 import { describe, it, expect } from "vitest";
 import {
   extractMailCandidateData,
-  extractUnitName,
+  extractEmployerName,
 } from "./extractMailCandidateData";
 
 describe("extractMailCandidateData", () => {
-  it("extracts first name, last name, email, domain, unit name, and website when Name is provided", () => {
+  it("extracts first name, last name, email, domain and employer name when Name is provided", () => {
     expect(
       extractMailCandidateData([
         {
@@ -19,8 +19,7 @@ describe("extractMailCandidateData", () => {
         lastName: "Lastname",
         email: "firstname.lastname@example.com",
         domain: "example.com",
-        unitName: "Example",
-        website: "https://example.com",
+        employerName: "Example",
       },
     ]);
   });
@@ -34,8 +33,7 @@ describe("extractMailCandidateData", () => {
         lastName: "Doe",
         email: "john.doe@example.com",
         domain: "example.com",
-        unitName: "Example",
-        website: "https://example.com",
+        employerName: "Example",
       },
     ]);
   });
@@ -47,8 +45,7 @@ describe("extractMailCandidateData", () => {
       {
         firstName: "",
         lastName: "Alice",
-        unitName: "Example",
-        website: "https://example.com",
+        employerName: "Example",
         email: "alice@example.com",
         domain: "example.com",
       },
@@ -67,8 +64,7 @@ describe("extractMailCandidateData", () => {
       {
         firstName: "Jean",
         lastName: "De La Fontaine",
-        unitName: "Example",
-        website: "https://example.com",
+        employerName: "Example",
         email: "jean.de.la.fontaine@example.com",
         domain: "example.com",
       },
@@ -80,8 +76,7 @@ describe("extractMailCandidateData", () => {
       extractMailCandidateData([{ Email: "jane.smith@unit.org", Name: "" }]),
     ).toEqual([
       {
-        unitName: "Unit",
-        website: "https://unit.org",
+        employerName: "Unit",
         firstName: "Jane",
         lastName: "Smith",
         email: "jane.smith@unit.org",
@@ -100,8 +95,7 @@ describe("extractMailCandidateData", () => {
       ]),
     ).toEqual([
       {
-        unitName: "Unit",
-        website: "https://unit.org",
+        employerName: "Unit",
         firstName: "Jane",
         lastName: "Smith",
         email: "jane.smith@unit.org",
@@ -120,15 +114,13 @@ describe("extractMailCandidateData", () => {
       firstName: "Alice",
       lastName: "Wonder",
       domain: "foo.com",
-      unitName: "Foo",
-      website: "https://foo.com",
+      employerName: "Foo",
     });
     expect(result[1]).toMatchObject({
       firstName: "Bob",
       lastName: "Builder",
       domain: "bar.com",
-      unitName: "Bar",
-      website: "https://bar.com",
+      employerName: "Bar",
     });
   });
 
@@ -150,65 +142,64 @@ describe("extractMailCandidateData", () => {
         lastName: "Lastname",
         email: "firstname.lastname@example.com",
         domain: "example.com",
-        unitName: "Example",
-        website: "https://example.com",
+        employerName: "Example",
       },
     ]);
   });
 
-  describe("extractUnitName", () => {
-    it("extracts unit name from lowercase domain", () => {
-      expect(extractUnitName("example.com")).toBe("Example");
+  describe("extractEmployerName", () => {
+    it("extracts employer name from lowercase domain", () => {
+      expect(extractEmployerName("example.com")).toBe("Example");
     });
 
-    it("extracts unit name from uppercase domain", () => {
-      expect(extractUnitName("Example.com")).toBe("Example");
+    it("extracts employer name from uppercase domain", () => {
+      expect(extractEmployerName("Example.com")).toBe("Example");
     });
 
-    it("extracts unit name from common free email provider", () => {
-      expect(extractUnitName("gmail.com")).toBe("Gmail");
+    it("extracts employer name from common free email provider", () => {
+      expect(extractEmployerName("gmail.com")).toBe("Gmail");
     });
 
-    it("extracts unit name from multi-part TLD (.co.uk)", () => {
-      expect(extractUnitName("example.co.uk")).toBe("Example");
+    it("extracts employer name from multi-part TLD (.co.uk)", () => {
+      expect(extractEmployerName("example.co.uk")).toBe("Example");
     });
 
-    it("extracts unit name with hyphen and converts to title case", () => {
-      expect(extractUnitName("example-unit.co.uk")).toBe("Example Unit");
+    it("extracts employer name with hyphen and converts to title case", () => {
+      expect(extractEmployerName("example-unit.co.uk")).toBe("Example Unit");
     });
 
-    it("extracts unit name with underscore and converts to title case", () => {
-      expect(extractUnitName("Example_Unit.com")).toBe("Example Unit");
+    it("extracts employer name with underscore and converts to title case", () => {
+      expect(extractEmployerName("Example_Unit.com")).toBe("Example Unit");
     });
 
-    it("extracts unit name with multiple hyphens", () => {
-      expect(extractUnitName("my-super-cool-unit.com")).toBe(
+    it("extracts employer name with multiple hyphens", () => {
+      expect(extractEmployerName("my-super-cool-unit.com")).toBe(
         "My Super Cool Unit",
       );
     });
 
-    it("extracts unit name with multiple underscores", () => {
-      expect(extractUnitName("my_super_cool_unit.com")).toBe(
+    it("extracts employer name with multiple underscores", () => {
+      expect(extractEmployerName("my_super_cool_unit.com")).toBe(
         "My Super Cool Unit",
       );
     });
 
-    it("extracts unit name with mixed separators", () => {
-      expect(extractUnitName("my-super_cool-unit.com")).toBe(
+    it("extracts employer name with mixed separators", () => {
+      expect(extractEmployerName("my-super_cool-unit.com")).toBe(
         "My Super Cool Unit",
       );
     });
 
     it("handles invalid or unknown TLD domains gracefully", () => {
-      expect(extractUnitName("invalid.domain")).toBe("Invalid");
+      expect(extractEmployerName("invalid.domain")).toBe("Invalid");
     });
 
     it("returns empty string for empty domain", () => {
-      expect(extractUnitName("")).toBe("");
+      expect(extractEmployerName("")).toBe("");
     });
 
     it("handles domain with no TLD separator", () => {
-      expect(extractUnitName("nodots")).toBe("Nodots");
+      expect(extractEmployerName("nodots")).toBe("Nodots");
     });
   });
 });

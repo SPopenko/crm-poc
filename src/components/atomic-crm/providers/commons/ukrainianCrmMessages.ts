@@ -99,8 +99,7 @@ export const ukrainianCrmMessages = {
         followed_by_you: "Ви ведете",
         status_none: "Немає",
       },
-      position_at: "%{title} у",
-      position_at_unit: "%{title} у %{unit}",
+      position_at_employer: "%{title} у %{employer}",
       empty: {
         description: "Схоже, список контактів порожній.",
         title: "Контактів не знайдено",

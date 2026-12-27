@@ -93,8 +93,7 @@ export const englishCrmMessages = {
         followed_by_you: "Followed by you",
         status_none: "None",
       },
-      position_at: "%{title} at",
-      position_at_unit: "%{title} at %{unit}",
+      position_at_employer: "%{title} at %{employer}",
       empty: {
         description: "It seems your candidate list is empty.",
         title: "No candidates found",

@@ -50,9 +50,9 @@ export const RecentCandidatesGroup = ({
           <span className="truncate">
             {candidate.first_name} {candidate.last_name}
           </span>
-          {candidate.unit_name ? (
+          {candidate.current_company ? (
             <span className="ml-auto shrink-0 text-sm text-muted-foreground">
-              {candidate.unit_name}
+              {candidate.current_company}
             </span>
           ) : null}
         </CommandItem>

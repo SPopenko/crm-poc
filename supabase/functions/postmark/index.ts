@@ -168,8 +168,7 @@ Deno.serve(async (req) => {
     lastName,
     email,
     domain,
-    unitName,
-    website,
+    employerName,
   } of candidates) {
     if (!email) {
       // Return a 403 to let Postmark know that it's no use to retry this request
@@ -188,8 +187,7 @@ Deno.serve(async (req) => {
       lastName,
       noteContent,
       attachments,
-      unitName,
-      website,
+      employerName,
     });
 
     if (errorResponse) {
