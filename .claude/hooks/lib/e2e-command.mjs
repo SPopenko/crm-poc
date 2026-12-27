@@ -3,12 +3,21 @@
 
 const SCRIPT = "e2e-smoke.sh";
 
-// `make [options] test-e2e*` and `playwright [options] test`, however the
-// binary is reached (npx, npm exec, node_modules/.bin or PATH).
+// `make [options] test-e2e*` and `playwright [options] test`.
 const OTHER_STARTERS = [
   /\bmake(\s+(-[CfIjlo]\s+\S+|--(directory|file|makefile)\s+\S+|-\S+|\w+=\S*))*\s+test-e2e/,
-  /\bplaywright(@\S+)?(\s+(-c\s+\S+|--config\s+\S+|-\S+))*\s+test\b/,
+  /\bplaywright(@\S+)?(\s+(-c\s+\S+|--config\s+\S+|-\S+))*\s+test(?![\w-])/,
 ];
+// What may precede a command: grouping, keywords, wrappers, environment
+// assignments and package runners.
+const PREFIX =
+  /^([({]\s*|(then|do|else|if|while|!|time|nohup|sudo|exec|command|env)\s+|timeout\s+(-\S+\s+)*\S+\s+|\w+=("[^"]*"|'[^']*'|\S*)\s+|(npx|bunx|npm\s+(exec|x)|pnpm(\s+(exec|dlx))?|yarn(\s+(exec|dlx))?)\s+((-p|--package)\s+\S+\s+|-\S*\s+)*)+/;
+// Commands that can run text they are given, as an argument or on stdin.
+const RUNS_TEXT =
+  /^(\S*\/)?(bash|sh|zsh|dash|eval|source|\.|xargs|find|ssh|su|watch|flock|docker)(\s|$)/;
+// `git commit -m "$(cat <<'EOF' ... EOF)"`: the body is only a message.
+const COMMIT_MESSAGE_HEREDOC =
+  /(?<head>\bgit(\s+-C\s+\S+)?\s+commit\b[^\n;&|<>`$]*\s(-a?m|--message)[\s=]*)"\$\(cat <<-?\s*'(?<end>\w+)'\n((?!\k<end>\n)[^\n]*\n)*\k<end>\n\s*\)"/g;
 
 // Commands that read or mention a file without running it.
 const READERS =
@@ -73,11 +82,30 @@ const onlyReads = (segment) =>
     !RUNS_A_PROGRAM.test(segment) &&
     !writesAFile(segment));
 
-export function startsE2eSuite(command) {
-  const bare = command.replace(/["'\\]/g, "");
-  const mentions =
-    bare.includes(SCRIPT) || OTHER_STARTERS.some((re) => re.test(bare));
-  if (!mentions) return false;
+const unquote = (text) => text.replace(/["'\\]/g, "");
+
+const startsScript = (command) => {
+  if (!unquote(command).includes(SCRIPT)) return false;
   const segments = splitCommands(command);
   return !segments || !segments.every(onlyReads);
+};
+
+/** Whether a starter stands where a command does, or is handed to a shell */
+const startsOtherSuite = (command) => {
+  const bare = unquote(command);
+  if (!OTHER_STARTERS.some((re) => re.test(bare))) return false;
+  const segments = splitCommands(command);
+  if (!segments) return true;
+  return segments.some((segment) => {
+    const called = unquote(segment.replace(PREFIX, "")).replace(/^\S*\//, "");
+    return (
+      RUNS_TEXT.test(segment.replace(PREFIX, "")) ||
+      OTHER_STARTERS.some((re) => called.search(re) === 0)
+    );
+  });
+};
+
+export function startsE2eSuite(command) {
+  const code = command.replace(COMMIT_MESSAGE_HEREDOC, '$<head>"message"');
+  return startsScript(code) || startsOtherSuite(code);
 }

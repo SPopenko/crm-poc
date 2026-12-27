@@ -100,7 +100,11 @@ The previous process was interrupted (crash or usage limit). **This is a fresh p
    - For each ticket, `Read` it and note its `status` (planned / in_progress / merged).
    - `git -C $CLAUDE_PROJECT_DIR log --oneline session-base/<SESSION_SHORT_ID>..session/<SESSION_SHORT_ID>` — what's merged on the session branch.
    - `ls <WORKTREE_BASE>/ 2>/dev/null` — which task worktrees exist; for each, `git -C <WORKTREE_BASE>/TASK-XXX status --porcelain` and `git -C <WORKTREE_BASE>/TASK-XXX log --oneline session/<SESSION_SHORT_ID>..HEAD`.
-3. Decide from what you found:
+   - `git -C $CLAUDE_PROJECT_DIR log --oneline <base>..session/<SESSION_SHORT_ID>`, with `<base>` resolved as in merger.md Stage B — is the session branch ahead of the base branch?
+   - `git -C $CLAUDE_PROJECT_DIR diff --diff-filter=A --name-only session-base/<SESSION_SHORT_ID>..session/<SESSION_SHORT_ID> -- supabase/migrations/` — does the session branch already hold this session's migration file?
+3. Decide from what you found (first match wins; under `PERSONA: technical` never promote or apply):
+   - **The session branch holds this session's migration file** → the migration round was interrupted after Stage A. You may apply it only if `<session_dir>/migration-approval.json` exists or this dispatch carries `GATE=none`; otherwise ask the PD-ASK question and end the turn, promoting nothing. Allowed → if the session branch is ahead of the base branch, dispatch the promotion merger (`MODE: promote`), then STATE PD-DEPLOY (opt-in resume point: `migration`).
+   - **No tickets and the session branch is ahead of the base branch** → a SIMPLE change was interrupted after Stage A: dispatch the promotion merger (`MODE: promote`), then STATE S-DONE from step 2 (opt-in resume point: `simple`).
    - **No tickets and no worktrees** → nothing started. Treat the quoted original request as brand-new: re-enter CLASSIFICATION.
    - **Tickets exist, ≥1 not `merged`** → resume the COMPLEX flow the way STATE B does. Non-merged = `pending`/`planned`/`in_progress` — dispatch ALL of them, respecting wave ordering (only tickets whose `dependencies` are all `merged`). Add to each developer prompt: `RESUME: a worktree may already hold partial work — check for uncommitted changes and existing commits and continue from there; do not restart from scratch.` Re-init the per-ticket state note, then enter STATE B. **Never enter POST-DEV while any ticket is not `merged`.**
    - **All tickets `merged` but session branch never promoted** → dispatch the promotion merger (`MODE: promote`) as in STATE B's Promotion block, then go to the next case.
@@ -115,7 +119,9 @@ The previous process was interrupted (crash or usage limit). **This is a fresh p
 
 A merger that promotes (S-MERGE, STATE B's Promotion, PD-MIG-MERGE) reports `FAILED: <SIMPLE|PROMOTE|MIGRATION> main opt-in required` when the base branch is `main`/`master`. That is neither a failure nor a conflict: ask the user whether to commit **directly to `main`**, name the resume point (`simple`, `promotion` or `migration`) for the coordinator, and end the turn. Never add the opt-in on your own.
 
-**`ALLOW_MAIN: 1` in your dispatch prompt** is the user's confirmation: add the line `ALLOW_MAIN: 1` to the prompt of EVERY promoting merger you dispatch in this run.
+**`FAILED: <ID> cannot check out <branch>`** (any promoting merger) is not a conflict: NEVER send it to PD-PROMOTE-FIX. Report that the branch could not be checked out (usually another worktree holds it) and that the work is on the session branch, add the local database note for a migration, and enter STATE DONE.
+
+**`ALLOW_MAIN: 1` in your dispatch prompt** is the user's confirmation: add the line `ALLOW_MAIN: 1` to the prompt of EVERY promoting merger and promotion-conflict resolver you dispatch in this run.
 
 ### STATE CONFIRM-MAIN — promote after the opt-in (`<intent>confirm-main</intent>`)
 
@@ -437,7 +443,7 @@ Reached when the merger reports `promote conflict`.
    Agent({
      subagent_type: "developer",
      description: "Resolve session->base-branch promotion conflict",
-     prompt: "ROLE: promotion-conflict-resolver (gated $CLAUDE_PROJECT_DIR exception)\nSESSION_SHORT_ID: <id>\nUnder the promotion lock, in $CLAUDE_PROJECT_DIR on the base branch (where the failed promotion left $CLAUDE_PROJECT_DIR checked out), re-run the merge and resolve it honouring BOTH sides, then commit. Run:\ncd $CLAUDE_PROJECT_DIR && flock $CLAUDE_PROJECT_DIR/.promote.lock bash -c 'git merge --no-ff session/<id> || true'\nResolve the conflicting files, then complete the merge with a single locked commit:\nflock $CLAUDE_PROJECT_DIR/.promote.lock bash -c 'git add -A && git commit --no-edit'\nKnown limitation: between the initial merge and this final locked commit, the lock is briefly released while you resolve files; a concurrent promotion in that window is a rare, accepted edge case.\nOutput: RESOLVED: commit=<sha> or FAILED: <reason>. Never modify anything under session/<id>.",
+     prompt: "ROLE: promotion-conflict-resolver (gated $CLAUDE_PROJECT_DIR exception)\nSESSION_SHORT_ID: <id>\nUnder the promotion lock, in $CLAUDE_PROJECT_DIR on the base branch, re-run the merge and resolve it honouring BOTH sides, then commit. First resolve the target branch as merger.md Stage B does: `git config --get sessionbase.<id>.branch` (ignored if that branch no longer exists), else origin/HEAD, else master, else main. If the target is main or master and this prompt has no line `ALLOW_MAIN: 1`, output FAILED: main opt-in required. If `git symbolic-ref --short HEAD` is not the target (check again before committing), output FAILED: HEAD is not <target> — never check out or merge into another branch. Then run:\ncd $CLAUDE_PROJECT_DIR && flock $CLAUDE_PROJECT_DIR/.promote.lock bash -c 'git merge --no-ff session/<id> || true'\nResolve the conflicting files, then complete the merge with a single locked commit:\nflock $CLAUDE_PROJECT_DIR/.promote.lock bash -c 'git add -A && git commit --no-edit'\nKnown limitation: between the initial merge and this final locked commit, the lock is briefly released while you resolve files; a concurrent promotion in that window is a rare, accepted edge case.\nOutput: RESOLVED: commit=<sha> or FAILED: <reason>. Never modify anything under session/<id>.",
      run_in_background: false
    })
    ```
@@ -445,7 +451,8 @@ Reached when the merger reports `promote conflict`.
 
 → Parse the result:
 - `RESOLVED: …` → session branch now promoted. Continue where the conflict interrupted: from S-MERGE → S-DONE from step 2; from PD-MIG-MERGE → PD-DEPLOY; from STATE B's Promotion → one line per ticket, then PD-ASK.
-- `FAILED: …` → report a generic finalisation failure (coming from PD-MIG-MERGE, with the local database note from PD-MIG-REVIEW) and stop.
+- `FAILED: main opt-in required` → ask (see "`main` opt-in"), with the resume point of the flow the conflict interrupted.
+- Other `FAILED: …` → report a generic finalisation failure (coming from PD-MIG-MERGE, with the local database note from PD-MIG-REVIEW) and stop.
 
 ---
 
@@ -455,7 +462,7 @@ Runs at the end of any flow that produced merged work (STATE B Promotion, S-DONE
 
 ### Business-knowledge capture
 
-Once per request, from PD-ASK (`GATE=none`) or PD-APPLY: dispatch ONE documentator in the **background** (do NOT wait — it runs while migration/wrap-up proceeds; its output never shows in chat):
+Once per request, from PD-ASK (`GATE=none`, or nothing to deploy under any gate) or PD-APPLY: dispatch ONE documentator in the **background** (do NOT wait — it runs while migration/wrap-up proceeds; its output never shows in chat):
 ```
 Agent({
   subagent_type: "documentator",
@@ -467,7 +474,7 @@ Agent({
 
 ### STATE PD-ASK — migration gate
 
-**First, whatever the gate:** run `Bash("node \"$CLAUDE_PROJECT_DIR/.claude/scripts/pending-deploys.mjs\" --app $CLAUDE_PROJECT_DIR --session <SESSION_SHORT_ID>")`. Empty + exit 0 → nothing to deploy: ask nothing, report done, STATE DONE (under `GATE=none`, run the business-knowledge capture first). **Non-zero exit → UNDETERMINED, surface the error, do not guess.** Non-empty → apply the gate below.
+**First, whatever the gate:** run `Bash("node \"$CLAUDE_PROJECT_DIR/.claude/scripts/pending-deploys.mjs\" --app $CLAUDE_PROJECT_DIR --session <SESSION_SHORT_ID>")`. Empty + exit 0 → nothing to deploy: ask nothing, run the business-knowledge capture (under every gate), report done, STATE DONE. **Non-zero exit → UNDETERMINED, surface the error, do not guess.** Non-empty → apply the gate below.
 
 **Migration gate, `GATE=none`: auto-apply, do NOT ask.** Skip the question and continue, mirroring PD-APPLY without a fresh dispatch: run the business-knowledge capture above, then one progress line and enter STATE PD-MIG-DEV. There is no user approval, so PD-MIG-MERGE gets NO `APPROVAL_TRAILER`; state in your final report that the migration was applied automatically under `gate=none`, and that the schema drift check reset the local database (or, if the developer reported it as not run, that neither it nor `gen:types` ran).
 
@@ -482,7 +489,7 @@ Fresh process: trust disk, not memory. The user already approved at PD-ASK and y
 1. Derive `SESSION_SHORT_ID` / `TICKETS_DIR` / `WORKTREE_BASE` from `<session_dir>`.
 1b. **Read the approval record** `<session_dir>/migration-approval.json` (the coordinator wrote it at PD-ASK). Build a one-line provenance trailer from it and carry it to STATE PD-MIG-MERGE: `Approved-by-user: "<answer>" to "<question>" at <approved_at> (session <SESSION_SHORT_ID>, via AskUserQuestion; record=<session_dir>/migration-approval.json)`. If the record is absent (older flow), proceed without a trailer and note it in your report - do not fabricate one.
 2. Run the business-knowledge capture above.
-3. Confirm there is something to apply: `Bash("node \"$CLAUDE_PROJECT_DIR/.claude/scripts/pending-deploys.mjs\" --app $CLAUDE_PROJECT_DIR --session <SESSION_SHORT_ID>")`. Empty + exit 0 → report done, STATE DONE. **Non-zero exit → UNDETERMINED; surface the error, do not guess.** Non-empty → one progress line (*"saving your changes"*) and enter STATE PD-MIG-DEV.
+3. If the session branch already holds this session's migration file (see RECOVERY step 2), the round is half done: follow RECOVERY's migration case, now approved. Otherwise confirm there is something to apply: `Bash("node \"$CLAUDE_PROJECT_DIR/.claude/scripts/pending-deploys.mjs\" --app $CLAUDE_PROJECT_DIR --session <SESSION_SHORT_ID>")`. Empty + exit 0 → report done, STATE DONE. **Non-zero exit → UNDETERMINED; surface the error, do not guess.** Non-empty → one progress line (*"saving your changes"*) and enter STATE PD-MIG-DEV.
 
 The POST-DEV migration machine (PD-MIG-DEV → PD-MIG-REVIEW → PD-MIG-MERGE → PD-DEPLOY → PD-DONE) then runs unchanged.
 

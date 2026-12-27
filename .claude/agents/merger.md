@@ -129,7 +129,7 @@ cd $CLAUDE_PROJECT_DIR && flock $CLAUDE_PROJECT_DIR/.promote.lock bash -c '
   [ -z "$DEFAULT" ] && DEFAULT=$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null | sed "s@^origin/@@")
   [ -z "$DEFAULT" ] && { git show-ref --verify --quiet refs/heads/master && DEFAULT=master || DEFAULT=main; }
   case "$DEFAULT" in main|master) [ "$ALLOW_MAIN" = "1" ] || { echo "main opt-in required for $DEFAULT"; exit 3; } ;; esac
-  git checkout -f "$DEFAULT" || exit 1        # switch to the promotion target (session fork-base branch, NOT $CLAUDE_PROJECT_DIR HEAD), discarding working-tree debris in the same step. `-f` replaces the old `git reset --hard HEAD; git checkout`: same clean-then-switch effect, but without `git reset --hard`, which the auto-mode command classifier blocks.
+  git checkout -f "$DEFAULT" || { echo "cannot check out $DEFAULT"; exit 4; }        # switch to the promotion target (session fork-base branch, NOT $CLAUDE_PROJECT_DIR HEAD), discarding working-tree debris in the same step. `-f` replaces the old `git reset --hard HEAD; git checkout`: same clean-then-switch effect, but without `git reset --hard`, which the auto-mode command classifier blocks.
   git merge --no-ff session/<SESSION_SHORT_ID> -m "merge(session): <SESSION_SHORT_ID>" \
     || { git merge --abort; exit 1; }
 '
@@ -143,6 +143,9 @@ correct.
   - promotion-only: `DONE: PROMOTE commit=<short_sha>`
   - SIMPLE / MIGRATION: `DONE: SIMPLE commit=<short_sha>` / `DONE: MIGRATION commit=<short_sha>` (echo the value passed as `TASK_ID`)
 - On `exit 3`: see the opt-in rule below; it is not a conflict.
+- On `exit 4` (the target could not be checked out, for example because another worktree
+  holds it): nothing was merged and it is not a conflict. Emit
+  `FAILED: <PROMOTE|SIMPLE|MIGRATION> cannot check out <branch>`.
 - On any other non-zero exit (conflict): the lock block already ran `git merge --abort` before releasing the lock. Read the conflicting files from the merge output and emit:
   - promotion-only: `FAILED: PROMOTE promote conflict: files=[<paths>]`
   - SIMPLE / MIGRATION: `FAILED: SIMPLE promote conflict: files=[<paths>]` / `FAILED: MIGRATION promote conflict: files=[<paths>]`
