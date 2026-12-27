@@ -12,8 +12,6 @@ grant usage on schema public to service_role;
 -- Function grants
 -- Signed-out callers may run nothing. Signed-in users may run only what the
 -- policies, views and their own writes call; trigger functions need no grant.
-revoke all on function public.can_work_application(bigint) from public, anon;
-grant execute on function public.can_work_application(bigint) to authenticated, service_role;
 revoke all on function public.can_work_vacancy(bigint) from public, anon;
 grant execute on function public.can_work_vacancy(bigint) to authenticated, service_role;
 revoke all on function public.current_staff_id() from public, anon;
@@ -95,9 +93,6 @@ grant all on table public.tasks to service_role;
 
 grant all on table public.configuration to authenticated;
 grant all on table public.configuration to service_role;
-
-grant all on table public.favicons_excluded_domains to authenticated;
-grant all on table public.favicons_excluded_domains to service_role;
 
 revoke all on table public.user_invitations from anon, authenticated;
 grant all on table public.user_invitations to service_role;
@@ -189,12 +184,10 @@ revoke all on sequence public.candidate_fn_seq from anon, authenticated;
 grant all on sequence public.candidate_fn_seq to service_role;
 revoke all on sequence public.units_id_seq from anon, authenticated;
 grant all on sequence public.units_id_seq to service_role;
-revoke all on sequence public."candidateNotes_id_seq" from anon, authenticated;
-grant all on sequence public."candidateNotes_id_seq" to service_role;
+revoke all on sequence public.candidate_notes_id_seq from anon, authenticated;
+grant all on sequence public.candidate_notes_id_seq to service_role;
 revoke all on sequence public.candidates_id_seq from anon, authenticated;
 grant all on sequence public.candidates_id_seq to service_role;
-revoke all on sequence public.favicons_excluded_domains_id_seq from anon, authenticated;
-grant all on sequence public.favicons_excluded_domains_id_seq to service_role;
 revoke all on sequence public.staff_id_seq from anon, authenticated;
 grant all on sequence public.staff_id_seq to service_role;
 revoke all on sequence public.tags_id_seq from anon, authenticated;
@@ -222,9 +215,6 @@ grant execute on function public.create_api_key(text) to authenticated, service_
 
 -- Every new table, view, sequence or function must declare its grants explicitly
 -- in the migration that creates it (see also 00_default_privileges.sql).
-
-revoke all on table public.applicant_source_archive from anon, authenticated;
-grant all on table public.applicant_source_archive to service_role;
 
 revoke all on function public.request_attachments_cleanup(jsonb) from public, anon, authenticated;
 grant execute on function public.request_attachments_cleanup(jsonb) to service_role;

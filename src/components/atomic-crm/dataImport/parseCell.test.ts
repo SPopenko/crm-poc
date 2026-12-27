@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import {
   toConfiguredValue,
   toConfiguredValues,
-  toInteger,
   toIsoDate,
   toNumber,
   toText,
@@ -39,18 +38,6 @@ describe("toNumber", () => {
   it("returns undefined for an empty or non-numeric cell", () => {
     expect(toNumber(null)).toBeUndefined();
     expect(toNumber("a lot")).toBeUndefined();
-  });
-});
-
-describe("toInteger", () => {
-  it("rounds a fractional cell, which an integer column would reject", () => {
-    expect(toInteger("4500.50")).toBe(4501);
-    expect(toInteger(12000)).toBe(12000);
-  });
-
-  it("returns undefined for an empty or non-numeric cell", () => {
-    expect(toInteger(null)).toBeUndefined();
-    expect(toInteger("a lot")).toBeUndefined();
   });
 });
 

@@ -81,7 +81,6 @@ function mergeCandidateData(winner: Candidate, loser: Candidate) {
     current_company: winner.current_company || loser.current_company,
     location: winner.location ?? loser.location,
     skills: mergeArraysUnique(winner.skills || [], loser.skills || []),
-    expected_salary: winner.expected_salary ?? loser.expected_salary,
     available_from: winner.available_from ?? loser.available_from,
     source: winner.source ?? loser.source,
     consent_legal_basis:

@@ -8,7 +8,6 @@ import { createEachRowDetailed } from "../dataImport/createEachRow";
 import { fetchRecordsWithCache } from "../dataImport/fetchRecordsWithCache";
 import {
   toEnum,
-  toInteger,
   toIsoDate,
   toText,
   toTimestamp,
@@ -52,7 +51,6 @@ export type CandidateImportSchema = {
   current_company?: string;
   location?: string;
   skills?: string;
-  expected_salary?: string;
   available_from?: string;
   source?: string;
   pronouns?: string;
@@ -139,7 +137,6 @@ export function useCandidateImport() {
             current_company,
             location,
             skills,
-            expected_salary,
             available_from,
             source,
             pronouns,
@@ -186,7 +183,6 @@ export function useCandidateImport() {
                 toText(current_company) ?? toText(unit) ?? toText(unit_name),
               location: toText(location),
               skills: parseTags(skills),
-              expected_salary: toInteger(expected_salary),
               available_from: toIsoDate(available_from)?.slice(0, 10),
               source: toText(source),
               pronouns: toText(pronouns),

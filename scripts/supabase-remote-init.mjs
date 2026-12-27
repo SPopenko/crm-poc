@@ -234,7 +234,7 @@ async function linkProject({ projectRef, databasePassword }) {
 async function setupDatabase({ databasePassword }) {
   await execa(
     "npx",
-    ["supabase", "db", "push", "--linked", "--include-roles", "--include-seed"],
+    ["supabase", "db", "push", "--linked", "--include-roles"],
     {
       env: { SUPABASE_DB_PASSWORD: databasePassword },
       stdio: "inherit",

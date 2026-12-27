@@ -31,7 +31,7 @@
 //      search_path instead: an unqualified `http_get(...)` or
 //      `http_request_queue` does not resolve, whatever the validator did.
 //    - `SET TRANSACTION READ ONLY` for `query`: a SELECT that calls a volatile
-//      function (merge_candidates, the pg_net request queue...) cannot write.
+//      function (the pg_net request queue...) cannot write.
 //    - `SET LOCAL statement_timeout`: the `authenticated` role's own timeout
 //      does not apply to a connection logged in as another role; a slow query
 //      cannot hold a pooled connection for long.
