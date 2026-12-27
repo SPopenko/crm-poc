@@ -36,7 +36,11 @@ const application: Application = {
   index: 0,
 };
 
-const renderPanel = (candidate: Partial<Candidate>, letters: unknown[] = []) =>
+const renderPanel = (
+  candidate: Partial<Candidate>,
+  letters: unknown[] = [],
+  interviews: unknown[] = [],
+) =>
   render(
     <StoryWrapper
       data={
@@ -47,7 +51,7 @@ const renderPanel = (candidate: Partial<Candidate>, letters: unknown[] = []) =>
           vacancies: [vacancy],
           applications: [application],
           application_stage_changes: [],
-          interviews: [],
+          interviews,
           recommendation_letters: letters,
         } as Partial<Db>
       }
@@ -105,6 +109,29 @@ describe("Recommending a candidate from the panel", () => {
       .toBeVisible();
     await expect
       .element(screen.getByText("RL-", { exact: false }).first())
+      .toBeVisible();
+  });
+
+  it("says that an interview without a result is left out of the letter", async () => {
+    const screen = await renderPanel(
+      { document_type: "passport", document_number: "FE 482913" },
+      [],
+      [
+        {
+          id: 1,
+          application_id: 9,
+          scheduled_at: daysAgo(1),
+          status: "scheduled",
+        },
+      ],
+    );
+
+    await screen
+      .getByRole("combobox", { name: "Move Ada Lovelace to", exact: false })
+      .selectOptions(String(RECOMMENDED));
+
+    await expect
+      .element(screen.getByText("has no result yet", { exact: false }))
       .toBeVisible();
   });
 

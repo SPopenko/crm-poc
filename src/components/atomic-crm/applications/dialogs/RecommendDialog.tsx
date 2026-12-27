@@ -19,6 +19,7 @@ import { toLocalIsoDate } from "../../candidates/candidateProfile";
 import {
   buildLetterValues,
   findMissingRequiredFields,
+  hasInterviewWithoutResult,
   letterFieldKey,
   letterYear,
   renderLetterBody,
@@ -271,6 +272,12 @@ export const RecommendDialog = ({
             {t("letter_attached_note", { number: letterNumber })}
           </p>
         )}
+        {letterTemplate.body.includes("[interview.date]") &&
+        hasInterviewWithoutResult(interviews, decisionDate) ? (
+          <p role="status" className="text-sm text-muted-foreground">
+            {t("letter_interview_without_result")}
+          </p>
+        ) : null}
         <div className="rounded-md border p-3">
           <div className="flex items-start gap-3">
             <Checkbox

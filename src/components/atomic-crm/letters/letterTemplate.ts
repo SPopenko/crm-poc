@@ -240,6 +240,17 @@ export const formatLetterDate = (
 export const letterYear = (decisionDate: string): number =>
   Number(decisionDate.slice(0, 4));
 
+/** An interview up to the decision date still waits for its result */
+export const hasInterviewWithoutResult = (
+  interviews: Pick<Interview, "scheduled_at" | "status">[],
+  decisionDate: string,
+) =>
+  interviews.some(
+    (interview) =>
+      interview.status === "scheduled" &&
+      toLocalIsoDate(new Date(interview.scheduled_at)) <= decisionDate,
+  );
+
 /** The values of every letter field for one application */
 export const buildLetterValues = ({
   candidate,
@@ -273,13 +284,11 @@ export const buildLetterValues = ({
   documentTypeLabel?: string;
   locale?: string;
 }): LetterValues => {
-  // The letter words the interview as held: a later one, a cancelled one or a
-  // no-show is not mentioned
+  // The letter words the interview as held, so only a completed one is named
   const lastInterview = [...interviews]
     .filter(
       (interview) =>
-        interview.status !== "cancelled" &&
-        interview.status !== "no_show" &&
+        interview.status === "completed" &&
         toLocalIsoDate(new Date(interview.scheduled_at)) <= decisionDate,
     )
     .sort(

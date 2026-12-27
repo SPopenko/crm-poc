@@ -5,6 +5,7 @@ import {
   DEFAULT_LETTER_TEMPLATE,
   findMissingRequiredFields,
   formatLetterNumber,
+  hasInterviewWithoutResult,
   nextLetterSequence,
   renderLetterBody,
   sampleLetterValues,
@@ -94,7 +95,7 @@ describe("letterTemplate", () => {
     expect(values["candidate.id_document"]).toBe("Passport or ID card 123");
   });
 
-  it("uses the latest non-cancelled interview and joins the document", () => {
+  it("uses the latest completed interview and joins the document", () => {
     const values = buildLetterValues({
       candidate: {
         first_name: "Ann",
@@ -154,6 +155,22 @@ describe("interviews the letter names", () => {
     const values = lettersFor({ interviews: [...interviews] });
 
     expect(values["interview.date"]).toBe("December 5, 2026");
+  });
+
+  it("names no interview that still waits for its result", () => {
+    const waiting = [
+      { scheduled_at: "2026-12-09T10:00:00Z", status: "scheduled" },
+    ] as const;
+
+    const values = lettersFor({ interviews: [...waiting] });
+
+    expect(values["interview.date"]).toBe("");
+    expect(hasInterviewWithoutResult([...waiting], "2026-12-10")).toBe(true);
+    // not held yet on the decision date, or already resolved
+    expect(hasInterviewWithoutResult([...waiting], "2026-12-08")).toBe(false);
+    expect(hasInterviewWithoutResult([...interviews], "2026-12-10")).toBe(
+      false,
+    );
   });
 
   it("leaves the interview clause out when there was only a no-show", () => {
