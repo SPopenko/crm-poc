@@ -191,7 +191,7 @@ test.describe("unit submissions", () => {
 
     await page.goto("/#/submissions");
     await expect(page.getByRole("row", { name: /Ada Lovelace/ })).toContainText(
-      "Rita Recruiter",
+      "1/15/2026",
     );
   });
 });
