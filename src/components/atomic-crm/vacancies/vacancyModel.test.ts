@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 
 import {
-  formatSalaryRange,
   getFilledLabelArgs,
   getNewVacancyDefaults,
   getMiniBarSegments,
@@ -78,12 +77,6 @@ describe("vacancy facts", () => {
       filled: 1,
       openings: 2,
     });
-  });
-
-  it("formats a salary range and leaves it empty without bounds", () => {
-    expect(formatSalaryRange(60000, 80000, "en-US")).toBe("60,000 – 80,000");
-    expect(formatSalaryRange(null, 80000, "en-US")).toBe("≤ 80,000");
-    expect(formatSalaryRange(null, null)).toBeNull();
   });
 
   it("only filled and cancelled close a vacancy", () => {

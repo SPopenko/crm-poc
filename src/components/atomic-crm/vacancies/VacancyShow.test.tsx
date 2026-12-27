@@ -14,8 +14,6 @@ const vacancy = (overrides: Partial<Vacancy> = {}): Vacancy => ({
   unit_id: 1,
   pipeline_id: 1,
   status: "active",
-  workplace: "hybrid",
-  employment_type: "permanent",
   openings: 8,
   skills: ["FPV", "Electronics"],
   description: "Operate drones as part of a crew",

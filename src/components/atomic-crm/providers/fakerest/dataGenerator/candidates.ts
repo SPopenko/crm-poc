@@ -87,7 +87,6 @@ export const generateCandidates = (
       avatar,
       first_seen,
       last_seen: first_seen,
-      has_newsletter: weightedBoolean(30),
       status: random.arrayElement(defaultCandidateStatuses).value,
       tags: random
         .arrayElements(db.tags, random.arrayElement([0, 0, 0, 1, 1, 2]))

@@ -4,8 +4,8 @@ test("user onboarding", async ({ page }) => {
   await page.goto("/");
 
   // Expect a title "to contain" a substring.
-  await expect(page).toHaveTitle(/Atomic CRM/);
-  await expect(page.getByText("Welcome to Atomic CRM")).toBeVisible();
+  await expect(page).toHaveTitle(/Recruiting CRM/);
+  await expect(page.getByText("Welcome to Recruiting CRM")).toBeVisible();
 
   await page.getByLabel("First name").fill("John");
   await page.getByLabel("Last name").fill("Doe");

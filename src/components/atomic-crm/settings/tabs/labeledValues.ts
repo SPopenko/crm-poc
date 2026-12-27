@@ -13,7 +13,6 @@ export type LabeledValueSource =
   | "closureReasons"
   | "noteTypes"
   | "taskTypes"
-  | "unitSectors"
   | "unitTypes";
 
 type FormItem = { value?: string; label: string; color?: string };
@@ -66,11 +65,6 @@ export const VALUE_USAGE: Record<
     noun: "resources.notes.name",
   },
   taskTypes: { resource: "tasks", field: "type", noun: "resources.tasks.name" },
-  unitSectors: {
-    resource: "units",
-    field: "sector",
-    noun: "resources.units.name",
-  },
   unitTypes: {
     resource: "units",
     field: "unit_type",

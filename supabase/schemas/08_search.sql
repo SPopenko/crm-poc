@@ -57,7 +57,7 @@ CREATE OR REPLACE FUNCTION "public"."search_attachment_titles"("attachments" "js
 
 alter table public.units add column fts tsvector generated always as (
     setweight(public.search_document(name), 'A')
-    || public.search_document(sector, description, website::text, phone_number, zipcode, city, state_abbr)
+    || public.search_document(description, website::text, phone_number, city)
 ) stored;
 
 alter table public.candidates add column fts tsvector generated always as (
@@ -143,9 +143,9 @@ begin
     return query
     select resource, record_id, title, subtitle, candidate_id, vacancy_id, date, content
     from (
-        (select 'units' as resource, c.id as record_id, c.name as title, c.sector as subtitle,
+        (select 'units' as resource, c.id as record_id, c.name as title, c.city as subtitle,
             null::bigint as candidate_id, null::bigint as vacancy_id, c.created_at as date,
-            concat_ws(' · ', c.sector, c.description, c.website::text, c.phone_number, c.zipcode, c.city, c.state_abbr) as content,
+            concat_ws(' · ', c.description, c.website::text, c.phone_number, c.city) as content,
             ts_rank(c.fts, tsq) as rank
         from public.units c
         where (resources is null or 'units' = any(resources)) and c.fts @@ tsq

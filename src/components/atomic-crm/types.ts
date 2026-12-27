@@ -52,8 +52,6 @@ export type StaffMember = {
 export type Unit = {
   name: string;
   logo: RAFile;
-  sector: string;
-  linkedin_url: string;
   website: string;
   phone_number: string;
   address: string;
@@ -62,7 +60,6 @@ export type Unit = {
   created_at: string;
   description: string;
   country: string;
-  context_links?: string[];
   nb_candidates?: number;
   nb_open_vacancies?: number;
   /** v1.1: a unit is a unit; the unit type comes from Settings */
@@ -95,7 +92,6 @@ export type Candidate = {
   linkedin_url?: string | null;
   first_seen: string;
   last_seen: string;
-  has_newsletter: boolean;
   tags: number[];
   gender: string;
   staff_id?: Identifier;

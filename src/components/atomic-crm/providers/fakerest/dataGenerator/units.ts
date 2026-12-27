@@ -10,11 +10,8 @@ import {
 
 import { UNIT_REGIONS, UNIT_TYPES } from "./catalog";
 import { randomDate } from "./utils";
-import { defaultUnitSectors } from "../../../root/defaultConfiguration";
 import type { Unit, RAFile } from "../../../types";
 import type { Db } from "./types";
-
-const regex = /\W+/;
 
 /** Units */
 export const generateUnits = (db: Db, size = 24): Required<Unit>[] => {
@@ -27,10 +24,6 @@ export const generateUnits = (db: Db, size = 24): Required<Unit>[] => {
         title: lorem.text(1),
         src: `https://marmelab.com/react-admin-crm/logos/${id}.png`,
       } as RAFile,
-      sector: random.arrayElement(defaultUnitSectors).value,
-      linkedin_url: `https://www.linkedin.com/unit/${name
-        .toLowerCase()
-        .replace(regex, "_")}`,
       website: internet.url(),
       phone_number: phone.phoneNumber(),
       address: address.streetAddress(),
@@ -45,7 +38,6 @@ export const generateUnits = (db: Db, size = 24): Required<Unit>[] => {
       ).toISOString(),
       description: lorem.paragraph(),
       country: random.arrayElement(["USA", "France", "UK", "Germany"]),
-      context_links: [],
       unit_type: random.arrayElement(UNIT_TYPES),
       region: random.arrayElement(UNIT_REGIONS),
       notes: lorem.sentence(),

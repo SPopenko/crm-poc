@@ -5,7 +5,6 @@ import {
   buildBoardColumns,
   getIndexUpdates,
   groupCardsByStage,
-  isOverSla,
   matchesBoardFilter,
   moveCardLocally,
 } from "./boardColumns";
@@ -137,17 +136,6 @@ describe("getIndexUpdates", () => {
       { id: 2, index: 0 },
       { id: 1, index: 1 },
     ]);
-  });
-});
-
-describe("isOverSla", () => {
-  it.each([
-    [8, 7, true],
-    [7, 7, false],
-    [30, null, false],
-    [5, 0, false],
-  ])("days %s with SLA %s is over: %s", (days, sla, expected) => {
-    expect(isOverSla(days, sla)).toBe(expected);
   });
 });
 

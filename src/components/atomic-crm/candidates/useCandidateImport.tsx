@@ -30,7 +30,6 @@ export type CandidateImportSchema = {
   avatar: string;
   first_seen: string;
   last_seen: string;
-  has_newsletter: string;
   status: string;
   tags: string;
   linkedin_url: string;
@@ -118,7 +117,6 @@ export function useCandidateImport() {
               background,
               first_seen,
               last_seen,
-              has_newsletter,
               status,
               unit: unitName,
               tags: tagNames,
@@ -185,7 +183,6 @@ export function useCandidateImport() {
                 last_seen: last_seen
                   ? new Date(last_seen).toISOString()
                   : today,
-                has_newsletter,
                 status,
                 unit_id: unit?.id,
                 tags: tagList.map((tag) => tag.id),

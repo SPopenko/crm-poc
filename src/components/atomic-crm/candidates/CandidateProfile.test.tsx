@@ -20,8 +20,6 @@ const buildVacancy = (overrides: Partial<Vacancy> = {}): Vacancy => ({
   pipeline_id: 1,
   status: "active",
   location: "London",
-  workplace: "hybrid",
-  employment_type: "permanent",
   openings: 1,
   skills: [],
   staff_id: 0,

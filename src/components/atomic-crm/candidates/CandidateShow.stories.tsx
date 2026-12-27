@@ -5,7 +5,7 @@ import { CandidateShow } from "./CandidateShow";
 import { StoryWrapper, buildCandidate } from "@/test/StoryWrapper";
 
 const meta = {
-  title: "Atomic CRM/Candidates/Candidate Show",
+  title: "Recruiting CRM/Candidates/Candidate Show",
   parameters: {
     layout: "fullscreen",
   },

@@ -9,8 +9,6 @@ export type StageKind =
   "in_progress" | "interview" | "recommended" | "declined";
 
 export type VacancyStatus = "active" | "filled" | "cancelled";
-export type Workplace = "on_site" | "hybrid" | "remote";
-export type EmploymentType = "permanent" | "contract" | "temporary";
 export type InterviewFormat = "phone" | "video" | "on_site";
 export type InterviewStatus =
   "scheduled" | "completed" | "cancelled" | "no_show";
@@ -30,7 +28,6 @@ export type PipelineStage = {
   kind: StageKind;
   position: number;
   color?: string | null;
-  sla_days?: number | null;
   created_at?: string;
 } & Pick<RaRecord, "id">;
 
@@ -40,10 +37,6 @@ export type Vacancy = {
   pipeline_id: Identifier;
   status: VacancyStatus;
   location?: string | null;
-  workplace: Workplace;
-  employment_type: EmploymentType;
-  salary_min?: number | null;
-  salary_max?: number | null;
   openings: number;
   skills: string[];
   description?: string | null;

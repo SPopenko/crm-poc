@@ -48,7 +48,7 @@ test.describe("imports", () => {
     await page.getByLabel("Email").fill("john@doe.com");
     await page.getByLabel("Password").fill("password");
     await page.getByRole("button", { name: "Sign in" }).click();
-    await expect(page).toHaveTitle(/Atomic CRM/);
+    await expect(page).toHaveTitle(/Recruiting CRM/);
     await expect(page.getByRole("button", { name: "Sign in" })).toBeHidden();
   });
 
