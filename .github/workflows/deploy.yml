@@ -118,6 +118,7 @@ jobs:
                   npx supabase secrets set "POSTMARK_WEBHOOK_PASSWORD=$POSTMARK_WEBHOOK_PASSWORD"
                   npx supabase secrets set "POSTMARK_WEBHOOK_AUTHORIZED_IPS=$POSTMARK_WEBHOOK_AUTHORIZED_IPS"
                   npx supabase secrets set "VITE_INBOUND_EMAIL=$VITE_INBOUND_EMAIL"
+
             - if: ${{ env.IS_SUPABASE_CONFIGURED }}
               name: 📡 Deploy supabase functions
               env:
