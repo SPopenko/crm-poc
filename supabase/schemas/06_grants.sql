@@ -95,6 +95,8 @@ grant all on table public.favicons_excluded_domains to service_role;
 
 revoke all on table public.user_invitations from anon, authenticated;
 grant all on table public.user_invitations to service_role;
+revoke all on table public.inbound_email_receipts from anon, authenticated;
+grant all on table public.inbound_email_receipts to service_role;
 revoke all on table public.auth_email_change_approvals from anon, authenticated;
 grant all on table public.auth_email_change_approvals to service_role;
 

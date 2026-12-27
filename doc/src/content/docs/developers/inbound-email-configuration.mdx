@@ -78,4 +78,4 @@ To test inbound email features locally, you will need to do the following:
 
 ## Sender verification and limits
 
-An email is accepted only when Postmark's spam filter reports a valid DKIM signature of the sender's own domain (`DKIM_VALID_AU` in the `X-Spam-Tests` header), so each user's mail domain must sign with DKIM. A forwarded email is filed under the address on its quoted `From` line. A message may have at most 10 recipients, 20 attachments and 100,000 characters of text.
+An email is accepted only when Postmark's spam filter reports a valid DKIM signature of the sender's own domain (`DKIM_VALID_AU` in the `X-Spam-Tests` header), so each user's mail domain must sign with DKIM. A forwarded email is filed under the address on its quoted `From` line. A message may have at most 10 recipients, 20 attachments and 100,000 characters of text. Each email is processed once: a repeated delivery is acknowledged and writes nothing.

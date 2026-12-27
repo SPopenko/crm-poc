@@ -1,50 +1,16 @@
-import { input, select } from "@inquirer/prompts";
+import { input, password, select } from "@inquirer/prompts";
 import { execa } from "execa";
 import fs from "node:fs";
 
 (async () => {
-  // Only log out if we logged in: keep an existing login (or SUPABASE_ACCESS_TOKEN) untouched
-  const shouldLogout = !(await isLoggedIn());
-  if (shouldLogout) {
-    for (const [signal, code] of [
-      ["SIGHUP", 129],
-      ["SIGINT", 130],
-      ["SIGQUIT", 131],
-      ["SIGTERM", 143],
-    ]) {
-      process.on(signal, () => logout().finally(() => process.exit(code)));
-    }
-    await execa("npx", ["supabase", "login"], { stdio: "inherit" });
-  }
-  try {
-    await initRemoteProject();
-  } finally {
-    if (shouldLogout) await logout();
-  }
-})();
-
-async function isLoggedIn() {
-  const { exitCode } = await execa(
-    "npx",
-    ["--yes", "supabase", "projects", "list"],
-    { stdout: "ignore", stderr: "ignore", reject: false },
-  );
-  return exitCode === 0;
-}
-
-let logoutPromise;
-function logout() {
-  logoutPromise ??= execa("npx", ["supabase", "logout", "--yes"], {
-    stdout: "ignore",
-    reject: false,
-  }).then(() => {
-    // eslint-disable-next-line no-console
-    console.log(
-      "The Supabase CLI login created a personal access token that never expires. Revoke it at https://supabase.com/dashboard/account/tokens",
-    );
+  // The Supabase CLI commands below read the token from the environment
+  process.env.SUPABASE_ACCESS_TOKEN ||= await password({
+    message:
+      "Enter a Supabase access token (create one at https://supabase.com/dashboard/account/tokens):",
+    validate: (value) => value.length > 0 || "A token is required",
   });
-  return logoutPromise;
-}
+  await initRemoteProject();
+})();
 
 async function initRemoteProject() {
   const projectName = await input({
@@ -92,7 +58,7 @@ async function initRemoteProject() {
     publishableKey,
   });
 
-  // Deploy here rather than in the makefile, so it runs before the logout
+  // Deploy here rather than in the makefile: the token is only set in this process
   await execa("npx", ["supabase", "functions", "deploy"], {
     stdio: "inherit",
   });
@@ -104,39 +70,28 @@ async function createProject({
   organizationId,
   region,
 }) {
-  const { stdout } = await execa(
-    "npx",
-    [
-      "supabase",
-      "projects",
-      "create",
-      "--output",
-      "json",
-      "--db-password",
-      databasePassword,
-      "--region",
-      region,
-      ...(organizationId ? ["--org-id", organizationId] : []),
-      projectName,
-    ],
-    {
-      stdin: "pipe",
-      stdout: "pipe",
+  // Through the API: the CLI only takes the database password as an argument,
+  // which other local users can read
+  const response = await fetch("https://api.supabase.com/v1/projects", {
+    method: "POST",
+    headers: {
+      Authorization: `Bearer ${process.env.SUPABASE_ACCESS_TOKEN}`,
+      "Content-Type": "application/json",
     },
-  );
+    body: JSON.stringify({
+      name: projectName,
+      organization_slug: organizationId,
+      region,
+      db_pass: databasePassword,
+    }),
+  });
 
-  try {
-    const matchJSON = stdout.match(new RegExp("{.*}", "s"));
-    if (!matchJSON) {
-      throw new Error("Invalid JSON output");
-    }
-    const jsonOuput = JSON.parse(matchJSON[0]);
-    return jsonOuput.id;
-  } catch (e) {
-    console.error("Failed to create project");
-    console.error(e);
-    throw e;
+  if (!response.ok) {
+    throw new Error(
+      `Failed to create project (${response.status}): ${await response.text()}`,
+    );
   }
+  return (await response.json()).id;
 }
 
 async function selectOrganization() {
@@ -150,8 +105,10 @@ async function selectOrganization() {
 
   const organizations = JSON.parse(organizationsJson);
 
-  if (organizations.length === 0) {
-    return null;
+  if (!organizations?.length) {
+    throw new Error(
+      "No Supabase organization found: create one at https://supabase.com/dashboard first",
+    );
   }
 
   if (organizations.length === 1) {

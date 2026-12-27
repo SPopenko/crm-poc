@@ -617,6 +617,22 @@ export type Database = {
         };
         Relationships: [];
       };
+      inbound_email_receipts: {
+        Row: {
+          fingerprint: string;
+          received_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          fingerprint: string;
+          received_at?: string;
+        };
+        Update: {
+          fingerprint?: string;
+          received_at?: string;
+        };
+        Relationships: [];
+      };
       interviews: {
         Row: {
           application_id: number;
