@@ -91,4 +91,32 @@ describe("session-bootstrap", () => {
     // The banner is appended, not a replacement: <session_dir> is still present.
     expect(r.stdout).toContain("<session_dir>");
   });
+
+  test("exports CLAUDE_PROJECT_DIR for Bash commands through CLAUDE_ENV_FILE", () => {
+    const envFile = join(TMP, "env.sh");
+    run({ session_id: SESSION_ID }, { CLAUDE_ENV_FILE: envFile });
+
+    const r = spawnSync(
+      "bash",
+      ["-c", `. '${envFile}'; printf %s "$CLAUDE_PROJECT_DIR"`],
+      { encoding: "utf8", env: { PATH: process.env.PATH } },
+    );
+
+    expect(r.stdout).toBe(APP_DIR);
+  });
+
+  test("offers no resume banner after a compaction", () => {
+    const sid = "cccc1234-aaaa-bbbb-cccc-ddddeeeeffff";
+    const sessionDir = join(HARNESS_TMP_ROOT, sanitizePath(APP_DIR), sid);
+    mkdirSync(sessionDir, { recursive: true });
+    writeFileSync(
+      join(sessionDir, "TASK-001.json"),
+      JSON.stringify({ id: "TASK-001", status: "planned" }),
+    );
+
+    expect(run({ session_id: sid }).stdout).toContain("<harness_resume>");
+    expect(run({ session_id: sid, source: "compact" }).stdout).not.toContain(
+      "<harness_resume>",
+    );
+  });
 });

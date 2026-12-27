@@ -1,8 +1,11 @@
+import { commands } from "vitest/browser";
+
 import {
   buildLetterValues,
   DEFAULT_LETTER_TEMPLATE,
   findMissingRequiredFields,
   formatLetterNumber,
+  hasInterviewWithoutResult,
   nextLetterSequence,
   renderLetterBody,
   sampleLetterValues,
@@ -92,7 +95,7 @@ describe("letterTemplate", () => {
     expect(values["candidate.id_document"]).toBe("Passport or ID card 123");
   });
 
-  it("uses the latest non-cancelled interview and joins the document", () => {
+  it("uses the latest completed interview and joins the document", () => {
     const values = buildLetterValues({
       candidate: {
         first_name: "Ann",
@@ -120,6 +123,101 @@ describe("letterTemplate", () => {
     expect(values["interview.date"]).toContain("5");
     expect(values["decision.comment"]).toBe("ok");
   });
+});
+
+const lettersFor = (
+  overrides: Partial<Parameters<typeof buildLetterValues>[0]>,
+) =>
+  buildLetterValues({
+    candidate: {
+      first_name: "Ann",
+      last_name: "Lee",
+      date_of_birth: "1996-04-02",
+      document_type: "passport",
+      document_number: "AB 1",
+    },
+    vacancy: { title: "Technician" },
+    application: { created_at: "2031-01-10T02:00:00Z" },
+    interviews: [],
+    decisionDate: "2031-03-04",
+    comment: "",
+    recruiterName: "Sam",
+    ...overrides,
+  } as Parameters<typeof buildLetterValues>[0]);
+
+describe("interviews the letter names", () => {
+  const interviews = [
+    { scheduled_at: "2026-12-05T10:00:00Z", status: "completed" },
+    { scheduled_at: "2026-12-09T10:00:00Z", status: "no_show" },
+  ] as const;
+
+  it("skips a no-show for the interview that was held", () => {
+    const values = lettersFor({ interviews: [...interviews] });
+
+    expect(values["interview.date"]).toBe("December 5, 2026");
+  });
+
+  it("names no interview that still waits for its result", () => {
+    const waiting = [
+      { scheduled_at: "2026-12-09T10:00:00Z", status: "scheduled" },
+    ] as const;
+
+    const values = lettersFor({ interviews: [...waiting] });
+
+    expect(values["interview.date"]).toBe("");
+    expect(hasInterviewWithoutResult([...waiting], "2026-12-10")).toBe(true);
+    // not held yet on the decision date, or already resolved
+    expect(hasInterviewWithoutResult([...waiting], "2026-12-08")).toBe(false);
+    expect(hasInterviewWithoutResult([...interviews], "2026-12-10")).toBe(
+      false,
+    );
+  });
+
+  it("leaves the interview clause out when there was only a no-show", () => {
+    const values = lettersFor({ interviews: [interviews[1]] });
+
+    const text = renderLetterBody(DEFAULT_LETTER_TEMPLATE.body, values);
+
+    expect(text).not.toContain("співбесід");
+  });
+});
+
+it.each([null, "", "   "])(
+  "leaves the ID document empty when the number is %j",
+  (document_number) => {
+    for (const document_type of ["passport", "ua_id", null]) {
+      const values = lettersFor({
+        candidate: { document_type, document_number } as never,
+        documentTypeLabel: document_type ? "Passport" : undefined,
+      });
+
+      expect(values["candidate.id_document"]).toBe("");
+    }
+  },
+);
+
+describe("dates of the letter", () => {
+  afterEach(() => commands.setTimezone(""));
+
+  it.each([
+    ["America/Los_Angeles", "January 9, 2031"],
+    ["Pacific/Kiritimati", "January 10, 2031"],
+  ])(
+    "prints calendar dates as stored and timestamps in local time (%s)",
+    async (timezone, appliedOn) => {
+      await commands.setTimezone(timezone);
+      const at = "2031-01-10T02:00:00Z";
+
+      const values = lettersFor({
+        interviews: [{ scheduled_at: at, status: "completed" }],
+      });
+
+      expect(values["candidate.date_of_birth"]).toBe("April 2, 1996");
+      expect(values["decision.date"]).toBe("March 4, 2031");
+      expect(values["application.date"]).toBe(appliedOn);
+      expect(values["interview.date"]).toBe(appliedOn);
+    },
+  );
 });
 
 it("ignores a number typed far out of range", () => {

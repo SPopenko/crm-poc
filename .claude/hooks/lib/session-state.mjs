@@ -17,7 +17,11 @@ import { join } from "node:path";
 import { REPO } from "./paths.mjs";
 import { exec } from "./process.mjs";
 import { getBaseBranch, git } from "./git.mjs";
-import { sessionBranch } from "./topology.mjs";
+import {
+  sessionBranch,
+  simpleBranch,
+  simpleWorktreePath,
+} from "./topology.mjs";
 
 const TICKET_RE = /^TASK-\d+\.json$/;
 
@@ -53,6 +57,21 @@ const verifyRef = (ref) =>
 function forkBaseBranch(ctx) {
   const r = git(["config", "--get", `sessionbase.${ctx.sessionShort}.branch`]);
   return (r.status === 0 && r.stdout.trim()) || getBaseBranch();
+}
+
+// A SIMPLE change (or a fix round) that never reached the session branch: commits
+// on <short>/simple, or edits still uncommitted in its worktree.
+function unmergedSimple(ctx) {
+  const ahead = git([
+    "rev-list",
+    "--count",
+    `${sessionBranch(ctx)}..${simpleBranch(ctx)}`,
+  ]);
+  if (ahead.status === 0 && ahead.stdout.trim() !== "0") return true;
+  const wt = simpleWorktreePath(ctx);
+  if (!existsSync(wt)) return false;
+  const status = exec("git", ["-C", wt, "status", "--porcelain"]);
+  return status.status === 0 && Boolean(status.stdout.trim());
 }
 
 // A deploy-time migration still pending after promotion. Best-effort: any
@@ -100,6 +119,10 @@ export function detectInflight(ctx, { checkDeploy = true } = {}) {
 
     // No session branch and nothing unmerged: nothing was forked yet.
     if (!branchExists) return { inflight: false, phase: null };
+
+    if (unmergedSimple(ctx)) {
+      return { inflight: true, phase: "simple change not merged" };
+    }
 
     // Session branch exists. Promoted into its fork base yet?
     const base = forkBaseBranch(ctx);
