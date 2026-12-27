@@ -203,7 +203,7 @@ pass and reviewers check the same line:
 - Ticket touches UI / filter / form / interaction → add:
   *"An e2e spec in `e2e/` covers <the main user-visible behavior>"*
 - Ticket introduces new user-facing labels/strings → add:
-  *"New labels have i18n keys in both `englishCrmMessages.ts` and `ukrainianCrmMessages.ts`"*
+  *"New labels have English and Ukrainian texts, following the catalog pattern of the screen (`englishCrmMessages.ts` + `ukrainianCrmMessages.ts`, or an English default + `ukrainianRecruitingMessages.ts`)"*
 - Ticket touches `supabase/schemas/01_tables.sql` → add:
   *"The new column is exposed in the matching `03_views.sql` view"*
 

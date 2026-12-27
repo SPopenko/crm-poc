@@ -24,11 +24,20 @@ so you MUST commit. Allowed, scoped to `<WORKTREE_PATH>` on `BRANCH_NAME`:
 Not allowed: committing on the base branch / `session/<id>` / `main`; `git push` /
 `git pull`; force-push; `git reset --hard` onto a shared ref.
 
-## Merger - the ONLY agent that mutates shared branches
+## Merger - the agent that mutates shared branches
+
+Shared branches are its job; the only other writers are the two narrow cases below
+(conflict resolver, documentator).
 
 Merging task branches into `session/<id>`, promoting `session/<id>` into the base
 branch under `.promote.lock`, and the promotion-lock command set in MIGRATION / PROMOTE
 mode (including the destructive git ops the lock needs) ARE its job. See `merger.md`.
+
+## Conflict resolver - one merge commit
+
+A developer dispatched as `promotion-conflict-resolver` may, only under `.promote.lock`,
+resolve a `session->base` merge conflict in the project folder and commit that merge on
+the base branch (see `orchestrator.md`). Nothing else, and never a push.
 
 ## quality-reviewer / planner / orchestrator - read-only git
 

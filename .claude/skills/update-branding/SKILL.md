@@ -30,7 +30,7 @@ Confirm which the user means — most requests mean only #1.
 - **Code defaults (this skill):** edit `defaultConfiguration.ts` + assets. Committed, applies everywhere, and the only way to change the browser-tab title / favicon / PWA icons.
 - **Stored settings** (the `configuration` table in the database, written from the Settings page by administrators): **apply to everyone**. The page has no title or logo inputs, but saving it stores the current title and logos with the other settings ([`SettingsPage.tsx`](../../../src/components/atomic-crm/settings/SettingsPage.tsx)).
 
-> ⚠️ **Stored settings shadow the code.** `useConfigurationContext` returns `{ ...defaultConfiguration, ...storedConfig }` ([`ConfigurationContext.tsx`](../../../src/components/atomic-crm/root/ConfigurationContext.tsx)). Once settings have been saved, edits to the branding in `defaultConfiguration.ts` won't show: remove `title`, `lightModeLogo` and `darkModeLogo` from `configuration.config` (ask the user before changing a deployed database). The browser's `CRM.app.configuration` localStorage key is only a cached copy.
+> ⚠️ **Stored settings shadow the code.** `useConfigurationContext` returns `{ ...defaultConfiguration, ...storedConfig }` ([`ConfigurationContext.tsx`](../../../src/components/atomic-crm/root/ConfigurationContext.tsx)). Once settings have been saved, edits to the branding in `defaultConfiguration.ts` won't show: remove `title`, `lightModeLogo` and `darkModeLogo` from `configuration.config` (ask the user before changing a deployed database). The browser also keeps a copy in the `CRM.app.configuration` localStorage key, seeded from the code defaults on first load, so clear that key too (or sign out) in the test browser.
 
 ## Steps
 
@@ -52,7 +52,7 @@ Consumers (no edits if you keep the config keys): `layout/Header.tsx` + `dashboa
 | Rationalization | Reality |
 |---|---|
 | "I changed the logo file, that's the whole job." | The logo shows in two themes across five screens and the title lives in three files. One edit leaves a stale variant. |
-| "My code change has no visual effect, so it didn't apply." | The settings stored in the database shadow `defaultConfiguration.ts` for everyone. See the warning above. |
+| "My code change has no visual effect, so it didn't apply." | The stored settings or the browser's copy shadow `defaultConfiguration.ts`. See the warning above. |
 | "One image is fine for both themes." | The auth pages always use the dark-mode key; a single asset reads wrong on one background. Warn or derive the second variant. |
 | "I'll regenerate a couple of favicon sizes." | The PWA set is 34 PNGs. Regenerate every size from one source or ask for the set don't hand-edit a few. |
 
@@ -60,7 +60,7 @@ Consumers (no edits if you keep the config keys): `layout/Header.tsx` + `dashboa
 
 - Editing only one of the two logo asset keys, or swapping the light/dark files.
 - Changing the title in `defaultConfiguration.ts` but not `index.html` and `manifest.json`.
-- A code change with no visible effect, with the stored `configuration` row left unchecked.
+- A code change with no visible effect, with the stored `configuration` row or the `CRM.app.configuration` localStorage key left unchecked.
 - Hand-editing a subset of favicon/PWA sizes instead of regenerating the full set.
 - Touching the docs-site logo (`doc/`) when it wasn't requested.
 
@@ -71,7 +71,7 @@ Consumers (no edits if you keep the config keys): `layout/Header.tsx` + `dashboa
 - [ ] Both logo variants point at the correct light/dark assets (named by display mode, not color).
 - [ ] Logo renders in both themes, desktop + mobile, and on login/signup/confirmation.
 - [ ] If the name changed, the title is updated in `defaultConfiguration.ts`, `index.html`, and `manifest.json`.
-- [ ] If no visual effect appears, the stored `configuration` row was checked for old title and logos.
+- [ ] If no visual effect appears, the stored `configuration` row was checked for old title and logos, and the `CRM.app.configuration` localStorage key was cleared.
 - [ ] Favicon/PWA icons regenerated as a full set only if explicitly requested.
 
 ## Favicon & app icons (optional)
