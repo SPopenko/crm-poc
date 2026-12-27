@@ -102,6 +102,36 @@ export const DesktopManyTags = () => (
   </StoryWrapper>
 );
 
+/** A link or saved filter from before the Location filter read the city */
+export const DesktopOldLocationFilter = () => (
+  <StoryWrapper
+    data={{
+      candidates: [
+        buildCandidate({
+          first_name: "Ada",
+          id: 1,
+          last_name: "Lovelace",
+          city: "New York",
+          location: "Elsewhere",
+        }),
+        buildCandidate({
+          first_name: "Grace",
+          id: 2,
+          last_name: "Hopper",
+          location: "Berlin",
+        }),
+      ],
+    }}
+    initialEntries={[
+      `/?filter=${encodeURIComponent(JSON.stringify({ "location@ilike": "new york" }))}`,
+    ]}
+  >
+    <ResourceContextProvider value="candidates">
+      <CandidateList />
+    </ResourceContextProvider>
+  </StoryWrapper>
+);
+
 const dataForBulkAddTag = {
   candidates: [
     buildCandidate({

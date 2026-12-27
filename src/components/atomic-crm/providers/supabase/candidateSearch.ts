@@ -1,4 +1,4 @@
-import type { DataProvider, GetListParams } from "ra-core";
+import type { DataProvider, GetListParams, GetListResult } from "ra-core";
 
 import {
   CANDIDATE_SEARCH_FILTER,
@@ -26,7 +26,7 @@ export const getCandidatesList = async (
   baseDataProvider: DataProvider,
   globalSearch: GlobalSearch,
   params: GetListParams,
-) => {
+): Promise<GetListResult> => {
   // `query` is the function's argument: a filter of that name would clash
   const {
     [CANDIDATE_SEARCH_FILTER]: search,

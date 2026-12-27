@@ -25,6 +25,8 @@ alter table public.candidates add column fts tsvector generated always as (
 ) stored;
 create index candidates_fts_idx on public.candidates using gin (fts);
 alter table public.candidates alter column fts set statistics 10000;
+-- the planner has no statistics on the new column until it is analyzed
+analyze public.candidates;
 
 create or replace view public.candidates_summary with (security_invoker = on) as
 select

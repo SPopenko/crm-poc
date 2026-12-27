@@ -1,4 +1,5 @@
 import type { DataProvider, GetListParams } from "ra-core";
+import { toSearchWords } from "../../commons/searchWords";
 import { transformFilter } from "./transformFilter";
 
 function removeSummarySuffix(resource: string) {
@@ -17,10 +18,15 @@ async function requireEveryWord(
   params: GetListParams,
 ): Promise<GetListParams> {
   const { q, ...filter } = params.filter ?? {};
-  const words = typeof q === "string" ? q.split(/\s+/).filter(Boolean) : [];
-  if (words.length < 2) return params;
+  if (typeof q !== "string") return params;
+  const words = toSearchWords(q);
+  if (words.length === 0) return { ...params, filter };
+  if (words.length === 1) {
+    return { ...params, filter: { ...filter, q: words[0] } };
+  }
   const matches = await Promise.all(
     words.map(async (word) => {
+      // the other filters apply here, so the common ids satisfy them too
       const { data } = await dataProvider.getList(resource, {
         ...params,
         filter: transformFilter({ ...filter, q: word }),
@@ -30,7 +36,9 @@ async function requireEveryWord(
     }),
   );
   const ids = [...matches[0]].filter((id) => matches.every((m) => m.has(id)));
-  return { ...params, filter: { ...filter, id_eq_any: ids } };
+  // an `id@in` also becomes `id_eq_any`: the common ids already respect it
+  const { "id@in": _ids, ...others } = filter;
+  return { ...params, filter: { ...others, id_eq_any: ids } };
 }
 
 export function withSupabaseFilterAdapter<T extends DataProvider>(

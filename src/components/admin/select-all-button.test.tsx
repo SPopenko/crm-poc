@@ -2,6 +2,7 @@ import {
   CoreAdminContext,
   ListBase,
   memoryStore,
+  ReferenceManyFieldBase,
   useListContext,
   type DataProvider,
   type GetListParams,
@@ -74,6 +75,37 @@ describe("SelectAllButton", () => {
       status: "new",
       archived: false,
     });
+  });
+
+  it("selects only the related records in a reference field", async () => {
+    const getManyReference = vi.fn(async () => ({
+      data: records.slice(0, 3),
+      total: 3,
+    }));
+    const dataProvider = Object.assign(createProvider(), { getManyReference });
+    const screen = await render(
+      <CoreAdminContext
+        dataProvider={dataProvider}
+        i18nProvider={testI18nProvider}
+        store={memoryStore()}
+      >
+        <ReferenceManyFieldBase
+          record={{ id: 1 }}
+          reference="candidates"
+          target="unit_id"
+        >
+          <SelectAllButton />
+          <Selection />
+        </ReferenceManyFieldBase>
+      </CoreAdminContext>,
+    );
+
+    await screen.getByRole("button", { name: "Select all" }).click();
+
+    await expect
+      .element(screen.getByLabelText("selection"))
+      .toHaveTextContent("3 from 1");
+    expect(dataProvider.getList).not.toHaveBeenCalled();
   });
 
   it("selects the first records in the list's sort order up to the limit", async () => {

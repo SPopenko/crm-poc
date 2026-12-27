@@ -1,5 +1,7 @@
 import type { SortPayload } from "ra-core";
 
+import { toSearchWords } from "../commons/searchWords";
+
 /** Columns the `q` filter searches, per resource */
 const SEARCHED_COLUMNS: Record<string, readonly string[]> = {
   staff: ["first_name", "last_name"],
@@ -19,9 +21,6 @@ const SEARCHED_COLUMNS: Record<string, readonly string[]> = {
   vacancies_summary: ["title", "position_code", "skills_text"],
 };
 
-// these characters are part of the syntax of an "or" filter
-const FILTER_SYNTAX = /[,()"\\]/g;
-
 /**
  * Replaces `q` with the condition "every word is in at least one of the
  * searched columns". It adds a raw PostgREST parameter, so it only takes a
@@ -34,10 +33,7 @@ export const toSearchFilter = (
   const columns = SEARCHED_COLUMNS[resource];
   if (!columns || !safeFilter.q) return safeFilter;
   const { q, ...filter } = safeFilter;
-  const words = String(q)
-    .replace(FILTER_SYNTAX, " ")
-    .split(/\s+/)
-    .filter(Boolean);
+  const words = toSearchWords(String(q));
   if (words.length === 0) return filter;
   const clauses = words.map(
     (word) =>

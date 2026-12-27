@@ -5,6 +5,7 @@ import {
   AdminAccountManagerFilter,
   DesktopEmpty,
   DesktopManyTags,
+  DesktopOldLocationFilter,
   DesktopSuccess,
   DesktopError,
   BulkTagButton,
@@ -50,6 +51,18 @@ describe("CandidateList", () => {
     await expect
       .element(screen.getByText("Error loading candidates"))
       .toBeVisible();
+  });
+
+  it("applies an old location filter to the city too, and shows it", async () => {
+    const screen = await render(<DesktopOldLocationFilter />);
+
+    await expect
+      .element(screen.getByPlaceholder("City or country"))
+      .toHaveValue("new york");
+    await expect.element(screen.getByText("Ada Lovelace")).toBeVisible();
+    await expect
+      .element(screen.getByText("Grace Hopper"))
+      .not.toBeInTheDocument();
   });
 
   it("offers every tag in a filter list that scrolls", async () => {

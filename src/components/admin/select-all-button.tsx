@@ -9,8 +9,9 @@ import { cn } from "@/lib/utils";
 /**
  * A button that selects all records (up to a limit) for the current list.
  *
- * In a full list (one whose context has getData) it reads every matching record,
- * page by page, falling back to onSelectAll otherwise.
+ * In a list page it reads every matching record, page by page. Other contexts
+ * with getData, such as a reference field, select what one request returns,
+ * and those without it fall back to onSelectAll.
  *
  * To be used inside the <DataTable bulkActionsButtons> prop or in BulkActionsToolbar.
  *
@@ -35,6 +36,7 @@ export const SelectAllButton = <RecordType extends RaRecord = RaRecord>({
   ...props
 }: SelectAllButtonProps<RecordType>) => {
   const [isSelected, setIsSelected] = useState(false);
+  const listContext = useListContext<RecordType>();
   const {
     getData,
     onSelect,
@@ -43,25 +45,34 @@ export const SelectAllButton = <RecordType extends RaRecord = RaRecord>({
     filter,
     filterValues,
     sort,
-  } = useListContext<RecordType>();
+  } = listContext;
   const dataProvider = useDataProvider();
   const notify = useNotify();
 
+  /**
+   * The records of a list page, the only context with a permanent `filter`
+   * property: a reference field also has getData, but its records need the
+   * parent's id, so it keeps reading them itself.
+   */
+  const readRecords = async () => {
+    if (!("filter" in listContext)) {
+      return getData!({ maxResults: limit, meta: queryOptions?.meta });
+    }
+    // getData stops at one request, which the API caps
+    const records = await getAllRecords<RecordType>(
+      dataProvider,
+      resource,
+      { ...filterValues, ...filter },
+      queryOptions?.meta,
+    );
+    return sortRecords(records, sort).slice(0, limit);
+  };
+
   const handleClick = async (event: MouseEvent<HTMLButtonElement>) => {
     if (getData) {
-      // getData stops at one request, which the API caps
       try {
-        const records = await getAllRecords<RecordType>(
-          dataProvider,
-          resource,
-          { ...filterValues, ...filter },
-          queryOptions?.meta,
-        );
-        onSelect(
-          sortRecords(records, sort)
-            .slice(0, limit)
-            .map((record) => record.id),
-        );
+        const records = await readRecords();
+        onSelect(records.map((record) => record.id));
       } catch (error) {
         console.error(error);
         notify("ra.notification.http_error", { type: "error" });

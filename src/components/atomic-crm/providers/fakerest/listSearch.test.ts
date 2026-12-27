@@ -51,6 +51,30 @@ describe("demo list search with several words", () => {
     expect(await search(resource, q)).toEqual({ ids, total: ids.length });
   });
 
+  it.each(["senior,driver", ' (senior) "driver" ', "senior\\driver"])(
+    "splits %s into words like Supabase does",
+    async (q) => {
+      expect(await search("vacancies_summary", q)).toEqual({
+        ids: [1, 4],
+        total: 2,
+      });
+    },
+  );
+
+  it("adds no condition when q only holds punctuation", async () => {
+    expect((await search("units", " ,() ")).total).toBe(3);
+  });
+
+  it("keeps the ids another filter already narrowed to", async () => {
+    const { data } = await setup().getList("vacancies", {
+      filter: { q: "senior driver", "id@in": "(2,4)" },
+      pagination: { page: 1, perPage: 25 },
+      sort: { field: "id", order: "ASC" },
+    });
+
+    expect(data.map(({ id }) => id)).toEqual([4]);
+  });
+
   it("counts every match when the page holds fewer", async () => {
     expect(await search("vacancies_summary", "  senior   driver ", 1)).toEqual({
       ids: [1],
