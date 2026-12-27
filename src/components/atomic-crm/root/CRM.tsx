@@ -6,7 +6,7 @@ import type {
   LayoutComponent,
 } from "ra-core";
 import { CustomRoutes, localStorageStore, Resource } from "ra-core";
-import { useMemo, type ComponentType } from "react";
+import { useMemo, useState, type ComponentType } from "react";
 import { Route } from "react-router";
 import { QueryClient } from "@tanstack/react-query";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
@@ -48,7 +48,7 @@ import type { CrmDataProvider } from "../providers/types";
 import { defaultConfiguration } from "./defaultConfiguration";
 import { i18nProvider as defaulti18nProvider } from "../providers/commons/i18nProvider";
 import { StartPage } from "../login/StartPage.tsx";
-import { useIsMobile } from "@/hooks/use-mobile.ts";
+import { PageLoadLayout } from "./PageLoadLayout";
 import { MobileTasksList } from "../tasks/MobileTasksList.tsx";
 import { CandidateListMobile } from "../candidates/CandidateList.tsx";
 import { CandidateShow } from "../candidates/CandidateShow.tsx";
@@ -114,7 +114,6 @@ export const CRM = ({
 }: CRMProps) => {
   // Only defined overrides: the admins spread these after their own defaults
   const rest = { ...(dashboard && { dashboard }), ...(layout && { layout }) };
-  const isMobile = useIsMobile();
 
   // on login, pre-fetch the configuration to avoid a flickering
   // when accessing the app for the first time
@@ -170,22 +169,27 @@ export const CRM = ({
     [authProvider, dataProvider, store],
   );
 
-  const ResponsiveAdmin = isMobile ? MobileAdmin : DesktopAdmin;
+  const adminProps = {
+    dataProvider,
+    authProvider: wrappedAuthProvider,
+    i18nProvider,
+    store,
+    loginPage: StartPage,
+    requireAuth: true,
+    disableTelemetry: true,
+    ...rest,
+  };
 
   return (
     <ConfigurationDefaultsContext.Provider
       value={{ ...defaultConfiguration, ...configurationProps }}
     >
-      <ResponsiveAdmin
-        dataProvider={dataProvider}
-        authProvider={wrappedAuthProvider}
-        i18nProvider={i18nProvider}
-        store={store}
-        loginPage={StartPage}
-        requireAuth
-        disableTelemetry
-        {...rest}
-      />
+      <PageLoadLayout>
+        {(isMobile) => {
+          const ResponsiveAdmin = isMobile ? MobileAdmin : DesktopAdmin;
+          return <ResponsiveAdmin {...adminProps} />;
+        }}
+      </PageLoadLayout>
     </ConfigurationDefaultsContext.Provider>
   );
 };
@@ -254,6 +258,8 @@ const MobileUnitList = mobilePage(units.list);
 const MobileSubmissionList = mobilePage(submissions.list);
 const MobileVacancyList = mobilePage(vacancies.list);
 const MobileVacancyShow = mobilePage(vacancies.show);
+const MobileUnitCreate = mobilePage(units.create);
+const MobileUnitEdit = mobilePage(units.edit);
 
 const MobileAdmin = (
   props: CoreAdminProps & {
@@ -261,21 +267,27 @@ const MobileAdmin = (
     layout?: LayoutComponent;
   },
 ) => {
-  const queryClient = new QueryClient({
-    defaultOptions: {
-      queries: {
-        gcTime: 1000 * 60 * 60 * 24, // 24 hours
-        networkMode: "offlineFirst",
-      },
-      mutations: {
-        networkMode: "offlineFirst",
-      },
-    },
-  });
-  const asyncStoragePersister = createAsyncStoragePersister({
-    storage: localStorage,
-    key: OFFLINE_CACHE_KEY,
-  });
+  // kept across renders: a new client would empty every screen
+  const [queryClient] = useState(
+    () =>
+      new QueryClient({
+        defaultOptions: {
+          queries: {
+            gcTime: 1000 * 60 * 60 * 24, // 24 hours
+            networkMode: "offlineFirst",
+          },
+          mutations: {
+            networkMode: "offlineFirst",
+          },
+        },
+      }),
+  );
+  const [asyncStoragePersister] = useState(() =>
+    createAsyncStoragePersister({
+      storage: localStorage,
+      key: OFFLINE_CACHE_KEY,
+    }),
+  );
 
   return (
     <PersistQueryClientProvider
@@ -321,7 +333,13 @@ const MobileAdmin = (
         >
           <Route path=":id/notes/:noteId" element={<NoteShowPage />} />
         </Resource>
-        <Resource name="units" list={MobileUnitList} show={UnitShow} />
+        <Resource
+          name="units"
+          list={MobileUnitList}
+          show={UnitShow}
+          create={MobileUnitCreate}
+          edit={MobileUnitEdit}
+        />
         <Resource name="submissions" list={MobileSubmissionList} />
         <Resource name="tasks" list={MobileTasksList} />
         {/* the vacancy page, so its board works on mobile (E05) */}

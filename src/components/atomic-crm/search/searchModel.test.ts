@@ -152,7 +152,7 @@ describe("getSearchResultUrl", () => {
     ).toBe("/vacancies/5/show");
   });
 
-  it("returns null for a vacancy on mobile, where no vacancy page exists", () => {
+  it("links a vacancy to its show page on mobile too", () => {
     expect(
       getSearchResultUrl(
         {
@@ -163,7 +163,7 @@ describe("getSearchResultUrl", () => {
         },
         true,
       ),
-    ).toBeNull();
+    ).toBe("/vacancies/5/show");
   });
 
   it("opens a candidate on its details tab on mobile", () => {
