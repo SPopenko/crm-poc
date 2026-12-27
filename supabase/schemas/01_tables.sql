@@ -141,7 +141,8 @@ create table public.user_invitations (
 -- Emails the inbound webhook has handled, so that each is processed once
 create table public.inbound_email_receipts (
     fingerprint text primary key,
-    received_at timestamptz not null default now()
+    received_at timestamptz not null default now(),
+    processed_at timestamptz
 );
 
 -- A login email change an administrator has asked for, used up by the

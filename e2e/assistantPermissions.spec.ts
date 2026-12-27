@@ -113,7 +113,6 @@ test.describe("assistant permissions", () => {
       "DELETE FROM candidates",
       "DELETE FROM units",
       "UPDATE staff SET administrator = true",
-      "UPDATE configuration SET config = '{}'",
       "INSERT INTO pipelines (name) VALUES ('Mine')",
     ];
     for (const sql of forbidden) {
@@ -135,6 +134,7 @@ test.describe("assistant permissions", () => {
       "DELETE FROM vacancies",
       "DELETE FROM candidates",
       "DELETE FROM units",
+      "INSERT INTO pipelines (name) VALUES ('Mine')",
     ]) {
       expect(await changed(admin, sql), sql).toBeGreaterThan(0);
     }

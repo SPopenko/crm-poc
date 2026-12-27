@@ -1,26 +1,68 @@
-import { describe, expect, it } from "vitest";
-import { fingerprintEmail, processOnce } from "./processOnce.ts";
+import { describe, expect, it, vi } from "vitest";
+import {
+  ABANDONED_AFTER_MS,
+  fingerprintEmail,
+  processOnce,
+} from "./processOnce.ts";
+
+type Row = {
+  fingerprint: string;
+  received_at: string;
+  processed_at: string | null;
+};
+type Failures = { insert?: { code: string }; delete?: boolean };
 
 /** A receipts table kept in memory */
-const createReceipts = (insertError?: { code: string }) => {
-  const rows = new Set<string>();
-  const client = {
-    from: () => ({
-      insert: async ({ fingerprint }: { fingerprint: string }) => {
-        if (insertError) return { error: insertError };
-        if (rows.has(fingerprint)) return { error: { code: "23505" } };
-        rows.add(fingerprint);
-        return { error: null };
+const createReceipts = (failures: Failures = {}) => {
+  const rows = new Map<string, Row>();
+  // One query: its filters are applied when it is awaited
+  const query = (apply: (matches: Row[]) => unknown) => {
+    const filters: [keyof Row, string][] = [];
+    const run = () =>
+      apply(
+        [...rows.values()].filter((row) =>
+          filters.every(([column, value]) => row[column] === value),
+        ),
+      );
+    const builder = {
+      eq: (column: keyof Row, value: string) => {
+        filters.push([column, value]);
+        return builder;
       },
-      delete: () => ({
-        eq: async (_column: string, fingerprint: string) => {
-          rows.delete(fingerprint);
-          return { error: null };
-        },
-      }),
-    }),
+      select: () => builder,
+      maybeSingle: async () => run(),
+      then: (resolve: (result: unknown) => void) => resolve(run()),
+    };
+    return builder;
   };
-  return client as unknown as Parameters<typeof processOnce>[0];
+  const table = {
+    insert: async ({ fingerprint }: { fingerprint: string }) => {
+      if (failures.insert) return { error: failures.insert };
+      if (rows.has(fingerprint)) return { error: { code: "23505" } };
+      rows.set(fingerprint, {
+        fingerprint,
+        received_at: new Date().toISOString(),
+        processed_at: null,
+      });
+      return { error: null };
+    },
+    select: () =>
+      query((matches) => ({ data: matches[0] ?? null, error: null })),
+    update: (changes: Partial<Row>) =>
+      query((matches) => {
+        matches.forEach((row) =>
+          rows.set(row.fingerprint, { ...row, ...changes }),
+        );
+        return { data: matches, error: null };
+      }),
+    delete: () =>
+      query((matches) => {
+        if (failures.delete) return { error: { code: "08006" } };
+        matches.forEach((row) => rows.delete(row.fingerprint));
+        return { error: null };
+      }),
+  };
+  return { from: () => table } as unknown as Parameters<typeof processOnce>[0];
 };
 
 const deliver = (
@@ -77,7 +119,7 @@ describe("processOnce", () => {
   });
 
   it("writes nothing when the email cannot be recorded", async () => {
-    const client = createReceipts({ code: "08006" });
+    const client = createReceipts({ insert: { code: "08006" } });
     let writes = 0;
 
     const response = await deliver(client, () => {
@@ -87,6 +129,33 @@ describe("processOnce", () => {
 
     expect(response.status).toBe(500);
     expect(writes).toBe(0);
+  });
+
+  it("does not acknowledge a delivery while the first one is running", async () => {
+    const client = createReceipts();
+    let second: Response | undefined;
+
+    await processOnce(client, async (claim) => {
+      await claim("email-1");
+      second = await deliver(client, () => new Response("OK"));
+      return new Response("OK");
+    });
+
+    expect(second?.status).toBe(503);
+  });
+
+  it("processes an email whose failed record could not be dropped", async () => {
+    vi.useFakeTimers();
+    const client = createReceipts({ delete: true });
+    await deliver(client, () => new Response("down", { status: 500 }));
+
+    const tooSoon = await deliver(client, () => new Response("OK"));
+    vi.advanceTimersByTime(ABANDONED_AFTER_MS + 1);
+    const later = await deliver(client, () => new Response("OK"));
+
+    expect(tooSoon.status).toBe(503);
+    expect(await later.text()).toBe("OK");
+    vi.useRealTimers();
   });
 });
 

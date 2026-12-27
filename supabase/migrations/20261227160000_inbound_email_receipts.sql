@@ -2,7 +2,8 @@
 
 create table if not exists public.inbound_email_receipts (
     fingerprint text primary key,
-    received_at timestamp with time zone not null default now()
+    received_at timestamp with time zone not null default now(),
+    processed_at timestamp with time zone
 );
 
 alter table public.inbound_email_receipts enable row level security;
