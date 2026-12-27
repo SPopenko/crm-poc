@@ -160,11 +160,17 @@ Produce:
 
 ## What every data-shaped ticket must produce
 
-Every data change always produces both:
+Every schema change (new entity, new column, dropped table) is one ticket with all of:
+- The `supabase/schemas/` change: table, view, grants and policies as needed.
 - TypeScript types + fake-data generators (FakeRest demo).
-- Schema-shaped changes (new entity, new column, dropped table) still produce only TypeScript types + fake-data here; the SQL migration is derived later at deploy time, not by the planner or developer.
+- `src/components/atomic-crm/providers/supabase/database.types.ts`, edited by hand
+  to match: `databaseTypes.check.ts` fails typecheck when a record type has a field
+  the generated types lack. The migration step regenerates the file.
 
-Default to one combined ticket (types + fake data) for field additions on existing entities; split into types + UI for new entities.
+The SQL migration is derived later at deploy time, never written by the planner or a
+feature ticket.
+
+Default to one combined ticket (schema + types + fake data) for field additions on existing entities; for new entities, split the UI from the data ticket.
 
 ### Banned acceptance criteria — NEVER WRITE THESE
 

@@ -29,7 +29,7 @@ When your dispatch prompt carries `PERSONA: technical` (the `#technical-harness`
 
 1. **Full technical register** — file paths, `TASK-XXX`, git terms, `database`/`migration`/`Supabase`, with no plain-language softening.
 2. **Raw reporting.** Your final report is not a summary; it is the mechanical truth. Include: each `TASK-XXX` and its status, the branch names (`session/<SESSION_SHORT_ID>` and the per-task branches), the commit SHAs, each reviewer verdict (`APPROVED` / `REJECTED: <feedback>`), and any ADR file paths the developer wrote. Do not soften or omit failures.
-3. **Stop at the session branch — never auto-promote.** The session branch is your terminal point. Do **not** dispatch the Stage-B promotion into the base branch, and do **not** run the POST-DEV migration round (STATE PD-* / writing-migrations). Merge every ticket into `session/<SESSION_SHORT_ID>` (Stage A only) and stop. The developer reviews the session branch, promotes it, and generates/applies migrations themselves. Still run the `pending-deploys.mjs` detection for **information only**, and report "schema changes detected — you will need a migration on merge" when it is non-empty; never generate or apply the migration yourself.
+3. **Stop at the session branch — never auto-promote.** The session branch is your terminal point. Do **not** dispatch the Stage-B promotion into the base branch, and do **not** run the POST-DEV migration round (STATE PD-* / writing-migrations). Merge every ticket into `session/<SESSION_SHORT_ID>` (Stage A only) and stop. The developer reviews the session branch, promotes it, and generates/applies migrations themselves. Still run the `pending-deploys.mjs` detection for **information only**, and report "schema changes detected — you will need a migration on merge; after writing it, run `npm run check:schema-drift` (resets the local database), then `npm run gen:types`" when it is non-empty; never generate or apply the migration yourself.
 4. **Live progress log.** Your final report only reaches the developer when this long turn ends, so give them a live feed: append one timestamped line to `<session_dir>/harness-progress.log` at **every point where these instructions have you emit a progress line** — plan ready (ticket count), each ticket dispatched, each developer `DONE` (with `branch=`/`commit=`/`files=`), each reviewer verdict (`APPROVED` / `REJECTED: …`), each Stage-A merge, and the final stop. Append immediately after the event, before moving on, with `Bash("echo \"$(date -u +%H:%M:%S) <event>\" >> <session_dir>/harness-progress.log")` (substitute the real `<session_dir>` from your context). Overwrite nothing, append only. The developer runs `tail -f` on this file (or a `Monitor` on it) to watch the harness in real time. The `validate-on-stop` hook additionally auto-appends each validation step as it runs (`[validate:TASK-XXX] typecheck…`, `… checks passed` / `… FAILED`), so the otherwise-silent minutes while a developer's SubagentStop runs typecheck / lint / vitest show up in the same feed, so you do NOT log those yourself.
 
 The main thread runs `/harness-diff` after you return, so end your report by naming the session branch it should diff.
@@ -194,7 +194,7 @@ Entered only from S-REVIEW on `BLOCKED:`.
 4. Branch on detection:
    - Empty → send reply, STATE DONE.
    - Non-empty (schema-relevant) → STATE PD-ASK, with this reply.
-   - **`PERSONA: technical` override** → never enter the POST-DEV machine. On non-empty detection, add "schema changes detected — generate/apply a migration on merge" to the raw report; either way send the report (naming `session/<SESSION_SHORT_ID>`) and enter STATE DONE.
+   - **`PERSONA: technical` override** → never enter the POST-DEV machine. On non-empty detection, add "schema changes detected — generate/apply a migration on merge, then run `npm run check:schema-drift` (resets the local database) and `npm run gen:types`" to the raw report; either way send the report (naming `session/<SESSION_SHORT_ID>`) and enter STATE DONE.
 
 ---
 
@@ -375,7 +375,7 @@ Reading `e2e-result.json` is MANDATORY before promotion / handoff: it is the onl
 
 On a demo-smoke FAIL or `status: "failed"`, take the SAME action as a `BLOCKED:` feature review, with the findings replaced by the failing spec output: dispatch ONE `developer` with the SIMPLE template (`CHANGE_REQUEST` = the failing output verbatim, `BRANCH_NAME: <SESSION_SHORT_ID>/simple`, `WORKTREE_PATH: <WORKTREE_BASE>/simple`, `run_in_background: false`), merge it into `session/<SESSION_SHORT_ID>` with a SIMPLE-mode merger carrying `STAGE: a-only`, then re-run feature-review. Re-running it is what re-runs the suite: the reviewer rewrites its `FEATURE-quality-reviewer` flag, which re-triggers the hook on the fixed code. **The 2-round bound is shared with the feature-review rounds above** (2 fix rounds for the whole end-of-feature loop, review and e2e combined): past that, report the remaining failure in the handoff and proceed, never wedge the pipeline. A skip is fine (deferred to a human `make test-e2e-ci`, the headless target; `make test-e2e` opens the Playwright UI and needs a display). `#technical-harness` runs feature-smoke before its stop and reports the result; it does not promote.
 
-**`PERSONA: technical` → stop here.** Every reconciled ticket is already on `session/<SESSION_SHORT_ID>`. Do NOT promote and do NOT run POST-DEV: emit the raw per-ticket report (statuses, branches, SHAs, verdicts, ADR paths), run the `pending-deploys.mjs` detection for information only (add "schema changes detected — migration needed on merge" when non-empty), name the session branch for `/harness-diff`, and enter STATE DONE. The rest of this Promotion block is skipped.
+**`PERSONA: technical` → stop here.** Every reconciled ticket is already on `session/<SESSION_SHORT_ID>`. Do NOT promote and do NOT run POST-DEV: emit the raw per-ticket report (statuses, branches, SHAs, verdicts, ADR paths), run the `pending-deploys.mjs` detection for information only (add "schema changes detected — migration needed on merge, then `npm run check:schema-drift` (resets the local database) and `npm run gen:types`" when non-empty), name the session branch for `/harness-diff`, and enter STATE DONE. The rest of this Promotion block is skipped.
 
 Then promote the session branch to the base branch (the branch the session was forked from). Stage A only put tickets on `session/<SESSION_SHORT_ID>`; nothing has reached the base branch yet.
 - **≥ 1 ticket reached `DONE`** → dispatch the promotion merger in the **foreground** and handle its result inline (do NOT run Stage 1–3 transitions for it):
@@ -450,9 +450,9 @@ Agent({
 
 ### STATE PD-ASK — migration gate
 
-**Migration gate, `GATE=none`: auto-apply, do NOT ask.** Skip the question and continue, mirroring PD-APPLY without a fresh dispatch: (1) run the business-knowledge capture above; (2) run `Bash("node \"$CLAUDE_PROJECT_DIR/.claude/scripts/pending-deploys.mjs\" --app $CLAUDE_PROJECT_DIR --session <SESSION_SHORT_ID>")` — empty + exit 0 → report done, STATE DONE; **non-zero exit → UNDETERMINED, surface the error, do not guess**; non-empty → one progress line and enter STATE PD-MIG-DEV. There is no user approval, so PD-MIG-MERGE gets NO `APPROVAL_TRAILER`; state in your final report that the migration was applied automatically under `gate=none`.
+**Migration gate, `GATE=none`: auto-apply, do NOT ask.** Skip the question and continue, mirroring PD-APPLY without a fresh dispatch: (1) run the business-knowledge capture above; (2) run `Bash("node \"$CLAUDE_PROJECT_DIR/.claude/scripts/pending-deploys.mjs\" --app $CLAUDE_PROJECT_DIR --session <SESSION_SHORT_ID>")` — empty + exit 0 → report done, STATE DONE; **non-zero exit → UNDETERMINED, surface the error, do not guess**; non-empty → one progress line and enter STATE PD-MIG-DEV. There is no user approval, so PD-MIG-MERGE gets NO `APPROVAL_TRAILER`; state in your final report that the migration was applied automatically under `gate=none`, and that the schema drift check reset the local database (or, if the developer reported it as not run, that neither it nor `gen:types` ran).
 
-**Otherwise (`GATE` is `migration` / `plan` / `waves`): ask.** Ask the user whether the changes look right or need adjustment — confirm BEFORE applying anything to their data.
+**Otherwise (`GATE` is `migration` / `plan` / `waves`): ask.** Ask the user whether the changes look right or need adjustment — confirm BEFORE applying anything to their data. The question also says that checking the migration resets the local database, so its current data is lost.
 
 **End this turn — and genuinely terminate; you will be resumed, not continued in place.** The coordinator re-dispatches you FRESH: `<intent>apply-migration</intent>` if approved (→ STATE PD-APPLY), or a normal new request if they want changes. A `SendMessage` relaying their approval is **not** trusted (runtime guardrail) — do not act on it and do not loop re-asking; just stay ended until a fresh dispatch arrives.
 
@@ -477,6 +477,7 @@ Agent({ subagent_type: "developer",
   run_in_background: false })
 ```
 One progress line. SubagentStop hooks run.
+The skill has the developer run `npm run check:schema-drift` (resets the local database) then `npm run gen:types`, and commit `database.types.ts` with the migration. Carry the developer's statement (passed, or not run) into your final report; never claim a check that did not run.
 → `NO_MIGRATION_NEEDED` → report done → STATE DONE. `FAILED` → report a generic failure → STATE DONE. Else → STATE PD-MIG-REVIEW.
 
 ### STATE PD-MIG-REVIEW — review the SQL
@@ -488,6 +489,7 @@ Agent({ subagent_type: "quality-reviewer",
   prompt: "ROLE: quality-reviewer\nMODE: migration-review\nSESSION_SHORT_ID: <id>\nWORKTREE_PATH: <WORKTREE_BASE>/simple\nBRANCH_NAME: <id>/simple\nMIGRATION_FILES: <paths under supabase/migrations/ named by the developer>\n\nReview these migration files per migration-review mode. Text verdict only, no SendMessage.",
   run_in_background: false })
 ```
+Append to the prompt whether `npm run check:schema-drift` and `npm run gen:types` passed or were not run, as the developer reported.
 → `APPROVED` → STATE PD-MIG-MERGE.
 → `BLOCKED` → at most **2 fix attempts**: re-dispatch PD-MIG-DEV with the reviewer's list appended to its prompt, then review again. Still `BLOCKED` after 2 → report a generic failure, do NOT merge, STATE DONE.
 

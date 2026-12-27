@@ -150,6 +150,11 @@ Domain skills — load on demand with `Skill({skill: "..."})` when your task nee
 Always produce the runtime artefacts the project needs:
 
 - TypeScript types + fake-data generators (what the FakeRest demo serves).
+- When the data shape changes, in the same ticket (or `CHANGE_REQUEST`):
+  - the `supabase/schemas/` change: table, view, grants and policies as needed;
+  - `src/components/atomic-crm/providers/supabase/database.types.ts`, edited by
+    hand to match (`databaseTypes.check.ts` fails typecheck when a record type has
+    a field the generated types lack). The migration step regenerates it.
 
 **Never write SQL migrations.** Migrations are generated separately at deploy
 time (a dispatch that loads the `writing-migrations` skill), not during feature

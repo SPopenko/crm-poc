@@ -144,18 +144,21 @@ immediately. Return a TEXT verdict (no `SendMessage`):
 
 Migration checklist (BLOCKING):
 - Idempotent (`IF [NOT] EXISTS`), no destructive change without intent.
-- Column types/constraints/FKs match the TS types the migration is derived from.
+- Column types/constraints/FKs match `supabase/schemas/`, which the migration
+  is derived from.
 - RLS enabled + real policies on every new table (never `USING (true)`).
-- Explicit `GRANT`s to `anon`/`authenticated`/`service_role` for every new
-  table, view and `serial` sequence, in the migration itself (Supabase no
-  longer auto-exposes new `public` objects; a missing grant passes locally
-  and fails with 42501 in production).
+- Grants follow `06_grants.sql`: each new table, view and sequence is granted
+  to `authenticated` and `service_role` as needed, in the migration itself
+  (a missing grant fails with 42501 in production). A grant to `anon` without a
+  need for public access is BLOCKING; a missing `anon` grant is not a finding.
 - View-recreation rule respected: `CREATE OR REPLACE VIEW` with the new column
   as the LAST item in the SELECT list (after every existing column AND every
   existing computed `AS` alias). `DROP VIEW … CASCADE; CREATE VIEW …` only
   for column removal/rename, with the view's `GRANT`s re-declared right after
   the `CREATE VIEW` and dropped dependents re-created (with their grants) in
   the same migration. Column order in `03_views.sql` must mirror the deployed view.
+- `database.types.ts` is regenerated and committed with the migration, unless the
+  developer reported the drift check and type generation as not run.
 - No data loss on existing tables; reversible where feasible.
 
 Files to review are listed in the spawn prompt. Read them in
@@ -175,7 +178,7 @@ Detection: your spawn prompt contains `ROLE: quality-reviewer (SIMPLE mode — s
    git -C <WORKTREE_PATH> diff "session-base/$SHORT"..HEAD
    ```
 2. **Apply the scope-relevant rubric only** — SIMPLE diffs are small and schema-focused:
-   - **A.6b (schema changes)** — no `supabase/migrations/*.sql` in the diff (off-limits to SIMPLE); schema files in `supabase/schemas/*.sql` only; new column appended at the end of the `03_views.sql` SELECT, no ordinal shift; every new table, view and `serial` sequence declared in `06_grants.sql` (no default privileges, so a missing grant means `permission denied`).
+   - **A.6b (schema changes)** — no `supabase/migrations/*.sql` in the diff (off-limits to SIMPLE); schema files in `supabase/schemas/*.sql` only; new column appended at the end of the `03_views.sql` SELECT, no ordinal shift; every new table, view and sequence granted in `06_grants.sql` to `authenticated` and `service_role` as needed (a missing one means `permission denied`); a grant to `anon` without a need for public access is BLOCKING, a missing `anon` grant is not.
    - **B.1 (RLS)** — RLS enabled, policies cover required ops, no `USING (true)`.
    - **B.3 (injection)** — no string-concatenated SQL, no `||` of user input.
    - **A.6 (backend patterns)** — input validation, no unbounded queries.
@@ -312,7 +315,7 @@ What to check in the schema files:
 - Schema change → view update: when `01_tables.sql` adds/removes a column on a table referenced by a view in `03_views.sql`, the view must be updated in the same TASK. Missing update → BLOCKING (PostgREST queries the view, not the table — column invisible to the app).
 - Column order in `03_views.sql` must be **append-at-end** (new column placed after every existing column AND every existing computed `AS` alias). Reordering existing columns for aesthetics = BLOCKING (the deploy-time migration round generates `CREATE OR REPLACE VIEW` and PostgreSQL rejects any ordinal shift — error 42P16).
 - For column removal or rename: ensure the view in `03_views.sql` is updated coherently; the deploy round will use `DROP VIEW IF EXISTS … CASCADE; CREATE VIEW …` automatically.
-- Check `06_grants.sql` only if a NEW table or view is added — existing grants are inherited via default privileges.
+- Check `06_grants.sql` when a NEW table, view or sequence is added (existing objects keep the grants declared there): granted to `authenticated` and `service_role` as needed, and to `anon` only when the ticket needs public access. An `anon` grant without that need is BLOCKING; a missing `anon` grant is not.
 
 If you see a `supabase/migrations/*.sql` file in a feature-TASK diff, that's a
 bug in the developer (forbidden by `block-migration-writes.mjs` hook, but check
