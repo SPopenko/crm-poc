@@ -9,14 +9,14 @@
  *   SUPABASE_URL=https://<ref>.supabase.co SUPABASE_SERVICE_ROLE_KEY=<key> \
  *   SEED_ADMIN_PASSWORD=<password> make seed-demo
  *
- * - Pipelines, stages and job types are not inserted: the recruiting migration
+ * - Pipelines, stages and vacancy types are not inserted: the recruiting migration
  *   seeds them, and generated records are mapped onto them by name.
  * - Recruiters become auth users (invited like the users edge function does)
  *   with a random password. When the project has no user yet, the generated
  *   administrator is created with SEED_ADMIN_EMAIL / SEED_ADMIN_PASSWORD.
  *   When it already has users, the first administrator stands in for it.
  * - Candidate IDs are not copied: the database issues them on insert.
- * - It refuses to run on a project that already has jobs, so it never
+ * - It refuses to run on a project that already has vacancies, so it never
  *   duplicates data. Pass --force to seed anyway.
  */
 import { execSync } from "node:child_process";
@@ -131,9 +131,12 @@ const insertAll = async (
   return ids;
 };
 
-const findSaleIdByEmail = async (supabase: SupabaseClient, email: string) => {
+const findStaffMemberIdByEmail = async (
+  supabase: SupabaseClient,
+  email: string,
+) => {
   const { data } = await supabase
-    .from("sales")
+    .from("staff")
     .select("id")
     .eq("email", email)
     .maybeSingle();
@@ -142,11 +145,11 @@ const findSaleIdByEmail = async (supabase: SupabaseClient, email: string) => {
 
 const createUser = async (
   supabase: SupabaseClient,
-  sale: Db["sales"][number],
+  staffMember: Db["staff"][number],
   email: string,
   password: string,
 ) => {
-  const existing = await findSaleIdByEmail(supabase, email);
+  const existing = await findStaffMemberIdByEmail(supabase, email);
   if (existing !== undefined) return existing;
   const id = randomUUID();
   const { error: invitationError } = await supabase
@@ -158,55 +161,62 @@ const createUser = async (
     email,
     password,
     email_confirm: true,
-    user_metadata: { first_name: sale.first_name, last_name: sale.last_name },
+    user_metadata: {
+      first_name: staffMember.first_name,
+      last_name: staffMember.last_name,
+    },
   });
   if (error) fail(`creating user ${email}: ${error.message}`);
-  const saleId =
-    (await findSaleIdByEmail(supabase, email)) ??
+  const staffMemberId =
+    (await findStaffMemberIdByEmail(supabase, email)) ??
     fail(`no sale was created for ${email}`);
-  if (sale.avatar) {
+  if (staffMember.avatar) {
     await supabase
-      .from("sales")
-      .update({ avatar: sale.avatar })
-      .eq("id", saleId);
+      .from("staff")
+      .update({ avatar: staffMember.avatar })
+      .eq("id", staffMemberId);
   }
-  return saleId;
+  return staffMemberId;
 };
 
-const seedSales = async (supabase: SupabaseClient, db: Db): Promise<IdMap> => {
+const seedStaff = async (supabase: SupabaseClient, db: Db): Promise<IdMap> => {
   const ids: IdMap = new Map();
   const { data: admins } = await supabase
-    .from("sales")
+    .from("staff")
     .select("id")
     .eq("administrator", true)
     .order("id")
     .limit(1);
-  for (const sale of db.sales) {
-    if (sale.administrator && admins?.length) {
-      ids.set(key(sale.id), admins[0].id as number);
+  for (const staffMember of db.staff) {
+    if (staffMember.administrator && admins?.length) {
+      ids.set(key(staffMember.id), admins[0].id as number);
       continue;
     }
-    if (sale.administrator) {
+    if (staffMember.administrator) {
       const password =
         env("SEED_ADMIN_PASSWORD") ??
         (isLocal ? "password" : fail("set SEED_ADMIN_PASSWORD"));
       // The generated address is on a real domain: only fine on a local stack
       const email =
         env("SEED_ADMIN_EMAIL") ??
-        (isLocal ? sale.email : fail("set SEED_ADMIN_EMAIL"));
-      ids.set(key(sale.id), await createUser(supabase, sale, email, password));
+        (isLocal ? staffMember.email : fail("set SEED_ADMIN_EMAIL"));
+      ids.set(
+        key(staffMember.id),
+        await createUser(supabase, staffMember, email, password),
+      );
       continue;
     }
     // example.com never delivers, unlike the faker-generated domains
-    const email = `${sale.first_name}.${sale.last_name}@example.com`
-      .toLowerCase()
-      .replace(/[^a-z0-9.@]/g, "");
+    const email =
+      `${staffMember.first_name}.${staffMember.last_name}@example.com`
+        .toLowerCase()
+        .replace(/[^a-z0-9.@]/g, "");
     ids.set(
-      key(sale.id),
-      await createUser(supabase, sale, email, randomUUID()),
+      key(staffMember.id),
+      await createUser(supabase, staffMember, email, randomUUID()),
     );
   }
-  log(`seed: ${db.sales.length} sales`);
+  log(`seed: ${db.staff.length} staff`);
   return ids;
 };
 
@@ -252,11 +262,11 @@ const main = async () => {
   });
 
   const { count, error } = await supabase
-    .from("jobs")
+    .from("vacancies")
     .select("id", { count: "exact", head: true });
-  if (error) fail(`cannot read jobs: ${error.message}`);
+  if (error) fail(`cannot read vacancies: ${error.message}`);
   if (count && !force) {
-    fail(`${url} already has ${count} jobs; pass --force to seed anyway`);
+    fail(`${url} already has ${count} vacancies; pass --force to seed anyway`);
   }
 
   log(`seed: seeding ${url}`);
@@ -265,9 +275,9 @@ const main = async () => {
   const insert = (table: string, rows: Row[], transform: (row: Row) => Row) =>
     insertAll(supabase, columns, table, rows, transform);
 
-  const salesIds = await seedSales(supabase, db);
+  const staffIds = await seedStaff(supabase, db);
   const { pipelineIds, stageIds } = await mapPipelines(supabase, db);
-  const sale = (id: unknown) => remap(salesIds, id, "sale");
+  const staffMember = (id: unknown) => remap(staffIds, id, "staffMember");
   const stage = (id: unknown) => remap(stageIds, id, "stage");
 
   const tagIds = await insert(
@@ -275,18 +285,18 @@ const main = async () => {
     db.tags as unknown as Row[],
     (row) => row,
   );
-  const companyIds = await insert(
-    "companies",
-    db.companies as unknown as Row[],
-    (row) => ({ ...row, sales_id: sale(row.sales_id) }),
+  const unitIds = await insert(
+    "units",
+    db.units as unknown as Row[],
+    (row) => ({ ...row, staff_id: staffMember(row.staff_id) }),
   );
-  const contactIds = await insert(
-    "contacts",
-    db.contacts as unknown as Row[],
+  const candidateIds = await insert(
+    "candidates",
+    db.candidates as unknown as Row[],
     (row) => ({
       ...row,
-      company_id: remap(companyIds, row.company_id, "company"),
-      sales_id: sale(row.sales_id),
+      unit_id: remap(unitIds, row.unit_id, "unit"),
+      staff_id: staffMember(row.staff_id),
       // The database trigger issues the candidate ID, so the sequences advance.
       candidate_code: undefined,
       tags: ((row.tags as unknown[]) ?? []).map((id) =>
@@ -294,36 +304,40 @@ const main = async () => {
       ),
     }),
   );
-  const contact = (id: unknown) => remap(contactIds, id, "contact");
+  const candidate = (id: unknown) => remap(candidateIds, id, "candidate");
   const contactPointIds = await insert(
     "unit_contact_points",
     db.unit_contact_points as unknown as Row[],
     (row) => ({
       ...row,
-      company_id: remap(companyIds, row.company_id, "company"),
+      unit_id: remap(unitIds, row.unit_id, "unit"),
     }),
   );
-  const jobIds = await insert("jobs", db.jobs as unknown as Row[], (row) => ({
-    ...row,
-    company_id: remap(companyIds, row.company_id, "company"),
-    pipeline_id: remap(pipelineIds, row.pipeline_id, "pipeline"),
-    decision_maker_id: remap(
-      contactPointIds,
-      row.decision_maker_id,
-      "contact point",
-    ),
-    sales_id: sale(row.sales_id),
-  }));
+  const vacancyIds = await insert(
+    "vacancies",
+    db.vacancies as unknown as Row[],
+    (row) => ({
+      ...row,
+      unit_id: remap(unitIds, row.unit_id, "unit"),
+      pipeline_id: remap(pipelineIds, row.pipeline_id, "pipeline"),
+      decision_maker_id: remap(
+        contactPointIds,
+        row.decision_maker_id,
+        "contact point",
+      ),
+      staff_id: staffMember(row.staff_id),
+    }),
+  );
   const applicationIds = await insert(
     "applications",
     db.applications as unknown as Row[],
     (row) => ({
       ...row,
-      job_id: remap(jobIds, row.job_id, "job"),
-      contact_id: contact(row.contact_id),
+      vacancy_id: remap(vacancyIds, row.vacancy_id, "vacancy"),
+      candidate_id: candidate(row.candidate_id),
       stage_id: stage(row.stage_id),
-      submitted_by: sale(row.submitted_by),
-      sales_id: sale(row.sales_id),
+      submitted_by: staffMember(row.submitted_by),
+      staff_id: staffMember(row.staff_id),
     }),
   );
   const application = (id: unknown) => remap(applicationIds, id, "application");
@@ -335,30 +349,30 @@ const main = async () => {
       application_id: application(row.application_id),
       from_stage_id: stage(row.from_stage_id),
       to_stage_id: stage(row.to_stage_id),
-      sales_id: sale(row.sales_id),
+      staff_id: staffMember(row.staff_id),
     }),
   );
   await insert("interviews", db.interviews as unknown as Row[], (row) => ({
     ...row,
     application_id: application(row.application_id),
     stage_id: stage(row.stage_id),
-    sales_id: sale(row.sales_id),
+    staff_id: staffMember(row.staff_id),
   }));
   await insert(
-    "contact_notes",
-    db.contact_notes as unknown as Row[],
+    "candidate_notes",
+    db.candidate_notes as unknown as Row[],
     (row) => ({
       ...row,
-      contact_id: contact(row.contact_id),
+      candidate_id: candidate(row.candidate_id),
       application_id: application(row.application_id),
-      sales_id: sale(row.sales_id),
+      staff_id: staffMember(row.staff_id),
     }),
   );
   await insert("tasks", db.tasks as unknown as Row[], (row) => ({
     ...row,
-    contact_id: contact(row.contact_id),
+    candidate_id: candidate(row.candidate_id),
     application_id: application(row.application_id),
-    sales_id: sale(row.sales_id),
+    staff_id: staffMember(row.staff_id),
   }));
   log("seed: done");
 };

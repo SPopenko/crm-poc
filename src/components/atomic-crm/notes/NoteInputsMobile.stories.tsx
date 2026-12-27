@@ -26,7 +26,7 @@ const meta = {
   includeStories: [
     "Default",
     "WithSaveButton",
-    "WithSelectContact",
+    "WithSelectCandidate",
     "WithAttachmentDefault",
   ],
   render: (args) => <NoteInputsMobileStory {...args} />,
@@ -38,8 +38,8 @@ type Story = StoryObj<typeof meta>;
 
 export const Default: Story = {};
 
-export const WithSelectContact: Story = {
-  args: { selectContact: true },
+export const WithSelectCandidate: Story = {
+  args: { selectCandidate: true },
 };
 
 export const WithAttachmentDefault: Story = {

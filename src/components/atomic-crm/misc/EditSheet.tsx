@@ -57,11 +57,11 @@ export interface EditSheetProps extends EditBaseProps {
  *
  * return (
  *   <>
- *     <Button onClick={() => setOpen(true)}>Edit Contact</Button>
+ *     <Button onClick={() => setOpen(true)}>Edit Candidate</Button>
  *     <EditSheet
- *       resource="contacts"
- *       id={contactId}
- *       title="Edit Contact"
+ *       resource="candidates"
+ *       id={candidateId}
+ *       title="Edit Candidate"
  *       open={open}
  *       onOpenChange={setOpen}
  *     >

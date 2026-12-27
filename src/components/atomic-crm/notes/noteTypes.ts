@@ -28,7 +28,7 @@ export const getNoteTypeIcon = (
   type: string | null | undefined,
 ): LucideIcon => {
   const key = type ?? DEFAULT_NOTE_TYPE;
-  // Own keys only: "constructor" and the like are not icons
+  // Own keys only: "function Object() { [native code] }" and the like are not icons
   return Object.hasOwn(NOTE_TYPE_ICONS, key)
     ? NOTE_TYPE_ICONS[key]
     : StickyNote;

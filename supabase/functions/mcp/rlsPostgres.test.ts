@@ -81,7 +81,7 @@ describe("createRlsPostgres", () => {
     const postgres = createRlsPostgres(pool, claims);
 
     // Act
-    const rows = await postgres.query("select * from contacts");
+    const rows = await postgres.query("select * from candidates");
 
     // Assert
     expect(queries.map((q) => q.text)).toEqual([
@@ -91,7 +91,7 @@ describe("createRlsPostgres", () => {
       `set local search_path = ${SEARCH_PATH}`,
       "set local standard_conforming_strings = on",
       `set local statement_timeout = '${STATEMENT_TIMEOUT}'`,
-      "select * from contacts",
+      "select * from candidates",
       "commit",
       "discard all",
     ]);
@@ -150,7 +150,7 @@ describe("createRlsPostgres", () => {
       // Arrange
       const { pool, queries } = stubPool();
       const postgres = createRlsPostgres(pool, claims);
-      const sql = "select * from contacts";
+      const sql = "select * from candidates";
 
       // Act
       await postgres.query(sql, params, { readOnly: true });

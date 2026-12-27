@@ -12,28 +12,28 @@ const client = () =>
 // Database rules only, no browser: one project is enough
 test("a recruiter cannot change what another recruiter works on", async ({
   isMobile,
-  createSales,
-  createCompany,
-  createContact,
+  createStaff,
+  createUnit,
+  createCandidate,
 }) => {
   test.skip(isMobile, "No user interface involved");
-  const owner = await createSales({
+  const owner = await createStaff({
     first_name: "Olga",
     last_name: "Owner",
     email: "olga@agency.test",
     password: "password",
   });
-  const other = await createSales({
+  const other = await createStaff({
     first_name: "Rita",
     last_name: "Recruiter",
     email: "rita@agency.test",
     password: "password",
   });
-  const company = await createCompany({ name: "Acme", salesId: owner.id });
-  const candidate = await createContact({
+  const unit = await createUnit({ name: "Acme", staffId: owner.id });
+  const candidate = await createCandidate({
     first_name: "Ada",
     last_name: "Lovelace",
-    sales_id: owner.id,
+    staff_id: owner.id,
   });
   const { data: pipeline } = await adminSupabase
     .from("pipelines")
@@ -47,19 +47,19 @@ test("a recruiter cannot change what another recruiter works on", async ({
     .order("position")
     .limit(1)
     .single();
-  const { data: job } = await adminSupabase
-    .from("jobs")
+  const { data: vacancy } = await adminSupabase
+    .from("vacancies")
     .insert({
       title: "Systems technician",
-      company_id: company.id,
+      unit_id: unit.id,
       pipeline_id: pipeline!.id,
-      sales_id: owner.id,
+      staff_id: owner.id,
     })
     .select("id")
     .single();
   const application = {
-    job_id: job!.id,
-    contact_id: candidate.id,
+    vacancy_id: vacancy!.id,
+    candidate_id: candidate.id,
     stage_id: stage!.id,
   };
 
@@ -96,7 +96,7 @@ test("a recruiter cannot change what another recruiter works on", async ({
     .from("application_stage_changes")
     .delete()
     .eq("application_id", created!.id);
-  await recruiter.from("contacts").delete().eq("id", candidate.id);
+  await recruiter.from("candidates").delete().eq("id", candidate.id);
   const { count } = await adminSupabase
     .from("application_stage_changes")
     .select("id", { count: "exact", head: true })
@@ -126,40 +126,40 @@ test("a recruiter cannot change what another recruiter works on", async ({
 
 test("the database applies the recruiter rules to authorship, closed vacancies and shared records", async ({
   isMobile,
-  createSales,
-  createCompany,
-  createContact,
+  createStaff,
+  createUnit,
+  createCandidate,
 }) => {
   test.skip(isMobile, "No user interface involved");
-  const admin = await createSales({
+  const admin = await createStaff({
     administrator: true,
     first_name: "Ada",
     last_name: "Admin",
     email: "ada@agency.test",
     password: "password",
   });
-  const owner = await createSales({
+  const owner = await createStaff({
     first_name: "Olga",
     last_name: "Owner",
     email: "olga@agency.test",
     password: "password",
   });
-  const other = await createSales({
+  const other = await createStaff({
     first_name: "Rita",
     last_name: "Recruiter",
     email: "rita@agency.test",
     password: "password",
   });
-  const company = await createCompany({ name: "Acme", salesId: admin.id });
-  const candidate = await createContact({
+  const unit = await createUnit({ name: "Acme", staffId: admin.id });
+  const candidate = await createCandidate({
     first_name: "Grace",
     last_name: "Hopper",
-    sales_id: owner.id,
+    staff_id: owner.id,
   });
-  const duplicate = await createContact({
+  const duplicate = await createCandidate({
     first_name: "Grace",
     last_name: "Hopper",
-    sales_id: owner.id,
+    staff_id: owner.id,
   });
   const { data: stages } = await adminSupabase
     .from("pipeline_stages")
@@ -169,18 +169,18 @@ test("the database applies the recruiter rules to authorship, closed vacancies a
   const interview = stages!.find((stage) => stage.kind === "interview")!;
   const { data: contactPoint } = await adminSupabase
     .from("unit_contact_points")
-    .insert({ company_id: company.id, name: "Dana Decider" })
+    .insert({ unit_id: unit.id, name: "Dana Decider" })
     .select("id")
     .single();
   const vacancy = {
     title: "Systems technician",
-    company_id: company.id,
+    unit_id: unit.id,
     pipeline_id: interview.pipeline_id,
-    sales_id: owner.id,
+    staff_id: owner.id,
     decision_maker_id: contactPoint!.id,
   };
-  const { data: job } = await adminSupabase
-    .from("jobs")
+  const { data: vacancy } = await adminSupabase
+    .from("vacancies")
     .insert(vacancy)
     .select("id")
     .single();
@@ -195,16 +195,16 @@ test("the database applies the recruiter rules to authorship, closed vacancies a
 
   // authorship and stamps come from the database, not from the request
   const note = await working
-    .from("contact_notes")
-    .insert({ contact_id: candidate.id, text: "Called", sales_id: other.id })
-    .select("id, sales_id")
+    .from("candidate_notes")
+    .insert({ candidate_id: candidate.id, text: "Called", staff_id: other.id })
+    .select("id, staff_id")
     .single();
-  expect(note.data?.sales_id).toBe(owner.id);
+  expect(note.data?.staff_id).toBe(owner.id);
   const application = await working
     .from("applications")
     .insert({
-      job_id: job!.id,
-      contact_id: candidate.id,
+      vacancy_id: vacancy!.id,
+      candidate_id: candidate.id,
       stage_id: interview.id,
       submitted_by: other.id,
       submitted_at: "2001-01-01T00:00:00Z",
@@ -217,29 +217,29 @@ test("the database applies the recruiter rules to authorship, closed vacancies a
     .from("recommendation_letters")
     .insert({
       application_id: application.data!.id,
-      contact_id: duplicate.id,
-      job_id: job!.id,
+      candidate_id: duplicate.id,
+      vacancy_id: vacancy!.id,
       letter_number: "RL-2026-0001",
       decision_date: "2026-01-01",
       body: "Letter",
       issued_by: other.id,
     })
-    .select("contact_id, issued_by")
+    .select("candidate_id, issued_by")
     .single();
   expect(letter.data).toEqual({
-    contact_id: candidate.id,
+    candidate_id: candidate.id,
     issued_by: owner.id,
   });
 
   // another recruiter cannot take over what is not theirs
   const edited = await recruiter
-    .from("contact_notes")
+    .from("candidate_notes")
     .update({ text: "Changed" })
     .eq("id", note.data!.id)
     .select("id");
   expect(edited.data).toEqual([]);
   const assigned = await recruiter
-    .from("jobs")
+    .from("vacancies")
     .insert({ ...vacancy, decision_maker_id: null });
   expect(assigned.error?.code).toBe("42501");
   const removed = await recruiter
@@ -250,12 +250,12 @@ test("the database applies the recruiter rules to authorship, closed vacancies a
   expect(removed.data).toEqual([]);
 
   // recruiters cannot merge records that share nothing
-  const refused = await recruiter.functions.invoke("merge_contacts", {
+  const refused = await recruiter.functions.invoke("merge_candidates", {
     body: { loserId: duplicate.id, winnerId: candidate.id },
   });
   expect(refused.error?.context.status).toBe(403);
   const kept = await adminSupabase
-    .from("contacts")
+    .from("candidates")
     .select("id")
     .eq("id", duplicate.id);
   expect(kept.data).toHaveLength(1);
@@ -263,49 +263,55 @@ test("the database applies the recruiter rules to authorship, closed vacancies a
   // but they can merge two records of the same person
   const phone_jsonb = [{ number: "+44 20 7946 0958", type: "Work" }];
   const twins = await adminSupabase
-    .from("contacts")
+    .from("candidates")
     .insert([
       { first_name: "Alan", last_name: "Turing", phone_jsonb },
       { first_name: "Alan", last_name: "Turing", phone_jsonb },
     ])
     .select("id");
   const [first, second] = twins.data!;
-  const merged = await recruiter.functions.invoke("merge_contacts", {
+  const merged = await recruiter.functions.invoke("merge_candidates", {
     body: { loserId: second.id, winnerId: first.id },
   });
   expect(merged.error).toBeNull();
 
   // a closed vacancy stays closed
-  await working.from("jobs").update({ status: "filled" }).eq("id", job!.id);
+  await working
+    .from("vacancies")
+    .update({ status: "filled" })
+    .eq("id", vacancy!.id);
   for (const change of [{ status: "active" }, { title: "Renamed" }]) {
-    const result = await working.from("jobs").update(change).eq("id", job!.id);
+    const result = await working
+      .from("vacancies")
+      .update(change)
+      .eq("id", vacancy!.id);
     expect(result.error?.code).toBe("42501");
   }
 
   // signed-out callers reach no table, only the initialisation flag
   const anonymous = client();
-  const contacts = await anonymous.from("contacts").select("id");
-  expect(contacts.error?.code).toBe("42501");
+  const candidates = await anonymous.from("candidates").select("id");
+  expect(candidates.error?.code).toBe("42501");
   const state = await anonymous.from("init_state").select("*");
   expect(state.error).toBeNull();
 });
 
 test("codes, record ids and letter numbers come out right whatever the client sends", async ({
   isMobile,
-  createSales,
-  createContact,
+  createStaff,
+  createCandidate,
 }) => {
   test.skip(isMobile, "No user interface involved");
-  const recruiter = await createSales({
+  const recruiter = await createStaff({
     first_name: "Rita",
     last_name: "Recruiter",
     email: "rita@agency.test",
     password: "password",
   });
-  const existing = await createContact({
+  const existing = await createCandidate({
     first_name: "Ada",
     last_name: "Lovelace",
-    sales_id: recruiter.id,
+    staff_id: recruiter.id,
   });
   const supabase = client();
   await supabase.auth.signInWithPassword({
@@ -315,11 +321,10 @@ test("codes, record ids and letter numbers come out right whatever the client se
   const candidate = {
     first_name: "Grace",
     last_name: "Hopper",
-    contact_type: "candidate",
   };
 
   const created = await supabase
-    .from("contacts")
+    .from("candidates")
     .insert({ ...candidate, id: 4000, candidate_code: "UA-000999-9" })
     .select("id, candidate_code")
     .single();
@@ -328,13 +333,13 @@ test("codes, record ids and letter numbers come out right whatever the client se
   expect(created.data!.candidate_code).not.toBe("UA-000999-9");
 
   const moved = await supabase
-    .from("contacts")
+    .from("candidates")
     .update({ id: 4001 })
     .eq("id", existing.id);
   expect(moved.error?.code).toBe("42501");
   // an update that repeats the id, as the app sends it, is fine
   const renamed = await supabase
-    .from("contacts")
+    .from("candidates")
     .update({ id: existing.id, first_name: "Augusta" })
     .eq("id", existing.id);
   expect(renamed.error).toBeNull();
@@ -352,10 +357,10 @@ test("codes, record ids and letter numbers come out right whatever the client se
   });
   const taken = `UA-${String(next).padStart(6, "0")}-${check}`;
   await adminSupabase
-    .from("contacts")
+    .from("candidates")
     .insert({ ...candidate, candidate_code: taken });
   const after = await supabase
-    .from("contacts")
+    .from("candidates")
     .insert(candidate)
     .select("candidate_code")
     .single();

@@ -14,8 +14,8 @@ import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
 
-import { getDocumentTypeLabel } from "../../contacts/candidateFields";
-import { toLocalIsoDate } from "../../contacts/candidateProfile";
+import { getDocumentTypeLabel } from "../../candidates/candidateFields";
+import { toLocalIsoDate } from "../../candidates/candidateProfile";
 import {
   buildLetterValues,
   findMissingRequiredFields,
@@ -27,13 +27,13 @@ import type { CrmDataProvider } from "../../providers/types";
 import { useConfigurationContext } from "../../root/ConfigurationContext";
 import { VACANCY_FILLED_CLOSURE_REASON } from "../../root/defaultConfiguration";
 import type {
-  Company,
-  Contact,
+  Unit,
+  Candidate,
   Interview,
-  JobSummary,
+  VacancySummary,
   ApplicationSummary,
 } from "../../types";
-import { DECLINE_REASON_BY_STATUS } from "../../jobs/closeVacancy";
+import { DECLINE_REASON_BY_STATUS } from "../../vacancies/closeVacancy";
 import { useApplicationTranslate } from "../useApplicationTranslate";
 import { candidateName } from "./candidateName";
 import { StageDialogFrame } from "./StageDialogFrame";
@@ -61,16 +61,16 @@ export const RecommendDialog = ({
   const queryClient = useQueryClient();
   const { data: identity } = useGetIdentity();
   const { letterTemplate, rejectionReasons } = useConfigurationContext();
-  const { data: contact } = useGetOne<Contact>("contacts", {
-    id: application.contact_id,
+  const { data: candidate } = useGetOne<Candidate>("candidates", {
+    id: application.candidate_id,
   });
-  const { data: job } = useGetOne<JobSummary>("jobs_summary", {
-    id: application.job_id,
+  const { data: vacancy } = useGetOne<VacancySummary>("vacancies_summary", {
+    id: application.vacancy_id,
   });
-  const { data: company } = useGetOne<Company>(
-    "companies",
-    { id: job?.company_id as number },
-    { enabled: job?.company_id != null },
+  const { data: unit } = useGetOne<Unit>(
+    "units",
+    { id: vacancy?.unit_id as number },
+    { enabled: vacancy?.unit_id != null },
   );
   const { data: fullApplication } = useGetOne<ApplicationSummary>(
     "applications_summary",
@@ -110,39 +110,39 @@ export const RecommendDialog = ({
   const isActiveNow =
     fullApplication?.stage_kind != null &&
     !isClosedKind(fullApplication.stage_kind);
-  const openings = job?.openings ?? 1;
-  const filled = (job?.placed_count ?? 0) + (isActiveNow ? 1 : 0);
+  const openings = vacancy?.openings ?? 1;
+  const filled = (vacancy?.placed_count ?? 0) + (isActiveNow ? 1 : 0);
   const isFull = filled >= openings;
-  const canClose = job?.status === "active";
+  const canClose = vacancy?.status === "active";
   const markFilled = canClose && (markFilledChoice ?? isFull);
   const othersCount = Math.max(
     0,
-    (job?.active_count ?? 0) - (isActiveNow ? 1 : 0),
+    (vacancy?.active_count ?? 0) - (isActiveNow ? 1 : 0),
   );
 
   const values = useMemo(
     () =>
-      contact && job
+      candidate && vacancy
         ? buildLetterValues({
-            contact,
-            job,
-            company,
+            candidate,
+            vacancy,
+            unit,
             application: { created_at: fullApplication?.created_at },
             interviews,
             decisionDate,
             comment,
             recruiterName: identity?.fullName ?? "",
             documentTypeLabel: getDocumentTypeLabel(
-              contact.document_type,
+              candidate.document_type,
               translate,
             ),
             locale,
           })
         : null,
     [
-      contact,
-      job,
-      company,
+      candidate,
+      vacancy,
+      unit,
       fullApplication?.created_at,
       interviews,
       decisionDate,
@@ -162,7 +162,7 @@ export const RecommendDialog = ({
     )?.label ?? DECLINE_REASON_BY_STATUS.filled;
 
   const handleConfirm = async () => {
-    if (!values || !job || !isReady) return;
+    if (!values || !vacancy || !isReady) return;
     setIsSaving(true);
     let issuedNumber: string;
     try {
@@ -173,9 +173,9 @@ export const RecommendDialog = ({
         decisionDate,
         comment: comment.trim() || null,
         body: renderLetterBody(letterTemplate.body, values),
-        unitName: company?.name ?? null,
+        unitName: unit?.name ?? null,
         signedBy:
-          letterTemplate.signer?.trim() || job.decision_maker_name || null,
+          letterTemplate.signer?.trim() || vacancy.decision_maker_name || null,
         letterNumber: numberOverride,
         numberFormat: letterTemplate.numberFormat,
         closeVacancy: markFilled

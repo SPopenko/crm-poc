@@ -4,7 +4,7 @@ import type { CrmMessages } from "./englishCrmMessages";
 // requires: 1 кандидат, 2 кандидати, 5 кандидатів.
 export const ukrainianCrmMessages = {
   resources: {
-    companies: {
+    units: {
       name: "Підрозділ |||| Підрозділи |||| Підрозділів",
       forcedCaseName: "Підрозділ",
       fields: {
@@ -13,14 +13,14 @@ export const ukrainianCrmMessages = {
         linkedin_url: "Посилання на LinkedIn",
         phone_number: "Номер телефону",
         created_at: "Дата створення",
-        nb_contacts: "Кількість контактів",
+        nb_candidates: "Кількість контактів",
         sector: "Сектор",
         address: "Адреса",
         city: "Місто",
         country: "Країна",
         description: "Опис",
         context_links: "Контекстні посилання",
-        sales_id: "Менеджер акаунта",
+        staff_id: "Менеджер акаунта",
       },
       empty: {
         description: "Схоже, список підрозділів порожній.",
@@ -30,7 +30,7 @@ export const ukrainianCrmMessages = {
         title: "Імпорт підрозділів",
       },
       field_categories: {
-        contact: "Контактні дані",
+        candidate: "Контактні дані",
         additional_info: "Додаткова інформація",
         address: "Адреса",
         context: "Контекст",
@@ -44,19 +44,19 @@ export const ukrainianCrmMessages = {
       added_on: "Додано %{date}",
       followed_by: "Веде %{name}",
       followed_by_you: "Ви ведете",
-      no_contacts: "Немає контактів",
-      nb_contacts:
+      no_candidates: "Немає контактів",
+      nb_candidates:
         "%{smart_count} контакт |||| %{smart_count} контакти |||| %{smart_count} контактів",
-      nb_open_jobs:
+      nb_open_vacancies:
         "відкрита вакансія |||| відкриті вакансії |||| відкритих вакансій",
-      contacts: "Контакти",
+      candidates: "Контакти",
       autocomplete: {
         create_error: "Не вдалося створити підрозділ",
         create_item: "Створити «%{item}»",
         create_label: "Почніть вводити, щоб створити новий підрозділ",
       },
     },
-    contacts: {
+    candidates: {
       name: "Кандидат |||| Кандидати |||| Кандидатів",
       forcedCaseName: "Кандидат",
       field_categories: {
@@ -71,7 +71,7 @@ export const ukrainianCrmMessages = {
         last_name: "Прізвище",
         last_seen: "Остання активність",
         title: "Посада",
-        company_id: "Підрозділ",
+        unit_id: "Підрозділ",
         email_jsonb: "Адреси електронної пошти",
         email: "Електронна пошта",
         phone_jsonb: "Номери телефонів",
@@ -79,7 +79,7 @@ export const ukrainianCrmMessages = {
         linkedin_url: "Посилання на LinkedIn",
         background: "Додаткова інформація (біографія, де познайомились тощо)",
         has_newsletter: "Підписаний на розсилку",
-        sales_id: "Менеджер акаунта",
+        staff_id: "Менеджер акаунта",
         recruiter: "Рекрутер",
       },
       action: {
@@ -104,7 +104,7 @@ export const ukrainianCrmMessages = {
         status_none: "Немає",
       },
       position_at: "%{title} у",
-      position_at_company: "%{title} у %{company}",
+      position_at_unit: "%{title} у %{unit}",
       empty: {
         description: "Схоже, список контактів порожній.",
         title: "Контактів не знайдено",
@@ -154,7 +154,7 @@ export const ukrainianCrmMessages = {
         confirm: "Об’єднати",
         alias_kept:
           "• ID %{code} залишається як псевдонім: пошук за ним відкриє збережений запис",
-        current_contact: "Цей запис (буде видалено)",
+        current_candidate: "Цей запис (буде видалено)",
         description: "Об’єднайте цей запис із дублікатом тієї самої особи.",
         error: "Не вдалося об’єднати контакти",
         merging: "Об’єднання…",
@@ -171,7 +171,7 @@ export const ukrainianCrmMessages = {
           "Буде додано %{smart_count} номер телефону |||| Буде додано %{smart_count} номери телефону |||| Буде додано %{smart_count} номерів телефону",
         select_target: "Виберіть контакт, з яким потрібно об’єднати",
         success: "Контакти успішно об’єднано",
-        target_contact: "Запис, який залишити",
+        target_candidate: "Запис, який залишити",
         title: "Об’єднання дублікатів",
         warning_description:
           "Усі дані буде перенесено до запису, який ви залишаєте. Цю дію не можна скасувати.",
@@ -196,12 +196,12 @@ export const ukrainianCrmMessages = {
         title: "Гарячі контакти",
       },
     },
-    jobs: {
+    vacancies: {
       name: "Вакансія |||| Вакансії",
       forcedCaseName: "Вакансія",
       fields: {
         title: "Назва",
-        company_id: "Підрозділ",
+        unit_id: "Підрозділ",
         pipeline_id: "Воронка",
         status: "Статус",
         openings: "Кількість позицій",
@@ -212,7 +212,7 @@ export const ukrainianCrmMessages = {
         salary_min: "Мінімальна зарплата",
         salary_max: "Максимальна зарплата",
         recruiter: "Рекрутер",
-        sales_id: "Рекрутер",
+        staff_id: "Рекрутер",
         skills: "Навички",
         description: "Опис",
         opened_at: "Дата відкриття",
@@ -241,7 +241,7 @@ export const ukrainianCrmMessages = {
         edit: "Редагувати вакансію",
       },
       sections: {
-        job: "Вакансія",
+        vacancy: "Вакансія",
         position: "Позиція",
       },
       form: {
@@ -278,7 +278,7 @@ export const ukrainianCrmMessages = {
         description: "Вони потраплять на перший етап воронки.",
         search: "Пошук за іменем, ID, телефоном або тегом",
         no_match: "За цим запитом кандидатів не знайдено",
-        already_in_job: "Уже додано",
+        already_in_vacancy: "Уже додано",
         refine: "Збігів: %{count}. Уточніть запит, щоб побачити більше",
         added:
           "Додано %{smart_count} кандидата |||| Додано %{smart_count} кандидатів |||| Додано %{smart_count} кандидатів",
@@ -359,8 +359,8 @@ export const ukrainianCrmMessages = {
     applications: {
       name: "Заявка |||| Заявки |||| Заявок",
       fields: {
-        job_id: "Вакансія",
-        contact_id: "Кандидат",
+        vacancy_id: "Вакансія",
+        candidate_id: "Кандидат",
         stage_id: "Етап",
         rejection_reason: "Причина відмови",
       },
@@ -372,8 +372,8 @@ export const ukrainianCrmMessages = {
       name: "Подання |||| Подання",
       fields: {
         candidate: "Кандидат",
-        job_title: "Вакансія",
-        company_name: "Підрозділ",
+        vacancy_title: "Вакансія",
+        unit_name: "Підрозділ",
         stage_name: "Поточний етап",
         submitted_at: "Дата подання",
         submitted_by: "Хто подав",
@@ -396,7 +396,7 @@ export const ukrainianCrmMessages = {
         status: "Статус",
         date: "Дата",
         attachments: "Вкладення",
-        contact_id: "Контакт",
+        candidate_id: "Контакт",
       },
       action: {
         add: "Додати нотатку",
@@ -420,7 +420,7 @@ export const ukrainianCrmMessages = {
       list: {
         error_loading: "Не вдалося завантажити нотатки",
       },
-      note_for_contact: "Нотатка для %{name}",
+      note_for_candidate: "Нотатка для %{name}",
       stepper: {
         hint: "Відкрийте сторінку контакту й додайте нотатку",
       },
@@ -437,7 +437,7 @@ export const ukrainianCrmMessages = {
         note_or_attachment_required: "Потрібна нотатка або вкладення",
       },
     },
-    sales: {
+    staff: {
       name: "Користувач |||| Користувачі",
       fields: {
         first_name: "Ім’я",
@@ -471,7 +471,7 @@ export const ukrainianCrmMessages = {
         text: "Опис",
         due_date: "Термін виконання",
         type: "Тип",
-        contact_id: "Контакт",
+        candidate_id: "Контакт",
         due_short: "термін",
       },
       action: {
@@ -505,7 +505,7 @@ export const ukrainianCrmMessages = {
         tomorrow: "Завтра",
         with_pending: "З невиконаними завданнями",
       },
-      regarding_contact: "(щодо: %{name})",
+      regarding_candidate: "(щодо: %{name})",
       updated: "Завдання оновлено",
     },
     tags: {
@@ -598,13 +598,13 @@ export const ukrainianCrmMessages = {
       title: "Журнал змін",
     },
     activity: {
-      added_company: "%{name} додає підрозділ",
-      you_added_company: "Ви додали підрозділ",
-      added_contact: "%{name} додає",
-      you_added_contact: "Ви додали",
+      added_unit: "%{name} додає підрозділ",
+      you_added_unit: "Ви додали підрозділ",
+      added_candidate: "%{name} додає",
+      you_added_candidate: "Ви додали",
       added_note: "%{name} додає нотатку про",
       you_added_note: "Ви додали нотатку про",
-      at_company: "у",
+      at_unit: "у",
       to: "до",
       load_more: "Завантажити більше подій",
     },
@@ -657,17 +657,17 @@ export const ukrainianCrmMessages = {
       placeholder:
         "Пошук кандидатів, вакансій, підрозділів, завдань і нотаток…",
       hint: "Введіть щонайменше %{min} символи для пошуку",
-      recent_contacts: "Нещодавно переглянуті",
+      recent_candidates: "Нещодавно переглянуті",
       empty: "Нічого не знайдено",
       error: "Пошук зараз недоступний. Спробуйте ще раз.",
       untitled_result: "(без назви)",
       show_more: "Показати більше",
       groups: {
-        contacts: "Кандидати",
-        companies: "Підрозділи",
+        candidates: "Кандидати",
+        units: "Підрозділи",
         tasks: "Завдання",
-        contact_notes: "Нотатки до кандидатів",
-        jobs: "Вакансії",
+        candidate_notes: "Нотатки до кандидатів",
+        vacancies: "Вакансії",
       },
     },
     image_editor: {
@@ -714,9 +714,6 @@ export const ukrainianCrmMessages = {
     },
     settings: {
       about: "Про застосунок",
-      companies: {
-        sectors: "Сектори",
-      },
       candidates: {
         statuses: "Статуси кандидатів",
         sources: "Джерела кандидатів",
@@ -727,6 +724,7 @@ export const ukrainianCrmMessages = {
         task_types: "Типи завдань",
       },
       units: {
+        sectors: "Сектори",
         currency: "Валюта",
         rejection_reasons: "Причини відмови",
         industries: "Галузі",
@@ -832,7 +830,7 @@ export const ukrainianCrmMessages = {
       copy_suffix: "(копія)",
       stage_count:
         "%{smart_count} етап |||| %{smart_count} етапи |||| %{smart_count} етапів",
-      job_count:
+      vacancy_count:
         "%{smart_count} вакансія |||| %{smart_count} вакансії |||| %{smart_count} вакансій",
       applications_count:
         "%{smart_count} заявка |||| %{smart_count} заявки |||| %{smart_count} заявок",

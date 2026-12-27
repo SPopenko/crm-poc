@@ -12,35 +12,35 @@ const client = () =>
 // Database and function rules only, no browser: one project is enough
 test("a disabled user loses access with a session that is still open", async ({
   isMobile,
-  createSales,
-  createContact,
+  createStaff,
+  createCandidate,
 }) => {
   test.skip(isMobile, "No user interface involved");
-  const admin = await createSales({
+  const admin = await createStaff({
     first_name: "Ada",
     last_name: "Admin",
     email: "ada@agency.test",
     password: "password",
     administrator: true,
   });
-  await createContact({
+  await createCandidate({
     first_name: "Carl",
     last_name: "Candidate",
-    salesId: admin.id,
+    staffId: admin.id,
   });
   const session = client();
   await session.auth.signInWithPassword({
     email: "ada@agency.test",
     password: "password",
   });
-  expect((await session.from("contacts").select("id")).data).toHaveLength(1);
+  expect((await session.from("candidates").select("id")).data).toHaveLength(1);
 
   await adminSupabase
-    .from("sales")
+    .from("staff")
     .update({ disabled: true })
     .eq("id", admin.id);
 
-  expect((await session.from("contacts").select("id")).data).toEqual([]);
+  expect((await session.from("candidates").select("id")).data).toEqual([]);
   expect((await session.rpc("is_admin")).data).toBe(false);
   expect(
     (await session.from("tags").insert({ name: "x", color: "#fff" })).error,
@@ -50,23 +50,23 @@ test("a disabled user loses access with a session that is still open", async ({
   ).not.toBeNull();
   const { error } = await session.functions.invoke("users", {
     method: "PATCH",
-    body: { sales_id: admin.id, disabled: false },
+    body: { staff_id: admin.id, disabled: false },
   });
   expect(error).not.toBeNull();
 });
 
 test("the users function applies the account rules", async ({
   isMobile,
-  createSales,
+  createStaff,
 }) => {
   test.skip(isMobile, "No user interface involved");
-  const recruiter = await createSales({
+  const recruiter = await createStaff({
     first_name: "Rita",
     last_name: "Recruiter",
     email: "rita@agency.test",
     password: "password",
   });
-  await createSales({
+  await createStaff({
     first_name: "Ada",
     last_name: "Admin",
     email: "ada@agency.test",
@@ -83,7 +83,7 @@ test("the users function applies the account rules", async ({
 
   const ownEmail = await rita.functions.invoke("users", {
     method: "PATCH",
-    body: { sales_id: recruiter.id, email: "new@agency.test" },
+    body: { staff_id: recruiter.id, email: "new@agency.test" },
   });
   expect(ownEmail.error).not.toBeNull();
 
@@ -106,7 +106,7 @@ test("the users function applies the account rules", async ({
   // A partial update leaves the flags as they are
   const renamed = await ada.functions.invoke("users", {
     method: "PATCH",
-    body: { sales_id: created.data.data.id, first_name: "Daniel" },
+    body: { staff_id: created.data.data.id, first_name: "Daniel" },
   });
   expect(renamed.data.data).toMatchObject({
     first_name: "Daniel",

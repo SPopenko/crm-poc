@@ -1,5 +1,5 @@
 {
-  "sales": [
+  "staff": [
     {
       "id": 1,
       "first_name": "Ira",
@@ -7,14 +7,14 @@
       "email": "ira.bondar@example.com"
     }
   ],
-  "companies": [
+  "units": [
     {
       "id": 10,
       "name": "North Unit",
       "unit_type": "regional",
       "region": "Lviv",
       "notes": "Main contact is available on weekdays.",
-      "sales_id": 1,
+      "staff_id": 1,
       "contact_points": [
         {
           "name": "Taras Melnyk",
@@ -31,7 +31,7 @@
       "region": "Odesa"
     }
   ],
-  "contacts": [
+  "candidates": [
     {
       "id": 100,
       "first_name": "Olena",
@@ -43,7 +43,7 @@
       "city": "Lviv",
       "document_type": "Passport",
       "document_number": "KM445566",
-      "sales_id": 1,
+      "staff_id": 1,
       "emails": [{ "email": "olena.s@example.com", "type": "Home" }],
       "phones": [{ "number": "+380 67 123 4567", "type": "Home" }],
       "tags": ["referral"]
@@ -72,16 +72,16 @@
   ],
   "notes": [
     {
-      "contact_id": 100,
-      "sales_id": 1,
+      "candidate_id": 100,
+      "staff_id": 1,
       "text": "Called, interested in a driver position.",
       "date": "2026-11-13T08:16:10Z"
     }
   ],
   "tasks": [
     {
-      "contact_id": 101,
-      "sales_id": 1,
+      "candidate_id": 101,
+      "staff_id": 1,
       "text": "Check the documents",
       "due_date": "2026-12-20T16:15:00Z"
     }

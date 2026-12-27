@@ -4,22 +4,22 @@ import { validateReadOnly, validateWrite } from "./validateSql";
 
 describe("validateReadOnly", () => {
   it.each([
-    ["simple SELECT", "SELECT * FROM contacts"],
+    ["simple SELECT", "SELECT * FROM candidates"],
     [
       "SELECT with WHERE",
-      "SELECT id, name FROM contacts WHERE created_at > NOW() - INTERVAL '30 days'",
+      "SELECT id, name FROM candidates WHERE created_at > NOW() - INTERVAL '30 days'",
     ],
     [
       "SELECT with JOIN",
-      "SELECT c.name, co.name FROM contacts c JOIN companies co ON c.company_id = co.id",
+      "SELECT c.name, co.name FROM candidates c JOIN units co ON c.unit_id = co.id",
     ],
     [
       "SELECT with subquery",
-      "SELECT * FROM contacts WHERE company_id IN (SELECT id FROM companies WHERE sector = 'Tech')",
+      "SELECT * FROM candidates WHERE unit_id IN (SELECT id FROM units WHERE sector = 'Tech')",
     ],
     [
       "read-only CTE",
-      "WITH recent AS (SELECT * FROM contacts WHERE created_at > NOW() - INTERVAL '7 days') SELECT * FROM recent",
+      "WITH recent AS (SELECT * FROM candidates WHERE created_at > NOW() - INTERVAL '7 days') SELECT * FROM recent",
     ],
     [
       "aggregate query",
@@ -27,12 +27,12 @@ describe("validateReadOnly", () => {
     ],
     [
       "window function",
-      "SELECT id, row_number() OVER (PARTITION BY company_id ORDER BY created_at) FROM contacts",
+      "SELECT id, row_number() OVER (PARTITION BY unit_id ORDER BY created_at) FROM candidates",
     ],
-    ["DISTINCT ON a column", "SELECT DISTINCT ON (company_id) * FROM contacts"],
+    ["DISTINCT ON a column", "SELECT DISTINCT ON (unit_id) * FROM candidates"],
     [
       "DELETE in string literal",
-      "SELECT * FROM contacts WHERE status = 'DELETE'",
+      "SELECT * FROM candidates WHERE status = 'DELETE'",
     ],
     [
       "DROP in string literal",
@@ -40,17 +40,20 @@ describe("validateReadOnly", () => {
     ],
     [
       "UPDATE in string literal",
-      "SELECT * FROM contacts WHERE note = 'Please UPDATE your info'",
+      "SELECT * FROM candidates WHERE note = 'Please UPDATE your info'",
     ],
     [
       "DROP in block comment",
-      "SELECT /* DROP TABLE contacts */ * FROM contacts",
+      "SELECT /* DROP TABLE candidates */ * FROM candidates",
     ],
-    ["DROP in line comment", "SELECT * FROM contacts -- DROP TABLE contacts"],
-    ["auth schema function", "SELECT * FROM tasks WHERE sales_id = auth.uid()"],
+    [
+      "DROP in line comment",
+      "SELECT * FROM candidates -- DROP TABLE candidates",
+    ],
+    ["auth schema function", "SELECT * FROM tasks WHERE staff_id = auth.uid()"],
     ["pg_catalog schema function", "SELECT pg_catalog.now()"],
     ["public schema function", "SELECT public.is_admin()"],
-    ["public schema table", "SELECT id FROM public.contacts"],
+    ["public schema table", "SELECT id FROM public.candidates"],
     ["pg_catalog table", "SELECT relname FROM pg_catalog.pg_class"],
     [
       "information_schema view",
@@ -61,34 +64,34 @@ describe("validateReadOnly", () => {
   });
 
   it.each([
-    ["INSERT", "INSERT INTO contacts (name) VALUES ('test')"],
-    ["UPDATE", "UPDATE contacts SET name = 'test'"],
-    ["DELETE", "DELETE FROM contacts WHERE id = 1"],
+    ["INSERT", "INSERT INTO candidates (name) VALUES ('test')"],
+    ["UPDATE", "UPDATE candidates SET name = 'test'"],
+    ["DELETE", "DELETE FROM candidates WHERE id = 1"],
     [
       "writable CTE (DELETE)",
-      "WITH d AS (DELETE FROM contacts RETURNING *) SELECT * FROM d",
+      "WITH d AS (DELETE FROM candidates RETURNING *) SELECT * FROM d",
     ],
     [
       "writable CTE (UPDATE)",
-      "WITH u AS (UPDATE contacts SET name = 'x' RETURNING *) SELECT * FROM u",
+      "WITH u AS (UPDATE candidates SET name = 'x' RETURNING *) SELECT * FROM u",
     ],
     [
       "writable CTE (INSERT)",
-      "WITH i AS (INSERT INTO contacts (name) VALUES ('x') RETURNING *) SELECT * FROM i",
+      "WITH i AS (INSERT INTO candidates (name) VALUES ('x') RETURNING *) SELECT * FROM i",
     ],
-    ["DROP TABLE", "DROP TABLE contacts"],
+    ["DROP TABLE", "DROP TABLE candidates"],
     ["CREATE TABLE", "CREATE TABLE evil (id int)"],
-    ["ALTER TABLE", "ALTER TABLE contacts ADD COLUMN x int"],
-    ["TRUNCATE", "TRUNCATE contacts"],
+    ["ALTER TABLE", "ALTER TABLE candidates ADD COLUMN x int"],
+    ["TRUNCATE", "TRUNCATE candidates"],
     ["SET", "SET LOCAL role = 'postgres'"],
     ["DO block", "DO $$ BEGIN END $$"],
-    ["multi-statement (SELECT; DROP)", "SELECT 1; DROP TABLE contacts"],
+    ["multi-statement (SELECT; DROP)", "SELECT 1; DROP TABLE candidates"],
     ["multi-statement (SELECT; SET)", "SELECT 1; SET LOCAL role = 'postgres'"],
     ["multi-statement (two SELECTs)", "SELECT 1; SELECT 2"],
     ["unparseable SQL", "NOT VALID SQL %%%"],
     [
       "set_config in a CTE (claims impersonation)",
-      "WITH x AS (SELECT set_config('request.jwt.claims', '{\"sub\":\"other\"}', true)) SELECT * FROM x, contacts",
+      "WITH x AS (SELECT set_config('request.jwt.claims', '{\"sub\":\"other\"}', true)) SELECT * FROM x, candidates",
     ],
     [
       "set_config as a table function",
@@ -100,7 +103,7 @@ describe("validateReadOnly", () => {
     ],
     [
       "set_config in a subquery",
-      "SELECT id FROM contacts WHERE first_name = (SELECT set_config('role', 'postgres', true))",
+      "SELECT id FROM candidates WHERE first_name = (SELECT set_config('role', 'postgres', true))",
     ],
     [
       "set_config in DISTINCT ON (role escalation)",
@@ -112,11 +115,11 @@ describe("validateReadOnly", () => {
     ],
     [
       "set_config in OVER (PARTITION BY)",
-      "SELECT count(*) OVER (PARTITION BY set_config('role', 'service_role', true)) FROM contacts",
+      "SELECT count(*) OVER (PARTITION BY set_config('role', 'service_role', true)) FROM candidates",
     ],
     [
       "set_config in OVER (ORDER BY)",
-      "SELECT count(*) OVER (ORDER BY set_config('role', 'service_role', true)) FROM contacts",
+      "SELECT count(*) OVER (ORDER BY set_config('role', 'service_role', true)) FROM candidates",
     ],
     [
       "http extension as a table function (SSRF)",
@@ -141,7 +144,7 @@ describe("validateReadOnly", () => {
     ],
     [
       "pg_net table in a JOIN",
-      "SELECT c.id FROM contacts c JOIN net._http_response r ON r.id = c.id",
+      "SELECT c.id FROM candidates c JOIN net._http_response r ON r.id = c.id",
     ],
     [
       "pg_net table in a CTE",
@@ -186,25 +189,25 @@ describe("validateWrite", () => {
   it.each([
     [
       "INSERT",
-      "INSERT INTO contacts (first_name, last_name) VALUES ('John', 'Doe')",
+      "INSERT INTO candidates (first_name, last_name) VALUES ('John', 'Doe')",
     ],
-    ["UPDATE", "UPDATE contacts SET name = 'test' WHERE id = 1"],
-    ["DELETE", "DELETE FROM contacts WHERE id = 1"],
+    ["UPDATE", "UPDATE candidates SET name = 'test' WHERE id = 1"],
+    ["DELETE", "DELETE FROM candidates WHERE id = 1"],
     [
       "INSERT with RETURNING",
-      "INSERT INTO contacts (name) VALUES ('test') RETURNING id",
+      "INSERT INTO candidates (name) VALUES ('test') RETURNING id",
     ],
     [
       "UPDATE with subquery",
-      "UPDATE contacts SET company_id = (SELECT id FROM companies WHERE name = 'Acme') WHERE id = 1",
+      "UPDATE candidates SET unit_id = (SELECT id FROM units WHERE name = 'Acme') WHERE id = 1",
     ],
     [
       "writable CTE with INSERT",
-      "WITH d AS (DELETE FROM old_contacts RETURNING *) INSERT INTO archive SELECT * FROM d",
+      "WITH d AS (DELETE FROM old_candidates RETURNING *) INSERT INTO archive SELECT * FROM d",
     ],
     [
       "UPDATE scoped to the caller",
-      "UPDATE tasks SET done_date = now() WHERE id = 1 AND sales_id = auth.uid()",
+      "UPDATE tasks SET done_date = now() WHERE id = 1 AND staff_id = auth.uid()",
     ],
     [
       "INSERT into a public-qualified table",
@@ -215,18 +218,18 @@ describe("validateWrite", () => {
   });
 
   it.each([
-    ["standalone SELECT", "SELECT * FROM contacts"],
-    ["DROP TABLE", "DROP TABLE contacts"],
+    ["standalone SELECT", "SELECT * FROM candidates"],
+    ["DROP TABLE", "DROP TABLE candidates"],
     ["CREATE TABLE", "CREATE TABLE evil (id int)"],
-    ["TRUNCATE", "TRUNCATE contacts"],
+    ["TRUNCATE", "TRUNCATE candidates"],
     ["SET", "SET LOCAL role = 'postgres'"],
     [
       "multi-statement (DELETE; DROP)",
-      "DELETE FROM contacts; DROP TABLE contacts",
+      "DELETE FROM candidates; DROP TABLE candidates",
     ],
     [
       "multi-statement (DELETE; SET)",
-      "DELETE FROM contacts; SET LOCAL role = 'postgres'",
+      "DELETE FROM candidates; SET LOCAL role = 'postgres'",
     ],
     ["unparseable SQL", "NOT VALID SQL %%%"],
     [
@@ -239,7 +242,7 @@ describe("validateWrite", () => {
     ],
     [
       "set_config in the DISTINCT ON of an INSERT ... SELECT",
-      "INSERT INTO contacts (first_name) SELECT DISTINCT ON (set_config('role', 'service_role', true)) 'x'",
+      "INSERT INTO candidates (first_name) SELECT DISTINCT ON (set_config('role', 'service_role', true)) 'x'",
     ],
     [
       "http extension in an UPDATE (SSRF)",
@@ -285,7 +288,7 @@ describe("checks that do not rely on the parser (FS-F2, BS-F1, BS-F2)", () => {
     ["an escape string", "SELECT E'\\'' , 1"],
     ["a Unicode-escaped name", 'SELECT U&"\\0061"()'],
     ["dollar quoting", "SELECT $$a$$"],
-    ["a number glued to a word", "SELECT 1from contacts"],
+    ["a number glued to a word", "SELECT 1from candidates"],
     ["an unterminated comment", "SELECT 1 /* a"],
   ])("refuses %s", (_label, sql) => {
     expect(validateReadOnly(sql)).not.toBeNull();
@@ -296,7 +299,7 @@ describe("checks that do not rely on the parser (FS-F2, BS-F1, BS-F2)", () => {
     ["a function name inside a string", "SELECT 'ts_stat(' AS note"],
     [
       "aggregates, casts and keywords before parentheses",
-      "SELECT COUNT(*) FILTER (WHERE id IN (1, 2)), CAST(AVG(id) AS numeric(10, 2)) FROM contacts WHERE EXISTS (SELECT 1)",
+      "SELECT COUNT(*) FILTER (WHERE id IN (1, 2)), CAST(AVG(id) AS numeric(10, 2)) FROM candidates WHERE EXISTS (SELECT 1)",
     ],
   ])("accepts %s", (_label, sql) => {
     expect(validateReadOnly(sql)).toBeNull();
@@ -305,7 +308,7 @@ describe("checks that do not rely on the parser (FS-F2, BS-F1, BS-F2)", () => {
   it("accepts an insert with a column list", () => {
     expect(
       validateWrite(
-        "INSERT INTO public.contacts (first_name) VALUES (lower('A'))",
+        "INSERT INTO public.candidates (first_name) VALUES (lower('A'))",
       ),
     ).toBeNull();
   });

@@ -15,21 +15,21 @@ import type { InterviewFormValues } from "./interviewForm";
 export const InterviewFields = ({
   values,
   onChange,
-  companyId,
+  unitId,
 }: {
   values: InterviewFormValues;
   onChange: (values: InterviewFormValues) => void;
-  companyId?: Identifier | null;
+  unitId?: Identifier | null;
 }) => {
   const t = useApplicationTranslate();
   const { data: contactPoints = [] } = useGetList<UnitContactPoint>(
     "unit_contact_points",
     {
-      filter: { company_id: companyId },
+      filter: { unit_id: unitId },
       pagination: { page: 1, perPage: 100 },
       sort: { field: "name", order: "ASC" },
     },
-    { enabled: companyId != null },
+    { enabled: unitId != null },
   );
   const set =
     (field: keyof InterviewFormValues) =>
@@ -64,9 +64,9 @@ export const InterviewFields = ({
         />
       </div>
       <div className="col-span-2 space-y-1">
-        <Label htmlFor="interview-contact-point">{t("contact_point")}</Label>
+        <Label htmlFor="interview-candidate-point">{t("contact_point")}</Label>
         <select
-          id="interview-contact-point"
+          id="interview-candidate-point"
           className="w-full rounded-md border bg-background px-3 py-2 text-sm"
           value={values.contactPoint}
           onChange={set("contactPoint")}

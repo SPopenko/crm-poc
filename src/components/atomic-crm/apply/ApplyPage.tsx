@@ -235,7 +235,7 @@ const ApplyForm = ({
       utm_source: params.get("utm_source"),
       utm_medium: params.get("utm_medium"),
       utm_campaign: params.get("utm_campaign"),
-      company_website: text("company_website"),
+      unit_website: text("unit_website"),
     };
     setIsSending(true);
     setSubmitError(null);
@@ -358,7 +358,7 @@ const ApplyForm = ({
       </fieldset>
       {/* Honeypot: hidden from people, filled by bots */}
       <div aria-hidden="true" className="absolute -left-[9999px]">
-        <input name="company_website" tabIndex={-1} autoComplete="off" />
+        <input name="unit_website" tabIndex={-1} autoComplete="off" />
       </div>
       <div>
         <label className="flex cursor-pointer items-start gap-2.5">

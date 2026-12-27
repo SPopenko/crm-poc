@@ -17,7 +17,7 @@ describe("getAllRecords", () => {
     } as unknown as DataProvider;
 
     // Act
-    const records = await getAllRecords(dataProvider, "contacts", {});
+    const records = await getAllRecords(dataProvider, "candidates", {});
 
     // Assert
     expect(records).toEqual(all);

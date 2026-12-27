@@ -17,23 +17,23 @@ import { useState } from "react";
 export interface TaskCreateSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  contact_id?: Identifier;
+  candidate_id?: Identifier;
 }
 
 export const TaskCreateSheet = ({
   open,
   onOpenChange,
-  contact_id,
+  candidate_id,
 }: TaskCreateSheetProps) => {
   const { identity } = useGetIdentity();
   const translate = useTranslate();
-  const getContactRepresentation = useGetRecordRepresentation("contacts");
+  const getCandidateRepresentation = useGetRecordRepresentation("candidates");
 
-  const selectContact = contact_id == null;
-  const { data: contact } = useGetOne(
-    "contacts",
-    { id: contact_id! },
-    { enabled: !selectContact },
+  const selectCandidate = candidate_id == null;
+  const { data: candidate } = useGetOne(
+    "candidates",
+    { id: candidate_id! },
+    { enabled: !selectCandidate },
   );
   const [update] = useUpdate();
   const dataProvider = useDataProvider();
@@ -51,23 +51,23 @@ export const TaskCreateSheet = ({
   if (!identity) return null;
 
   const handleSuccess = async (data: any) => {
-    const referenceRecordId = data[foreignKeyMapping["contacts"]];
+    const referenceRecordId = data[foreignKeyMapping["candidates"]];
     if (!referenceRecordId) return;
-    const { data: contact } = await dataProvider.getOne("contacts", {
+    const { data: candidate } = await dataProvider.getOne("candidates", {
       id: referenceRecordId,
     });
-    if (!contact) return;
-    await update("contacts", {
+    if (!candidate) return;
+    await update("candidates", {
       id: referenceRecordId as unknown as Identifier,
       data: { last_seen: new Date().toISOString() },
-      previousData: contact,
+      previousData: candidate,
     });
     queryClient.invalidateQueries({
-      queryKey: ["contacts", "getOne"],
+      queryKey: ["candidates", "getOne"],
     });
 
-    if (!selectContact) {
-      redirect(`/contacts/${contact_id}/show?tab=tasks`);
+    if (!selectCandidate) {
+      redirect(`/candidates/${candidate_id}/show?tab=tasks`);
     }
     onOpenChange(false);
   };
@@ -77,9 +77,9 @@ export const TaskCreateSheet = ({
       resource="tasks"
       title={
         <span className="text-xl font-semibold truncate">
-          {!selectContact
+          {!selectCandidate
             ? translate("resources.tasks.dialog.create_for", {
-                name: getContactRepresentation(contact!),
+                name: getCandidateRepresentation(candidate!),
               })
             : translate("resources.tasks.dialog.create")}
         </span>
@@ -87,9 +87,9 @@ export const TaskCreateSheet = ({
       redirect={false}
       record={{
         type: "none",
-        contact_id,
+        candidate_id,
         due_date: dueDate,
-        sales_id: identity.id,
+        staff_id: identity.id,
       }}
       mutationOptions={{
         onSuccess: handleSuccess,
@@ -97,7 +97,7 @@ export const TaskCreateSheet = ({
       open={open}
       onOpenChange={onOpenChange}
     >
-      <TaskFormContent selectContact={selectContact} />
+      <TaskFormContent selectCandidate={selectCandidate} />
     </CreateSheet>
   );
 };

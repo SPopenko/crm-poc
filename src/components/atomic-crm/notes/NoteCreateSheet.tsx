@@ -16,66 +16,66 @@ import { getCurrentDate } from "./utils";
 export interface NoteCreateSheetProps {
   open: boolean;
   onOpenChange: (open: boolean) => void;
-  contact_id?: Identifier;
+  candidate_id?: Identifier;
 }
 
 export const NoteCreateSheet = ({
   open,
   onOpenChange,
-  contact_id,
+  candidate_id,
 }: NoteCreateSheetProps) => {
   const { identity } = useGetIdentity();
 
-  const selectContact = contact_id == null;
-  const { data: contact } = useGetOne(
-    "contacts",
-    { id: contact_id! },
-    { enabled: !selectContact },
+  const selectCandidate = candidate_id == null;
+  const { data: candidate } = useGetOne(
+    "candidates",
+    { id: candidate_id! },
+    { enabled: !selectCandidate },
   );
   const [update] = useUpdate();
   const dataProvider = useDataProvider();
   const redirect = useRedirect();
   const translate = useTranslate();
-  const getContactRepresentation = useGetRecordRepresentation("contacts");
-  const defaultStatus = selectContact ? undefined : contact?.status;
+  const getCandidateRepresentation = useGetRecordRepresentation("candidates");
+  const defaultStatus = selectCandidate ? undefined : candidate?.status;
 
   if (!identity) return null;
 
   const handleSuccess = async (data: any) => {
-    const referenceRecordId = data[foreignKeyMapping["contacts"]];
+    const referenceRecordId = data[foreignKeyMapping["candidates"]];
     if (!referenceRecordId) return;
-    const { data: contact } = await dataProvider.getOne("contacts", {
+    const { data: candidate } = await dataProvider.getOne("candidates", {
       id: referenceRecordId,
     });
-    if (!contact) return;
-    update("contacts", {
+    if (!candidate) return;
+    update("candidates", {
       id: referenceRecordId as unknown as Identifier,
       data: { last_seen: new Date().toISOString(), status: data.status },
-      previousData: contact,
+      previousData: candidate,
     });
-    redirect(`/contacts/${referenceRecordId}/notes/${data.id}`);
+    redirect(`/candidates/${referenceRecordId}/notes/${data.id}`);
     onOpenChange(false);
   };
 
   return (
     <CreateSheet
-      resource="contact_notes"
+      resource="candidate_notes"
       title={
         <span className="text-xl font-semibold truncate">
-          {!selectContact
+          {!selectCandidate
             ? translate("resources.notes.sheet.create_for", {
-                name: getContactRepresentation(contact!),
+                name: getCandidateRepresentation(candidate!),
               })
             : translate("resources.notes.sheet.create")}
         </span>
       }
       redirect={false}
-      defaultValues={{ sales_id: identity?.id }}
+      defaultValues={{ staff_id: identity?.id }}
       transform={(data: any) => ({
         ...data,
-        [foreignKeyMapping["contacts"]]:
-          contact_id ?? data[foreignKeyMapping["contacts"]],
-        sales_id: identity.id,
+        [foreignKeyMapping["candidates"]]:
+          candidate_id ?? data[foreignKeyMapping["candidates"]],
+        staff_id: identity.id,
         date: new Date(data.date || getCurrentDate()).toISOString(),
         status: defaultStatus,
       })}
@@ -83,7 +83,7 @@ export const NoteCreateSheet = ({
       open={open}
       onOpenChange={onOpenChange}
     >
-      <NoteInputsMobile selectContact={selectContact} />
+      <NoteInputsMobile selectCandidate={selectCandidate} />
     </CreateSheet>
   );
 };

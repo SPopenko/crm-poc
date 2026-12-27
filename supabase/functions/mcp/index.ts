@@ -30,7 +30,7 @@
 //      search_path instead: an unqualified `http_get(...)` or
 //      `http_request_queue` does not resolve, whatever the validator did.
 //    - `SET TRANSACTION READ ONLY` for `query`: a SELECT that calls a volatile
-//      function (merge_contacts, the pg_net request queue...) cannot write.
+//      function (merge_candidates, the pg_net request queue...) cannot write.
 //    - `SET LOCAL statement_timeout`: the `authenticated` role's own timeout
 //      does not apply to a connection logged in as another role; a slow query
 //      cannot hold a pooled connection for long.
@@ -40,7 +40,7 @@
 //
 // Consequence worth knowing: with `extensions` off the search_path, the
 // `citext` operators are not visible either, so `=` on citext columns
-// (companies.website, sales.email) is case-sensitive in this tool. The tool
+// (units.website, staff.email) is case-sensitive in this tool. The tool
 // descriptions tell the model to use ILIKE or lower(), and get_schema reports
 // those columns as `citext` rather than `USER-DEFINED`.
 
@@ -341,7 +341,7 @@ function createMcpServer(postgres: RlsPostgres, userId: string): McpServer {
     {
       title: "Get Database Schema",
       description:
-        "Retrieve the database schema for the user's Atomic CRM instance including all tables, views, columns, types, and foreign key relationships. Views (like contacts_summary, companies_summary) are read-only and provide pre-joined/aggregated data. Use them for search and list queries.",
+        "Retrieve the database schema for the user's Atomic CRM instance including all tables, views, columns, types, and foreign key relationships. Views (like candidates_summary, units_summary) are read-only and provide pre-joined/aggregated data. Use them for search and list queries.",
       annotations: { readOnlyHint: true },
     },
     async () => {
@@ -359,7 +359,7 @@ function createMcpServer(postgres: RlsPostgres, userId: string): McpServer {
 IMPORTANT: Before using this tool, you MUST call the get_schema tool first to understand what tables and columns are available in the database.
 
 Use this tool when the user asks about their CRM data such as:
-- Candidates (contacts), units (companies), vacancies (jobs)
+- Candidates (candidates), units (units), vacancies (vacancies)
 - Applications, their pipeline stages, interviews and recommendation letters
 - Customer interactions and notes
 - Tasks and follow-ups
@@ -367,21 +367,21 @@ Use this tool when the user asks about their CRM data such as:
 
 Row Level Security (RLS) is enforced - queries automatically return only data the authenticated user has permission to access.
 
-Use the *_summary views (contacts_summary, companies_summary) for queries that need aggregated data or search capabilities.
+Use the *_summary views (candidates_summary, units_summary) for queries that need aggregated data or search capabilities.
 
-To filter by the current user, if the table has a sales_id column, add a WHERE sales_id = auth.uid() clause to your query.
+To filter by the current user, if the table has a staff_id column, add a WHERE staff_id = auth.uid() clause to your query.
 
-String comparisons are case-sensitive in this tool, including on citext columns (companies.website, sales.email): use ILIKE or lower() for case-insensitive matching.
+String comparisons are case-sensitive in this tool, including on citext columns (units.website, staff.email): use ILIKE or lower() for case-insensitive matching.
 
 Only common aggregate, window, string, date, JSON and text search functions can be called. Results are limited to 1000 rows.
 
 This tool only supports SELECT queries, executed in a read-only transaction. For INSERT, UPDATE, or DELETE operations, use the mutate tool.
 
 Examples:
-- "SELECT id, first_name, last_name, email_fts FROM contacts_summary WHERE email_fts LIKE '%@company.com%'"
-- "SELECT title, company_name, active_count FROM jobs_summary WHERE status = 'active' ORDER BY active_count DESC"
+- "SELECT id, first_name, last_name, email_fts FROM candidates_summary WHERE email_fts LIKE '%@unit.com%'"
+- "SELECT title, unit_name, active_count FROM vacancies_summary WHERE status = 'active' ORDER BY active_count DESC"
 - "SELECT COUNT(*) as total_tasks, type FROM tasks WHERE done_date IS NULL GROUP BY type"
-- "SELECT c.first_name, c.last_name, co.name as company_name FROM contacts c JOIN companies co ON c.company_id = co.id WHERE co.sector = 'Technology'"`,
+- "SELECT c.first_name, c.last_name, co.name as unit_name FROM candidates c JOIN units co ON c.unit_id = co.id WHERE co.sector = 'Technology'"`,
       inputSchema: z.object({
         sql: z
           .string()
@@ -403,21 +403,21 @@ Examples:
 IMPORTANT: Before using this tool, you MUST call the get_schema tool first to understand what tables and columns are available in the database.
 
 Use this tool for data modifications such as:
-- Creating new contacts, companies, jobs, tasks, or notes
+- Creating new candidates, units, vacancies, tasks, or notes
 - Updating existing records
 - Deleting records
 
 Row Level Security (RLS) is enforced - mutations only affect data the authenticated user has permission to modify.
 
-IMPORTANT: Never specify sales_id in INSERT or UPDATE statements — it is automatically set to the authenticated user by a database trigger.
+IMPORTANT: Never specify staff_id in INSERT or UPDATE statements — it is automatically set to the authenticated user by a database trigger.
 
-String comparisons in WHERE clauses are case-sensitive in this tool, including on citext columns (companies.website, sales.email): use ILIKE or lower() for case-insensitive matching.
+String comparisons in WHERE clauses are case-sensitive in this tool, including on citext columns (units.website, staff.email): use ILIKE or lower() for case-insensitive matching.
 
 For read-only queries, use the query tool instead.
 
 Examples:
-- "INSERT INTO contacts (first_name, last_name, email) VALUES ('John', 'Doe', 'john@example.com')"
-- "UPDATE jobs SET status = 'cancelled' WHERE id = 123"
+- "INSERT INTO candidates (first_name, last_name, email) VALUES ('John', 'Doe', 'john@example.com')"
+- "UPDATE vacancies SET status = 'cancelled' WHERE id = 123"
 - "DELETE FROM tasks WHERE id = 456"`,
       inputSchema: z.object({
         sql: z
@@ -434,7 +434,7 @@ Examples:
   // --- UI resource for the task-list MCP App ---
 
   // Inject the CRM base URL into the task-list guest HTML
-  // so contact names can link back to the CRM
+  // so candidate names can link back to the CRM
   const taskListHtml = TASK_LIST_HTML.replace(
     /__CRM_BASE_URL__/g,
     CRM_BASE_URL,
@@ -476,18 +476,18 @@ Examples:
       .nullable()
       .optional()
       .describe("ISO timestamp if already done; null or omitted for pending"),
-    contact_name: z
+    candidate_name: z
       .string()
       .nullable()
       .optional()
-      .describe("Full name of the linked contact, if any"),
-    contact_id: z
+      .describe("Full name of the linked candidate, if any"),
+    candidate_id: z
       .number()
       .int()
       .nullable()
       .optional()
       .describe(
-        "Id of the linked contact — used to render the contact name as a link to the CRM contact page",
+        "Id of the linked candidate — used to render the candidate name as a link to the CRM candidate page",
       ),
   });
 
@@ -497,9 +497,9 @@ Examples:
       title: "Display Task List",
       description: `Render an array of task rows as an interactive UI (MCP App) where the user can mark each task as done.
 
-This tool is presentational: it does not query the database. Fetch the rows yourself via the query tool (joining contacts for contact_name when useful), then pass them here. Prefer this over replying with a bulleted list of tasks.
+This tool is presentational: it does not query the database. Fetch the rows yourself via the query tool (joining candidates for candidate_name when useful), then pass them here. Prefer this over replying with a bulleted list of tasks.
 
-Each task should include at least: id (required, used for the mark-as-done action), text, type, due_date, done_date, and optionally contact_name + contact_id (the UI renders the name as a link to the CRM contact page when contact_id is provided).`,
+Each task should include at least: id (required, used for the mark-as-done action), text, type, due_date, done_date, and optionally candidate_name + candidate_id (the UI renders the name as a link to the CRM candidate page when candidate_id is provided).`,
       inputSchema: z.object({
         tasks: z.array(taskSchema).describe("Array of task objects to render"),
       }),

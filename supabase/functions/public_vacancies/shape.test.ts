@@ -26,8 +26,8 @@ describe("shapeVacancy", () => {
         title: "Logistics coordinator",
         position_code: "LOG-12",
         who_can_apply: "Ukrainian and foreign citizens",
-        company_id: 3,
-        companies: { id: 3, name: "Unit North" },
+        unit_id: 3,
+        units: { id: 3, name: "Unit North" },
       },
       "https://app.example.org/crm/",
     );

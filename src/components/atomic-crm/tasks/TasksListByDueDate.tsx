@@ -24,11 +24,11 @@ import {
 } from "./tasksPredicate";
 
 export const TasksListByDueDate = ({
-  filterByContact,
+  filterByCandidate,
   emptyPlaceholder,
   pendingPlaceholder,
 }: {
-  filterByContact?: Identifier;
+  filterByCandidate?: Identifier;
   emptyPlaceholder?: React.ReactNode;
   pendingPlaceholder?: React.ReactNode;
 }) => {
@@ -40,15 +40,15 @@ export const TasksListByDueDate = ({
   // up, and would push open tasks past the API row limit.
   const recentSince = useMemo(recentlyDoneSince, []);
   const ownerFilter =
-    filterByContact != null
-      ? { contact_id: filterByContact }
-      : { sales_id: identity?.id };
+    filterByCandidate != null
+      ? { candidate_id: filterByCandidate }
+      : { staff_id: identity?.id };
   const listParams = (doneFilter: Record<string, unknown>) => ({
     pagination: { page: 1, perPage: 1000 },
     sort: { field: "due_date", order: "ASC" as const },
     filter: { ...ownerFilter, ...doneFilter },
   });
-  const enabled = filterByContact != null ? true : !!identity;
+  const enabled = filterByCandidate != null ? true : !!identity;
   const open = useGetList<TaskRecord>(
     "tasks",
     listParams({ "done_date@is": null }),
@@ -61,7 +61,7 @@ export const TasksListByDueDate = ({
   );
   const isPending = open.isPending || justDone.isPending;
 
-  const showContact = filterByContact == null;
+  const showCandidate = filterByCandidate == null;
 
   const ongoingTasks = useMemo(() => {
     // A task just ticked can still be in the open list: keep one copy
@@ -135,33 +135,33 @@ export const TasksListByDueDate = ({
       <TaskListFilter
         tasks={overdueTasks}
         title={translate("resources.tasks.filters.overdue")}
-        showContact={showContact}
+        showCandidate={showCandidate}
         isMobile={isMobile}
       />
       <TaskListFilter
         tasks={dueTodayTasks}
         title={translate("resources.tasks.filters.today")}
-        showContact={showContact}
+        showCandidate={showCandidate}
         isMobile={isMobile}
       />
       <TaskListFilter
         tasks={dueTomorrowTasks}
         title={translate("resources.tasks.filters.tomorrow")}
-        showContact={showContact}
+        showCandidate={showCandidate}
         isMobile={isMobile}
       />
-      {(!filterByContact || (filterByContact && isBeforeFriday())) && (
+      {(!filterByCandidate || (filterByCandidate && isBeforeFriday())) && (
         <TaskListFilter
           tasks={dueThisWeekTasks}
           title={translate("resources.tasks.filters.this_week")}
-          showContact={showContact}
+          showCandidate={showCandidate}
           isMobile={isMobile}
         />
       )}
       <TaskListFilter
         tasks={dueLaterTasks}
         title={translate("resources.tasks.filters.later")}
-        showContact={showContact}
+        showCandidate={showCandidate}
         isMobile={isMobile}
       />
     </div>

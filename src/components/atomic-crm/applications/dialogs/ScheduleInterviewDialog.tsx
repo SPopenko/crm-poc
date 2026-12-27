@@ -49,7 +49,7 @@ export const ScheduleInterviewDialog = ({
   return (
     <StageDialogFrame
       title={t("schedule_title", { name: candidateName(application) })}
-      description={application.job_title}
+      description={application.vacancy_title}
       skippable={false}
       onSkip={onClose}
       onCancel={onClose}
@@ -60,7 +60,7 @@ export const ScheduleInterviewDialog = ({
       <InterviewFields
         values={values}
         onChange={setValues}
-        companyId={application.company_id}
+        unitId={application.unit_id}
       />
     </StageDialogFrame>
   );

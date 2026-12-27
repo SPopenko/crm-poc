@@ -2,10 +2,10 @@ import { describe, expect, it } from "vitest";
 import { render } from "vitest-browser-react";
 import { Mobile } from "./TaskCreateSheet.stories";
 import { useDataProvider, type DataProvider } from "ra-core";
-import { buildContact } from "@/test/StoryWrapper";
+import { buildCandidate } from "@/test/StoryWrapper";
 
 describe("TaskCreateSheet", () => {
-  it("creates a task for a selected contact and updates last_seen", async () => {
+  it("creates a task for a selected candidate and updates last_seen", async () => {
     let dataProvider: DataProvider | null = null;
     const DataProviderListener = () => {
       dataProvider = useDataProvider();
@@ -16,15 +16,15 @@ describe("TaskCreateSheet", () => {
     const screen = await render(
       <Mobile
         data={{
-          contacts: [
-            buildContact({
+          candidates: [
+            buildCandidate({
               first_name: "Ada",
               id: 1,
               last_name: "Lovelace",
               last_seen: "2025-01-01T10:00:00.000Z",
               nb_tasks: 1,
             }),
-            buildContact({
+            buildCandidate({
               first_name: "Grace",
               id: 2,
               last_name: "Hopper",
@@ -33,10 +33,10 @@ describe("TaskCreateSheet", () => {
           ],
           tasks: [
             {
-              contact_id: 1,
+              candidate_id: 1,
               due_date: "2025-01-03T12:00:00.000Z",
               id: 1,
-              sales_id: 0,
+              staff_id: 0,
               text: "Existing seeded task",
               type: "email",
             },
@@ -51,9 +51,9 @@ describe("TaskCreateSheet", () => {
       .getByLabelText(/description/i)
       .fill("Follow up about onboarding");
 
-    const [contactInput, typeInput] = screen.getByRole("combobox").all();
+    const [candidateInput, typeInput] = screen.getByRole("combobox").all();
 
-    await contactInput.click();
+    await candidateInput.click();
     await screen.getByText("Grace Hopper").click();
 
     await typeInput.click();
@@ -92,7 +92,7 @@ describe("TaskCreateSheet", () => {
     );
 
     expect(createdTask).toMatchObject({
-      contact_id: 2,
+      candidate_id: 2,
       text: "Follow up about onboarding",
       type: "call",
     });
@@ -100,13 +100,13 @@ describe("TaskCreateSheet", () => {
 
     await expect
       .poll(async () => {
-        const { data } = await dataProvider!.getOne("contacts", { id: 2 });
+        const { data } = await dataProvider!.getOne("candidates", { id: 2 });
         return data.last_seen;
       })
       .not.toBe(originalLastSeen);
-    const updatedContact = await dataProvider!.getOne("contacts", {
+    const updatedCandidate = await dataProvider!.getOne("candidates", {
       id: 2,
     });
-    expect(updatedContact.data.nb_tasks).toBe(1);
+    expect(updatedCandidate.data.nb_tasks).toBe(1);
   });
 });

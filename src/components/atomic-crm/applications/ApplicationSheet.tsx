@@ -13,7 +13,7 @@ import {
   SheetTitle,
 } from "@/components/ui/sheet";
 
-import type { ApplicationSummary, Job, PipelineStage } from "../types";
+import type { ApplicationSummary, Vacancy, PipelineStage } from "../types";
 import { ApplicationHistory } from "./ApplicationHistory";
 import { ApplicationInterviews } from "./ApplicationInterviews";
 import { ApplicationLetterSection } from "./ApplicationLetterSection";
@@ -25,16 +25,16 @@ import { useApplicationTranslate } from "./useApplicationTranslate";
 
 /**
  * The application panel (E06, screens.md § Application panel): a right sheet
- * over the job board with everything about this candidate in this job. The
- * job page keeps the open application in the URL (`?application=id`).
+ * over the vacancy board with everything about this candidate in this vacancy. The
+ * vacancy page keeps the open application in the URL (`?application=id`).
  */
 export const ApplicationSheet = ({
   applicationId,
-  job,
+  vacancy,
   onClose,
 }: {
   applicationId: Identifier | null;
-  job: Pick<Job, "id" | "pipeline_id">;
+  vacancy: Pick<Vacancy, "id" | "pipeline_id">;
   onClose: () => void;
 }) => {
   const t = useApplicationTranslate();
@@ -52,7 +52,7 @@ export const ApplicationSheet = ({
         <SheetHeader>
           <SheetTitle className="sr-only">{t("panel_title")}</SheetTitle>
           <SheetDescription className="sr-only">
-            {application?.job_title ?? ""}
+            {application?.vacancy_title ?? ""}
           </SheetDescription>
           {application ? (
             <ApplicationPanelHeader application={application} />
@@ -61,7 +61,7 @@ export const ApplicationSheet = ({
         {application ? (
           <ApplicationPanelBody
             application={application}
-            pipelineId={job.pipeline_id}
+            pipelineId={vacancy.pipeline_id}
             onRemoved={onClose}
           />
         ) : null}
@@ -76,7 +76,7 @@ const ApplicationPanelBody = ({
   onRemoved,
 }: {
   application: ApplicationSummary;
-  pipelineId: Job["pipeline_id"];
+  pipelineId: Vacancy["pipeline_id"];
   onRemoved: () => void;
 }) => {
   const { data: stages = [] } = useGetList<PipelineStage>("pipeline_stages", {

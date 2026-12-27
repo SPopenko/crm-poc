@@ -30,13 +30,13 @@ describe("signFileUrls", () => {
   it("makes every attached file of a record openable, however deeply nested", async () => {
     const record = {
       resume: { path: "0.1.pdf", src: stored("0.1.pdf") },
-      contactNote: { attachments: [{ src: stored("0.2.png") }] },
+      candidateNote: { attachments: [{ src: stored("0.2.png") }] },
     };
 
     const result = await signFileUrls(record);
 
     expect(result.resume.src).toBe(signed("0.1.pdf"));
-    expect(result.contactNote.attachments[0].src).toBe(signed("0.2.png"));
+    expect(result.candidateNote.attachments[0].src).toBe(signed("0.2.png"));
     expect(record.resume.src).toBe(stored("0.1.pdf"));
   });
 
@@ -86,7 +86,7 @@ describe("withSignedFiles", () => {
     }));
     const provider = withSignedFiles({ update } as unknown as DataProvider);
 
-    const { data } = await provider.update("contacts", {
+    const { data } = await provider.update("candidates", {
       id: 1,
       data: { resume: { src: signed("0.5.pdf") } },
       previousData: { id: 1 },

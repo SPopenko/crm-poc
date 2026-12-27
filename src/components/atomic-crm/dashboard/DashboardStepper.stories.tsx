@@ -18,8 +18,8 @@ export const FirstStep = () => (
   </StoryWrapper>
 );
 
-export const JobOpened = () => (
+export const VacancyOpened = () => (
   <StoryWrapper>
-    <DashboardStepper hasUnit firstJobId={3} />
+    <DashboardStepper hasUnit firstVacancyId={3} />
   </StoryWrapper>
 );

@@ -56,10 +56,10 @@ export interface CreateSheetProps extends CreateBaseProps {
  *
  * return (
  *   <>
- *     <Button onClick={() => setOpen(true)}>Create Contact</Button>
+ *     <Button onClick={() => setOpen(true)}>Create Candidate</Button>
  *     <CreateSheet
- *       resource="contacts"
- *       title="Create Contact"
+ *       resource="candidates"
+ *       title="Create Candidate"
  *       open={open}
  *       onOpenChange={setOpen}
  *     >

@@ -7,8 +7,8 @@ import { applicationPanelPath } from "./applicationPanelPath";
 import { useApplicationTranslate } from "./useApplicationTranslate";
 
 /**
- * Every application across jobs, most recently moved first. A row opens the
- * application panel on its job board.
+ * Every application across vacancies, most recently moved first. A row opens the
+ * application panel on its vacancy board.
  */
 export const ApplicationList = () => {
   const t = useApplicationTranslate();
@@ -27,8 +27,8 @@ export const ApplicationList = () => {
           label={t("candidate")}
           render={(record: ApplicationSummary) => candidateName(record)}
         />
-        <DataTable.Col source="job_title" label={t("job")} />
-        <DataTable.Col source="company_name" label={t("unit")} />
+        <DataTable.Col source="vacancy_title" label={t("vacancy")} />
+        <DataTable.Col source="unit_name" label={t("unit")} />
         <DataTable.Col source="stage_name" label={t("stage")} />
         <DataTable.NumberCol
           source="days_in_stage"

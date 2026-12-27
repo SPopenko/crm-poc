@@ -21,7 +21,7 @@ export const useScheduleInterview = () => {
         stageId,
         saveNotes = true,
       }: {
-        application: { id: Identifier; contact_id: Identifier };
+        application: { id: Identifier; candidate_id: Identifier };
         stageId: Identifier;
         /** False when the caller saves the notes itself (e.g. with the stage move) */
         saveNotes?: boolean;
@@ -31,14 +31,14 @@ export const useScheduleInterview = () => {
         data: toInterviewData(values, {
           applicationId: application.id,
           stageId,
-          salesId: identity?.id,
+          staffId: identity?.id,
         }),
       });
       // the interview also shows up as a task for the recruiter, due at the
       // interview time, next to the CRM's own interview calendar
       await dataProvider.create("tasks", {
         data: {
-          contact_id: application.contact_id,
+          candidate_id: application.candidate_id,
           application_id: application.id,
           type: "interview",
           text: values.contactPoint.trim()
@@ -50,18 +50,18 @@ export const useScheduleInterview = () => {
                 _: "Interview",
               }),
           due_date: data.scheduled_at,
-          sales_id: identity?.id ?? null,
+          staff_id: identity?.id ?? null,
         },
       });
       if (saveNotes && values.notes.trim()) {
-        await dataProvider.create("contact_notes", {
+        await dataProvider.create("candidate_notes", {
           data: {
-            contact_id: application.contact_id,
+            candidate_id: application.candidate_id,
             application_id: application.id,
             text: values.notes.trim(),
             type: "meeting",
             date: new Date().toISOString(),
-            sales_id: identity?.id ?? null,
+            staff_id: identity?.id ?? null,
           },
         });
       }

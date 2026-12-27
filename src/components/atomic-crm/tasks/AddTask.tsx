@@ -30,10 +30,10 @@ import {
 import { TaskFormContent } from "./TaskFormContent";
 
 export const AddTask = ({
-  selectContact,
+  selectCandidate,
   display = "chip",
 }: {
-  selectContact?: boolean;
+  selectCandidate?: boolean;
   display?: "chip" | "icon";
 }) => {
   const { identity } = useGetIdentity();
@@ -41,7 +41,7 @@ export const AddTask = ({
   const [update] = useUpdate();
   const notify = useNotify();
   const translate = useTranslate();
-  const contact = useRecordContext();
+  const candidate = useRecordContext();
   const [open, setOpen] = useState(false);
   // Set once per opening: a new due_date on each render would make ra-core
   // reset the form, wiping what the user already typed.
@@ -50,19 +50,19 @@ export const AddTask = ({
     setDueDate(new Date().toISOString());
     setOpen(true);
   };
-  const getContactRepresentation = useGetRecordRepresentation("contacts");
+  const getCandidateRepresentation = useGetRecordRepresentation("candidates");
 
   const handleSuccess = async (data: any) => {
     setOpen(false);
-    const contact = await dataProvider.getOne("contacts", {
-      id: data.contact_id,
+    const candidate = await dataProvider.getOne("candidates", {
+      id: data.candidate_id,
     });
-    if (!contact.data) return;
+    if (!candidate.data) return;
 
-    await update("contacts", {
-      id: contact.data.id,
+    await update("candidates", {
+      id: candidate.data.id,
       data: { last_seen: new Date().toISOString() },
-      previousData: contact.data,
+      previousData: candidate.data,
     });
 
     notify("resources.tasks.added");
@@ -111,9 +111,9 @@ export const AddTask = ({
         resource="tasks"
         record={{
           type: "none",
-          contact_id: contact?.id,
+          candidate_id: candidate?.id,
           due_date: dueDate,
-          sales_id: identity.id,
+          staff_id: identity.id,
         }}
         mutationOptions={{ onSuccess: handleSuccess }}
       >
@@ -122,14 +122,14 @@ export const AddTask = ({
             <Form className="flex flex-col gap-4">
               <DialogHeader>
                 <DialogTitle>
-                  {!selectContact
+                  {!selectCandidate
                     ? translate("resources.tasks.dialog.create_for", {
-                        name: getContactRepresentation(contact!),
+                        name: getCandidateRepresentation(candidate!),
                       })
                     : translate("resources.tasks.dialog.create")}
                 </DialogTitle>
               </DialogHeader>
-              <TaskFormContent selectContact={selectContact} />
+              <TaskFormContent selectCandidate={selectCandidate} />
               <DialogFooter className="w-full justify-end">
                 <SaveButton />
               </DialogFooter>

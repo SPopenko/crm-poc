@@ -2,7 +2,7 @@ import type { Meta } from "@storybook/react-vite";
 import type { ReactNode } from "react";
 import { useState } from "react";
 import { TaskCreateSheet } from "./TaskCreateSheet";
-import { StoryWrapper, buildContact } from "@/test/StoryWrapper";
+import { StoryWrapper, buildCandidate } from "@/test/StoryWrapper";
 const meta = {
   title: "Atomic CRM/Tasks/TaskCreateSheet",
   parameters: {
@@ -13,13 +13,13 @@ const meta = {
 export default meta;
 
 const defaultData = {
-  contacts: [
-    buildContact({
+  candidates: [
+    buildCandidate({
       first_name: "Ada",
       id: 1,
       last_name: "Lovelace",
     }),
-    buildContact({
+    buildCandidate({
       first_name: "Grace",
       id: 2,
       last_name: "Hopper",

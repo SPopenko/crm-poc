@@ -5,35 +5,35 @@ test.describe("attached files", () => {
     page,
     isMobile,
     menu,
-    createSales,
-    createContact,
+    createStaff,
+    createCandidate,
   }) => {
     test.skip(isMobile, "Access rules do not depend on the screen size");
-    const sales = await createSales({
+    const staff = await createStaff({
       first_name: "John",
       last_name: "Doe",
       email: "john@doe.com",
       password: "password",
     });
-    const contact = await createContact({
+    const candidate = await createCandidate({
       first_name: "Ricky",
       last_name: "Rice",
-      sales_id: sales.id,
+      staff_id: staff.id,
     });
     const name = `0.${Date.now()}.txt`;
     const bucket = adminSupabase.storage.from("attachments");
     await bucket.upload(name, "resume content", { contentType: "text/plain" });
     const { publicUrl } = bucket.getPublicUrl(name).data;
     await adminSupabase
-      .from("contacts")
+      .from("candidates")
       .update({ resume: { title: "cv.txt", path: name, src: publicUrl } })
-      .eq("id", contact.id);
+      .eq("id", candidate.id);
 
     await page.goto("/");
     await page.getByLabel("Email").fill("john@doe.com");
     await page.getByLabel("Password").fill("password");
     await page.getByRole("button", { name: "Sign in" }).click();
-    await menu.goToContacts();
+    await menu.goToCandidates();
     await page.getByText("Ricky Rice").click();
 
     const link = page.getByRole("link", { name: "cv.txt" }).first();
@@ -60,9 +60,9 @@ test.describe("attached files", () => {
         async () =>
           (
             await adminSupabase
-              .from("contacts")
+              .from("candidates")
               .select("civilian_job, resume")
-              .eq("id", contact.id)
+              .eq("id", candidate.id)
               .single()
           ).data,
         { timeout: 15000 },

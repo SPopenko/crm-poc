@@ -13,36 +13,36 @@ import type { CrmDataProvider } from "../providers/types";
 import type { RAFile, Tag } from "../types";
 import { colors } from "../tags/colors";
 import { useConfigurationContext } from "../root/ConfigurationContext";
-import { contactGender } from "../contacts/contactModel";
+import { candidateGender } from "../candidates/candidateModel";
 import {
   createImportDuplicateChecker,
   createPossibleDuplicateTagResolver,
-} from "../contacts/duplicates/importDuplicates";
+} from "../candidates/duplicates/importDuplicates";
 import { validateImportFile } from "./importFileValidation";
 import {
-  isCompany,
-  isContact,
+  isUnit,
+  isCandidate,
   isNote,
-  isSale,
+  isStaffMember,
   isTask,
 } from "./importRecordGuards";
 
 export type ImportFromJsonStats = {
-  sales: number;
-  companies: number;
+  staff: number;
+  units: number;
   contactPoints: number;
-  contacts: number;
+  candidates: number;
   notes: number;
   tasks: number;
 };
 
 export type ImportFromJsonFailures = {
-  sales: Array<JsonTypes.JsonPrimitive | JsonTypes.JsonStruct | undefined>;
-  companies: Array<JsonTypes.JsonPrimitive | JsonTypes.JsonStruct | undefined>;
+  staff: Array<JsonTypes.JsonPrimitive | JsonTypes.JsonStruct | undefined>;
+  units: Array<JsonTypes.JsonPrimitive | JsonTypes.JsonStruct | undefined>;
   contactPoints: Array<
     JsonTypes.JsonPrimitive | JsonTypes.JsonStruct | undefined
   >;
-  contacts: Array<JsonTypes.JsonPrimitive | JsonTypes.JsonStruct | undefined>;
+  candidates: Array<JsonTypes.JsonPrimitive | JsonTypes.JsonStruct | undefined>;
   notes: Array<JsonTypes.JsonPrimitive | JsonTypes.JsonStruct | undefined>;
   tasks: Array<JsonTypes.JsonPrimitive | JsonTypes.JsonStruct | undefined>;
 };
@@ -87,19 +87,19 @@ export type ImportFromJsonFunction = (file: File) => Promise<void>;
 type ResetFunction = () => void;
 
 const defaultFailedImports = {
-  sales: [],
-  companies: [],
+  staff: [],
+  units: [],
   contactPoints: [],
-  contacts: [],
+  candidates: [],
   notes: [],
   tasks: [],
 };
 
 const defaultStats = {
-  sales: 0,
-  companies: 0,
+  staff: 0,
+  units: 0,
   contactPoints: 0,
-  contacts: 0,
+  candidates: 0,
   notes: 0,
   tasks: 0,
 };
@@ -113,10 +113,10 @@ export const useImportFromJson = (): [
   ImportFromJsonFunction,
   ResetFunction,
 ] => {
-  const { data: currentSale } = useGetIdentity();
+  const { data: currentStaffMember } = useGetIdentity();
   const dataProvider = useDataProvider<CrmDataProvider>();
   const refresh = useRefresh();
-  const { companySectors } = useConfigurationContext();
+  const { unitSectors } = useConfigurationContext();
   const [state, setState] = useState<ImportFromJsonState>({
     status: "idle",
     error: null,
@@ -134,7 +134,7 @@ export const useImportFromJson = (): [
   });
 
   const importFile = useEvent(async (file: File) => {
-    if (currentSale == null) {
+    if (currentStaffMember == null) {
       throw new Error("Importing data requires to be authenticated");
     }
     const startedAt = new Date();
@@ -162,35 +162,35 @@ export const useImportFromJson = (): [
     const getDuplicateTagId = createPossibleDuplicateTagResolver(dataProvider);
 
     const idsMaps: {
-      sales: Record<number, Identifier>;
-      companies: Record<number, Identifier>;
-      contacts: Record<number, Identifier>;
+      staff: Record<number, Identifier>;
+      units: Record<number, Identifier>;
+      candidates: Record<number, Identifier>;
       tags: Record<string, Identifier>;
     } = {
-      sales: {},
-      companies: {},
-      contacts: {},
+      staff: {},
+      units: {},
+      candidates: {},
       tags: {},
     };
 
-    const importSale = async (
+    const importStaffMember = async (
       dataToImport: JsonTypes.JsonPrimitive | JsonTypes.JsonStruct | undefined,
     ) => {
       try {
-        if (!isSale(dataToImport)) {
+        if (!isStaffMember(dataToImport)) {
           throw new Error(`Error while importing sale: Invalid data`);
         }
-        const existingRecordResponse = await dataProvider.getList("sales", {
+        const existingRecordResponse = await dataProvider.getList("staff", {
           filter: { email: dataToImport.email.trim() },
           pagination: { page: 1, perPage: 1 },
           sort: { field: "id", order: "ASC" },
         });
         if (existingRecordResponse.total === 1) {
-          idsMaps.sales[dataToImport.id] = existingRecordResponse.data[0].id;
+          idsMaps.staff[dataToImport.id] = existingRecordResponse.data[0].id;
           return existingRecordResponse.data[0].id;
         }
 
-        const data = await dataProvider.salesCreate({
+        const data = await dataProvider.staffCreate({
           email: dataToImport.email.trim(),
           first_name: dataToImport.first_name.trim(),
           last_name: dataToImport.last_name.trim(),
@@ -198,14 +198,14 @@ export const useImportFromJson = (): [
           disabled: false,
         });
 
-        idsMaps.sales[dataToImport.id] = data.id;
+        idsMaps.staff[dataToImport.id] = data.id;
         setState((old) => {
           if (old.status === "error") {
             return {
               ...old,
               stats: {
                 ...(old.stats ?? defaultStats),
-                sales: (old.stats ?? defaultStats).sales + 1,
+                staff: (old.stats ?? defaultStats).staff + 1,
               },
             };
           }
@@ -214,7 +214,7 @@ export const useImportFromJson = (): [
             status: "importing",
             stats: {
               ...(old.stats ?? defaultStats),
-              sales: (old.stats ?? defaultStats).sales + 1,
+              staff: (old.stats ?? defaultStats).staff + 1,
             },
             error: null,
           };
@@ -230,8 +230,8 @@ export const useImportFromJson = (): [
           ),
           failedImports: {
             ...old.failedImports,
-            sales: [
-              ...old.failedImports.sales,
+            staff: [
+              ...old.failedImports.staff,
               { ...(dataToImport as any), error: (err as Error).message },
             ],
           },
@@ -240,18 +240,18 @@ export const useImportFromJson = (): [
       }
     };
 
-    const importCompany = async (
+    const importUnit = async (
       dataToImport: JsonTypes.JsonPrimitive | JsonTypes.JsonStruct | undefined,
     ) => {
-      if (!isCompany(dataToImport)) {
+      if (!isUnit(dataToImport)) {
         setState((old) => ({
           ...old,
           status: "importing",
           error: null,
           failedImports: {
             ...old.failedImports,
-            companies: [
-              ...old.failedImports.companies,
+            units: [
+              ...old.failedImports.units,
               { ...(dataToImport as any), error: "Invalid format" },
             ],
           },
@@ -261,18 +261,18 @@ export const useImportFromJson = (): [
       try {
         // Validate sector against configuration
         const sector = dataToImport.sector?.trim();
-        if (sector && !companySectors.some((s) => s.value === sector)) {
+        if (sector && !unitSectors.some((s) => s.value === sector)) {
           setState((old) => ({
             ...old,
             status: "importing",
             error: null,
             failedImports: {
               ...old.failedImports,
-              companies: [
-                ...old.failedImports.companies,
+              units: [
+                ...old.failedImports.units,
                 {
                   ...(dataToImport as any),
-                  error: `Invalid sector "${sector}". Must be one of: ${companySectors.map((s) => s.value).join(", ")}`,
+                  error: `Invalid sector "${sector}". Must be one of: ${unitSectors.map((s) => s.value).join(", ")}`,
                 },
               ],
             },
@@ -280,7 +280,7 @@ export const useImportFromJson = (): [
           return;
         }
 
-        const { data } = await dataProvider.create("companies", {
+        const { data } = await dataProvider.create("units", {
           data: {
             name: dataToImport.name.trim(),
             description: dataToImport.description?.trim(),
@@ -297,14 +297,14 @@ export const useImportFromJson = (): [
             context_links: Array.isArray(dataToImport.context_links)
               ? dataToImport.context_links.filter(toWebUrl)
               : undefined,
-            sales_id: dataToImport.sales_id
-              ? idsMaps.sales[dataToImport.sales_id]
-              : currentSale.id,
+            staff_id: dataToImport.staff_id
+              ? idsMaps.staff[dataToImport.staff_id]
+              : currentStaffMember.id,
             created_at: dataToImport.created_at,
           },
         });
 
-        idsMaps.companies[dataToImport.id] = data.id;
+        idsMaps.units[dataToImport.id] = data.id;
         for (const point of dataToImport.contact_points ?? []) {
           try {
             if (
@@ -316,7 +316,7 @@ export const useImportFromJson = (): [
             }
             await dataProvider.create("unit_contact_points", {
               data: {
-                company_id: data.id,
+                unit_id: data.id,
                 name: point.name.trim(),
                 role: point.role?.trim(),
                 phone: point.phone?.trim(),
@@ -348,7 +348,7 @@ export const useImportFromJson = (): [
           status: "importing",
           stats: {
             ...old.stats,
-            companies: old.stats.companies + 1,
+            units: old.stats.units + 1,
           },
           error: null,
         }));
@@ -361,8 +361,8 @@ export const useImportFromJson = (): [
           error: null,
           failedImports: {
             ...old.failedImports,
-            companies: [
-              ...old.failedImports.companies,
+            units: [
+              ...old.failedImports.units,
               { ...(dataToImport as any), error: (err as Error).message },
             ],
           },
@@ -370,18 +370,18 @@ export const useImportFromJson = (): [
       }
     };
 
-    const importContact = async (
+    const importCandidate = async (
       dataToImport: JsonTypes.JsonPrimitive | JsonTypes.JsonStruct | undefined,
     ) => {
-      if (!isContact(dataToImport)) {
+      if (!isCandidate(dataToImport)) {
         setState((old) => ({
           ...old,
           status: "importing",
           error: null,
           failedImports: {
             ...old.failedImports,
-            contacts: [
-              ...old.failedImports.contacts,
+            candidates: [
+              ...old.failedImports.candidates,
               { ...(dataToImport as any), error: "Invalid format" },
             ],
           },
@@ -392,18 +392,18 @@ export const useImportFromJson = (): [
       try {
         // Validate gender against valid values
         const gender = dataToImport.gender?.trim();
-        if (gender && !contactGender.some((g) => g.value === gender)) {
+        if (gender && !candidateGender.some((g) => g.value === gender)) {
           setState((old) => ({
             ...old,
             status: "importing",
             error: null,
             failedImports: {
               ...old.failedImports,
-              contacts: [
-                ...old.failedImports.contacts,
+              candidates: [
+                ...old.failedImports.candidates,
                 {
                   ...(dataToImport as any),
-                  error: `Invalid gender "${gender}". Must be one of: ${contactGender.map((g) => g.value).join(", ")}`,
+                  error: `Invalid gender "${gender}". Must be one of: ${candidateGender.map((g) => g.value).join(", ")}`,
                 },
               ],
             },
@@ -446,9 +446,8 @@ export const useImportFromJson = (): [
           }
         }
 
-        const { data } = await dataProvider.create("contacts", {
+        const { data } = await dataProvider.create("candidates", {
           data: {
-            contact_type: "candidate",
             date_of_birth: dataToImport.date_of_birth,
             citizenship: dataToImport.citizenship?.trim(),
             civilian_job: dataToImport.civilian_job?.trim(),
@@ -463,28 +462,28 @@ export const useImportFromJson = (): [
             linkedin_url: toWebUrl(dataToImport.linkedin_url),
             gender: gender || undefined,
             has_newsletter: !!dataToImport.has_newsletter,
-            company_id: dataToImport.company_id
-              ? idsMaps.companies[dataToImport.company_id]
+            unit_id: dataToImport.unit_id
+              ? idsMaps.units[dataToImport.unit_id]
               : undefined,
             email_jsonb: Array.isArray(dataToImport.emails)
               ? dataToImport.emails
               : undefined,
             phone_jsonb,
-            sales_id: dataToImport.sales_id
-              ? idsMaps.sales[dataToImport.sales_id]
-              : currentSale.id,
+            staff_id: dataToImport.staff_id
+              ? idsMaps.staff[dataToImport.staff_id]
+              : currentStaffMember.id,
             tags: tagsIds,
             first_seen: dataToImport.created_at,
             last_seen: dataToImport.updated_at,
           },
         });
-        idsMaps.contacts[dataToImport.id] = data.id;
+        idsMaps.candidates[dataToImport.id] = data.id;
         setState((old) => ({
           ...old,
           status: "importing",
           stats: {
             ...old.stats,
-            contacts: old.stats.contacts + 1,
+            candidates: old.stats.candidates + 1,
           },
           error: null,
         }));
@@ -497,8 +496,8 @@ export const useImportFromJson = (): [
           error: null,
           failedImports: {
             ...old.failedImports,
-            contacts: [
-              ...old.failedImports.contacts,
+            candidates: [
+              ...old.failedImports.candidates,
               { ...(dataToImport as any), error: (err as Error).message },
             ],
           },
@@ -525,12 +524,12 @@ export const useImportFromJson = (): [
         return;
       }
       try {
-        if (idsMaps.sales[dataToImport.sales_id] == null) {
+        if (idsMaps.staff[dataToImport.staff_id] == null) {
           console.error(
-            `note ${dataToImport.text} has an invalid sales ID: ${dataToImport.sales_id}. Fallback to default sale`,
+            `note ${dataToImport.text} has an invalid staff ID: ${dataToImport.staff_id}. Fallback to default sale`,
           );
         }
-        if (idsMaps.contacts[dataToImport.contact_id] == null) {
+        if (idsMaps.candidates[dataToImport.candidate_id] == null) {
           setState((old) => ({
             ...old,
             status: "importing",
@@ -540,7 +539,7 @@ export const useImportFromJson = (): [
                 ...old.failedImports.notes,
                 {
                   ...(dataToImport as any),
-                  error: `Invalid contact_id ${dataToImport.contact_id}`,
+                  error: `Invalid candidate_id ${dataToImport.candidate_id}`,
                 },
               ],
             },
@@ -568,10 +567,11 @@ export const useImportFromJson = (): [
           }
         }
 
-        await dataProvider.create("contact_notes", {
+        await dataProvider.create("candidate_notes", {
           data: {
-            contact_id: idsMaps.contacts[dataToImport.contact_id],
-            sales_id: idsMaps.sales[dataToImport.sales_id] ?? currentSale.id,
+            candidate_id: idsMaps.candidates[dataToImport.candidate_id],
+            staff_id:
+              idsMaps.staff[dataToImport.staff_id] ?? currentStaffMember.id,
             text: dataToImport.text,
             date: dataToImport.date,
             attachments,
@@ -622,12 +622,12 @@ export const useImportFromJson = (): [
         return;
       }
       try {
-        if (idsMaps.sales[dataToImport.sales_id] == null) {
+        if (idsMaps.staff[dataToImport.staff_id] == null) {
           console.error(
-            `task ${dataToImport.text} has an invalid sales ID: ${dataToImport.sales_id}. Fallback to default sale`,
+            `task ${dataToImport.text} has an invalid staff ID: ${dataToImport.staff_id}. Fallback to default sale`,
           );
         }
-        if (idsMaps.contacts[dataToImport.contact_id] == null) {
+        if (idsMaps.candidates[dataToImport.candidate_id] == null) {
           setState((old) => ({
             ...old,
             status: "importing",
@@ -637,7 +637,7 @@ export const useImportFromJson = (): [
                 ...old.failedImports.tasks,
                 {
                   ...(dataToImport as any),
-                  error: `Invalid contact_id ${dataToImport.contact_id}`,
+                  error: `Invalid candidate_id ${dataToImport.candidate_id}`,
                 },
               ],
             },
@@ -648,8 +648,9 @@ export const useImportFromJson = (): [
 
         await dataProvider.create("tasks", {
           data: {
-            contact_id: idsMaps.contacts[dataToImport.contact_id],
-            sales_id: idsMaps.sales[dataToImport.sales_id] ?? currentSale.id,
+            candidate_id: idsMaps.candidates[dataToImport.candidate_id],
+            staff_id:
+              idsMaps.staff[dataToImport.staff_id] ?? currentStaffMember.id,
             text: dataToImport.text,
             due_date: dataToImport.due_date || undefined,
             done_date: dataToImport.done_date || undefined,
@@ -687,9 +688,9 @@ export const useImportFromJson = (): [
 
     const parser = new JSONParser({
       paths: [
-        "$.sales.*",
-        "$.companies.*",
-        "$.contacts.*",
+        "$.staff.*",
+        "$.units.*",
+        "$.candidates.*",
         "$.notes.*",
         "$.tasks.*",
       ],
@@ -708,7 +709,7 @@ export const useImportFromJson = (): [
         currentTask = null;
       }
     };
-    let currentType: Types = "sales";
+    let currentType: Types = "staff";
     while (true) {
       const { done, value: parsedElementInfo } = await reader.read();
       if (done) {
@@ -730,16 +731,16 @@ export const useImportFromJson = (): [
         currentType = type;
       }
       switch (type) {
-        case "sales": {
-          currentBatch.push(importSale(value));
+        case "staff": {
+          currentBatch.push(importStaffMember(value));
           break;
         }
-        case "companies": {
-          currentBatch.push(importCompany(value));
+        case "units": {
+          currentBatch.push(importUnit(value));
           break;
         }
-        case "contacts": {
-          currentBatch.push(importContact(value));
+        case "candidates": {
+          currentBatch.push(importCandidate(value));
           break;
         }
         case "notes": {
@@ -777,7 +778,7 @@ export const useImportFromJson = (): [
   return [state, importFile, reset];
 };
 
-const TYPES = ["sales", "companies", "contacts", "notes", "tasks"] as const;
+const TYPES = ["staff", "units", "candidates", "notes", "tasks"] as const;
 type Types = (typeof TYPES)[number];
 
 const getType = (value: string | undefined): Types | undefined => {

@@ -43,7 +43,7 @@ begin
 end;
 $$;
 
-CREATE OR REPLACE FUNCTION "public"."cleanup_contact_files"() RETURNS "trigger"
+CREATE OR REPLACE FUNCTION "public"."cleanup_candidate_files"() RETURNS "trigger"
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO ''
     AS $$
@@ -134,33 +134,33 @@ BEGIN
 END;
 $_$;
 
-CREATE OR REPLACE FUNCTION "public"."handle_company_saved"() RETURNS "trigger"
+CREATE OR REPLACE FUNCTION "public"."handle_unit_saved"() RETURNS "trigger"
     LANGUAGE "plpgsql"
     SET "search_path" TO 'public'
     AS $$
-declare company_logo text;
+declare unit_logo text;
 
 begin
     if new.logo is not null then
         return new;
     end if;
 
-    company_logo = get_domain_favicon(new.website);
-    if company_logo is null then
+    unit_logo = get_domain_favicon(new.website);
+    if unit_logo is null then
         return new;
     end if;
 
-    new.logo = concat('{"src":"', company_logo, '","title":"Company favicon"}');
+    new.logo = concat('{"src":"', unit_logo, '","title":"Company favicon"}');
     return new;
 end;
 $$;
 
-CREATE OR REPLACE FUNCTION "public"."handle_contact_note_created_or_updated"() RETURNS "trigger"
+CREATE OR REPLACE FUNCTION "public"."handle_candidate_note_created_or_updated"() RETURNS "trigger"
     LANGUAGE "plpgsql" SECURITY DEFINER
     SET "search_path" TO ''
     AS $$
 begin
-  update public.contacts set last_seen = new.date where contacts.id = new.contact_id and contacts.last_seen < new.date;
+  update public.candidates set last_seen = new.date where candidates.id = new.candidate_id and candidates.last_seen < new.date;
   return new;
 end;
 $$;
@@ -170,35 +170,35 @@ CREATE OR REPLACE FUNCTION "public"."handle_new_user"() RETURNS "trigger"
     SET "search_path" TO ''
     AS $$
 declare
-  sales_count int;
+  staff_count int;
 begin
   -- Only one of several simultaneous sign-ups can be the first user
   perform pg_advisory_xact_lock(hashtext('handle_new_user'));
 
-  select count(id) into sales_count
-  from public.sales;
+  select count(id) into staff_count
+  from public.staff;
 
   delete from public.user_invitations where user_id = new.id;
-  if sales_count > 0 and not found and not new.is_sso_user then
+  if staff_count > 0 and not found and not new.is_sso_user then
     raise exception 'Sign up is not allowed';
   end if;
 
   -- A disabled person must not come back through single sign-on
   if new.is_sso_user and exists (
-    select 1 from public.sales
+    select 1 from public.staff
     where disabled
       and (lower(email) = lower(new.email) or secondary_emails ? lower(new.email))
   ) then
     raise exception 'Sign up is not allowed';
   end if;
 
-  insert into public.sales (first_name, last_name, email, user_id, administrator)
+  insert into public.staff (first_name, last_name, email, user_id, administrator)
   values (
     coalesce(new.raw_user_meta_data ->> 'first_name', new.raw_user_meta_data -> 'custom_claims' ->> 'first_name', 'Pending'),
     coalesce(new.raw_user_meta_data ->> 'last_name', new.raw_user_meta_data -> 'custom_claims' ->> 'last_name', 'Pending'),
     new.email,
     new.id,
-    case when sales_count > 0 then FALSE else TRUE end
+    case when staff_count > 0 then FALSE else TRUE end
   );
   return new;
 end;
@@ -209,7 +209,7 @@ CREATE OR REPLACE FUNCTION "public"."handle_tag_deleted"() RETURNS "trigger"
     SET "search_path" TO ''
     AS $$
 begin
-  update public.contacts set tags = array_remove(tags, old.id) where tags @> array[old.id];
+  update public.candidates set tags = array_remove(tags, old.id) where tags @> array[old.id];
   return old;
 end;
 $$;
@@ -219,7 +219,7 @@ CREATE OR REPLACE FUNCTION "public"."handle_update_user"() RETURNS "trigger"
     SET "search_path" TO ''
     AS $$
 begin
-  update public.sales
+  update public.staff
   set
     first_name = coalesce(new.raw_user_meta_data ->> 'first_name', new.raw_user_meta_data -> 'custom_claims' ->> 'first_name', 'Pending'),
     last_name = coalesce(new.raw_user_meta_data ->> 'last_name', new.raw_user_meta_data -> 'custom_claims' ->> 'last_name', 'Pending'),
@@ -235,7 +235,7 @@ CREATE OR REPLACE FUNCTION "public"."is_active_user"() RETURNS boolean
     SET "search_path" TO ''
     AS $$
   select exists (
-    select 1 from public.sales where user_id = auth.uid() and not disabled
+    select 1 from public.staff where user_id = auth.uid() and not disabled
   );
 $$;
 
@@ -245,7 +245,7 @@ CREATE OR REPLACE FUNCTION "public"."is_admin"() RETURNS boolean
     AS $$
 begin
   return exists (
-    select 1 from public.sales where user_id = auth.uid() and administrator = true and not disabled
+    select 1 from public.staff where user_id = auth.uid() and administrator = true and not disabled
   );
 end;
 $$;
@@ -286,23 +286,23 @@ BEGIN
 END;
 $$;
 
-CREATE OR REPLACE FUNCTION "public"."set_sales_id_default"() RETURNS "trigger"
+CREATE OR REPLACE FUNCTION "public"."set_staff_id_default"() RETURNS "trigger"
     LANGUAGE "plpgsql"
     SET "search_path" TO 'public'
     AS $$
 BEGIN
-  IF NEW.sales_id IS NULL THEN
-    SELECT id INTO NEW.sales_id FROM sales WHERE user_id = auth.uid();
+  IF NEW.staff_id IS NULL THEN
+    SELECT id INTO NEW.staff_id FROM staff WHERE user_id = auth.uid();
   END IF;
   RETURN NEW;
 END;
 $$;
 
-CREATE OR REPLACE FUNCTION "public"."current_sales_id"() RETURNS bigint
+CREATE OR REPLACE FUNCTION "public"."current_staff_id"() RETURNS bigint
     LANGUAGE "sql" STABLE SECURITY DEFINER
     SET "search_path" TO ''
     AS $$
-  select id from public.sales where user_id = auth.uid() and not disabled;
+  select id from public.staff where user_id = auth.uid() and not disabled;
 $$;
 
 CREATE OR REPLACE FUNCTION "public"."candidate_check_char"("prefix" "text", "serial" bigint) RETURNS "text"
@@ -358,7 +358,7 @@ begin
     code := prefix || '-' || lpad(serial::text, greatest(6, length(serial::text)), '0')
       || '-' || public.candidate_check_char(prefix, serial);
     -- an ID taken by hand (seed, import of old records) or merged away is skipped
-    exit when not exists (select 1 from public.contacts c where c.candidate_code = code)
+    exit when not exists (select 1 from public.candidates c where c.candidate_code = code)
       and not exists (select 1 from public.candidate_id_aliases a where a.alias_code = code);
   end loop;
   return code;
@@ -379,7 +379,7 @@ begin
   if current_setting('role') in ('anon', 'authenticated') then
     new.candidate_code := null;
   end if;
-  if new.contact_type = 'candidate' and new.candidate_code is null then
+  if new.candidate_code is null then
     new.candidate_code := public.issue_candidate_code(new.citizenship);
   end if;
   return new;
@@ -403,22 +403,22 @@ declare
   changed record;
 begin
   if tg_op = 'INSERT' then
-    insert into public.audit_log (entity, entity_id, action, sales_id)
-    values (entity_name, row_id, 'create', public.current_sales_id());
+    insert into public.audit_log (entity, entity_id, action, staff_id)
+    values (entity_name, row_id, 'create', public.current_staff_id());
     return new;
   end if;
 
   if tg_op = 'DELETE' then
     snapshot := case entity_name
       -- a deleted candidate or note keeps its references, not its content
-      when 'contact' then jsonb_build_object('id', old_row -> 'id', 'candidate_code', old_row -> 'candidate_code')
-      when 'note' then jsonb_build_object('id', old_row -> 'id', 'contact_id', old_row -> 'contact_id', 'sales_id', old_row -> 'sales_id')
+      when 'candidate' then jsonb_build_object('id', old_row -> 'id', 'candidate_code', old_row -> 'candidate_code')
+      when 'note' then jsonb_build_object('id', old_row -> 'id', 'candidate_id', old_row -> 'candidate_id', 'staff_id', old_row -> 'staff_id')
       -- an issued letter is an official document: kept whole (administrators only)
       when 'letter' then old_row
       else old_row - ignored - masked
     end;
-    insert into public.audit_log (entity, entity_id, action, old_value, sales_id)
-    values (entity_name, row_id, 'delete', snapshot, public.current_sales_id());
+    insert into public.audit_log (entity, entity_id, action, old_value, staff_id)
+    values (entity_name, row_id, 'delete', snapshot, public.current_staff_id());
     return old;
   end if;
 
@@ -432,14 +432,14 @@ begin
       and (tg_nargs < 2 or n.key = any (string_to_array(tg_argv[1], ',')))
       and not (o.value = 'null'::jsonb and n.value = '[]'::jsonb)
   loop
-    insert into public.audit_log (entity, entity_id, action, field, old_value, new_value, sales_id)
+    insert into public.audit_log (entity, entity_id, action, field, old_value, new_value, staff_id)
     values (
       entity_name, row_id,
-      case when changed.field = 'sales_id' then 'assign' else 'update' end,
+      case when changed.field = 'staff_id' then 'assign' else 'update' end,
       changed.field,
       case when changed.field <> all (masked) then changed.old_value end,
       case when changed.field <> all (masked) then changed.new_value end,
-      public.current_sales_id()
+      public.current_staff_id()
     );
   end loop;
   return new;
@@ -467,8 +467,8 @@ CREATE OR REPLACE FUNCTION "public"."can_work_vacancy"("vacancy_id" bigint) RETU
     SET "search_path" TO ''
     AS $$
   select public.is_admin() or exists (
-    select 1 from public.jobs j
-    where j.id = vacancy_id and j.sales_id = public.current_sales_id()
+    select 1 from public.vacancies j
+    where j.id = vacancy_id and j.staff_id = public.current_staff_id()
   );
 $$;
 
@@ -478,7 +478,7 @@ CREATE OR REPLACE FUNCTION "public"."can_work_application"("application_id" bigi
     AS $$
   select exists (
     select 1 from public.applications a
-    where a.id = application_id and public.can_work_vacancy(a.job_id)
+    where a.id = application_id and public.can_work_vacancy(a.vacancy_id)
   );
 $$;
 
@@ -519,12 +519,12 @@ CREATE OR REPLACE FUNCTION "public"."enforce_author"() RETURNS "trigger"
 begin
   if current_user = 'authenticated' and not public.is_admin() then
     if tg_op = 'INSERT' then
-      new.sales_id := public.current_sales_id();
+      new.staff_id := public.current_staff_id();
     else
-      new.sales_id := old.sales_id;
+      new.staff_id := old.staff_id;
     end if;
-  elsif tg_op = 'INSERT' and new.sales_id is null then
-    new.sales_id := public.current_sales_id();
+  elsif tg_op = 'INSERT' and new.staff_id is null then
+    new.staff_id := public.current_staff_id();
   end if;
   return new;
 end;
@@ -572,7 +572,7 @@ begin
   -- the first entry into an interview stage is the submission
   if is_submitted and new.submitted_at is null then
     new.submitted_at := now();
-    new.submitted_by := public.current_sales_id();
+    new.submitted_by := public.current_staff_id();
   end if;
   return new;
 end;
@@ -587,13 +587,13 @@ begin
     return new;
   end if;
   -- a letter is always about the candidate and vacancy of its application
-  select a.contact_id, a.job_id into new.contact_id, new.job_id
+  select a.candidate_id, a.vacancy_id into new.candidate_id, new.vacancy_id
     from public.applications a where a.id = new.application_id;
   if not public.is_admin() then
     if tg_op = 'INSERT' then
-      new.issued_by := public.current_sales_id();
+      new.issued_by := public.current_staff_id();
       new.prepared_by := (
-        select s.first_name || ' ' || s.last_name from public.sales s where s.id = new.issued_by
+        select s.first_name || ' ' || s.last_name from public.staff s where s.id = new.issued_by
       );
       new.issued_at := now();
       new.created_at := now();
@@ -660,7 +660,7 @@ create or replace function public.move_application(
     as $$
 declare
   application public.applications;
-  job public.jobs;
+  vacancy public.vacancies;
   stage public.pipeline_stages;
   moved public.applications;
 begin
@@ -668,17 +668,17 @@ begin
   if not found then
     raise exception 'Application not found' using errcode = 'P0002';
   end if;
-  if not public.can_work_vacancy(application.job_id) then
+  if not public.can_work_vacancy(application.vacancy_id) then
     raise exception 'Only the working recruiter or an administrator can do this' using errcode = '42501';
   end if;
   -- the vacancy is locked first, so it cannot close halfway through a move
-  select * into job from public.jobs where id = application.job_id for share;
-  if job.status is distinct from 'active' then
+  select * into vacancy from public.vacancies where id = application.vacancy_id for share;
+  if vacancy.status is distinct from 'active' then
     raise exception 'The vacancy is closed' using errcode = '42501';
   end if;
   select * into application from public.applications where id = p_application_id for update;
   select * into stage from public.pipeline_stages where id = p_stage_id;
-  if stage.pipeline_id is distinct from job.pipeline_id then
+  if stage.pipeline_id is distinct from vacancy.pipeline_id then
     raise exception 'The target stage must belong to the same pipeline';
   end if;
   if stage.kind = 'declined' and coalesce(p_rejection_reason, '') = '' then
@@ -694,42 +694,42 @@ begin
   where id = application.id
   returning * into moved;
 
-  insert into public.application_stage_changes (application_id, from_stage_id, to_stage_id, to_stage_name, sales_id)
-  values (application.id, application.stage_id, stage.id, stage.name, public.current_sales_id());
+  insert into public.application_stage_changes (application_id, from_stage_id, to_stage_id, to_stage_name, staff_id)
+  values (application.id, application.stage_id, stage.id, stage.name, public.current_staff_id());
 
   if coalesce(p_note, '') <> '' then
-    insert into public.contact_notes (contact_id, application_id, text, type, sales_id)
-    values (application.contact_id, application.id, p_note, coalesce(p_note_type, 'note'), public.current_sales_id());
+    insert into public.candidate_notes (candidate_id, application_id, text, type, staff_id)
+    values (application.candidate_id, application.id, p_note, coalesce(p_note_type, 'note'), public.current_staff_id());
   end if;
   return moved;
 end;
 $$;
 
-create or replace function public.add_candidates_to_job(
-    p_job_id bigint,
-    p_contact_ids bigint[],
+create or replace function public.add_candidates_to_vacancy(
+    p_vacancy_id bigint,
+    p_candidate_ids bigint[],
     p_source text default null
 ) returns jsonb
     language plpgsql
     set search_path to ''
     as $$
 declare
-  job public.jobs;
+  vacancy public.vacancies;
   entry public.pipeline_stages;
   application public.applications;
   candidate_id bigint;
   added jsonb := '[]';
   skipped jsonb := '[]';
 begin
-  if not public.can_work_vacancy(p_job_id) then
+  if not public.can_work_vacancy(p_vacancy_id) then
     raise exception 'Only the working recruiter or an administrator can do this' using errcode = '42501';
   end if;
-  select * into job from public.jobs where id = p_job_id for share;
-  if job.status is distinct from 'active' then
+  select * into vacancy from public.vacancies where id = p_vacancy_id for share;
+  if vacancy.status is distinct from 'active' then
     raise exception 'The vacancy is closed' using errcode = '42501';
   end if;
   select * into entry from public.pipeline_stages s
-    where s.pipeline_id = job.pipeline_id
+    where s.pipeline_id = vacancy.pipeline_id
     order by (s.kind <> 'in_progress'), s.position
     limit 1;
   if not found then
@@ -737,31 +737,31 @@ begin
   end if;
 
   for candidate_id in
-    select r.id from unnest(p_contact_ids) with ordinality as r(id, position)
+    select r.id from unnest(p_candidate_ids) with ordinality as r(id, position)
     group by r.id order by min(r.position)
   loop
-    insert into public.applications (job_id, contact_id, stage_id, source, sales_id)
+    insert into public.applications (vacancy_id, candidate_id, stage_id, source, staff_id)
     values (
-      job.id, candidate_id, entry.id,
-      coalesce(p_source, (select c.source from public.contacts c where c.id = candidate_id)),
-      public.current_sales_id()
+      vacancy.id, candidate_id, entry.id,
+      coalesce(p_source, (select c.source from public.candidates c where c.id = candidate_id)),
+      public.current_staff_id()
     )
-    on conflict (job_id, contact_id) do nothing
+    on conflict (vacancy_id, candidate_id) do nothing
     returning * into application;
     if not found then
       skipped := skipped || to_jsonb(candidate_id);
       continue;
     end if;
-    insert into public.application_stage_changes (application_id, to_stage_id, to_stage_name, sales_id)
-    values (application.id, entry.id, entry.name, public.current_sales_id());
+    insert into public.application_stage_changes (application_id, to_stage_id, to_stage_name, staff_id)
+    values (application.id, entry.id, entry.name, public.current_staff_id());
     added := added || to_jsonb(application);
   end loop;
-  return jsonb_build_object('added', added, 'skippedContactIds', skipped);
+  return jsonb_build_object('added', added, 'skippedCandidateIds', skipped);
 end;
 $$;
 
 create or replace function public.close_vacancy(
-    p_job_id bigint,
+    p_vacancy_id bigint,
     p_status text default 'filled',
     p_closure_reason text default null,
     p_decline_rest boolean default true,
@@ -771,7 +771,7 @@ create or replace function public.close_vacancy(
     set search_path to ''
     as $$
 declare
-  job public.jobs;
+  vacancy public.vacancies;
   rejected public.pipeline_stages;
   application public.applications;
   rejected_count integer := 0;
@@ -779,33 +779,33 @@ begin
   if p_status not in ('filled', 'cancelled') then
     raise exception 'A vacancy is closed as filled or cancelled';
   end if;
-  select * into job from public.jobs where id = p_job_id;
+  select * into vacancy from public.vacancies where id = p_vacancy_id;
   if not found then
     raise exception 'Vacancy not found' using errcode = 'P0002';
   end if;
-  if job.status <> 'active' then
+  if vacancy.status <> 'active' then
     raise exception 'Only an active vacancy can be closed';
   end if;
   -- row level security hides another recruiter's vacancy from the lock
-  select * into job from public.jobs where id = p_job_id for update;
+  select * into vacancy from public.vacancies where id = p_vacancy_id for update;
   if not found then
     raise exception 'Only the working recruiter or an administrator can do this' using errcode = '42501';
   end if;
-  if job.status <> 'active' then
+  if vacancy.status <> 'active' then
     raise exception 'Only an active vacancy can be closed';
   end if;
 
   if p_decline_rest then
     select * into rejected from public.pipeline_stages s
-      where s.pipeline_id = job.pipeline_id and s.kind = 'declined'
+      where s.pipeline_id = vacancy.pipeline_id and s.kind = 'declined'
       order by s.position limit 1;
     for application in
       select a.* from public.applications a
         join public.pipeline_stages s on s.id = a.stage_id
-      where a.job_id = job.id and s.kind not in ('recommended', 'declined')
+      where a.vacancy_id = vacancy.id and s.kind not in ('recommended', 'declined')
       order by a.id
     loop
-      if not public.can_work_vacancy(job.id) then
+      if not public.can_work_vacancy(vacancy.id) then
         raise exception 'Only the working recruiter or an administrator can do this' using errcode = '42501';
       end if;
       if rejected.id is null then
@@ -818,19 +818,19 @@ begin
         rejection_reason = p_rejection_reason,
         rejected_at = now()
       where id = application.id;
-      insert into public.application_stage_changes (application_id, from_stage_id, to_stage_id, to_stage_name, sales_id)
-      values (application.id, application.stage_id, rejected.id, rejected.name, public.current_sales_id());
+      insert into public.application_stage_changes (application_id, from_stage_id, to_stage_id, to_stage_name, staff_id)
+      values (application.id, application.stage_id, rejected.id, rejected.name, public.current_staff_id());
       rejected_count := rejected_count + 1;
     end loop;
   end if;
 
-  update public.jobs set
+  update public.vacancies set
     status = p_status,
     closed_at = coalesce(closed_at, current_date),
     closure_reason = coalesce(p_closure_reason, closure_reason)
-  where id = job.id
-  returning * into job;
-  return jsonb_build_object('job', to_jsonb(job), 'rejectedCount', rejected_count);
+  where id = vacancy.id
+  returning * into vacancy;
+  return jsonb_build_object('vacancy', to_jsonb(vacancy), 'rejectedCount', rejected_count);
 end;
 $$;
 
@@ -869,8 +869,8 @@ begin
       rejection_reason = case when target.kind = 'declined' then coalesce(application.rejection_reason, 'other') end,
       rejected_at = case when target.kind = 'declined' then now() end
     where id = application.id;
-    insert into public.application_stage_changes (application_id, from_stage_id, to_stage_id, to_stage_name, sales_id)
-    values (application.id, stage.id, target.id, target.name, public.current_sales_id());
+    insert into public.application_stage_changes (application_id, from_stage_id, to_stage_id, to_stage_name, staff_id)
+    values (application.id, stage.id, target.id, target.name, public.current_staff_id());
     moved_count := moved_count + 1;
   end loop;
 
@@ -943,7 +943,7 @@ begin
   end if;
   if p_close_vacancy then
     -- take the strongest lock first: two letters of one vacancy cannot deadlock
-    perform 1 from public.jobs where id = application.job_id for update;
+    perform 1 from public.vacancies where id = application.vacancy_id for update;
   end if;
   application := public.move_application(p_application_id, p_stage_id);
 
@@ -953,19 +953,19 @@ begin
     number := public.next_letter_number(p_number_format, extract(year from p_decision_date)::integer);
   end if;
   insert into public.recommendation_letters (
-    application_id, contact_id, job_id, letter_number, decision_date, comment,
+    application_id, candidate_id, vacancy_id, letter_number, decision_date, comment,
     body, unit_name, signed_by, prepared_by, issued_by
   )
   values (
-    application.id, application.contact_id, application.job_id, number, p_decision_date, p_comment,
+    application.id, application.candidate_id, application.vacancy_id, number, p_decision_date, p_comment,
     p_body, p_unit_name, p_signed_by,
-    (select s.first_name || ' ' || s.last_name from public.sales s where s.id = public.current_sales_id()),
-    public.current_sales_id()
+    (select s.first_name || ' ' || s.last_name from public.staff s where s.id = public.current_staff_id()),
+    public.current_staff_id()
   )
   returning * into letter;
 
   if p_close_vacancy then
-    perform public.close_vacancy(application.job_id, 'filled', p_closure_reason, p_decline_rest, p_rejection_reason);
+    perform public.close_vacancy(application.vacancy_id, 'filled', p_closure_reason, p_decline_rest, p_rejection_reason);
   end if;
   return jsonb_build_object('letter', to_jsonb(letter));
 end;
@@ -983,8 +983,8 @@ declare
   updated integer;
 begin
   update public.applications a set index = u.position
-  from unnest(p_ids, p_indexes) as u(id, position), public.jobs j
-  where a.id = u.id and j.id = a.job_id and j.status = 'active';
+  from unnest(p_ids, p_indexes) as u(id, position), public.vacancies j
+  where a.id = u.id and j.id = a.vacancy_id and j.status = 'active';
   get diagnostics updated = row_count;
   if updated <> cardinality(p_ids) then
     raise exception 'Only the working recruiter or an administrator can do this' using errcode = '42501';
@@ -1015,20 +1015,20 @@ begin
     raise exception 'Only an administrator can purge personal data' using errcode = '42501';
   end if;
 
-  select coalesce(array_agg(ended.contact_id), '{}') into expired
+  select coalesce(array_agg(ended.candidate_id), '{}') into expired
   from (
-    select a.contact_id
+    select a.candidate_id
     from public.applications a
       join public.pipeline_stages s on s.id = a.stage_id
-      join public.jobs j on j.id = a.job_id
-    group by a.contact_id
+      join public.vacancies j on j.id = a.vacancy_id
+    group by a.candidate_id
     having bool_and(s.kind in ('recommended', 'declined') or j.status <> 'active')
       and max(case when s.kind in ('recommended', 'declined') then a.stage_entered_at
                    else coalesce(j.closed_at::timestamptz, now()) end) < cutoff
   ) ended;
 
   select coalesce(array_agg(c.id), '{}') into cleared
-  from public.contacts c
+  from public.candidates c
   where c.id = any (expired) and (c.document_number is not null or c.date_of_birth is not null);
 
   -- Log rows holding personal values, with the candidate who holds them now (a
@@ -1036,37 +1036,37 @@ begin
   -- age of the row counts.
   with found as (
     select l.id, l.entity, l.created_at,
-      case when l.entity = 'letter' then (l.old_value ->> 'contact_id')::bigint else l.entity_id end as contact_id
+      case when l.entity = 'letter' then (l.old_value ->> 'candidate_id')::bigint else l.entity_id end as candidate_id
     from public.audit_log l
     where (l.entity = 'letter' and l.action = 'delete' and l.old_value ? 'body')
-      or (l.entity = 'contact' and (
+      or (l.entity = 'candidate' and (
         (l.field = any (identity) and (l.old_value is not null or l.new_value is not null))
         or l.old_value ?| identity
         or l.new_value ?| identity))
   ), held as (
     select f.*, coalesce((
-      select al.contact_id
+      select al.candidate_id
       from public.audit_log m
         join public.candidate_id_aliases al on al.alias_code = m.old_value #>> '{}'
-      where m.entity = 'contact' and m.field = 'merged_into' and m.entity_id = f.contact_id
+      where m.entity = 'candidate' and m.field = 'merged_into' and m.entity_id = f.candidate_id
       limit 1
-    ), f.contact_id) as holder
+    ), f.candidate_id) as holder
     from found f
   ), due as (
     select h.id, h.entity, h.holder
     from held h
     where h.holder = any (expired)
       or (h.created_at < cutoff
-        and not exists (select 1 from public.applications a where a.contact_id = h.holder))
+        and not exists (select 1 from public.applications a where a.candidate_id = h.holder))
   )
   select
-    coalesce(array_agg(d.id) filter (where d.entity = 'contact'), '{}'),
+    coalesce(array_agg(d.id) filter (where d.entity = 'candidate'), '{}'),
     coalesce(array_agg(d.id) filter (where d.entity = 'letter'), '{}')
     into log_ids, letter_ids
   from due d;
 
   if not p_dry_run then
-    update public.contacts set document_number = null, date_of_birth = null
+    update public.candidates set document_number = null, date_of_birth = null
     where id = any (cleared);
 
     perform set_config('app.retention_purge', 'on', true);
@@ -1082,9 +1082,9 @@ begin
     where id = any (log_ids);
     update public.audit_log set old_value = jsonb_build_object(
       'id', old_value -> 'id',
-      'contact_id', old_value -> 'contact_id',
+      'candidate_id', old_value -> 'candidate_id',
       'application_id', old_value -> 'application_id',
-      'job_id', old_value -> 'job_id',
+      'vacancy_id', old_value -> 'vacancy_id',
       'letter_number', old_value -> 'letter_number',
       'issued_at', old_value -> 'issued_at',
       'purged', true)

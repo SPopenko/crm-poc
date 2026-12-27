@@ -8,40 +8,40 @@ const adminSupabase = createClient(
   { auth: { autoRefreshToken: false, persistSession: false } },
 );
 
-test("recruiter searches the talent pool and adds candidates to a job", async ({
+test("recruiter searches the talent pool and adds candidates to a vacancy", async ({
   page,
   isMobile,
-  createContact,
-  createCompany,
-  createSales,
+  createCandidate,
+  createUnit,
+  createStaff,
   menu,
 }) => {
   test.skip(isMobile, "Bulk actions are only available on desktop");
 
-  const sales = await createSales({
+  const staff = await createStaff({
     email: "rita@doe.com",
     first_name: "Rita",
     last_name: "Recruiter",
     password: "password",
   });
-  const company = await createCompany({ name: "Acme", salesId: sales.id });
+  const unit = await createUnit({ name: "Acme", staffId: staff.id });
   for (const [first_name, last_name] of [
     ["Ada", "Lovelace"],
     ["Grace", "Hopper"],
     ["Alan", "Turing"],
   ]) {
-    await createContact({ first_name, last_name, sales_id: sales.id });
+    await createCandidate({ first_name, last_name, staff_id: staff.id });
   }
   const { data: pipeline } = await adminSupabase
     .from("pipelines")
     .select("id")
     .eq("is_default", true)
     .single();
-  const { error } = await adminSupabase.from("jobs").insert({
+  const { error } = await adminSupabase.from("vacancies").insert({
     title: "Backend engineer",
-    company_id: company.id,
+    unit_id: unit.id,
     pipeline_id: pipeline!.id,
-    sales_id: sales.id,
+    staff_id: staff.id,
   });
   expect(error).toBeNull();
 
@@ -51,7 +51,7 @@ test("recruiter searches the talent pool and adds candidates to a job", async ({
   await page.getByRole("button", { name: "Sign in" }).click();
   await expect(page.getByRole("link", { name: "Candidates" })).toBeVisible();
 
-  await menu.goToContacts();
+  await menu.goToCandidates();
   await expect(page.getByText("Ada Lovelace")).toBeVisible();
 
   // full-text search narrows the list
@@ -61,7 +61,7 @@ test("recruiter searches the talent pool and adds candidates to a job", async ({
   await page.getByPlaceholder(/Search name, ID/).clear();
   await expect(page.getByText("Ada Lovelace")).toBeVisible();
 
-  // select everyone and add them to the job
+  // select everyone and add them to the vacancy
   await page.getByRole("checkbox").nth(1).click();
   await page.getByRole("button", { name: /select all/i }).click();
   await page.getByRole("button", { name: "Add to vacancy" }).click();

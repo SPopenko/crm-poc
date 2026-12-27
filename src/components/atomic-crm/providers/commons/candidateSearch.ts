@@ -1,12 +1,12 @@
 import type { DataProvider, GetListParams, Identifier } from "ra-core";
 
 import { getSearchTerms, getSnippet } from "../../search/searchModel";
-import type { Contact, SearchResourceName, SearchResult } from "../../types";
+import type { Candidate, SearchResourceName, SearchResult } from "../../types";
 
 /**
  * Filter key of the candidates list search box. Unlike `q` (name lookups in
  * autocompletes), it runs the full-text search: names, titles, current
- * company, skills, locations, resume text and the candidate's notes.
+ * unit, skills, locations, resume text and the candidate's notes.
  */
 export const CANDIDATE_SEARCH_FILTER = "search";
 
@@ -14,12 +14,12 @@ export const CANDIDATE_SEARCH_FILTER = "search";
 export const CANDIDATE_SEARCH_MAX_RESULTS = 200;
 
 const SEARCHED_RESOURCES: readonly SearchResourceName[] = [
-  "contacts",
-  "contact_notes",
+  "candidates",
+  "candidate_notes",
 ];
 
 /** A candidates list row: found through a note, it carries the excerpt */
-export type CandidateListRecord = Contact & { search_snippet?: string };
+export type CandidateListRecord = Candidate & { search_snippet?: string };
 
 // No id is negative: an empty match list still yields a valid `in` filter
 const NO_MATCH = "(-1)";
@@ -42,24 +42,24 @@ export const getCandidateSearchMatches = (
   query: string,
 ): CandidateSearchMatches => {
   const terms = getSearchTerms(query);
-  const contactIds = new Set(
+  const candidateIds = new Set(
     results
-      .filter((result) => result.resource === "contacts")
+      .filter((result) => result.resource === "candidates")
       .map((result) => String(result.record_id)),
   );
   const ids = new Map<string, Identifier>();
   const noteSnippets = new Map<string, string>();
   for (const result of results) {
-    const id = result.resource === "contacts" ? result.record_id : null;
-    const noteContactId =
-      result.resource === "contact_notes" ? result.contact_id : null;
+    const id = result.resource === "candidates" ? result.record_id : null;
+    const noteCandidateId =
+      result.resource === "candidate_notes" ? result.candidate_id : null;
     if (id != null) {
       ids.set(String(id), id);
     }
-    if (noteContactId != null) {
-      const key = String(noteContactId);
-      ids.set(key, noteContactId);
-      if (!contactIds.has(key) && !noteSnippets.has(key) && result.content) {
+    if (noteCandidateId != null) {
+      const key = String(noteCandidateId);
+      ids.set(key, noteCandidateId);
+      if (!candidateIds.has(key) && !noteSnippets.has(key) && result.content) {
         noteSnippets.set(
           key,
           getSnippet("", result.content, terms) ?? result.content,
@@ -83,7 +83,7 @@ const findCandidatesByCode = async (
   const wanted = code.toLowerCase();
   const [{ data }, { data: aliases }, { data: applicants }] = await Promise.all(
     [
-      dataProvider.getList("contacts", {
+      dataProvider.getList("candidates", {
         filter: { "candidate_code@ilike": code },
         pagination: { page: 1, perPage: CANDIDATE_SEARCH_MAX_RESULTS },
         sort: { field: "id", order: "ASC" },
@@ -96,7 +96,7 @@ const findCandidatesByCode = async (
       }),
       // the number the public form gave the applicant
       /^a-/i.test(code)
-        ? dataProvider.getList("contacts", {
+        ? dataProvider.getList("candidates", {
             filter: { "intake->>reference@ilike": code },
             pagination: { page: 1, perPage: CANDIDATE_SEARCH_MAX_RESULTS },
             sort: { field: "id", order: "ASC" },
@@ -126,12 +126,12 @@ const findCandidatesByCode = async (
           .toLowerCase()
           .includes(wanted),
       )
-      .map((alias) => alias.contact_id),
+      .map((alias) => alias.candidate_id),
   ];
 };
 
 /**
- * Adds the candidates full-text search to `getList("contacts")`: the
+ * Adds the candidates full-text search to `getList("candidates")`: the
  * `search` filter is resolved with `globalSearch` (the same Postgres search
  * the header uses, emulated in FakeRest) into an `id@in` filter, so it
  * combines with every other filter, sort and pagination. Rows found through
@@ -143,7 +143,7 @@ export const withCandidateSearch = <T extends DataProvider>(
   ...dataProvider,
   async getList(resource: string, params: GetListParams) {
     const query = params.filter?.[CANDIDATE_SEARCH_FILTER];
-    if (resource !== "contacts" || typeof query !== "string") {
+    if (resource !== "candidates" || typeof query !== "string") {
       return dataProvider.getList(resource, params);
     }
     const { [CANDIDATE_SEARCH_FILTER]: _search, ...filter } = params.filter;

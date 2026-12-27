@@ -48,8 +48,8 @@ import { ChangelogPage } from "../misc/ChangelogPage";
 import ImageEditorField from "../misc/ImageEditorField";
 import type { CrmDataProvider } from "../providers/types";
 import { config } from "../root/config";
-import { getSalesErrorNotification } from "../sales/salesErrorNotification";
-import type { SalesFormData } from "../types";
+import { getStaffErrorNotification } from "../staff/staffErrorNotification";
+import type { StaffFormData } from "../types";
 
 const ChangePasswordButton = () => {
   const translate = useTranslate();
@@ -150,7 +150,7 @@ const SectionLabel = ({ children }: { children: React.ReactNode }) => (
 
 const ProfileSection = () => {
   const { identity, refetch: refetchIdentity } = useGetIdentity();
-  const { data, refetch: refetchUser } = useGetOne("sales", {
+  const { data, refetch: refetchUser } = useGetOne("staff", {
     id: identity?.id,
   });
   const translate = useTranslate();
@@ -165,7 +165,7 @@ const ProfileSection = () => {
       if (JSON.stringify(value) === JSON.stringify(current)) return;
 
       const queryKey = [
-        "sales",
+        "staff",
         "getOne",
         { id: String(identity.id), meta: undefined },
       ];
@@ -174,16 +174,16 @@ const ProfileSection = () => {
       );
 
       try {
-        await dataProvider.salesUpdate(identity.id, {
+        await dataProvider.staffUpdate(identity.id, {
           ...data,
           [field]: value,
-        } as SalesFormData);
+        } as StaffFormData);
         refetchIdentity();
         refetchUser();
       } catch (error) {
         await refetchUser();
         refetchIdentity();
-        const { message, args } = getSalesErrorNotification(error);
+        const { message, args } = getStaffErrorNotification(error);
         notify(message, {
           type: "error",
           messageArgs: { ...args, _: "An error occurred. Please try again" },
@@ -202,14 +202,14 @@ const ProfileSection = () => {
   );
 
   const handleAvatarUpdate = useCallback(
-    async (values: SalesFormData) => {
+    async (values: StaffFormData) => {
       if (!data) return;
       try {
         // Only the picture: values planted in the page URL are merged into
         // the form and must not be saved
-        await dataProvider.salesUpdate(data.id, {
+        await dataProvider.staffUpdate(data.id, {
           avatar: values.avatar,
-        } as SalesFormData);
+        } as StaffFormData);
         refetchIdentity();
         refetchUser();
       } catch {
@@ -246,7 +246,7 @@ const ProfileSection = () => {
         <ItemSeparator />
 
         <InlineEditRow
-          label={translate("resources.sales.fields.first_name")}
+          label={translate("resources.staff.fields.first_name")}
           value={data.first_name ?? ""}
           onSave={(v) => saveField("first_name", v)}
         />
@@ -254,7 +254,7 @@ const ProfileSection = () => {
         <ItemSeparator />
 
         <InlineEditRow
-          label={translate("resources.sales.fields.last_name")}
+          label={translate("resources.staff.fields.last_name")}
           value={data.last_name ?? ""}
           onSave={(v) => saveField("last_name", v)}
         />
@@ -262,7 +262,7 @@ const ProfileSection = () => {
         <ItemSeparator />
 
         <InlineEditRow
-          label={translate("resources.sales.fields.email")}
+          label={translate("resources.staff.fields.email")}
           value={data.email ?? ""}
           onSave={(v) => saveField("email", v)}
           type="email"
@@ -295,7 +295,7 @@ const SecondaryEmailRows = ({
 }) => {
   const translate = useTranslate();
   const notify = useNotify();
-  const label = translate("resources.sales.fields.secondary_email");
+  const label = translate("resources.staff.fields.secondary_email");
 
   const saveValidated = useCallback(
     (value: string, nextEmails: string[]) => {
@@ -561,7 +561,7 @@ const InboundEmailSection = () => {
       <SectionLabel>{translate("crm.profile.inbound.title")}</SectionLabel>
       <p className="text-sm text-muted-foreground mb-2 px-1">
         {translate("crm.profile.inbound.description", {
-          _: "You can start sending emails to your server's inbound email address, e.g. by adding it to the Cc: field. Atomic CRM will process the emails and add notes to the corresponding contacts.",
+          _: "You can start sending emails to your server's inbound email address, e.g. by adding it to the Cc: field. Atomic CRM will process the emails and add notes to the corresponding candidates.",
           field: "Cc:",
         })}
       </p>

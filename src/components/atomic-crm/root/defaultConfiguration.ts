@@ -13,7 +13,7 @@ export const defaultCurrency = "USD";
 
 export const defaultTitle = "Recruiting CRM";
 
-export const defaultCompanySectors = [
+export const defaultUnitSectors = [
   { value: "communication-services", label: "Communication Services" },
   { value: "consumer-discretionary", label: "Consumer Discretionary" },
   { value: "consumer-staples", label: "Consumer Staples" },
@@ -44,7 +44,7 @@ export const defaultCandidateSources = [
   { value: "other", label: "Other" },
 ];
 
-/** Required rejection reason, used by the job-filled flow (closeJobAsFilled) */
+/** Required rejection reason, used by the vacancy-filled flow (closeVacancyAsFilled) */
 export const POSITION_FILLED_REASON = "position-filled";
 
 export const defaultRejectionReasons = [
@@ -108,7 +108,7 @@ export const defaultUnitTypes = [
 ];
 
 export const defaultConfiguration: ConfigurationContextValue = {
-  companySectors: defaultCompanySectors,
+  unitSectors: defaultUnitSectors,
   unitTypes: defaultUnitTypes,
   currency: defaultCurrency,
   candidateStatuses: defaultCandidateStatuses,

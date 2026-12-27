@@ -161,18 +161,22 @@ export type SearchResourceDescriptor = {
 
 /** Result groups, in the order they appear in the search dialog. */
 export const SEARCH_RESOURCES: SearchResourceDescriptor[] = [
-  { name: "contacts", icon: User, labelKey: "crm.search.groups.contacts" },
-  { name: "jobs", icon: Briefcase, labelKey: "crm.search.groups.jobs" },
+  { name: "candidates", icon: User, labelKey: "crm.search.groups.candidates" },
   {
-    name: "companies",
+    name: "vacancies",
+    icon: Briefcase,
+    labelKey: "crm.search.groups.vacancies",
+  },
+  {
+    name: "units",
     icon: Building2,
-    labelKey: "crm.search.groups.companies",
+    labelKey: "crm.search.groups.units",
   },
   { name: "tasks", icon: ListTodo, labelKey: "crm.search.groups.tasks" },
   {
-    name: "contact_notes",
+    name: "candidate_notes",
     icon: FileText,
-    labelKey: "crm.search.groups.contact_notes",
+    labelKey: "crm.search.groups.candidate_notes",
   },
 ];
 
@@ -180,18 +184,18 @@ export const DESKTOP_SEARCH_RESOURCES: SearchResourceName[] =
   SEARCH_RESOURCES.map(({ name }) => name);
 
 export const MOBILE_SEARCH_RESOURCES: SearchResourceName[] =
-  DESKTOP_SEARCH_RESOURCES.filter((name) => name !== "jobs");
+  DESKTOP_SEARCH_RESOURCES.filter((name) => name !== "vacancies");
 
 type LinkableResult = Pick<
   SearchResult,
-  "resource" | "record_id" | "contact_id" | "job_id"
+  "resource" | "record_id" | "candidate_id" | "vacancy_id"
 >;
 
 /**
  * Resolve the in-app URL for a global search result.
  *
  * Returns null when the result has no reachable page on the current layout:
- * the mobile app registers no job resource, and a note or task whose parent
+ * the mobile app registers no vacancy resource, and a note or task whose parent
  * record is missing cannot be linked.
  */
 export const getSearchResultUrl = (
@@ -199,32 +203,32 @@ export const getSearchResultUrl = (
   isMobile: boolean,
 ): string | null => {
   switch (result.resource) {
-    case "companies":
-      return `/companies/${result.record_id}/show`;
-    case "contacts":
-      // On mobile, open the details tab: looking up a contact is usually
+    case "units":
+      return `/units/${result.record_id}/show`;
+    case "candidates":
+      // On mobile, open the details tab: looking up a candidate is usually
       // about reaching their email or phone, not their notes.
       return isMobile
-        ? `/contacts/${result.record_id}/show?tab=details`
-        : `/contacts/${result.record_id}/show`;
-    case "jobs":
-      return isMobile ? null : `/jobs/${result.record_id}/show`;
+        ? `/candidates/${result.record_id}/show?tab=details`
+        : `/candidates/${result.record_id}/show`;
+    case "vacancies":
+      return isMobile ? null : `/vacancies/${result.record_id}/show`;
     case "tasks":
-      // Tasks have no page of their own: link to the contact they belong to,
+      // Tasks have no page of their own: link to the candidate they belong to,
       // on mobile straight to its tasks tab.
-      if (result.contact_id == null) {
+      if (result.candidate_id == null) {
         return null;
       }
       return isMobile
-        ? `/contacts/${result.contact_id}/show?tab=tasks`
-        : `/contacts/${result.contact_id}/show`;
-    case "contact_notes":
-      if (result.contact_id == null) {
+        ? `/candidates/${result.candidate_id}/show?tab=tasks`
+        : `/candidates/${result.candidate_id}/show`;
+    case "candidate_notes":
+      if (result.candidate_id == null) {
         return null;
       }
       return isMobile
-        ? `/contacts/${result.contact_id}/notes/${result.record_id}`
-        : `/contacts/${result.contact_id}/show`;
+        ? `/candidates/${result.candidate_id}/notes/${result.record_id}`
+        : `/candidates/${result.candidate_id}/show`;
     default:
       return null;
   }

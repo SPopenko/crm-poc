@@ -20,18 +20,18 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip";
 
-import { CompanyAvatar } from "../companies/CompanyAvatar";
+import { UnitAvatar } from "../units/UnitAvatar";
 import { Markdown } from "../misc/Markdown";
 import { RelativeDate } from "../misc/RelativeDate";
 import { Status } from "../misc/Status";
-import type { ContactNote } from "../types";
+import type { CandidateNote } from "../types";
 import { NoteAttachments } from "./NoteAttachments";
 import { NoteInputs } from "./NoteInputs";
 import { useIsAuthorOrAdmin } from "../misc/useIsAuthorOrAdmin";
-import { useGetSalesName } from "../sales/useGetSalesName";
+import { useGetStaffName } from "../staff/useGetStaffName";
 import { useConfigurationContext } from "../root/ConfigurationContext";
 import { getNoteTypeIcon, getNoteTypeLabel } from "./noteTypes";
-import { NoteRelatedJob } from "./NoteRelatedJob";
+import { NoteRelatedVacancy } from "./NoteRelatedVacancy";
 
 export const Note = ({
   showStatus,
@@ -39,7 +39,7 @@ export const Note = ({
   isCompact,
 }: {
   showStatus?: boolean;
-  note: ContactNote;
+  note: CandidateNote;
   isCompact?: boolean;
 }) => {
   const [isHover, setHover] = useState(false);
@@ -51,9 +51,9 @@ export const Note = ({
   const notify = useNotify();
   const translate = useTranslate();
   const { identity } = useGetIdentity();
-  const isCurrentUser = note.sales_id === identity?.id;
-  const canChange = useIsAuthorOrAdmin(note.sales_id);
-  const salesName = useGetSalesName(note.sales_id, {
+  const isCurrentUser = note.staff_id === identity?.id;
+  const canChange = useIsAuthorOrAdmin(note.staff_id);
+  const staffName = useGetStaffName(note.staff_id, {
     enabled: !isCurrentUser,
   });
 
@@ -118,8 +118,8 @@ export const Note = ({
       className="mb-4"
     >
       <div className="flex items-center space-x-4 w-full">
-        <ReferenceField source="company_id" reference="companies" link="show">
-          <CompanyAvatar width={20} height={20} />
+        <ReferenceField source="unit_id" reference="units" link="show">
+          <UnitAvatar width={20} height={20} />
         </ReferenceField>
         <TypeIcon
           className="size-4 shrink-0 text-muted-foreground"
@@ -133,16 +133,16 @@ export const Note = ({
                 type: getNoteTypeLabel(note.type, noteTypes),
                 name: isCurrentUser
                   ? translate("resources.notes.you", { _: "you" })
-                  : salesName,
+                  : staffName,
               })
             : translate(
                 isCurrentUser
                   ? "resources.notes.you_added"
                   : "resources.notes.author_added",
-                { name: salesName },
+                { name: staffName },
               )}{" "}
           {note.application_id != null && (
-            <NoteRelatedJob applicationId={note.application_id} />
+            <NoteRelatedVacancy applicationId={note.application_id} />
           )}
           {showStatus && note.status && (
             <Status className="ml-2" status={note.status} />

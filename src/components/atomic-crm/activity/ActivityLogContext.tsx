@@ -1,6 +1,6 @@
 import { createContext, useContext } from "react";
 
-export type activityLogContextValue = "company" | "contact" | "all";
+export type activityLogContextValue = "unit" | "candidate" | "all";
 
 export const ActivityLogContext = createContext<activityLogContextValue>("all");
 

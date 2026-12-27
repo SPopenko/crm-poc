@@ -25,7 +25,7 @@ describe("globalSearch", () => {
     });
 
     await expect(
-      getDataProvider().globalSearch("acme", ["companies"], 10),
+      getDataProvider().globalSearch("acme", ["units"], 10),
     ).rejects.toMatchObject({ status: 401 });
   });
 });

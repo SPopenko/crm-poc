@@ -8,16 +8,18 @@
 type Id = number;
 
 export interface Steps {
-  addCandidatesToJob(params: {
-    jobId: Id;
-    contactIds: Id[];
-  }): Promise<{ added: unknown[]; skippedContactIds: unknown[] }>;
+  addCandidatesToVacancy(params: {
+    vacancyId: Id;
+    candidateIds: Id[];
+  }): Promise<{ added: unknown[]; skippedCandidateIds: unknown[] }>;
   moveApplication(params: {
     applicationId: Id;
     toStageId: Id;
     rejectionReason?: string;
   }): Promise<unknown>;
-  closeJobAsFilled(params: { jobId: Id }): Promise<{ rejectedCount: number }>;
+  closeVacancyAsFilled(params: {
+    vacancyId: Id;
+  }): Promise<{ rejectedCount: number }>;
   replacePipelineStage(params: {
     stageId: Id;
     targetStageId: Id;
@@ -46,14 +48,14 @@ export interface World {
   owner: Steps;
   other: Steps;
   admin: Steps;
-  jobId: Id;
+  vacancyId: Id;
   candidates: [Id, Id, Id];
   stages: { applied: Id; interview: Id; recommended: Id; declined: Id };
   read(
     resource:
       | "applications"
       | "application_stage_changes"
-      | "jobs"
+      | "vacancies"
       | "recommendation_letters",
   ): Promise<any[]>;
 }
@@ -78,9 +80,9 @@ const stageName = (world: World, id: unknown) =>
 /** The applications of the vacancy, in the order of the candidates */
 const board = async (world: World) => {
   const applications = await world.read("applications");
-  return world.candidates.flatMap((contactId) =>
+  return world.candidates.flatMap((candidateId) =>
     applications
-      .filter((row) => String(row.contact_id) === String(contactId))
+      .filter((row) => String(row.candidate_id) === String(candidateId))
       .map((row) => ({
         stage: stageName(world, row.stage_id),
         reason: row.rejection_reason ?? null,
@@ -91,7 +93,7 @@ const board = async (world: World) => {
 
 const applicationOf = async (world: World, candidate: number) =>
   (await world.read("applications")).find(
-    (row) => String(row.contact_id) === String(world.candidates[candidate]),
+    (row) => String(row.candidate_id) === String(world.candidates[candidate]),
   )!.id as Id;
 
 const card = (stage: string, reason: string | null = null) => ({
@@ -109,13 +111,13 @@ export const SCENARIOS: {
     name: "adds candidates once and moves them with their history",
     run: async (world) => {
       const [ann, bob] = world.candidates;
-      const first = await world.owner.addCandidatesToJob({
-        jobId: world.jobId,
-        contactIds: [ann, bob, ann],
+      const first = await world.owner.addCandidatesToVacancy({
+        vacancyId: world.vacancyId,
+        candidateIds: [ann, bob, ann],
       });
-      const again = await world.owner.addCandidatesToJob({
-        jobId: world.jobId,
-        contactIds: [ann],
+      const again = await world.owner.addCandidatesToVacancy({
+        vacancyId: world.vacancyId,
+        candidateIds: [ann],
       });
       await world.owner.moveApplication({
         applicationId: await applicationOf(world, 0),
@@ -129,7 +131,7 @@ export const SCENARIOS: {
       );
       return {
         added: [first.added.length, again.added.length],
-        skipped: again.skippedContactIds.map(String).length,
+        skipped: again.skippedCandidateIds.map(String).length,
         noReason,
         board: await board(world),
         history: (await world.read("application_stage_changes")).length,
@@ -147,16 +149,16 @@ export const SCENARIOS: {
     name: "refuses another recruiter, and leaves everything as it was",
     run: async (world) => {
       const [ann, bob] = world.candidates;
-      await world.owner.addCandidatesToJob({
-        jobId: world.jobId,
-        contactIds: [ann],
+      await world.owner.addCandidatesToVacancy({
+        vacancyId: world.vacancyId,
+        candidateIds: [ann],
       });
       const applicationId = await applicationOf(world, 0);
       return {
         add: await errorOf(
-          world.other.addCandidatesToJob({
-            jobId: world.jobId,
-            contactIds: [bob],
+          world.other.addCandidatesToVacancy({
+            vacancyId: world.vacancyId,
+            candidateIds: [bob],
           }),
         ),
         move: await errorOf(
@@ -185,9 +187,9 @@ export const SCENARIOS: {
     name: "issues the letter, closes the vacancy and keeps it closed",
     run: async (world) => {
       const [ann, bob, cid] = world.candidates;
-      await world.owner.addCandidatesToJob({
-        jobId: world.jobId,
-        contactIds: [ann, bob],
+      await world.owner.addCandidatesToVacancy({
+        vacancyId: world.vacancyId,
+        candidateIds: [ann, bob],
       });
       const { letter } = await world.owner.issueRecommendationLetter({
         applicationId: await applicationOf(world, 0),
@@ -201,19 +203,19 @@ export const SCENARIOS: {
           rejectionReason: "position-filled",
         },
       });
-      const [job] = await world.read("jobs");
+      const [vacancy] = await world.read("vacancies");
       return {
         number: letter.letter_number,
         next: await world.owner.nextLetterNumber({
           numberFormat: FORMAT,
           year: 2031,
         }),
-        status: job.status,
+        status: vacancy.status,
         board: await board(world),
         add: await errorOf(
-          world.owner.addCandidatesToJob({
-            jobId: world.jobId,
-            contactIds: [cid],
+          world.owner.addCandidatesToVacancy({
+            vacancyId: world.vacancyId,
+            candidateIds: [cid],
           }),
         ),
         move: await errorOf(
@@ -223,7 +225,7 @@ export const SCENARIOS: {
           }),
         ),
         close: await errorOf(
-          world.owner.closeJobAsFilled({ jobId: world.jobId }),
+          world.owner.closeVacancyAsFilled({ vacancyId: world.vacancyId }),
         ),
       };
     },
@@ -241,9 +243,9 @@ export const SCENARIOS: {
     name: "moves nobody when the letter number is taken",
     run: async (world) => {
       const [ann, bob] = world.candidates;
-      await world.owner.addCandidatesToJob({
-        jobId: world.jobId,
-        contactIds: [ann, bob],
+      await world.owner.addCandidatesToVacancy({
+        vacancyId: world.vacancyId,
+        candidateIds: [ann, bob],
       });
       const issue = async (candidate: number) =>
         world.owner.issueRecommendationLetter({
@@ -272,9 +274,9 @@ export const SCENARIOS: {
     name: "replaces a stage, moving its candidates",
     run: async (world) => {
       const [ann, bob] = world.candidates;
-      await world.owner.addCandidatesToJob({
-        jobId: world.jobId,
-        contactIds: [ann, bob],
+      await world.owner.addCandidatesToVacancy({
+        vacancyId: world.vacancyId,
+        candidateIds: [ann, bob],
       });
       const { movedCount } = await world.admin.replacePipelineStage({
         stageId: world.stages.applied,

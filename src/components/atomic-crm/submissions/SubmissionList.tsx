@@ -50,15 +50,15 @@ export const SubmissionList = () => {
   const translate = useTranslate();
   const filters = [
     <ReferenceInput
-      key="company"
-      source="company_id"
-      reference="companies"
+      key="unit"
+      source="unit_id"
+      reference="units"
       sort={{ field: "name", order: "ASC" }}
       perPage={500}
       alwaysOn
     >
       <SelectInput
-        label="resources.submissions.fields.company_name"
+        label="resources.submissions.fields.unit_name"
         optionText="name"
         emptyText={translate("resources.submissions.periods.all", { _: "All" })}
       />

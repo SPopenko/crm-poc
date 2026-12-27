@@ -14,25 +14,27 @@ export const generateLetters = (db: Db): RecommendationLetter[] => {
       isRecommendedKind(kindByStage.get(String(application.stage_id))),
     )
     .map((application, index) => {
-      const job = db.jobs.find((item) => item.id === application.job_id);
+      const vacancy = db.vacancies.find(
+        (item) => item.id === application.vacancy_id,
+      );
       const issuedAt = application.stage_entered_at;
       const year = new Date(issuedAt).getFullYear();
       return {
         id: index + 1,
         application_id: application.id,
-        contact_id: application.contact_id,
-        job_id: application.job_id,
+        candidate_id: application.candidate_id,
+        vacancy_id: application.vacancy_id,
         letter_number: `RL-${year}-${String(index + 1).padStart(4, "0")}`,
         issued_at: issuedAt,
         decision_date: issuedAt.slice(0, 10),
         comment: null,
         body: renderLetterBody(DEFAULT_LETTER_TEMPLATE.body, {
-          "vacancy.title": job?.title ?? "",
+          "vacancy.title": vacancy?.title ?? "",
         }),
         unit_name: null,
         signed_by: null,
         prepared_by: null,
-        issued_by: application.sales_id ?? null,
+        issued_by: application.staff_id ?? null,
         created_at: issuedAt,
       };
     });

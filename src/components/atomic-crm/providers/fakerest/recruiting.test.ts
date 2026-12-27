@@ -4,8 +4,8 @@ import { describe, expect, it } from "vitest";
 import type {
   Application,
   ApplicationStageChange,
-  ContactNote,
-  Job,
+  CandidateNote,
+  Vacancy,
 } from "../../types";
 import type { Db } from "./dataGenerator/types";
 import { createRecruitingMethods } from "./recruitingMethods";
@@ -19,7 +19,7 @@ const REJECTED = 4;
 const buildDb = (overrides: Record<string, unknown> = {}) =>
   ({
     configuration: [{ id: 1, config: {} }],
-    sales: [{ id: 7, first_name: "Rita", last_name: "Recruiter" }],
+    staff: [{ id: 7, first_name: "Rita", last_name: "Recruiter" }],
     pipelines: [{ id: 1, name: "Agency", is_default: true }],
     pipeline_stages: [
       {
@@ -51,8 +51,8 @@ const buildDb = (overrides: Record<string, unknown> = {}) =>
         position: 3,
       },
     ],
-    companies: [{ id: 1, name: "Acme" }],
-    contacts: [
+    units: [{ id: 1, name: "Acme" }],
+    candidates: [
       {
         id: 1,
         first_name: "Ann",
@@ -63,24 +63,24 @@ const buildDb = (overrides: Record<string, unknown> = {}) =>
       { id: 2, first_name: "Bob", last_name: "B", status: "new", tags: [] },
       { id: 3, first_name: "Cid", last_name: "C", status: "new", tags: [] },
     ],
-    jobs: [
+    vacancies: [
       {
         id: 1,
         title: "Backend engineer",
-        company_id: 1,
+        unit_id: 1,
         pipeline_id: 1,
         status: "active",
         openings: 1,
-        sales_id: 7,
+        staff_id: 7,
       },
     ],
     applications: [
-      { id: 1, job_id: 1, contact_id: 1, stage_id: SOURCED, index: 0 },
-      { id: 2, job_id: 1, contact_id: 2, stage_id: SUBMITTED, index: 0 },
+      { id: 1, vacancy_id: 1, candidate_id: 1, stage_id: SOURCED, index: 0 },
+      { id: 2, vacancy_id: 1, candidate_id: 2, stage_id: SUBMITTED, index: 0 },
     ],
     application_stage_changes: [],
     interviews: [],
-    contact_notes: [],
+    candidate_notes: [],
     tasks: [],
     tags: [],
     ...overrides,
@@ -191,8 +191,8 @@ describe("moveApplication", () => {
       note: { text: "Sent CV to the unit", type: "email" },
     });
 
-    const { data: notes } = await dataProvider.getList<ContactNote>(
-      "contact_notes",
+    const { data: notes } = await dataProvider.getList<CandidateNote>(
+      "candidate_notes",
       {
         pagination: { page: 1, perPage: 10 },
         sort: { field: "id", order: "ASC" },
@@ -201,7 +201,7 @@ describe("moveApplication", () => {
     );
     expect(notes).toHaveLength(1);
     expect(notes[0]).toMatchObject({
-      contact_id: 1,
+      candidate_id: 1,
       application_id: 1,
       text: "Sent CV to the unit",
       type: "email",
@@ -209,18 +209,21 @@ describe("moveApplication", () => {
   });
 });
 
-describe("addCandidatesToJob", () => {
-  it("adds new candidates to the first active stage and skips those already in the job", async () => {
+describe("addCandidatesToVacancy", () => {
+  it("adds new candidates to the first active stage and skips those already in the vacancy", async () => {
     const dataProvider = setup();
 
-    const result = await dataProvider.addCandidatesToJob({
-      jobId: 1,
-      contactIds: [1, 3],
+    const result = await dataProvider.addCandidatesToVacancy({
+      vacancyId: 1,
+      candidateIds: [1, 3],
     });
 
-    expect(result.skippedContactIds).toEqual([1]);
+    expect(result.skippedCandidateIds).toEqual([1]);
     expect(result.added).toHaveLength(1);
-    expect(result.added[0]).toMatchObject({ contact_id: 3, stage_id: SOURCED });
+    expect(result.added[0]).toMatchObject({
+      candidate_id: 3,
+      stage_id: SOURCED,
+    });
     const history = await getHistory(dataProvider);
     expect(history).toEqual([
       expect.objectContaining({ from_stage_id: null, to_stage_id: SOURCED }),
@@ -228,16 +231,16 @@ describe("addCandidatesToJob", () => {
   });
 });
 
-describe("closeJobAsFilled", () => {
-  it("closes the job and rejects every open application as position filled", async () => {
+describe("closeVacancyAsFilled", () => {
+  it("closes the vacancy and rejects every open application as position filled", async () => {
     const dataProvider = setup({
       applications: [
-        { id: 1, job_id: 1, contact_id: 1, stage_id: SOURCED, index: 0 },
-        { id: 2, job_id: 1, contact_id: 2, stage_id: PLACED, index: 0 },
+        { id: 1, vacancy_id: 1, candidate_id: 1, stage_id: SOURCED, index: 0 },
+        { id: 2, vacancy_id: 1, candidate_id: 2, stage_id: PLACED, index: 0 },
         {
           id: 3,
-          job_id: 1,
-          contact_id: 3,
+          vacancy_id: 1,
+          candidate_id: 3,
           stage_id: REJECTED,
           rejection_reason: "not-qualified",
           index: 0,
@@ -245,12 +248,14 @@ describe("closeJobAsFilled", () => {
       ],
     });
 
-    const result = await dataProvider.closeJobAsFilled({ jobId: 1 });
+    const result = await dataProvider.closeVacancyAsFilled({ vacancyId: 1 });
 
     expect(result.rejectedCount).toBe(1);
-    const { data: job } = await dataProvider.getOne<Job>("jobs", { id: 1 });
-    expect(job.status).toBe("filled");
-    expect(job.closed_at).toBeTruthy();
+    const { data: vacancy } = await dataProvider.getOne<Vacancy>("vacancies", {
+      id: 1,
+    });
+    expect(vacancy.status).toBe("filled");
+    expect(vacancy.closed_at).toBeTruthy();
     expect(await getApplication(dataProvider, 1)).toMatchObject({
       stage_id: REJECTED,
       rejection_reason: "position-filled",
@@ -262,11 +267,11 @@ describe("closeJobAsFilled", () => {
   });
 });
 
-describe("closeJobAsFilled for a vacancy", () => {
+describe("closeVacancyAsFilled for a vacancy", () => {
   const openApplication = {
     id: 1,
-    job_id: 1,
-    contact_id: 1,
+    vacancy_id: 1,
+    candidate_id: 1,
     stage_id: SOURCED,
     index: 0,
   };
@@ -274,15 +279,17 @@ describe("closeJobAsFilled for a vacancy", () => {
   it("records the closure reason on the vacancy", async () => {
     const dataProvider = setup({ applications: [openApplication] });
 
-    await dataProvider.closeJobAsFilled({
-      jobId: 1,
+    await dataProvider.closeVacancyAsFilled({
+      vacancyId: 1,
       status: "cancelled",
       closureReason: "cancelled-by-unit",
-      rejectionReason: "job-cancelled",
+      rejectionReason: "vacancy-cancelled",
     });
 
-    const { data: job } = await dataProvider.getOne<Job>("jobs", { id: 1 });
-    expect(job).toMatchObject({
+    const { data: vacancy } = await dataProvider.getOne<Vacancy>("vacancies", {
+      id: 1,
+    });
+    expect(vacancy).toMatchObject({
       status: "cancelled",
       closure_reason: "cancelled-by-unit",
     });
@@ -291,8 +298,8 @@ describe("closeJobAsFilled for a vacancy", () => {
   it("leaves the candidates in their stage when declining the rest is off", async () => {
     const dataProvider = setup({ applications: [openApplication] });
 
-    const result = await dataProvider.closeJobAsFilled({
-      jobId: 1,
+    const result = await dataProvider.closeVacancyAsFilled({
+      vacancyId: 1,
       rejectOthers: false,
       closureReason: "filled",
     });
@@ -305,7 +312,7 @@ describe("closeJobAsFilled for a vacancy", () => {
     const dataProvider = setup({
       applications: [
         openApplication,
-        { ...openApplication, id: 2, contact_id: 2 },
+        { ...openApplication, id: 2, candidate_id: 2 },
       ],
     });
     const recruiting = createRecruitingMethods({
@@ -318,27 +325,29 @@ describe("closeJobAsFilled for a vacancy", () => {
           return dataProvider.update(resource, params);
         },
       } as DataProvider,
-      getCurrentSalesId: async () => 7,
+      getCurrentStaffId: async () => 7,
     });
 
-    await expect(recruiting.closeJobAsFilled({ jobId: 1 })).rejects.toThrow(
-      "Network error",
-    );
-    const { data: job } = await dataProvider.getOne<Job>("jobs", { id: 1 });
-    expect(job.status).toBe("active");
+    await expect(
+      recruiting.closeVacancyAsFilled({ vacancyId: 1 }),
+    ).rejects.toThrow("Network error");
+    const { data: vacancy } = await dataProvider.getOne<Vacancy>("vacancies", {
+      id: 1,
+    });
+    expect(vacancy.status).toBe("active");
 
-    const result = await dataProvider.closeJobAsFilled({ jobId: 1 });
-    expect(result.job.status).toBe("filled");
+    const result = await dataProvider.closeVacancyAsFilled({ vacancyId: 1 });
+    expect(result.vacancy.status).toBe("filled");
     expect((await getApplication(dataProvider, 1)).stage_id).toBe(REJECTED);
     expect((await getApplication(dataProvider, 2)).stage_id).toBe(REJECTED);
   });
 
   it("refuses to close a vacancy that is already filled or cancelled", async () => {
     const dataProvider = setup({ applications: [openApplication] });
-    await dataProvider.closeJobAsFilled({ jobId: 1 });
+    await dataProvider.closeVacancyAsFilled({ vacancyId: 1 });
 
     await expect(
-      dataProvider.closeJobAsFilled({ jobId: 1, status: "cancelled" }),
+      dataProvider.closeVacancyAsFilled({ vacancyId: 1, status: "cancelled" }),
     ).rejects.toThrow("Only an active vacancy can be closed");
   });
 });
@@ -375,13 +384,19 @@ describe("replacePipelineStage", () => {
       applications: [
         {
           id: 1,
-          job_id: 1,
-          contact_id: 1,
+          vacancy_id: 1,
+          candidate_id: 1,
           stage_id: SUBMITTED,
           index: 0,
           rejection_reason: "not-qualified",
         },
-        { id: 2, job_id: 1, contact_id: 2, stage_id: SUBMITTED, index: 1 },
+        {
+          id: 2,
+          vacancy_id: 1,
+          candidate_id: 2,
+          stage_id: SUBMITTED,
+          index: 1,
+        },
       ],
     });
 
@@ -431,40 +446,40 @@ describe("replacePipelineStage", () => {
   });
 });
 
-describe("mergeContacts", () => {
+describe("mergeCandidates", () => {
   it("keeps the further stage when both records are on one vacancy", async () => {
     const dataProvider = setup({
       applications: [
-        { id: 1, job_id: 1, contact_id: 1, stage_id: SOURCED, index: 0 },
-        { id: 2, job_id: 1, contact_id: 2, stage_id: PLACED, index: 0 },
+        { id: 1, vacancy_id: 1, candidate_id: 1, stage_id: SOURCED, index: 0 },
+        { id: 2, vacancy_id: 1, candidate_id: 2, stage_id: PLACED, index: 0 },
       ],
     });
 
-    await dataProvider.mergeContacts(2, 1);
+    await dataProvider.mergeCandidates(2, 1);
 
     expect((await getApplication(dataProvider, 1)).stage_id).toBe(PLACED);
   });
 
   it("drops the loser's duplicate application and keeps the winner's", async () => {
     const dataProvider = setup({
-      jobs: [
+      vacancies: [
         {
           id: 1,
           title: "Backend engineer",
-          company_id: 1,
+          unit_id: 1,
           pipeline_id: 1,
           status: "active",
           openings: 1,
-          sales_id: 7,
+          staff_id: 7,
         },
       ],
       applications: [
-        { id: 1, job_id: 1, contact_id: 1, stage_id: SOURCED, index: 0 },
-        { id: 2, job_id: 1, contact_id: 2, stage_id: PLACED, index: 0 },
+        { id: 1, vacancy_id: 1, candidate_id: 1, stage_id: SOURCED, index: 0 },
+        { id: 2, vacancy_id: 1, candidate_id: 2, stage_id: PLACED, index: 0 },
       ],
     });
 
-    await dataProvider.mergeContacts(2, 1);
+    await dataProvider.mergeCandidates(2, 1);
 
     const { data: applications } = await dataProvider.getList<Application>(
       "applications",
@@ -481,17 +496,17 @@ describe("mergeContacts", () => {
     const letter = { decision_date: "2026-12-01", body: "Recommended" };
     const dataProvider = setup({
       applications: [
-        { id: 1, job_id: 1, contact_id: 1, stage_id: SOURCED, index: 0 },
-        { id: 2, job_id: 1, contact_id: 2, stage_id: PLACED, index: 0 },
-        { id: 3, job_id: 2, contact_id: 2, stage_id: PLACED, index: 0 },
+        { id: 1, vacancy_id: 1, candidate_id: 1, stage_id: SOURCED, index: 0 },
+        { id: 2, vacancy_id: 1, candidate_id: 2, stage_id: PLACED, index: 0 },
+        { id: 3, vacancy_id: 2, candidate_id: 2, stage_id: PLACED, index: 0 },
       ],
       recommendation_letters: [
-        { ...letter, id: 1, application_id: 2, contact_id: 2, job_id: 1 },
-        { ...letter, id: 2, application_id: 3, contact_id: 2, job_id: 2 },
+        { ...letter, id: 1, application_id: 2, candidate_id: 2, vacancy_id: 1 },
+        { ...letter, id: 2, application_id: 3, candidate_id: 2, vacancy_id: 2 },
       ],
     });
 
-    await dataProvider.mergeContacts(2, 1);
+    await dataProvider.mergeCandidates(2, 1);
 
     const { data: letters } = await dataProvider.getList(
       "recommendation_letters",
@@ -503,16 +518,16 @@ describe("mergeContacts", () => {
     );
     // The letter of the dropped duplicate application joins the kept one
     expect(letters).toMatchObject([
-      { id: 1, contact_id: 1, application_id: 1 },
-      { id: 2, contact_id: 1, application_id: 3 },
+      { id: 1, candidate_id: 1, application_id: 1 },
+      { id: 2, candidate_id: 1, application_id: 3 },
     ]);
   });
 
   it("keeps the history and interviews of a dropped duplicate application", async () => {
     const dataProvider = setup({
       applications: [
-        { id: 1, job_id: 1, contact_id: 1, stage_id: SOURCED, index: 0 },
-        { id: 2, job_id: 1, contact_id: 2, stage_id: PLACED, index: 0 },
+        { id: 1, vacancy_id: 1, candidate_id: 1, stage_id: SOURCED, index: 0 },
+        { id: 2, vacancy_id: 1, candidate_id: 2, stage_id: PLACED, index: 0 },
       ],
       application_stage_changes: [
         { id: 1, application_id: 2, from_stage_id: null, to_stage_id: PLACED },
@@ -520,7 +535,7 @@ describe("mergeContacts", () => {
       interviews: [{ id: 1, application_id: 2, status: "scheduled" }],
     });
 
-    await dataProvider.mergeContacts(2, 1);
+    await dataProvider.mergeCandidates(2, 1);
 
     const { data: interview } = await dataProvider.getOne("interviews", {
       id: 1,
@@ -534,11 +549,11 @@ describe("mergeContacts", () => {
   it("refuses to merge a candidate into itself", async () => {
     const dataProvider = setup({ applications: [] });
 
-    await expect(dataProvider.mergeContacts(1, 1)).rejects.toThrow(
+    await expect(dataProvider.mergeCandidates(1, 1)).rejects.toThrow(
       "Two different candidates",
     );
     await expect(
-      dataProvider.getOne("contacts", { id: 1 }),
+      dataProvider.getOne("candidates", { id: 1 }),
     ).resolves.toBeDefined();
   });
 });
@@ -549,7 +564,7 @@ describe("who may merge", () => {
     createDataProvider({
       db: buildDb({
         applications: [],
-        contacts: [
+        candidates: [
           { id: 1, first_name: "Ann", phone_jsonb, tags: [] },
           { id: 2, first_name: "Ann", phone_jsonb, tags: [] },
           { id: 3, first_name: "Cid", tags: [] },
@@ -565,19 +580,21 @@ describe("who may merge", () => {
   it("lets a recruiter merge two records of the same person", async () => {
     const dataProvider = asRecruiter();
 
-    await dataProvider.mergeContacts(2, 1);
+    await dataProvider.mergeCandidates(2, 1);
 
-    await expect(dataProvider.getOne("contacts", { id: 2 })).rejects.toThrow();
+    await expect(
+      dataProvider.getOne("candidates", { id: 2 }),
+    ).rejects.toThrow();
   });
 
   it("refuses a recruiter merging records that share nothing", async () => {
     const dataProvider = asRecruiter();
 
-    await expect(dataProvider.mergeContacts(3, 1)).rejects.toThrow(
+    await expect(dataProvider.mergeCandidates(3, 1)).rejects.toThrow(
       "Only an administrator",
     );
     await expect(
-      dataProvider.getOne("contacts", { id: 3 }),
+      dataProvider.getOne("candidates", { id: 3 }),
     ).resolves.toBeDefined();
   });
 });

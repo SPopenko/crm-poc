@@ -3,7 +3,7 @@ import { supabaseAdmin } from "../_shared/supabaseAdmin.ts";
 import { corsHeaders, OptionsMiddleware } from "../_shared/cors.ts";
 import { createErrorResponse } from "../_shared/utils.ts";
 import { AuthMiddleware, UserMiddleware } from "../_shared/authentication.ts";
-import { getUserSale } from "../_shared/getUserSale.ts";
+import { getUserStaffMember } from "../_shared/getUserStaffMember.ts";
 import {
   findInvalidEmail,
   MAX_SECONDARY_EMAILS,
@@ -13,31 +13,31 @@ import { findForbiddenChange } from "./profileRules.ts";
 
 const BAN_DURATION = "87600h";
 
-async function updateSaleDisabled(user_id: string, disabled: boolean) {
+async function updateStaffMemberDisabled(user_id: string, disabled: boolean) {
   return await supabaseAdmin
-    .from("sales")
+    .from("staff")
     .update({ disabled: disabled ?? false })
     .eq("user_id", user_id);
 }
 
-async function updateSaleAdministrator(
+async function updateStaffMemberAdministrator(
   user_id: string,
   administrator: boolean,
 ) {
-  const { data: sales, error: salesError } = await supabaseAdmin
-    .from("sales")
+  const { data: staff, error: staffError } = await supabaseAdmin
+    .from("staff")
     .update({ administrator })
     .eq("user_id", user_id)
     .select("*");
 
-  if (!sales?.length || salesError) {
-    console.error("Error updating user:", salesError);
-    throw salesError ?? new Error("Failed to update sale");
+  if (!staff?.length || staffError) {
+    console.error("Error updating user:", staffError);
+    throw staffError ?? new Error("Failed to update sale");
   }
-  return sales.at(0);
+  return staff.at(0);
 }
 
-async function createSale(
+async function createStaffMember(
   user_id: string,
   data: {
     email: string;
@@ -48,41 +48,41 @@ async function createSale(
     administrator: boolean;
   },
 ) {
-  const { data: sales, error: salesError } = await supabaseAdmin
-    .from("sales")
+  const { data: staff, error: staffError } = await supabaseAdmin
+    .from("staff")
     .insert({ ...data, user_id })
     .select("*");
 
-  if (!sales?.length || salesError) {
-    console.error("Error creating user:", salesError);
-    throw salesError ?? new Error("Failed to create sale");
+  if (!staff?.length || staffError) {
+    console.error("Error creating user:", staffError);
+    throw staffError ?? new Error("Failed to create sale");
   }
-  return sales.at(0);
+  return staff.at(0);
 }
 
-async function findEmailUsedByAnotherSale(
+async function findEmailUsedByAnotherStaffMember(
   emails: string[],
-  excludeSalesId?: number,
+  excludeStaffId?: number,
 ) {
   const isTakenBy = async (
     column: "email" | "secondary_emails",
     email: string,
   ) => {
-    const selected = supabaseAdmin.from("sales").select("id");
+    const selected = supabaseAdmin.from("staff").select("id");
     let query =
       column === "email"
         ? selected.eq("email", email)
         : selected.contains("secondary_emails", JSON.stringify([email]));
 
-    if (excludeSalesId !== undefined) {
-      query = query.neq("id", excludeSalesId);
+    if (excludeStaffId !== undefined) {
+      query = query.neq("id", excludeStaffId);
     }
 
-    const { data: matches, error: salesError } = await query.limit(1);
+    const { data: matches, error: staffError } = await query.limit(1);
 
-    if (salesError) {
-      console.error("Error fetching sales:", salesError);
-      throw salesError;
+    if (staffError) {
+      console.error("Error fetching staff:", staffError);
+      throw staffError;
     }
 
     return Boolean(matches?.length);
@@ -100,44 +100,44 @@ async function findEmailUsedByAnotherSale(
   return undefined;
 }
 
-async function updateSaleSecondaryEmails(
+async function updateStaffMemberSecondaryEmails(
   user_id: string,
   secondary_emails: string[],
 ) {
-  const { error: salesError } = await supabaseAdmin
-    .from("sales")
+  const { error: staffError } = await supabaseAdmin
+    .from("staff")
     .update({ secondary_emails })
     .eq("user_id", user_id);
 
-  if (salesError) {
-    console.error("Error updating user:", salesError);
-    throw salesError;
+  if (staffError) {
+    console.error("Error updating user:", staffError);
+    throw staffError;
   }
 }
 
-async function updateSaleAvatar(user_id: string, avatar: string) {
-  const { data: sales, error: salesError } = await supabaseAdmin
-    .from("sales")
+async function updateStaffMemberAvatar(user_id: string, avatar: string) {
+  const { data: staff, error: staffError } = await supabaseAdmin
+    .from("staff")
     .update({ avatar })
     .eq("user_id", user_id)
     .select("*");
 
-  if (!sales?.length || salesError) {
-    console.error("Error updating user:", salesError);
-    throw salesError ?? new Error("Failed to update sale");
+  if (!staff?.length || staffError) {
+    console.error("Error updating user:", staffError);
+    throw staffError ?? new Error("Failed to update sale");
   }
-  return sales.at(0);
+  return staff.at(0);
 }
 
-async function inviteUser(req: Request, currentUserSale: any) {
+async function inviteUser(req: Request, currentUserStaffMember: any) {
   const { email, password, first_name, last_name, disabled, administrator } =
     await req.json();
 
-  if (!currentUserSale.administrator) {
+  if (!currentUserStaffMember.administrator) {
     return createErrorResponse(401, "Not Authorized");
   }
 
-  const takenEmail = await findEmailUsedByAnotherSale(
+  const takenEmail = await findEmailUsedByAnotherStaffMember(
     email ? [email.trim().toLowerCase()] : [],
   );
   if (takenEmail) {
@@ -170,7 +170,7 @@ async function inviteUser(req: Request, currentUserSale: any) {
 
   if (!user && userError?.code === "email_exists") {
     // This may happen if users cleared their database but not the users
-    // We have to create the sale directly
+    // We have to create the staffMember directly
     const { data, error } = await supabaseAdmin.rpc("get_user_id_by_email", {
       email,
     });
@@ -184,19 +184,17 @@ async function inviteUser(req: Request, currentUserSale: any) {
 
     user = data[0];
     try {
-      const { data: existingSale, error: salesError } = await supabaseAdmin
-        .from("sales")
-        .select("*")
-        .eq("user_id", user.id);
-      if (salesError) {
-        return createErrorResponse(salesError.status, salesError.message, {
-          code: salesError.code,
+      const { data: existingStaffMember, error: staffError } =
+        await supabaseAdmin.from("staff").select("*").eq("user_id", user.id);
+      if (staffError) {
+        return createErrorResponse(staffError.status, staffError.message, {
+          code: staffError.code,
         });
       }
-      if (existingSale.length > 0) {
+      if (existingStaffMember.length > 0) {
         return createErrorResponse(
           400,
-          "A sales for this email already exists",
+          "A staff for this email already exists",
         );
       }
 
@@ -211,7 +209,7 @@ async function inviteUser(req: Request, currentUserSale: any) {
         }
       }
 
-      const sale = await createSale(user.id, {
+      const staffMember = await createStaffMember(user.id, {
         email,
         password,
         first_name,
@@ -222,7 +220,7 @@ async function inviteUser(req: Request, currentUserSale: any) {
 
       return new Response(
         JSON.stringify({
-          data: sale,
+          data: staffMember,
         }),
         {
           headers: { "Content-Type": "application/json", ...corsHeaders },
@@ -262,12 +260,15 @@ async function inviteUser(req: Request, currentUserSale: any) {
   }
 
   try {
-    await updateSaleDisabled(user.id, disabled);
-    const sale = await updateSaleAdministrator(user.id, administrator);
+    await updateStaffMemberDisabled(user.id, disabled);
+    const staffMember = await updateStaffMemberAdministrator(
+      user.id,
+      administrator,
+    );
 
     return new Response(
       JSON.stringify({
-        data: sale,
+        data: staffMember,
       }),
       {
         headers: { "Content-Type": "application/json", ...corsHeaders },
@@ -279,9 +280,9 @@ async function inviteUser(req: Request, currentUserSale: any) {
   }
 }
 
-async function patchUser(req: Request, currentUserSale: any) {
+async function patchUser(req: Request, currentUserStaffMember: any) {
   const {
-    sales_id,
+    staff_id,
     email,
     secondary_emails,
     first_name,
@@ -290,29 +291,32 @@ async function patchUser(req: Request, currentUserSale: any) {
     administrator,
     disabled,
   } = await req.json();
-  const { data: sale } = await supabaseAdmin
-    .from("sales")
+  const { data: staffMember } = await supabaseAdmin
+    .from("staff")
     .select("*")
-    .eq("id", sales_id)
+    .eq("id", staff_id)
     .single();
 
-  if (!sale) {
+  if (!staffMember) {
     return createErrorResponse(404, "Not Found");
   }
 
   // Users can only update their own profile unless they are an administrator
-  if (!currentUserSale.administrator && currentUserSale.id !== sale.id) {
+  if (
+    !currentUserStaffMember.administrator &&
+    currentUserStaffMember.id !== staffMember.id
+  ) {
     return createErrorResponse(401, "Not Authorized");
   }
 
   const emailChanged = Boolean(
-    email && email.trim().toLowerCase() !== sale.email.toLowerCase(),
+    email && email.trim().toLowerCase() !== staffMember.email.toLowerCase(),
   );
   const forbidden = findForbiddenChange({
-    isAdministrator: currentUserSale.administrator,
+    isAdministrator: currentUserStaffMember.administrator,
     emailChanged,
     secondaryEmails: normalizeSecondaryEmails(secondary_emails),
-    currentSecondaryEmails: sale.secondary_emails,
+    currentSecondaryEmails: staffMember.secondary_emails,
   });
   if (forbidden) {
     return createErrorResponse(403, forbidden.message, {
@@ -321,9 +325,9 @@ async function patchUser(req: Request, currentUserSale: any) {
   }
 
   if (emailChanged) {
-    const takenEmail = await findEmailUsedByAnotherSale(
+    const takenEmail = await findEmailUsedByAnotherStaffMember(
       [email.trim().toLowerCase()],
-      sales_id,
+      staff_id,
     );
     if (takenEmail) {
       return createErrorResponse(
@@ -360,9 +364,9 @@ async function patchUser(req: Request, currentUserSale: any) {
       );
     }
 
-    const takenEmail = await findEmailUsedByAnotherSale(
+    const takenEmail = await findEmailUsedByAnotherStaffMember(
       normalizedSecondaryEmails,
-      sales_id,
+      staff_id,
     );
     if (takenEmail) {
       return createErrorResponse(
@@ -373,10 +377,12 @@ async function patchUser(req: Request, currentUserSale: any) {
     }
   }
 
-  const primaryEmail = (email ?? sale.email).trim().toLowerCase();
+  const primaryEmail = (email ?? staffMember.email).trim().toLowerCase();
   const effectiveSecondaryEmails =
     normalizedSecondaryEmails ??
-    (Array.isArray(sale.secondary_emails) ? sale.secondary_emails : []);
+    (Array.isArray(staffMember.secondary_emails)
+      ? staffMember.secondary_emails
+      : []);
 
   if (effectiveSecondaryEmails.includes(primaryEmail)) {
     return createErrorResponse(
@@ -387,9 +393,9 @@ async function patchUser(req: Request, currentUserSale: any) {
   }
 
   const { data, error: userError } =
-    await supabaseAdmin.auth.admin.updateUserById(sale.user_id, {
+    await supabaseAdmin.auth.admin.updateUserById(staffMember.user_id, {
       ...(emailChanged && { email }),
-      ...(currentUserSale.administrator &&
+      ...(currentUserStaffMember.administrator &&
         typeof disabled === "boolean" && {
           ban_duration: disabled ? BAN_DURATION : "none",
         }),
@@ -403,11 +409,14 @@ async function patchUser(req: Request, currentUserSale: any) {
 
   try {
     if (avatar) {
-      await updateSaleAvatar(data.user.id, avatar);
+      await updateStaffMemberAvatar(data.user.id, avatar);
     }
 
     if (normalizedSecondaryEmails) {
-      await updateSaleSecondaryEmails(data.user.id, normalizedSecondaryEmails);
+      await updateStaffMemberSecondaryEmails(
+        data.user.id,
+        normalizedSecondaryEmails,
+      );
     }
   } catch (e) {
     console.error("Error patching sale:", e);
@@ -415,15 +424,15 @@ async function patchUser(req: Request, currentUserSale: any) {
   }
 
   // Only administrators can update the administrator and disabled status
-  if (!currentUserSale.administrator) {
-    const { data: new_sale } = await supabaseAdmin
-      .from("sales")
+  if (!currentUserStaffMember.administrator) {
+    const { data: new_staffMember } = await supabaseAdmin
+      .from("staff")
       .select("*")
-      .eq("id", sales_id)
+      .eq("id", staff_id)
       .single();
     return new Response(
       JSON.stringify({
-        data: new_sale,
+        data: new_staffMember,
       }),
       {
         headers: {
@@ -436,18 +445,20 @@ async function patchUser(req: Request, currentUserSale: any) {
 
   // A partial update, such as a new avatar, leaves both flags as they are
   const isAdministratorAfter =
-    typeof administrator === "boolean" ? administrator : sale.administrator;
+    typeof administrator === "boolean"
+      ? administrator
+      : staffMember.administrator;
   try {
     if (typeof disabled === "boolean") {
-      await updateSaleDisabled(data.user.id, disabled);
+      await updateStaffMemberDisabled(data.user.id, disabled);
     }
-    const updatedSale = await updateSaleAdministrator(
+    const updatedStaffMember = await updateStaffMemberAdministrator(
       data.user.id,
       isAdministratorAfter,
     );
     return new Response(
       JSON.stringify({
-        data: updatedSale,
+        data: updatedStaffMember,
       }),
       {
         headers: {
@@ -466,18 +477,18 @@ Deno.serve(async (req: Request) =>
   OptionsMiddleware(req, async (req) =>
     AuthMiddleware(req, async (req) =>
       UserMiddleware(req, async (req, user) => {
-        const currentUserSale = await getUserSale(user);
-        if (!currentUserSale) {
+        const currentUserStaffMember = await getUserStaffMember(user);
+        if (!currentUserStaffMember) {
           return createErrorResponse(401, "Unauthorized");
         }
 
         try {
           if (req.method === "POST") {
-            return await inviteUser(req, currentUserSale);
+            return await inviteUser(req, currentUserStaffMember);
           }
 
           if (req.method === "PATCH") {
-            return await patchUser(req, currentUserSale);
+            return await patchUser(req, currentUserStaffMember);
           }
         } catch (e) {
           console.error("Unhandled error in the users function:", e);

@@ -1,10 +1,10 @@
 import { render } from "vitest-browser-react";
 
-import { buildCompany, buildContact, StoryWrapper } from "@/test/StoryWrapper";
+import { buildUnit, buildCandidate, StoryWrapper } from "@/test/StoryWrapper";
 import { DEFAULT_USER } from "../providers/fakerest/authProvider";
 import { generatePipelines } from "../providers/fakerest/dataGenerator/pipelines";
 import type { Db } from "../providers/fakerest/dataGenerator/types";
-import type { Application, Contact, Job } from "../types";
+import type { Application, Candidate, Vacancy } from "../types";
 import { ApplicationSheet } from "./ApplicationSheet";
 
 // Stage ids of the single pipeline (generatePipelines)
@@ -14,10 +14,10 @@ const RECOMMENDED = 6;
 const daysAgo = (days: number) =>
   new Date(Date.now() - days * 86400000).toISOString();
 
-const job: Job = {
+const vacancy: Vacancy = {
   id: 1,
   title: "Systems technician",
-  company_id: 1,
+  unit_id: 1,
   pipeline_id: 1,
   status: "active",
   workplace: "remote",
@@ -25,27 +25,27 @@ const job: Job = {
   openings: 1,
   skills: [],
   opened_at: daysAgo(30),
-  sales_id: DEFAULT_USER.id,
+  staff_id: DEFAULT_USER.id,
 };
 
 const application: Application = {
   id: 9,
-  job_id: 1,
-  contact_id: 1,
+  vacancy_id: 1,
+  candidate_id: 1,
   stage_id: INTERVIEW,
   stage_entered_at: daysAgo(2),
   index: 0,
 };
 
-const renderPanel = (contact: Partial<Contact>, letters: unknown[] = []) =>
+const renderPanel = (candidate: Partial<Candidate>, letters: unknown[] = []) =>
   render(
     <StoryWrapper
       data={
         {
           ...generatePipelines({} as Db),
-          companies: [buildCompany({ id: 1, name: "Unit Alpha" })],
-          contacts: [buildContact({ id: 1, ...contact })],
-          jobs: [job],
+          units: [buildUnit({ id: 1, name: "Unit Alpha" })],
+          candidates: [buildCandidate({ id: 1, ...candidate })],
+          vacancies: [vacancy],
           applications: [application],
           application_stage_changes: [],
           interviews: [],
@@ -53,7 +53,11 @@ const renderPanel = (contact: Partial<Contact>, letters: unknown[] = []) =>
         } as Partial<Db>
       }
     >
-      <ApplicationSheet applicationId={9} job={job} onClose={() => {}} />
+      <ApplicationSheet
+        applicationId={9}
+        vacancy={vacancy}
+        onClose={() => {}}
+      />
     </StoryWrapper>,
   );
 
@@ -106,8 +110,8 @@ describe("Recommending a candidate from the panel", () => {
   it("opens every letter issued for the application", async () => {
     const letter = {
       application_id: 9,
-      contact_id: 1,
-      job_id: 1,
+      candidate_id: 1,
+      vacancy_id: 1,
       decision_date: "2026-12-01",
     };
     const screen = await renderPanel({}, [

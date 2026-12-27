@@ -8,8 +8,8 @@ const tables: Record<string, any[]> = {
     { id: 1, kind: "in_progress" },
     { id: 2, kind: "declined" },
   ],
-  jobs: [{ id: 1, status: "active" }],
-  contacts: [
+  vacancies: [{ id: 1, status: "active" }],
+  candidates: [
     { id: 1, document_number: "A1" },
     { id: 2, document_number: "B2" },
     { id: 3, document_number: "C3" },
@@ -17,12 +17,27 @@ const tables: Record<string, any[]> = {
   ],
   applications: [
     // declined long ago
-    { contact_id: 1, job_id: 1, stage_id: 2, stage_entered_at: "2020-01-01" },
+    {
+      candidate_id: 1,
+      vacancy_id: 1,
+      stage_id: 2,
+      stage_entered_at: "2020-01-01",
+    },
     // declined recently
-    { contact_id: 2, job_id: 1, stage_id: 2, stage_entered_at: "2026-06-01" },
+    {
+      candidate_id: 2,
+      vacancy_id: 1,
+      stage_id: 2,
+      stage_entered_at: "2026-06-01",
+    },
     // still open
-    { contact_id: 3, job_id: 1, stage_id: 1, stage_entered_at: "2020-01-01" },
-    // never applied: contact 4
+    {
+      candidate_id: 3,
+      vacancy_id: 1,
+      stage_id: 1,
+      stage_entered_at: "2020-01-01",
+    },
+    // never applied: candidate 4
   ],
 };
 

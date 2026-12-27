@@ -5,13 +5,13 @@ import { ActivityLogContext } from "./ActivityLogContext";
 import { ActivityLogIterator } from "./ActivityLogIterator";
 
 type ActivityLogProps = {
-  companyId?: Identifier;
+  unitId?: Identifier;
   pageSize?: number;
-  context?: "company" | "contact" | "all";
+  context?: "unit" | "candidate" | "all";
 };
 
 export function ActivityLog({
-  companyId,
+  unitId,
   pageSize = 20,
   context = "all",
 }: ActivityLogProps) {
@@ -19,7 +19,7 @@ export function ActivityLog({
     <ActivityLogContext.Provider value={context}>
       <InfiniteListBase
         resource="activity_log"
-        filter={companyId ? { company_id: companyId } : {}}
+        filter={unitId ? { unit_id: unitId } : {}}
         sort={{ field: "date", order: "DESC" }}
         perPage={pageSize}
         disableSyncWithLocation

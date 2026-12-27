@@ -18,12 +18,12 @@ const Header = () => {
   let currentPath: string | boolean = "/";
   if (matchPath("/", location.pathname)) {
     currentPath = "/";
-  } else if (matchPath("/contacts/*", location.pathname)) {
-    currentPath = "/contacts";
-  } else if (matchPath("/companies/*", location.pathname)) {
-    currentPath = "/companies";
-  } else if (matchPath("/jobs/*", location.pathname)) {
-    currentPath = "/jobs";
+  } else if (matchPath("/candidates/*", location.pathname)) {
+    currentPath = "/candidates";
+  } else if (matchPath("/units/*", location.pathname)) {
+    currentPath = "/units";
+  } else if (matchPath("/vacancies/*", location.pathname)) {
+    currentPath = "/vacancies";
   } else if (matchPath("/submissions/*", location.pathname)) {
     currentPath = "/submissions";
   } else {
@@ -61,18 +61,18 @@ const Header = () => {
                   />
                   <NavigationTab
                     label={translate("crm.shell.menu.vacancies")}
-                    to="/jobs"
-                    isActive={currentPath === "/jobs"}
+                    to="/vacancies"
+                    isActive={currentPath === "/vacancies"}
                   />
                   <NavigationTab
                     label={translate("crm.shell.menu.candidates")}
-                    to="/contacts"
-                    isActive={currentPath === "/contacts"}
+                    to="/candidates"
+                    isActive={currentPath === "/candidates"}
                   />
                   <NavigationTab
                     label={translate("crm.shell.menu.units")}
-                    to="/companies"
-                    isActive={currentPath === "/companies"}
+                    to="/units"
+                    isActive={currentPath === "/units"}
                   />
                   <NavigationTab
                     label={translate("crm.shell.menu.submissions")}
@@ -87,7 +87,7 @@ const Header = () => {
                 <RefreshButton />
                 <UserMenu>
                   <ProfileMenu />
-                  <CanAccess resource="sales" action="list">
+                  <CanAccess resource="staff" action="list">
                     <UsersMenu />
                   </CanAccess>
                   <CanAccess resource="configuration" action="edit">
@@ -136,10 +136,10 @@ const UsersMenu = () => {
   return (
     <DropdownMenuItem
       onClick={userMenuContext.onClose}
-      render={<Link to="/sales" className="flex items-center gap-2" />}
+      render={<Link to="/staff" className="flex items-center gap-2" />}
     >
       <Users />
-      {translate("resources.sales.name", { smart_count: 2 })}
+      {translate("resources.staff.name", { smart_count: 2 })}
     </DropdownMenuItem>
   );
 };

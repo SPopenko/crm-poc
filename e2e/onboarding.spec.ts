@@ -27,9 +27,9 @@ test("user onboarding", async ({ page }) => {
     page.getByRole("link", { name: "Open a vacancy" }),
   ).toHaveAttribute("aria-disabled", "true");
   await expect(
-    page.getByRole("link", { name: "Go to the job" }),
+    page.getByRole("link", { name: "Go to the vacancy" }),
   ).toHaveAttribute("aria-disabled", "true");
 
   await page.getByRole("link", { name: "Add a unit" }).click();
-  await expect(page).toHaveURL(/companies\/create/);
+  await expect(page).toHaveURL(/units\/create/);
 });

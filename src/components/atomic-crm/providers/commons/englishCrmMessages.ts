@@ -1,6 +1,6 @@
 export const englishCrmMessages = {
   resources: {
-    companies: {
+    units: {
       name: "Unit |||| Units",
       forcedCaseName: "Unit",
       fields: {
@@ -9,48 +9,48 @@ export const englishCrmMessages = {
         linkedin_url: "LinkedIn URL",
         phone_number: "Phone number",
         created_at: "Created at",
-        nb_contacts: "Number of contacts",
+        nb_candidates: "Number of candidates",
         sector: "Sector",
         address: "Address",
         city: "City",
         country: "Country",
         description: "Description",
         context_links: "Context links",
-        sales_id: "Account manager",
+        staff_id: "Account manager",
       },
       empty: {
-        description: "It seems your company list is empty.",
-        title: "No companies found",
+        description: "It seems your unit list is empty.",
+        title: "No units found",
       },
       import: {
-        title: "Import companies",
+        title: "Import units",
       },
       field_categories: {
-        contact: "Contact details",
+        candidate: "Contact details",
         additional_info: "Additional information",
         address: "Address",
         context: "Context",
       },
       action: {
-        create: "Create Company",
-        edit: "Edit company",
-        new: "New Company",
-        show: "Show company",
+        create: "Create Unit",
+        edit: "Edit unit",
+        new: "New Unit",
+        show: "Show unit",
       },
       added_on: "Added on %{date}",
       followed_by: "Followed by %{name}",
       followed_by_you: "Followed by you",
-      no_contacts: "No contact",
-      nb_contacts: "%{smart_count} contact |||| %{smart_count} contacts",
-      nb_open_jobs: "open job |||| open jobs",
-      contacts: "Contacts",
+      no_candidates: "No candidate",
+      nb_candidates: "%{smart_count} candidate |||| %{smart_count} candidates",
+      nb_open_vacancies: "open vacancy |||| open vacancies",
+      candidates: "Candidates",
       autocomplete: {
-        create_error: "An error occurred while creating the company",
+        create_error: "An error occurred while creating the unit",
         create_item: "Create %{item}",
-        create_label: "Start typing to create a new company",
+        create_label: "Start typing to create a new unit",
       },
     },
-    contacts: {
+    candidates: {
       name: "Candidate |||| Candidates",
       forcedCaseName: "Candidate",
       field_categories: {
@@ -65,7 +65,7 @@ export const englishCrmMessages = {
         last_name: "Last name",
         last_seen: "Last seen",
         title: "Title",
-        company_id: "Company",
+        unit_id: "Unit",
         email_jsonb: "Email addresses",
         email: "Email",
         phone_jsonb: "Phone numbers",
@@ -73,22 +73,22 @@ export const englishCrmMessages = {
         linkedin_url: "LinkedIn URL",
         background: "Background info (bio, how you met, etc)",
         has_newsletter: "Has newsletter",
-        sales_id: "Account manager",
+        staff_id: "Account manager",
         recruiter: "Recruiter",
       },
       action: {
-        add: "Add contact",
-        add_first: "Add your first contact",
+        add: "Add candidate",
+        add_first: "Add your first candidate",
         create: "Create candidate",
         edit: "Edit candidate",
         export_candidate: "Export candidate",
         export_vcard: "Export to vCard",
-        new: "New Contact",
-        show: "Show contact",
+        new: "New Candidate",
+        show: "Show candidate",
       },
       autocomplete: {
         create_item: "Create %{item}",
-        create_label: "Start typing to create a new contact",
+        create_label: "Start typing to create a new candidate",
       },
       background: {
         last_activity_on: "Last activity on %{date}",
@@ -98,16 +98,16 @@ export const englishCrmMessages = {
         status_none: "None",
       },
       position_at: "%{title} at",
-      position_at_company: "%{title} at %{company}",
+      position_at_unit: "%{title} at %{unit}",
       empty: {
-        description: "It seems your contact list is empty.",
-        title: "No contacts found",
+        description: "It seems your candidate list is empty.",
+        title: "No candidates found",
       },
       placeholders: {
         skills: "Electronics, First aid...",
       },
       import: {
-        title: "Import contacts",
+        title: "Import candidates",
       },
       inputs: {
         genders: {
@@ -123,34 +123,34 @@ export const englishCrmMessages = {
         },
       },
       list: {
-        error_loading: "Error loading contacts",
+        error_loading: "Error loading candidates",
       },
       show: {
-        error_loading: "Error loading contact",
+        error_loading: "Error loading candidate",
       },
       bulk_tag: {
         action: "Tag",
         back: "Back to tags",
         create_description:
-          "Create a new tag and apply it to the selected contacts.",
+          "Create a new tag and apply it to the selected candidates.",
         description:
-          "Choose an existing tag or create a new one for the selected contacts.",
-        empty: "No tags yet. Create one to tag the selected contacts.",
-        error: "Failed to add tag to contacts",
+          "Choose an existing tag or create a new one for the selected candidates.",
+        empty: "No tags yet. Create one to tag the selected candidates.",
+        error: "Failed to add tag to candidates",
         removed:
-          "Tag removed from %{smart_count} contact |||| Tag removed from %{smart_count} contacts",
+          "Tag removed from %{smart_count} candidate |||| Tag removed from %{smart_count} candidates",
         success:
-          "Tag added to %{smart_count} contact |||| Tag added to %{smart_count} contacts",
-        title: "Add tag to contacts",
+          "Tag added to %{smart_count} candidate |||| Tag added to %{smart_count} candidates",
+        title: "Add tag to candidates",
       },
       merge: {
         action: "Merge with a duplicate",
         confirm: "Merge",
         alias_kept:
           "• ID %{code} stays as an alias: searching it opens the kept record",
-        current_contact: "This record (will be deleted)",
+        current_candidate: "This record (will be deleted)",
         description: "Merge this record into a duplicate of the same person.",
-        error: "Failed to merge contacts",
+        error: "Failed to merge candidates",
         merging: "Merging...",
         no_additional_data: "No additional data to merge",
         no_match:
@@ -163,9 +163,9 @@ export const englishCrmMessages = {
           "%{smart_count} application will be moved |||| %{smart_count} applications will be moved",
         phones_added:
           "%{smart_count} phone number will be added |||| %{smart_count} phone numbers will be added",
-        select_target: "Please select a contact to merge with",
-        success: "Contacts merged successfully",
-        target_contact: "Record to keep",
+        select_target: "Please select a candidate to merge with",
+        success: "Candidates merged successfully",
+        target_candidate: "Record to keep",
         title: "Merge duplicate",
         warning_description:
           "All data moves to the record you keep. This action cannot be undone.",
@@ -177,7 +177,7 @@ export const englishCrmMessages = {
         before_this_month: "Before this month",
         before_this_week: "Before this week",
         managed_by_me: "Managed by me",
-        search: "Search name, company...",
+        search: "Search name, unit...",
         this_week: "This week",
         today: "Today",
         tags: "Tags",
@@ -185,17 +185,17 @@ export const englishCrmMessages = {
       },
       hot: {
         empty_change_status:
-          'Change the status of a contact by adding a note to that contact and clicking on "show options".',
-        empty_hint: 'Contacts with a "hot" status will appear here.',
-        title: "Hot Contacts",
+          'Change the status of a candidate by adding a note to that candidate and clicking on "show options".',
+        empty_hint: 'Candidates with a "hot" status will appear here.',
+        title: "Hot Candidates",
       },
     },
-    jobs: {
+    vacancies: {
       name: "Vacancy |||| Vacancies",
       forcedCaseName: "Vacancy",
       fields: {
         title: "Title",
-        company_id: "Unit",
+        unit_id: "Unit",
         pipeline_id: "Pipeline",
         status: "Status",
         openings: "Openings",
@@ -206,7 +206,7 @@ export const englishCrmMessages = {
         salary_min: "Minimum salary",
         salary_max: "Maximum salary",
         recruiter: "Recruiter",
-        sales_id: "Recruiter",
+        staff_id: "Recruiter",
         skills: "Skills",
         description: "Description",
         opened_at: "Opened on",
@@ -235,7 +235,7 @@ export const englishCrmMessages = {
         edit: "Edit vacancy",
       },
       sections: {
-        job: "Vacancy",
+        vacancy: "Vacancy",
         position: "Position",
       },
       form: {
@@ -271,7 +271,7 @@ export const englishCrmMessages = {
         description: "They join the first stage of the pipeline.",
         search: "Search by name, ID, phone or tag",
         no_match: "No candidate matches this search",
-        already_in_job: "Already added",
+        already_in_vacancy: "Already added",
         refine: "%{count} matches, refine the search to see more",
         added:
           "%{smart_count} candidate added |||| %{smart_count} candidates added",
@@ -351,8 +351,8 @@ export const englishCrmMessages = {
     applications: {
       name: "Application |||| Applications",
       fields: {
-        job_id: "Vacancy",
-        contact_id: "Candidate",
+        vacancy_id: "Vacancy",
+        candidate_id: "Candidate",
         stage_id: "Stage",
         rejection_reason: "Rejection reason",
       },
@@ -364,8 +364,8 @@ export const englishCrmMessages = {
       name: "Submission |||| Submissions",
       fields: {
         candidate: "Candidate",
-        job_title: "Vacancy",
-        company_name: "Unit",
+        vacancy_title: "Vacancy",
+        unit_name: "Unit",
         stage_name: "Current stage",
         submitted_at: "Submitted on",
         submitted_by: "Submitted by",
@@ -388,7 +388,7 @@ export const englishCrmMessages = {
         status: "Status",
         date: "Date",
         attachments: "Attachments",
-        contact_id: "Contact",
+        candidate_id: "Candidate",
       },
       action: {
         add: "Add note",
@@ -412,9 +412,9 @@ export const englishCrmMessages = {
       list: {
         error_loading: "Error loading notes",
       },
-      note_for_contact: "Note for %{name}",
+      note_for_candidate: "Note for %{name}",
       stepper: {
-        hint: "Go to a contact page and add a note",
+        hint: "Go to a candidate page and add a note",
       },
       added: "Note added",
       inputs: {
@@ -429,7 +429,7 @@ export const englishCrmMessages = {
         note_or_attachment_required: "A note or an attachment is required",
       },
     },
-    sales: {
+    staff: {
       name: "User |||| Users",
       fields: {
         first_name: "First name",
@@ -463,7 +463,7 @@ export const englishCrmMessages = {
         text: "Description",
         due_date: "Due date",
         type: "Type",
-        contact_id: "Contact",
+        candidate_id: "Candidate",
         due_short: "due",
       },
       action: {
@@ -487,7 +487,7 @@ export const englishCrmMessages = {
         edit_for: "Edit task for %{name}",
       },
       empty: "No tasks yet",
-      empty_list_hint: "Tasks added to your contacts will appear here.",
+      empty_list_hint: "Tasks added to your candidates will appear here.",
       filters: {
         later: "Later",
         overdue: "Overdue",
@@ -496,7 +496,7 @@ export const englishCrmMessages = {
         tomorrow: "Tomorrow",
         with_pending: "With pending tasks",
       },
-      regarding_contact: "(Re: %{name})",
+      regarding_candidate: "(Re: %{name})",
       updated: "Task updated",
     },
     tags: {
@@ -587,13 +587,13 @@ export const englishCrmMessages = {
       title: "Changelog",
     },
     activity: {
-      added_company: "%{name} added company",
-      you_added_company: "You added company",
-      added_contact: "%{name} added",
-      you_added_contact: "You added",
+      added_unit: "%{name} added unit",
+      you_added_unit: "You added unit",
+      added_candidate: "%{name} added",
+      you_added_candidate: "You added",
       added_note: "%{name} added a note about",
       you_added_note: "You added a note about",
-      at_company: "at",
+      at_unit: "at",
       to: "to",
       load_more: "Load more activity",
     },
@@ -645,17 +645,17 @@ export const englishCrmMessages = {
       title: "Search",
       placeholder: "Search candidates, vacancies, units, tasks and notes...",
       hint: "Type at least %{min} characters to search",
-      recent_contacts: "Recently viewed",
+      recent_candidates: "Recently viewed",
       empty: "No result found",
       error: "Search is unavailable right now. Please try again.",
       untitled_result: "(no title)",
       show_more: "Show more",
       groups: {
-        contacts: "Candidates",
-        companies: "Units",
+        candidates: "Candidates",
+        units: "Units",
         tasks: "Tasks",
-        contact_notes: "Candidate notes",
-        jobs: "Vacancies",
+        candidate_notes: "Candidate notes",
+        vacancies: "Vacancies",
       },
     },
     image_editor: {
@@ -702,9 +702,6 @@ export const englishCrmMessages = {
     },
     settings: {
       about: "About",
-      companies: {
-        sectors: "Sectors",
-      },
       candidates: {
         statuses: "Candidate statuses",
         sources: "Candidate sources",
@@ -715,6 +712,7 @@ export const englishCrmMessages = {
         task_types: "Task types",
       },
       units: {
+        sectors: "Sectors",
         currency: "Currency",
         rejection_reasons: "Rejection reasons",
         industries: "Industries",
@@ -745,7 +743,7 @@ export const englishCrmMessages = {
           candidateStatuses:
             "Set automatically when a candidate is placed. It can be renamed, not deleted.",
           rejectionReasons:
-            "Used when a job is closed as filled. It can be renamed, not deleted.",
+            "Used when a vacancy is closed as filled. It can be renamed, not deleted.",
           closureReasons:
             "Used when a vacancy is set to Filled. It can be renamed, not deleted.",
           taskTypes:
@@ -817,7 +815,7 @@ export const englishCrmMessages = {
       archived: "Archived",
       copy_suffix: "(copy)",
       stage_count: "%{smart_count} stage |||| %{smart_count} stages",
-      job_count: "%{smart_count} job |||| %{smart_count} jobs",
+      vacancy_count: "%{smart_count} vacancy |||| %{smart_count} vacancies",
       applications_count:
         "%{smart_count} application |||| %{smart_count} applications",
       saved: "Pipeline saved",
@@ -892,7 +890,7 @@ export const englishCrmMessages = {
         "Other addresses you send emails from. Leave one empty to remove it.",
       inbound: {
         description:
-          "You can start sending emails to your server's inbound email address, e.g. by adding it to the %{field} field. Atomic CRM will process the emails and add notes to the corresponding contacts.",
+          "You can start sending emails to your server's inbound email address, e.g. by adding it to the %{field} field. Atomic CRM will process the emails and add notes to the corresponding candidates.",
         title: "Inbound email",
       },
       mcp: {

@@ -220,10 +220,10 @@ const ImportFromJsonSuccess = ({
 
 const hasFailedImports = (failedImports: ImportFromJsonFailures) => {
   return (
-    failedImports.sales.length > 0 ||
+    failedImports.staff.length > 0 ||
     failedImports.contactPoints.length > 0 ||
-    failedImports.companies.length > 0 ||
-    failedImports.contacts.length > 0 ||
+    failedImports.units.length > 0 ||
+    failedImports.candidates.length > 0 ||
     failedImports.notes.length > 0 ||
     failedImports.tasks.length > 0
   );
@@ -262,14 +262,14 @@ const ImportStats = ({
   translate: (key: string, options?: any) => string;
 }) => {
   const data = [
-    { entity: "users", key: "sales", defaultLabel: "Users" },
-    { entity: "units", key: "companies", defaultLabel: "Units" },
+    { entity: "users", key: "staff", defaultLabel: "Users" },
+    { entity: "units", key: "units", defaultLabel: "Units" },
     {
       entity: "contact_points",
       key: "contactPoints",
       defaultLabel: "Contact points",
     },
-    { entity: "candidates", key: "contacts", defaultLabel: "Candidates" },
+    { entity: "candidates", key: "candidates", defaultLabel: "Candidates" },
     { entity: "notes", key: "notes", defaultLabel: "Notes" },
     { entity: "tasks", key: "tasks", defaultLabel: "Tasks" },
   ].map(({ entity, key, defaultLabel }) => ({

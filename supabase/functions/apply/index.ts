@@ -59,9 +59,9 @@ const hashAddress = async (address: string) => {
 
 const findOpenVacancy = async (id: number) => {
   const { data } = await supabaseAdmin
-    .from("jobs")
+    .from("vacancies")
     .select(
-      "id, title, status, is_public, sales_id, pipeline_id, who_can_apply, companies(name)",
+      "id, title, status, is_public, staff_id, pipeline_id, who_can_apply, units(name)",
     )
     .eq("id", id)
     .maybeSingle();
@@ -75,9 +75,7 @@ const handleGet = async (req: Request) => {
   }
   const vacancy = await findOpenVacancy(id);
   if (!vacancy) return createErrorResponse(404, "Vacancy not found");
-  const unit = Array.isArray(vacancy.companies)
-    ? vacancy.companies[0]
-    : vacancy.companies;
+  const unit = Array.isArray(vacancy.units) ? vacancy.units[0] : vacancy.units;
   return json({
     id: vacancy.id,
     title: vacancy.title,
@@ -141,12 +139,11 @@ const handlePost = async (req: Request) => {
   const { firstName, lastName } = splitFullName(input.fullName);
   const reference = newReference();
 
-  const { data: contact, error: contactError } = await supabaseAdmin
-    .from("contacts")
+  const { data: candidate, error: candidateError } = await supabaseAdmin
+    .from("candidates")
     .insert({
       first_name: firstName,
       last_name: lastName,
-      contact_type: "candidate",
       title: input.preferredRole,
       date_of_birth: input.dateOfBirth,
       citizenship: input.citizenship,
@@ -178,23 +175,23 @@ const handlePost = async (req: Request) => {
     })
     .select("id")
     .single();
-  if (contactError || !contact) {
-    console.error("apply: contact insert failed", contactError);
+  if (candidateError || !candidate) {
+    console.error("apply: candidate insert failed", candidateError);
     return fail("Could not save the application");
   }
 
   const { error: applicationError } = await supabaseAdmin
     .from("applications")
     .insert({
-      job_id: vacancy.id,
-      contact_id: contact.id,
+      vacancy_id: vacancy.id,
+      candidate_id: candidate.id,
       stage_id: stage.id,
       source: SOURCE,
-      sales_id: vacancy.sales_id,
+      staff_id: vacancy.staff_id,
     });
   if (applicationError) {
     console.error("apply: application insert failed", applicationError);
-    await supabaseAdmin.from("contacts").delete().eq("id", contact.id);
+    await supabaseAdmin.from("candidates").delete().eq("id", candidate.id);
     return fail("Could not save the application");
   }
 

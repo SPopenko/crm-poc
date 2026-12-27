@@ -1,25 +1,25 @@
 import { expect, test } from "./fixtures";
 
 const CSV = [
-  "first_name,last_name,title,company,email_work",
+  "first_name,last_name,title,unit,email_work",
   "Olena,Importova,Driver,North Unit,olena.import@example.com",
   "Marta,Importova,Welder,North Unit,marta.import@example.com",
 ].join("\n");
 
 // The user with this email exists, so the import reuses the account.
 const JSON_FILE = JSON.stringify({
-  sales: [
+  staff: [
     { id: 1, first_name: "John", last_name: "Doe", email: "john@doe.com" },
   ],
-  companies: [{ id: 10, name: "Json Unit" }],
-  contacts: [
-    { id: 100, first_name: "Ivan", last_name: "Jsonov", company_id: 10 },
+  units: [{ id: 10, name: "Json Unit" }],
+  candidates: [
+    { id: 100, first_name: "Ivan", last_name: "Jsonov", unit_id: 10 },
   ],
   notes: [
     {
       id: 1,
-      contact_id: 100,
-      sales_id: 1,
+      candidate_id: 100,
+      staff_id: 1,
       text: "Imported note",
       date: "2026-04-10T09:00:00.000Z",
     },
@@ -27,8 +27,8 @@ const JSON_FILE = JSON.stringify({
   tasks: [
     {
       id: 1,
-      contact_id: 100,
-      sales_id: 1,
+      candidate_id: 100,
+      staff_id: 1,
       text: "Imported task",
       due_date: "2026-04-11T09:00:00.000Z",
     },
@@ -36,9 +36,9 @@ const JSON_FILE = JSON.stringify({
 });
 
 test.describe("imports", () => {
-  test.beforeEach(async ({ page, createSales, isMobile }) => {
+  test.beforeEach(async ({ page, createStaff, isMobile }) => {
     test.skip(isMobile, "Imports are desktop features");
-    await createSales({
+    await createStaff({
       first_name: "John",
       last_name: "Doe",
       email: "john@doe.com",
@@ -53,7 +53,7 @@ test.describe("imports", () => {
   });
 
   test("imports candidates from a CSV file", async ({ page }) => {
-    await page.goto("/#/contacts");
+    await page.goto("/#/candidates");
     await page.getByRole("button", { name: "Import CSV" }).click();
     const dialog = page.getByRole("dialog");
     await dialog.locator('input[type="file"]').setInputFiles({
@@ -66,7 +66,7 @@ test.describe("imports", () => {
     await expect(
       page.getByText(/Imported 2 records, with 0 errors/),
     ).toBeVisible();
-    await page.goto("/#/contacts");
+    await page.goto("/#/candidates");
     await expect(page.getByText("Olena Importova")).toBeVisible();
     await expect(page.getByText("Marta Importova")).toBeVisible();
   });
@@ -85,7 +85,7 @@ test.describe("imports", () => {
     await expect(
       page.getByText("All records were imported successfully."),
     ).toBeVisible();
-    await page.goto("/#/contacts");
+    await page.goto("/#/candidates");
     await page.getByText("Ivan Jsonov").click();
     await expect(page.getByText("Imported note")).toBeVisible();
     await expect(page.getByText("Imported task")).toBeVisible();

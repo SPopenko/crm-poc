@@ -18,12 +18,12 @@ export interface StageDialogResult {
 export interface StageDialogProps {
   application: Pick<
     Application,
-    "id" | "job_id" | "contact_id" | "stage_id"
+    "id" | "vacancy_id" | "candidate_id" | "stage_id"
   > & {
     first_name?: string | null;
     last_name?: string | null;
-    job_title?: string | null;
-    company_id?: Identifier | null;
+    vacancy_title?: string | null;
+    unit_id?: Identifier | null;
   };
   toStage: PipelineStage;
   /** Whether the dialog may be skipped (offer, interview) */

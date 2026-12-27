@@ -1,10 +1,10 @@
-import { toLocalIsoDate } from "../contacts/candidateProfile";
+import { toLocalIsoDate } from "../candidates/candidateProfile";
 import type {
   Application,
-  Company,
-  Contact,
+  Unit,
+  Candidate,
   Interview,
-  Job,
+  Vacancy,
   RecommendationLetter,
 } from "../types";
 
@@ -220,9 +220,9 @@ const formatDate = (value: string | null | undefined, locale: string) =>
 
 /** The values of every letter field for one application */
 export const buildLetterValues = ({
-  contact,
-  job,
-  company,
+  candidate,
+  vacancy,
+  unit,
   application,
   interviews,
   decisionDate,
@@ -231,8 +231,8 @@ export const buildLetterValues = ({
   documentTypeLabel,
   locale = "en",
 }: {
-  contact: Pick<
-    Contact,
+  candidate: Pick<
+    Candidate,
     | "first_name"
     | "last_name"
     | "date_of_birth"
@@ -240,8 +240,8 @@ export const buildLetterValues = ({
     | "document_type"
     | "document_number"
   >;
-  job: Pick<Job, "title" | "position_code">;
-  company?: Pick<Company, "name"> | null;
+  vacancy: Pick<Vacancy, "title" | "position_code">;
+  unit?: Pick<Unit, "name"> | null;
   application: Pick<Application, "created_at">;
   interviews: Pick<Interview, "scheduled_at" | "status">[];
   decisionDate: string;
@@ -263,21 +263,21 @@ export const buildLetterValues = ({
         new Date(b.scheduled_at).getTime() - new Date(a.scheduled_at).getTime(),
     )[0];
   const document = [
-    documentTypeLabel ?? contact.document_type,
-    contact.document_number,
+    documentTypeLabel ?? candidate.document_type,
+    candidate.document_number,
   ]
     .filter(Boolean)
     .join(" ");
   return {
-    "candidate.full_name": [contact.first_name, contact.last_name]
+    "candidate.full_name": [candidate.first_name, candidate.last_name]
       .filter(Boolean)
       .join(" "),
-    "candidate.date_of_birth": formatDate(contact.date_of_birth, locale),
-    "candidate.citizenship": countryName(contact.citizenship ?? "", locale),
+    "candidate.date_of_birth": formatDate(candidate.date_of_birth, locale),
+    "candidate.citizenship": countryName(candidate.citizenship ?? "", locale),
     "candidate.id_document": document,
-    "vacancy.title": job.title,
-    "vacancy.position_code": job.position_code ?? "",
-    "unit.name": company?.name ?? "",
+    "vacancy.title": vacancy.title,
+    "vacancy.position_code": vacancy.position_code ?? "",
+    "unit.name": unit?.name ?? "",
     "application.date": formatDate(application.created_at, locale),
     "interview.date": formatDate(lastInterview?.scheduled_at, locale),
     "decision.date": formatDate(decisionDate, locale),

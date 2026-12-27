@@ -1,29 +1,29 @@
 import { render } from "vitest-browser-react";
-import { buildCompany, StoryWrapper } from "@/test/StoryWrapper";
+import { buildUnit, StoryWrapper } from "@/test/StoryWrapper";
 
 import type { Db } from "../providers/fakerest/dataGenerator/types";
 
-const job = (overrides: Record<string, unknown>) => ({
+const vacancy = (overrides: Record<string, unknown>) => ({
   id: 1,
   title: "Logistics coordinator",
-  company_id: 1,
+  unit_id: 1,
   pipeline_id: 1,
   status: "active",
   openings: 1,
   skills: [],
   opened_at: "2026-12-01",
   is_public: true,
-  sales_id: null,
+  staff_id: null,
   ...overrides,
 });
 
 const data = (): Partial<Db> =>
   ({
-    companies: [buildCompany({ id: 1, name: "Unit North" })],
-    jobs: [
-      job({}),
-      job({ id: 2, title: "Closed one", status: "filled" }),
-      job({ id: 3, title: "Internal one", is_public: false }),
+    units: [buildUnit({ id: 1, name: "Unit North" })],
+    vacancies: [
+      vacancy({}),
+      vacancy({ id: 2, title: "Closed one", status: "filled" }),
+      vacancy({ id: 3, title: "Internal one", is_public: false }),
     ],
   }) as unknown as Partial<Db>;
 

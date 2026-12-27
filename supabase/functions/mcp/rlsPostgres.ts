@@ -35,7 +35,7 @@ export interface SqlPool {
 export interface QueryOptions {
   // Runs the statement in a READ ONLY transaction: Postgres then refuses any
   // write, including those hidden inside a volatile function called from a
-  // SELECT (merge_contacts, pg_net's request queue...).
+  // SELECT (merge_candidates, pg_net's request queue...).
   readOnly?: boolean;
   // For model-written SQL: keep at most MAX_ROWS rows and MAX_RESULT_BYTES of
   // them. A read is fetched through a cursor, so the rest is never loaded.

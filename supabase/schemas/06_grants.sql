@@ -16,8 +16,8 @@ revoke all on function public.can_work_application(bigint) from public, anon;
 grant execute on function public.can_work_application(bigint) to authenticated, service_role;
 revoke all on function public.can_work_vacancy(bigint) from public, anon;
 grant execute on function public.can_work_vacancy(bigint) to authenticated, service_role;
-revoke all on function public.current_sales_id() from public, anon;
-grant execute on function public.current_sales_id() to authenticated, service_role;
+revoke all on function public.current_staff_id() from public, anon;
+grant execute on function public.current_staff_id() to authenticated, service_role;
 revoke all on function public.is_admin() from public, anon;
 grant execute on function public.is_admin() to authenticated, service_role;
 revoke all on function public.is_active_user() from public, anon;
@@ -42,10 +42,10 @@ revoke all on function public.handle_audit_log_immutable() from public, anon, au
 grant execute on function public.handle_audit_log_immutable() to service_role;
 revoke all on function public.handle_candidate_code() from public, anon, authenticated;
 grant execute on function public.handle_candidate_code() to service_role;
-revoke all on function public.handle_company_saved() from public, anon, authenticated;
-grant execute on function public.handle_company_saved() to service_role;
-revoke all on function public.handle_contact_note_created_or_updated() from public, anon, authenticated;
-grant execute on function public.handle_contact_note_created_or_updated() to service_role;
+revoke all on function public.handle_unit_saved() from public, anon, authenticated;
+grant execute on function public.handle_unit_saved() to service_role;
+revoke all on function public.handle_candidate_note_created_or_updated() from public, anon, authenticated;
+grant execute on function public.handle_candidate_note_created_or_updated() to service_role;
 revoke all on function public.handle_new_user() from public, anon, authenticated;
 grant execute on function public.handle_new_user() to service_role;
 revoke all on function public.handle_tag_deleted() from public, anon, authenticated;
@@ -56,8 +56,8 @@ revoke all on function public.lowercase_email_jsonb() from public, anon, authent
 grant execute on function public.lowercase_email_jsonb() to service_role;
 revoke all on function public.protect_closed_vacancy() from public, anon, authenticated;
 grant execute on function public.protect_closed_vacancy() to service_role;
-revoke all on function public.set_sales_id_default() from public, anon, authenticated;
-grant execute on function public.set_sales_id_default() to service_role;
+revoke all on function public.set_staff_id_default() from public, anon, authenticated;
+grant execute on function public.set_staff_id_default() to service_role;
 revoke all on function public.stamp_letter() from public, anon, authenticated;
 grant execute on function public.stamp_letter() to service_role;
 revoke all on function public.stamp_stage_change() from public, anon, authenticated;
@@ -69,17 +69,17 @@ revoke all on function public.assign_record_id() from public, anon, authenticate
 grant execute on function public.assign_record_id() to service_role;
 
 -- Table grants
-grant all on table public.companies to authenticated;
-grant all on table public.companies to service_role;
+grant all on table public.units to authenticated;
+grant all on table public.units to service_role;
 
-grant all on table public.contacts to authenticated;
-grant all on table public.contacts to service_role;
+grant all on table public.candidates to authenticated;
+grant all on table public.candidates to service_role;
 
-grant all on table public.contact_notes to authenticated;
-grant all on table public.contact_notes to service_role;
+grant all on table public.candidate_notes to authenticated;
+grant all on table public.candidate_notes to service_role;
 
-grant all on table public.sales to authenticated;
-grant all on table public.sales to service_role;
+grant all on table public.staff to authenticated;
+grant all on table public.staff to service_role;
 
 grant all on table public.tags to authenticated;
 grant all on table public.tags to service_role;
@@ -100,8 +100,8 @@ grant all on table public.user_invitations to service_role;
 grant all on table public.activity_log to authenticated;
 grant all on table public.activity_log to service_role;
 
-grant all on table public.companies_summary to authenticated;
-grant all on table public.companies_summary to service_role;
+grant all on table public.units_summary to authenticated;
+grant all on table public.units_summary to service_role;
 
 grant all on table public.pipelines to authenticated;
 grant all on table public.pipelines to service_role;
@@ -109,8 +109,8 @@ grant all on table public.pipelines to service_role;
 grant all on table public.pipeline_stages to authenticated;
 grant all on table public.pipeline_stages to service_role;
 
-grant all on table public.jobs to authenticated;
-grant all on table public.jobs to service_role;
+grant all on table public.vacancies to authenticated;
+grant all on table public.vacancies to service_role;
 
 grant all on table public.applications to authenticated;
 grant all on table public.applications to service_role;
@@ -135,8 +135,8 @@ revoke all on table public.audit_log from authenticated;
 grant select on table public.audit_log to authenticated;
 grant select, insert on table public.audit_log to service_role;
 
-grant all on table public.jobs_summary to authenticated;
-grant all on table public.jobs_summary to service_role;
+grant all on table public.vacancies_summary to authenticated;
+grant all on table public.vacancies_summary to service_role;
 
 grant all on table public.applications_summary to authenticated;
 grant all on table public.applications_summary to service_role;
@@ -155,8 +155,8 @@ grant all on table public.apply_throttle to service_role;
 revoke all on function public.claim_apply_slot(text, text, bigint, integer, integer, integer, integer) from public, anon, authenticated;
 grant execute on function public.claim_apply_slot(text, text, bigint, integer, integer, integer, integer) to service_role;
 
-grant all on table public.contacts_summary to authenticated;
-grant all on table public.contacts_summary to service_role;
+grant all on table public.candidates_summary to authenticated;
+grant all on table public.candidates_summary to service_role;
 
 grant select on table public.init_state to anon;
 grant all on table public.init_state to authenticated;
@@ -174,16 +174,16 @@ revoke all on sequence public.candidate_ua_seq from anon, authenticated;
 grant all on sequence public.candidate_ua_seq to service_role;
 revoke all on sequence public.candidate_fn_seq from anon, authenticated;
 grant all on sequence public.candidate_fn_seq to service_role;
-revoke all on sequence public.companies_id_seq from anon, authenticated;
-grant all on sequence public.companies_id_seq to service_role;
-revoke all on sequence public."contactNotes_id_seq" from anon, authenticated;
-grant all on sequence public."contactNotes_id_seq" to service_role;
-revoke all on sequence public.contacts_id_seq from anon, authenticated;
-grant all on sequence public.contacts_id_seq to service_role;
+revoke all on sequence public.units_id_seq from anon, authenticated;
+grant all on sequence public.units_id_seq to service_role;
+revoke all on sequence public."candidateNotes_id_seq" from anon, authenticated;
+grant all on sequence public."candidateNotes_id_seq" to service_role;
+revoke all on sequence public.candidates_id_seq from anon, authenticated;
+grant all on sequence public.candidates_id_seq to service_role;
 revoke all on sequence public.favicons_excluded_domains_id_seq from anon, authenticated;
 grant all on sequence public.favicons_excluded_domains_id_seq to service_role;
-revoke all on sequence public.sales_id_seq from anon, authenticated;
-grant all on sequence public.sales_id_seq to service_role;
+revoke all on sequence public.staff_id_seq from anon, authenticated;
+grant all on sequence public.staff_id_seq to service_role;
 revoke all on sequence public.tags_id_seq from anon, authenticated;
 grant all on sequence public.tags_id_seq to service_role;
 revoke all on sequence public.tasks_id_seq from anon, authenticated;
@@ -192,8 +192,8 @@ revoke all on sequence public.pipelines_id_seq from anon, authenticated;
 grant all on sequence public.pipelines_id_seq to service_role;
 revoke all on sequence public.pipeline_stages_id_seq from anon, authenticated;
 grant all on sequence public.pipeline_stages_id_seq to service_role;
-revoke all on sequence public.jobs_id_seq from anon, authenticated;
-grant all on sequence public.jobs_id_seq to service_role;
+revoke all on sequence public.vacancies_id_seq from anon, authenticated;
+grant all on sequence public.vacancies_id_seq to service_role;
 revoke all on sequence public.applications_id_seq from anon, authenticated;
 grant all on sequence public.applications_id_seq to service_role;
 revoke all on sequence public.application_stage_changes_id_seq from anon, authenticated;
@@ -215,13 +215,13 @@ grant all on table public.applicant_source_archive to service_role;
 
 revoke all on function public.request_attachments_cleanup(jsonb) from public, anon, authenticated;
 grant execute on function public.request_attachments_cleanup(jsonb) to service_role;
-revoke all on function public.cleanup_contact_files() from public, anon, authenticated;
-grant execute on function public.cleanup_contact_files() to service_role;
+revoke all on function public.cleanup_candidate_files() from public, anon, authenticated;
+grant execute on function public.cleanup_candidate_files() to service_role;
 
 revoke all on function public.move_application(bigint, bigint, integer, text, text, text) from public, anon;
 grant execute on function public.move_application(bigint, bigint, integer, text, text, text) to authenticated, service_role;
-revoke all on function public.add_candidates_to_job(bigint, bigint[], text) from public, anon;
-grant execute on function public.add_candidates_to_job(bigint, bigint[], text) to authenticated, service_role;
+revoke all on function public.add_candidates_to_vacancy(bigint, bigint[], text) from public, anon;
+grant execute on function public.add_candidates_to_vacancy(bigint, bigint[], text) to authenticated, service_role;
 revoke all on function public.close_vacancy(bigint, text, text, boolean, text) from public, anon;
 grant execute on function public.close_vacancy(bigint, text, text, boolean, text) to authenticated, service_role;
 revoke all on function public.replace_pipeline_stage(bigint, bigint) from public, anon;

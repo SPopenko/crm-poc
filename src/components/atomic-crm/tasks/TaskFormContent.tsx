@@ -5,13 +5,13 @@ import { TextInput } from "@/components/admin/text-input";
 import { required } from "ra-core";
 import { DateTimeInput } from "@/components/admin";
 
-import { contactOptionText } from "../misc/ContactOption";
+import { candidateOptionText } from "../misc/CandidateOption";
 import { useConfigurationContext } from "../root/ConfigurationContext";
 
 export const TaskFormContent = ({
-  selectContact,
+  selectCandidate,
 }: {
-  selectContact?: boolean;
+  selectCandidate?: boolean;
 }) => {
   const { taskTypes } = useConfigurationContext();
   return (
@@ -26,11 +26,11 @@ export const TaskFormContent = ({
         className="m-0"
         helperText={false}
       />
-      {selectContact && (
-        <ReferenceInput source="contact_id" reference="contacts_summary">
+      {selectCandidate && (
+        <ReferenceInput source="candidate_id" reference="candidates_summary">
           <AutocompleteInput
-            label="resources.tasks.fields.contact_id"
-            optionText={contactOptionText}
+            label="resources.tasks.fields.candidate_id"
+            optionText={candidateOptionText}
             helperText={false}
             validate={required()}
             modal

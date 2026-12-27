@@ -27,7 +27,7 @@ export const RejectDialog = ({
     <StageDialogFrame
       title={t("reject_title", {
         name: candidateName(application),
-        job: application.job_title ?? "",
+        vacancy: application.vacancy_title ?? "",
       })}
       skippable={skippable}
       onSkip={onSkip}

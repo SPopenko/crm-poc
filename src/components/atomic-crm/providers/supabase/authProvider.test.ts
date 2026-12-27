@@ -18,20 +18,20 @@ describe("Supabase session isolation", () => {
   beforeEach(() => {
     vi.resetAllMocks();
     localStorage.removeItem("RaStore.auth.is_initialized");
-    localStorage.removeItem("RaStore.auth.current_sale");
+    localStorage.removeItem("RaStore.auth.current_staffMember");
     signOut.mockResolvedValue({ error: null });
     select.mockResolvedValue({ data: [{ is_initialized: 0 }] });
   });
 
   it("logs out only the browser session and clears the identity cache", async () => {
     localStorage.setItem("RaStore.auth.is_initialized", "true");
-    localStorage.setItem("RaStore.auth.current_sale", '{"id":1}');
+    localStorage.setItem("RaStore.auth.current_staffMember", '{"id":1}');
 
     await getAuthProvider().logout({});
 
     expect(signOut).toHaveBeenCalledExactlyOnceWith({ scope: "local" });
     expect(localStorage.getItem("RaStore.auth.is_initialized")).toBeNull();
-    expect(localStorage.getItem("RaStore.auth.current_sale")).toBeNull();
+    expect(localStorage.getItem("RaStore.auth.current_staffMember")).toBeNull();
   });
 
   it("propagates logout errors", async () => {

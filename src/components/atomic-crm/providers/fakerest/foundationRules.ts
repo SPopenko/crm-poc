@@ -5,10 +5,10 @@ import type {
   AuditEntity,
   AuditLogEntry,
   CandidateIdAlias,
-  Contact,
+  Candidate,
   Interview,
-  Job,
-  Sale,
+  Vacancy,
+  StaffMember,
 } from "../../types";
 import { issueNextCandidateId } from "../commons/candidateId";
 import {
@@ -38,13 +38,13 @@ const sameValue = (a: unknown, b: unknown) =>
 export interface FoundationRulesDependencies {
   /** The base provider: no lifecycle callbacks, so the rules never recurse */
   dataProvider: DataProvider;
-  getCurrentSalesId: () => Promise<Identifier | undefined>;
+  getCurrentStaffId: () => Promise<Identifier | undefined>;
   now?: () => Date;
 }
 
 export const createFoundationRules = ({
   dataProvider,
-  getCurrentSalesId,
+  getCurrentStaffId,
   now = () => new Date(),
 }: FoundationRulesDependencies) => {
   const getAll = async <T extends { id: Identifier }>(resource: string) =>
@@ -57,31 +57,31 @@ export const createFoundationRules = ({
     ).data;
 
   const getRecruiter = async (): Promise<Recruiter | undefined> => {
-    const id = await getCurrentSalesId();
+    const id = await getCurrentStaffId();
     if (id == null) return undefined;
     const { data } = await dataProvider
-      .getOne<Sale>("sales", { id })
+      .getOne<StaffMember>("staff", { id })
       .catch(() => ({ data: undefined }));
-    // no signed-in sale (tests, a bare database): nothing to enforce
+    // no signed-in staffMember (tests, a bare database): nothing to enforce
     return data
       ? { id, administrator: data.administrator === true }
       : undefined;
   };
 
-  const assertCanWorkVacancy = async (jobId: Identifier) => {
+  const assertCanWorkVacancy = async (vacancyId: Identifier) => {
     const recruiter = await getRecruiter();
     if (!recruiter) return;
-    const { data: job } = await dataProvider.getOne<Job>("jobs", {
-      id: jobId,
+    const { data: vacancy } = await dataProvider.getOne<Vacancy>("vacancies", {
+      id: vacancyId,
     });
-    if (!canWorkVacancy(job, recruiter)) throw new VacancyOwnershipError();
+    if (!canWorkVacancy(vacancy, recruiter)) throw new VacancyOwnershipError();
   };
 
   const assertCanWorkApplication = async (applicationId: Identifier) => {
     const { data } = await dataProvider.getOne<Application>("applications", {
       id: applicationId,
     });
-    await assertCanWorkVacancy(data.job_id);
+    await assertCanWorkVacancy(data.vacancy_id);
   };
 
   const writeAudit = async (
@@ -90,7 +90,7 @@ export const createFoundationRules = ({
     previous: Record<string, unknown>,
     next: Record<string, unknown>,
   ) => {
-    const salesId = (await getCurrentSalesId()) ?? null;
+    const staffId = (await getCurrentStaffId()) ?? null;
     const createdAt = now().toISOString();
     const changed = Object.keys(next).filter(
       (field) =>
@@ -103,11 +103,11 @@ export const createFoundationRules = ({
         data: {
           entity,
           entity_id: entityId,
-          action: field === "sales_id" ? "assign" : "update",
+          action: field === "staff_id" ? "assign" : "update",
           field,
           old_value: previous[field] ?? null,
           new_value: next[field] ?? null,
-          sales_id: salesId,
+          staff_id: staffId,
           created_at: createdAt,
         },
       });
@@ -116,12 +116,12 @@ export const createFoundationRules = ({
 
   /** Candidate IDs already issued, merged-away ones included: never reused */
   const issueCandidateCode = async (citizenship: string | null | undefined) => {
-    const [contacts, aliases] = await Promise.all([
-      getAll<Contact>("contacts"),
+    const [candidates, aliases] = await Promise.all([
+      getAll<Candidate>("candidates"),
       getAll<CandidateIdAlias>("candidate_id_aliases"),
     ]);
     return issueNextCandidateId(citizenship, [
-      ...contacts.map((contact) => contact.candidate_code),
+      ...candidates.map((candidate) => candidate.candidate_code),
       ...aliases.map((alias) => alias.alias_code),
     ]);
   };
@@ -129,7 +129,7 @@ export const createFoundationRules = ({
   /** Lifecycle callbacks to append to the FakeRest provider's list */
   const callbacks: ResourceCallbacks<any>[] = [
     {
-      resource: "contacts",
+      resource: "candidates",
       beforeDelete: async (params) => {
         const recruiter = await getRecruiter();
         if (recruiter && !recruiter.administrator) {
@@ -157,7 +157,7 @@ export const createFoundationRules = ({
             params.previousData.candidate_code ?? params.data.candidate_code,
         };
         await writeAudit(
-          "contact",
+          "candidate",
           params.id,
           params.previousData as unknown as Record<string, unknown>,
           data as Record<string, unknown>,
@@ -168,7 +168,7 @@ export const createFoundationRules = ({
   ];
   callbacks.push(
     {
-      resource: "companies",
+      resource: "units",
       beforeDelete: async (params) => {
         const recruiter = await getRecruiter();
         if (recruiter && !recruiter.administrator) {
@@ -178,7 +178,7 @@ export const createFoundationRules = ({
       },
     },
     {
-      resource: "jobs",
+      resource: "vacancies",
       beforeDelete: async (params) => {
         await assertCanWorkVacancy(params.id);
         return params;
@@ -196,7 +196,7 @@ export const createFoundationRules = ({
           throw new VacancyOwnershipError();
         }
         await writeAudit(
-          "job",
+          "vacancy",
           params.id,
           params.previousData as unknown as Record<string, unknown>,
           { ...params.previousData, ...params.data } as Record<string, unknown>,
@@ -214,7 +214,7 @@ export const createFoundationRules = ({
     {
       resource: "applications",
       beforeCreate: async (params) => {
-        await assertCanWorkVacancy(params.data.job_id);
+        await assertCanWorkVacancy(params.data.vacancy_id);
         return params;
       },
       beforeDelete: async (params) => {
@@ -222,7 +222,7 @@ export const createFoundationRules = ({
           "applications",
           { id: params.id },
         );
-        await assertCanWorkVacancy(data.job_id);
+        await assertCanWorkVacancy(data.vacancy_id);
         return params;
       },
     },
@@ -233,7 +233,7 @@ export const createFoundationRules = ({
           "applications",
           { id: params.data.application_id },
         );
-        await assertCanWorkVacancy(application.data.job_id);
+        await assertCanWorkVacancy(application.data.vacancy_id);
         return params;
       },
       beforeUpdate: async (params) => {
@@ -241,7 +241,7 @@ export const createFoundationRules = ({
           "applications",
           { id: (params.previousData as Interview).application_id },
         );
-        await assertCanWorkVacancy(application.data.job_id);
+        await assertCanWorkVacancy(application.data.vacancy_id);
         return params;
       },
     },

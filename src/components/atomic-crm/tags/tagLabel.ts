@@ -1,4 +1,4 @@
-import { POSSIBLE_DUPLICATE_TAG } from "../contacts/duplicates/importDuplicates";
+import { POSSIBLE_DUPLICATE_TAG } from "../candidates/duplicates/importDuplicates";
 
 /**
  * The name to show for a tag. The tag the app adds by itself is stored under a

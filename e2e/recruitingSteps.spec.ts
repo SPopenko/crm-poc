@@ -35,18 +35,18 @@ test.beforeEach(({ isMobile }) => {
 
 for (const scenario of SCENARIOS) {
   test(`database: ${scenario.name}`, async ({
-    createSales,
-    createCompany,
-    createContact,
+    createStaff,
+    createUnit,
+    createCandidate,
   }) => {
-    const sales = [];
+    const staff = [];
     for (const [first_name, administrator] of [
       ["Ada", true],
       ["Olga", false],
       ["Rita", false],
     ] as const) {
-      sales.push(
-        await createSales({
+      staff.push(
+        await createStaff({
           first_name,
           last_name: "Recruiter",
           email: `${first_name.toLowerCase()}@agency.test`,
@@ -55,15 +55,15 @@ for (const scenario of SCENARIOS) {
         }),
       );
     }
-    const [admin, owner, other] = sales;
-    const company = await createCompany({ name: "Acme", salesId: owner.id });
+    const [admin, owner, other] = staff;
+    const unit = await createUnit({ name: "Acme", staffId: owner.id });
     const candidates = [];
     for (const first_name of ["Ann", "Bob", "Cid"]) {
       candidates.push(
-        await createContact({
+        await createCandidate({
           first_name,
           last_name: "Candidate",
-          sales_id: owner.id,
+          staff_id: owner.id,
         }),
       );
     }
@@ -80,12 +80,12 @@ for (const scenario of SCENARIOS) {
         }),
       ),
     );
-    const [job] = await insert("jobs", [
+    const [vacancy] = await insert("vacancies", [
       {
         title: "Systems technician",
-        company_id: company.id,
+        unit_id: unit.id,
         pipeline_id: pipeline.id,
-        sales_id: owner.id,
+        staff_id: owner.id,
       },
     ]);
 
@@ -94,7 +94,7 @@ for (const scenario of SCENARIOS) {
         owner: await signedIn(owner.email),
         other: await signedIn(other.email),
         admin: await signedIn(admin.email),
-        jobId: job.id,
+        vacancyId: vacancy.id,
         candidates: candidates.map(({ id }) => id) as [number, number, number],
         stages: {
           applied: stages[0].id,
@@ -106,7 +106,7 @@ for (const scenario of SCENARIOS) {
           (await adminSupabase.from(resource).select().order("id")).data!,
       })
       .finally(async () => {
-        await adminSupabase.from("jobs").delete().eq("id", job.id);
+        await adminSupabase.from("vacancies").delete().eq("id", vacancy.id);
         await adminSupabase.from("pipelines").delete().eq("id", pipeline.id);
       });
 
@@ -115,50 +115,52 @@ for (const scenario of SCENARIOS) {
 }
 
 test("database: a failing step changes nothing, and signing in is required", async ({
-  createSales,
-  createCompany,
-  createContact,
+  createStaff,
+  createUnit,
+  createCandidate,
 }) => {
-  const owner = await createSales({
+  const owner = await createStaff({
     first_name: "Olga",
     last_name: "Owner",
     email: "olga@agency.test",
     password: "password",
   });
-  const company = await createCompany({ name: "Acme", salesId: owner.id });
-  const candidate = await createContact({
+  const unit = await createUnit({ name: "Acme", staffId: owner.id });
+  const candidate = await createCandidate({
     first_name: "Ann",
     last_name: "Candidate",
-    sales_id: owner.id,
+    staff_id: owner.id,
   });
   const { data: pipeline } = await adminSupabase
     .from("pipelines")
     .select("id")
     .eq("is_default", true)
     .single();
-  const [job] = await insert("jobs", [
+  const [vacancy] = await insert("vacancies", [
     {
       title: "Systems technician",
-      company_id: company.id,
+      unit_id: unit.id,
       pipeline_id: pipeline!.id,
-      sales_id: owner.id,
+      staff_id: owner.id,
     },
   ]);
   const steps = await signedIn(owner.email);
 
   // the second candidate does not exist: the first one is not added either
   await expect(
-    steps.addCandidatesToJob({
-      jobId: job.id,
-      contactIds: [candidate.id, 999_999_999],
+    steps.addCandidatesToVacancy({
+      vacancyId: vacancy.id,
+      candidateIds: [candidate.id, 999_999_999],
     }),
   ).rejects.toThrow();
   const { count } = await adminSupabase
     .from("applications")
     .select("id", { count: "exact", head: true })
-    .eq("job_id", job.id);
+    .eq("vacancy_id", vacancy.id);
   expect(count).toBe(0);
 
-  const anonymous = await client().rpc("close_vacancy", { p_job_id: job.id });
+  const anonymous = await client().rpc("close_vacancy", {
+    p_vacancy_id: vacancy.id,
+  });
   expect(anonymous.error?.code).toBe("42501");
 });

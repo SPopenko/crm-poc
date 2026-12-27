@@ -6,10 +6,10 @@ import { NotesIteratorMobile } from "./NotesIteratorMobile";
 import { StoryWrapper } from "@/test/StoryWrapper";
 
 const singleNote = {
-  contact_id: 3,
+  candidate_id: 3,
   date: "2026-03-17T13:50:00.000Z",
   id: 9,
-  sales_id: 0,
+  staff_id: 0,
   status: "warm",
   text: "Only note in the list",
 };
@@ -54,7 +54,7 @@ export const SingleNote = ({
     page: 1,
     perPage: 25,
     refetch: () => {},
-    resource: "contact_notes",
+    resource: "candidate_notes",
     selectedIds: [],
     setFilters: () => {},
     setPage,
@@ -66,9 +66,9 @@ export const SingleNote = ({
   } as any;
 
   return (
-    <StoryWrapper data={{ contact_notes: [singleNote] }}>
+    <StoryWrapper data={{ candidate_notes: [singleNote] }}>
       <ListContextProvider value={listContext}>
-        <NotesIteratorMobile contactId={3} showStatus />
+        <NotesIteratorMobile candidateId={3} showStatus />
       </ListContextProvider>
       {children}
     </StoryWrapper>

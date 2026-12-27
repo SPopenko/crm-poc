@@ -6,10 +6,10 @@ import type {
   ApplicationStageChange,
   ApplicationSummary,
   PipelineStage,
-  Sale,
+  StaffMember,
 } from "../types";
 import { sortStageChanges } from "./applicationHistory";
-import { salesName } from "./salesName";
+import { staffName } from "./staffName";
 import { useApplicationTranslate } from "./useApplicationTranslate";
 
 /** Stage history: every move of the application, oldest first, with who moved it */
@@ -32,18 +32,18 @@ export const ApplicationHistory = ({
     },
   );
   const ordered = sortStageChanges(changes ?? []);
-  const salesIds = [
+  const staffIds = [
     ...new Set(
       ordered
-        .map((change) => change.sales_id)
+        .map((change) => change.staff_id)
         .filter((id) => id != null)
         .map(String),
     ),
   ];
-  const { data: sales } = useGetMany<Sale>(
-    "sales",
-    { ids: salesIds },
-    { enabled: salesIds.length > 0 },
+  const { data: staff } = useGetMany<StaffMember>(
+    "staff",
+    { ids: staffIds },
+    { enabled: staffIds.length > 0 },
   );
   const reasonLabel = (value?: string | null) =>
     rejectionReasons.find((reason) => reason.value === value)?.label ?? value;
@@ -66,8 +66,8 @@ export const ApplicationHistory = ({
               isDeclinedKind(stage?.kind) &&
               isDeclinedKind(application.stage_kind) &&
               application.rejection_reason;
-            const sale = sales?.find(
-              (item) => String(item.id) === String(change.sales_id),
+            const staffMember = staff?.find(
+              (item) => String(item.id) === String(change.staff_id),
             );
             return (
               <li key={change.id} className="relative">
@@ -78,7 +78,7 @@ export const ApplicationHistory = ({
                 <div className="text-xs text-muted-foreground">
                   {t("history_by", {
                     date: new Date(change.changed_at).toLocaleString(locale),
-                    name: salesName(sale) || "—",
+                    name: staffName(staffMember) || "—",
                   })}
                 </div>
                 {isCurrentRejection ? (

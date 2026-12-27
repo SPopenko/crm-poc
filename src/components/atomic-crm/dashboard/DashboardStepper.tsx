@@ -27,15 +27,15 @@ interface Step {
  */
 export const DashboardStepper = ({
   hasUnit,
-  firstJobId,
+  firstVacancyId,
 }: {
   hasUnit: boolean;
-  firstJobId?: Identifier;
+  firstVacancyId?: Identifier;
 }) => {
   const translate = useTranslate();
   const appbarHeight = useAppBarHeight();
   const isMobile = useIsMobile();
-  const hasJob = firstJobId != null;
+  const hasVacancy = firstVacancyId != null;
   const steps: Step[] = [
     {
       key: "unit",
@@ -48,21 +48,23 @@ export const DashboardStepper = ({
       label: translate("crm.dashboard.stepper.unit_action", {
         _: "Add a unit",
       }),
-      to: "/companies/create",
+      to: "/units/create",
       isDone: hasUnit,
       isEnabled: true,
     },
     {
-      key: "job",
-      title: translate("crm.dashboard.stepper.job", { _: "Open a vacancy" }),
-      hint: translate("crm.dashboard.stepper.job_hint", {
-        _: "A position the unit asked you to fill",
-      }),
-      label: translate("crm.dashboard.stepper.job_action", {
+      key: "vacancy",
+      title: translate("crm.dashboard.stepper.vacancy", {
         _: "Open a vacancy",
       }),
-      to: "/jobs",
-      isDone: hasJob,
+      hint: translate("crm.dashboard.stepper.vacancy_hint", {
+        _: "A position the unit asked you to fill",
+      }),
+      label: translate("crm.dashboard.stepper.vacancy_action", {
+        _: "Open a vacancy",
+      }),
+      to: "/vacancies",
+      isDone: hasVacancy,
       isEnabled: hasUnit,
     },
     {
@@ -71,15 +73,15 @@ export const DashboardStepper = ({
         _: "Add candidates",
       }),
       hint: translate("crm.dashboard.stepper.candidates_hint", {
-        _: "Add candidates to the job from its page",
+        _: "Add candidates to the vacancy from its page",
       }),
       // not "Add candidates": the nav "Candidates" link must stay unambiguous
       label: translate("crm.dashboard.stepper.candidates_action", {
-        _: "Go to the job",
+        _: "Go to the vacancy",
       }),
-      to: hasJob ? `/jobs/${firstJobId}/show` : "/jobs",
+      to: hasVacancy ? `/vacancies/${firstVacancyId}/show` : "/vacancies",
       isDone: false,
-      isEnabled: hasJob,
+      isEnabled: hasVacancy,
     },
   ];
   const doneCount = steps.filter((step) => step.isDone).length;

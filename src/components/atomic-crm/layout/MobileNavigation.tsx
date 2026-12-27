@@ -27,7 +27,7 @@ import {
   useMatch,
   useNavigate,
 } from "react-router";
-import { ContactCreateSheet } from "../contacts/ContactCreateSheet";
+import { CandidateCreateSheet } from "../candidates/CandidateCreateSheet";
 import { useState } from "react";
 import { NoteCreateSheet } from "../notes/NoteCreateSheet";
 import { TaskCreateSheet } from "../tasks/TaskCreateSheet";
@@ -39,12 +39,12 @@ export const MobileNavigation = () => {
   let currentPath: string | boolean = "/";
   if (matchPath("/", location.pathname)) {
     currentPath = "/";
-  } else if (matchPath("/contacts/*", location.pathname)) {
-    currentPath = "/contacts";
-  } else if (matchPath("/companies/*", location.pathname)) {
-    currentPath = "/companies";
-  } else if (matchPath("/jobs/*", location.pathname)) {
-    currentPath = "/jobs";
+  } else if (matchPath("/candidates/*", location.pathname)) {
+    currentPath = "/candidates";
+  } else if (matchPath("/units/*", location.pathname)) {
+    currentPath = "/units";
+  } else if (matchPath("/vacancies/*", location.pathname)) {
+    currentPath = "/vacancies";
   } else if (matchPath("/submissions/*", location.pathname)) {
     currentPath = "/submissions";
   } else if (matchPath("/tasks/*", location.pathname)) {
@@ -81,16 +81,16 @@ export const MobileNavigation = () => {
             isActive={currentPath === "/"}
           />
           <NavigationButton
-            href="/jobs"
+            href="/vacancies"
             Icon={Briefcase}
             label={translate("crm.shell.menu.vacancies")}
-            isActive={currentPath === "/jobs"}
+            isActive={currentPath === "/vacancies"}
           />
           <NavigationButton
-            href="/contacts"
+            href="/candidates"
             Icon={Users}
             label={translate("crm.shell.menu.candidates")}
-            isActive={currentPath === "/contacts"}
+            isActive={currentPath === "/candidates"}
           />
           <CreateButton />
           <MoreMenu currentPath={currentPath} />
@@ -129,12 +129,12 @@ const MoreMenu = ({ currentPath }: { currentPath: string | boolean }) => {
   const translate = useTranslate();
   const navigate = useNavigate();
   const isActive =
-    currentPath === "/companies" ||
+    currentPath === "/units" ||
     currentPath === "/submissions" ||
     currentPath === "/tasks";
   const items = [
     {
-      href: "/companies",
+      href: "/units",
       Icon: Building2,
       label: translate("crm.shell.menu.units"),
     },
@@ -185,26 +185,26 @@ const MoreMenu = ({ currentPath }: { currentPath: string | boolean }) => {
 
 const CreateButton = () => {
   const translate = useTranslate();
-  const contact_id = useMatch("/contacts/:id/*")?.params.id;
-  const [contactCreateOpen, setContactCreateOpen] = useState(false);
+  const candidate_id = useMatch("/candidates/:id/*")?.params.id;
+  const [candidateCreateOpen, setCandidateCreateOpen] = useState(false);
   const [noteCreateOpen, setNoteCreateOpen] = useState(false);
   const [taskCreateOpen, setTaskCreateOpen] = useState(false);
 
   return (
     <>
-      <ContactCreateSheet
-        open={contactCreateOpen}
-        onOpenChange={setContactCreateOpen}
+      <CandidateCreateSheet
+        open={candidateCreateOpen}
+        onOpenChange={setCandidateCreateOpen}
       />
       <NoteCreateSheet
         open={noteCreateOpen}
         onOpenChange={setNoteCreateOpen}
-        contact_id={contact_id}
+        candidate_id={candidate_id}
       />
       <TaskCreateSheet
         open={taskCreateOpen}
         onOpenChange={setTaskCreateOpen}
-        contact_id={contact_id}
+        candidate_id={candidate_id}
       />
       <DropdownMenu>
         <DropdownMenuTrigger
@@ -223,11 +223,11 @@ const CreateButton = () => {
           <DropdownMenuItem
             className="h-12 gap-3 px-4 text-base"
             onClick={() => {
-              setContactCreateOpen(true);
+              setCandidateCreateOpen(true);
             }}
           >
             <UserPlus className="size-5" />
-            {translate("resources.contacts.forcedCaseName")}
+            {translate("resources.candidates.forcedCaseName")}
           </DropdownMenuItem>
           <DropdownMenuItem
             className="h-12 gap-3 px-4 text-base"

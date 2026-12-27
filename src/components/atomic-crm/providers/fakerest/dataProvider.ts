@@ -9,11 +9,11 @@ import {
 import fakeRestDataProvider from "ra-data-fakerest";
 
 import type {
-  Company,
-  Contact,
-  ContactNote,
-  Sale,
-  SalesFormData,
+  Unit,
+  Candidate,
+  CandidateNote,
+  StaffMember,
+  StaffFormData,
   SearchResourceName,
   SearchResult,
   SignUpData,
@@ -22,8 +22,8 @@ import type {
 } from "../../types";
 import type { ConfigurationContextValue } from "../../root/ConfigurationContext";
 import { getActivityLog } from "../commons/activity";
-import { getCompanyAvatar } from "../commons/getCompanyAvatar";
-import { mergeContacts } from "../commons/mergeContacts";
+import { getUnitAvatar } from "../commons/getUnitAvatar";
+import { mergeCandidates } from "../commons/mergeCandidates";
 import { sharesIdentifier } from "../../../../../supabase/functions/_shared/samePerson";
 import { createRecruitingMethods } from "./recruitingMethods";
 import { createRetentionPurge } from "./retentionPurge";
@@ -44,12 +44,12 @@ const TASK_MARKED_AS_DONE = "TASK_MARKED_AS_DONE";
 const TASK_MARKED_AS_UNDONE = "TASK_MARKED_AS_UNDONE";
 const TASK_DONE_NOT_CHANGED = "TASK_DONE_NOT_CHANGED";
 
-const processCompanyLogo = async (params: any) => {
+const processUnitLogo = async (params: any) => {
   let logo = params.data.logo;
   if (params.data.logo === undefined) return params;
 
   if (typeof logo !== "object" || logo === null || !logo.src) {
-    logo = await getCompanyAvatar(params.data);
+    logo = await getUnitAvatar(params.data);
   } else if (logo.rawFile instanceof File) {
     const base64Logo = await convertFileToBase64(logo);
     logo = { src: base64Logo, title: logo.title };
@@ -64,36 +64,36 @@ const processCompanyLogo = async (params: any) => {
   };
 };
 
-async function fetchAndUpdateCompanyData(
-  params: UpdateParams<Contact>,
+async function fetchAndUpdateUnitData(
+  params: UpdateParams<Candidate>,
   dataProvider: DataProvider,
-): Promise<UpdateParams<Contact>>;
+): Promise<UpdateParams<Candidate>>;
 
-async function fetchAndUpdateCompanyData(
-  params: CreateParams<Contact>,
+async function fetchAndUpdateUnitData(
+  params: CreateParams<Candidate>,
   dataProvider: DataProvider,
-): Promise<CreateParams<Contact>>;
+): Promise<CreateParams<Candidate>>;
 
-async function fetchAndUpdateCompanyData(
-  params: CreateParams<Contact> | UpdateParams<Contact>,
+async function fetchAndUpdateUnitData(
+  params: CreateParams<Candidate> | UpdateParams<Candidate>,
   dataProvider: DataProvider,
-): Promise<CreateParams<Contact> | UpdateParams<Contact>> {
+): Promise<CreateParams<Candidate> | UpdateParams<Candidate>> {
   const { data } = params;
   const newData = { ...data };
 
-  if (!newData.company_id) {
+  if (!newData.unit_id) {
     return params;
   }
 
-  const { data: company } = await dataProvider.getOne("companies", {
-    id: newData.company_id,
+  const { data: unit } = await dataProvider.getOne("units", {
+    id: newData.unit_id,
   });
 
-  if (!company) {
+  if (!unit) {
     return params;
   }
 
-  newData.company_name = company.name;
+  newData.unit_name = unit.name;
   return { ...params, data: newData };
 }
 
@@ -125,13 +125,13 @@ const preserveAttachmentMimeType = <
 });
 
 /**
- * The views emulation reads the recruiting collections on every contact and
- * company query, so a partial database (tests, older demo data) gets them empty.
+ * The views emulation reads the recruiting collections on every candidate and
+ * unit query, so a partial database (tests, older demo data) gets them empty.
  */
 const RECRUITING_COLLECTIONS = [
   "pipelines",
   "pipeline_stages",
-  "jobs",
+  "vacancies",
   "applications",
   "application_stage_changes",
   "interviews",
@@ -158,24 +158,24 @@ export const createDataProvider = ({
     latency,
   );
   let taskUpdateType = TASK_DONE_NOT_CHANGED;
-  let companiesToUpdate:
+  let unitsToUpdate:
     { increment?: Identifier; decrement?: Identifier } | undefined = undefined;
   const getIdentity = async () =>
     authProvider?.getIdentity?.() ?? defaultAuthProvider.getIdentity?.();
-  /** Same rule as the merge_contacts edge function */
+  /** Same rule as the merge_candidates edge function */
   const assertCanMerge = async (
     loserId: Identifier,
     winnerId: Identifier,
-    salesId?: Identifier,
+    staffId?: Identifier,
   ) => {
-    if (salesId == null) return;
+    if (staffId == null) return;
     const { data } = await baseDataProvider
-      .getOne("sales", { id: salesId })
+      .getOne("staff", { id: staffId })
       .catch(() => ({ data: undefined }));
     if (!data || data.administrator === true) return;
     const [{ data: loser }, { data: winner }] = await Promise.all(
       [loserId, winnerId].map((id) =>
-        baseDataProvider.getOne<Contact>("contacts", { id }),
+        baseDataProvider.getOne<Candidate>("candidates", { id }),
       ),
     );
     if (!sharesIdentifier(loser, winner)) {
@@ -185,26 +185,26 @@ export const createDataProvider = ({
     }
   };
 
-  const updateCompany = async (
-    companyId: Identifier,
-    updateFn: (company: Company) => Partial<Company>,
+  const updateUnit = async (
+    unitId: Identifier,
+    updateFn: (unit: Unit) => Partial<Unit>,
   ) => {
-    const { data: company } = await dataProvider.getOne<Company>("companies", {
-      id: companyId,
+    const { data: unit } = await dataProvider.getOne<Unit>("units", {
+      id: unitId,
     });
 
-    return await dataProvider.update("companies", {
-      id: companyId,
+    return await dataProvider.update("units", {
+      id: unitId,
       data: {
-        ...updateFn(company),
+        ...updateFn(unit),
       },
-      previousData: company,
+      previousData: unit,
     });
   };
 
   const foundationRules = createFoundationRules({
     dataProvider: withSupabaseFilterAdapter(baseDataProvider),
-    getCurrentSalesId: async () => (await getIdentity())?.id,
+    getCurrentStaffId: async () => (await getIdentity())?.id,
   });
 
   const recruitingMethods = createRecruitingMethods({
@@ -215,13 +215,13 @@ export const createDataProvider = ({
       const id = (await getIdentity())?.id;
       if (id == null) return;
       const { data } = await baseDataProvider
-        .getOne("sales", { id })
+        .getOne("staff", { id })
         .catch(() => ({ data: undefined }));
       if (data && data.administrator !== true) {
         throw new Error("Only an administrator can replace a stage");
       }
     },
-    getCurrentSalesId: async () => (await getIdentity())?.id,
+    getCurrentStaffId: async () => (await getIdentity())?.id,
   });
 
   const dataProviderWithCustomMethod: CrmDataProvider = {
@@ -229,9 +229,9 @@ export const createDataProvider = ({
     ...recruitingMethods,
     purgeExpiredPersonalData: createRetentionPurge(baseDataProvider),
     async getMany(resource: string, params: any) {
-      if (resource === "tags" || resource === "contacts") {
-        // like PostgREST, ignore unknown ids (a deleted tag may still be in cached contacts,
-        // a deleted contact in the recently viewed contacts)
+      if (resource === "tags" || resource === "candidates") {
+        // like PostgREST, ignore unknown ids (a deleted tag may still be in cached candidates,
+        // a deleted candidate in the recently viewed candidates)
         const { data } = await baseDataProvider.getList(resource, {
           filter: { id_eq_any: params.ids },
           pagination: { page: 1, perPage: params.ids.length },
@@ -246,8 +246,8 @@ export const createDataProvider = ({
         const { filter = {}, pagination } = params;
         const all = await getActivityLog(
           withSupabaseFilterAdapter(baseDataProvider),
-          filter.company_id,
-          filter.sales_id,
+          filter.unit_id,
+          filter.staff_id,
         );
         const { page, perPage } = pagination;
         const start = (page - 1) * perPage;
@@ -265,7 +265,7 @@ export const createDataProvider = ({
       email: string;
       password: string;
     }> => {
-      const user = await baseDataProvider.create("sales", {
+      const user = await baseDataProvider.create("staff", {
         data: {
           email,
           first_name,
@@ -278,8 +278,8 @@ export const createDataProvider = ({
         password,
       };
     },
-    salesCreate: async ({ ...data }: SalesFormData): Promise<Sale> => {
-      const response = await dataProvider.create("sales", {
+    staffCreate: async ({ ...data }: StaffFormData): Promise<StaffMember> => {
+      const response = await dataProvider.create("staff", {
         data: {
           ...data,
           password: "new_password",
@@ -288,32 +288,38 @@ export const createDataProvider = ({
 
       return response.data;
     },
-    salesUpdate: async (
+    staffUpdate: async (
       id: Identifier,
-      data: Partial<Omit<SalesFormData, "password">>,
-    ): Promise<Sale> => {
-      const { data: previousData } = await dataProvider.getOne<Sale>("sales", {
-        id,
-      });
+      data: Partial<Omit<StaffFormData, "password">>,
+    ): Promise<StaffMember> => {
+      const { data: previousData } = await dataProvider.getOne<StaffMember>(
+        "staff",
+        {
+          id,
+        },
+      );
 
       if (!previousData) {
         throw new Error("User not found");
       }
 
-      const { data: sale } = await dataProvider.update<Sale>("sales", {
-        id,
-        data,
-        previousData,
-      });
-      return { ...sale, user_id: sale.id.toString() };
+      const { data: staffMember } = await dataProvider.update<StaffMember>(
+        "staff",
+        {
+          id,
+          data,
+          previousData,
+        },
+      );
+      return { ...staffMember, user_id: staffMember.id.toString() };
     },
     isInitialized: async (): Promise<boolean> => {
-      const sales = await dataProvider.getList<Sale>("sales", {
+      const staff = await dataProvider.getList<StaffMember>("staff", {
         filter: {},
         pagination: { page: 1, perPage: 1 },
         sort: { field: "id", order: "ASC" },
       });
-      if (sales.data.length === 0) {
+      if (staff.data.length === 0) {
         return false;
       }
       return true;
@@ -323,15 +329,18 @@ export const createDataProvider = ({
       if (!currentUser) {
         throw new Error("User not found");
       }
-      const { data: previousData } = await dataProvider.getOne<Sale>("sales", {
-        id: currentUser.id,
-      });
+      const { data: previousData } = await dataProvider.getOne<StaffMember>(
+        "staff",
+        {
+          id: currentUser.id,
+        },
+      );
 
       if (!previousData) {
         throw new Error("User not found");
       }
 
-      await dataProvider.update("sales", {
+      await dataProvider.update("staff", {
         id,
         data: {
           password: "demo_newPassword",
@@ -353,10 +362,10 @@ export const createDataProvider = ({
         maxResults,
       );
     },
-    mergeContacts: async (sourceId: Identifier, targetId: Identifier) => {
-      const salesId = (await getIdentity())?.id;
-      await assertCanMerge(sourceId, targetId, salesId);
-      return mergeContacts(sourceId, targetId, baseDataProvider, salesId);
+    mergeCandidates: async (sourceId: Identifier, targetId: Identifier) => {
+      const staffId = (await getIdentity())?.id;
+      await assertCanMerge(sourceId, targetId, staffId);
+      return mergeCandidates(sourceId, targetId, baseDataProvider, staffId);
     },
     getConfiguration: async (): Promise<ConfigurationContextValue> => {
       const { data } = await baseDataProvider.getOne("configuration", {
@@ -398,7 +407,7 @@ export const createDataProvider = ({
         },
       },
       {
-        resource: "sales",
+        resource: "staff",
         beforeCreate: async (params) => {
           const { data } = params;
           // If administrator role is not set, we simply set it to false
@@ -421,75 +430,76 @@ export const createDataProvider = ({
             throw new Error("Identity MUST be set in meta");
           }
 
-          const newSaleId = params.meta.identity.id as Identifier;
+          const newStaffMemberId = params.meta.identity.id as Identifier;
 
-          const [companies, contacts, contactNotes, jobs] = await Promise.all([
-            dataProvider.getList("companies", {
-              filter: { sales_id: params.id },
-              pagination: {
-                page: 1,
-                perPage: 10_000,
-              },
-              sort: { field: "id", order: "ASC" },
-            }),
-            dataProvider.getList("contacts", {
-              filter: { sales_id: params.id },
-              pagination: {
-                page: 1,
-                perPage: 10_000,
-              },
-              sort: { field: "id", order: "ASC" },
-            }),
-            dataProvider.getList("contact_notes", {
-              filter: { sales_id: params.id },
-              pagination: {
-                page: 1,
-                perPage: 10_000,
-              },
-              sort: { field: "id", order: "ASC" },
-            }),
-            dataProvider.getList("jobs", {
-              filter: { sales_id: params.id },
-              pagination: {
-                page: 1,
-                perPage: 10_000,
-              },
-              sort: { field: "id", order: "ASC" },
-            }),
-          ]);
+          const [units, candidates, candidateNotes, vacancies] =
+            await Promise.all([
+              dataProvider.getList("units", {
+                filter: { staff_id: params.id },
+                pagination: {
+                  page: 1,
+                  perPage: 10_000,
+                },
+                sort: { field: "id", order: "ASC" },
+              }),
+              dataProvider.getList("candidates", {
+                filter: { staff_id: params.id },
+                pagination: {
+                  page: 1,
+                  perPage: 10_000,
+                },
+                sort: { field: "id", order: "ASC" },
+              }),
+              dataProvider.getList("candidate_notes", {
+                filter: { staff_id: params.id },
+                pagination: {
+                  page: 1,
+                  perPage: 10_000,
+                },
+                sort: { field: "id", order: "ASC" },
+              }),
+              dataProvider.getList("vacancies", {
+                filter: { staff_id: params.id },
+                pagination: {
+                  page: 1,
+                  perPage: 10_000,
+                },
+                sort: { field: "id", order: "ASC" },
+              }),
+            ]);
 
           await Promise.all([
-            dataProvider.updateMany("companies", {
-              ids: companies.data.map((company) => company.id),
+            dataProvider.updateMany("units", {
+              ids: units.data.map((unit) => unit.id),
               data: {
-                sales_id: newSaleId,
+                staff_id: newStaffMemberId,
               },
             }),
-            dataProvider.updateMany("contacts", {
-              ids: contacts.data.map((company) => company.id),
+            dataProvider.updateMany("candidates", {
+              ids: candidates.data.map((unit) => unit.id),
               data: {
-                sales_id: newSaleId,
+                staff_id: newStaffMemberId,
               },
             }),
-            dataProvider.updateMany("contact_notes", {
-              ids: contactNotes.data.map((company) => company.id),
+            dataProvider.updateMany("candidate_notes", {
+              ids: candidateNotes.data.map((unit) => unit.id),
               data: {
-                sales_id: newSaleId,
+                staff_id: newStaffMemberId,
               },
             }),
-            dataProvider.updateMany("jobs", {
-              ids: jobs.data.map((job) => job.id),
+            dataProvider.updateMany("vacancies", {
+              ids: vacancies.data.map((vacancy) => vacancy.id),
               data: {
-                sales_id: newSaleId,
+                staff_id: newStaffMemberId,
               },
             }),
           ]);
 
           return params;
         },
-      } satisfies ResourceCallbacks<Sale>,
+      } satisfies ResourceCallbacks<StaffMember>,
       {
-        resource: "contacts",
+        resource: "candidates",
         beforeCreate: async (createParams, dataProvider) => {
           const params = {
             ...createParams,
@@ -501,57 +511,57 @@ export const createDataProvider = ({
                 createParams.data.last_seen ?? new Date().toISOString(),
             },
           };
-          return fetchAndUpdateCompanyData(params, dataProvider);
+          return fetchAndUpdateUnitData(params, dataProvider);
         },
         afterCreate: async (result) => {
-          if (result.data.company_id != null) {
-            await updateCompany(result.data.company_id, (company) => ({
-              nb_contacts: (company.nb_contacts ?? 0) + 1,
+          if (result.data.unit_id != null) {
+            await updateUnit(result.data.unit_id, (unit) => ({
+              nb_candidates: (unit.nb_candidates ?? 0) + 1,
             }));
           }
 
           return result;
         },
         beforeUpdate: async (params) => {
-          if (params.data.company_id != params.previousData.company_id) {
-            companiesToUpdate = {};
-            if (params.data.company_id != null) {
-              companiesToUpdate.increment = params.data.company_id;
+          if (params.data.unit_id != params.previousData.unit_id) {
+            unitsToUpdate = {};
+            if (params.data.unit_id != null) {
+              unitsToUpdate.increment = params.data.unit_id;
             }
-            if (params.previousData.company_id != null) {
-              companiesToUpdate.decrement = params.previousData.company_id;
+            if (params.previousData.unit_id != null) {
+              unitsToUpdate.decrement = params.previousData.unit_id;
             }
           }
 
-          return fetchAndUpdateCompanyData(params, dataProvider);
+          return fetchAndUpdateUnitData(params, dataProvider);
         },
         afterUpdate: async (result) => {
-          if (companiesToUpdate != null) {
-            if (companiesToUpdate.increment) {
-              await updateCompany(companiesToUpdate.increment, (company) => ({
-                nb_contacts: (company.nb_contacts ?? 0) + 1,
+          if (unitsToUpdate != null) {
+            if (unitsToUpdate.increment) {
+              await updateUnit(unitsToUpdate.increment, (unit) => ({
+                nb_candidates: (unit.nb_candidates ?? 0) + 1,
               }));
             }
-            if (companiesToUpdate.decrement) {
-              await updateCompany(companiesToUpdate.decrement, (company) => ({
-                nb_contacts: (company.nb_contacts ?? 0) - 1,
+            if (unitsToUpdate.decrement) {
+              await updateUnit(unitsToUpdate.decrement, (unit) => ({
+                nb_candidates: (unit.nb_candidates ?? 0) - 1,
               }));
             }
-            companiesToUpdate = undefined;
+            unitsToUpdate = undefined;
           }
 
           return result;
         },
         afterDelete: async (result) => {
-          if (result.data.company_id != null) {
-            await updateCompany(result.data.company_id, (company) => ({
-              nb_contacts: (company.nb_contacts ?? 1) - 1,
+          if (result.data.unit_id != null) {
+            await updateUnit(result.data.unit_id, (unit) => ({
+              nb_candidates: (unit.nb_candidates ?? 1) - 1,
             }));
           }
 
           return result;
         },
-      } satisfies ResourceCallbacks<Contact>,
+      } satisfies ResourceCallbacks<Candidate>,
       {
         resource: "tasks",
         beforeCreate: async (params) => ({
@@ -559,17 +569,17 @@ export const createDataProvider = ({
           data: { ...params.data, created_at: new Date().toISOString() },
         }),
         afterCreate: async (result, dataProvider) => {
-          // update the task count in the related contact
-          const { contact_id } = result.data;
-          const { data: contact } = await dataProvider.getOne("contacts", {
-            id: contact_id,
+          // update the task count in the related candidate
+          const { candidate_id } = result.data;
+          const { data: candidate } = await dataProvider.getOne("candidates", {
+            id: candidate_id,
           });
-          await dataProvider.update("contacts", {
-            id: contact_id,
+          await dataProvider.update("candidates", {
+            id: candidate_id,
             data: {
-              nb_tasks: (contact.nb_tasks ?? 0) + 1,
+              nb_tasks: (candidate.nb_tasks ?? 0) + 1,
             },
-            previousData: contact,
+            previousData: candidate,
           });
           return result;
         },
@@ -585,49 +595,49 @@ export const createDataProvider = ({
           return params;
         },
         afterUpdate: async (result, dataProvider) => {
-          // update the contact: if the task is done, decrement the nb tasks, otherwise increment it
-          const { contact_id } = result.data;
-          const { data: contact } = await dataProvider.getOne("contacts", {
-            id: contact_id,
+          // update the candidate: if the task is done, decrement the nb tasks, otherwise increment it
+          const { candidate_id } = result.data;
+          const { data: candidate } = await dataProvider.getOne("candidates", {
+            id: candidate_id,
           });
           if (taskUpdateType !== TASK_DONE_NOT_CHANGED) {
-            await dataProvider.update("contacts", {
-              id: contact_id,
+            await dataProvider.update("candidates", {
+              id: candidate_id,
               data: {
                 nb_tasks:
                   taskUpdateType === TASK_MARKED_AS_DONE
-                    ? (contact.nb_tasks ?? 0) - 1
-                    : (contact.nb_tasks ?? 0) + 1,
+                    ? (candidate.nb_tasks ?? 0) - 1
+                    : (candidate.nb_tasks ?? 0) + 1,
               },
-              previousData: contact,
+              previousData: candidate,
             });
           }
           return result;
         },
         afterDelete: async (result, dataProvider) => {
-          // update the task count in the related contact
-          const { contact_id } = result.data;
+          // update the task count in the related candidate
+          const { candidate_id } = result.data;
           if (result.data.done_date) {
-            // if the task is done, we don't need to update the contact's nb of active tasks
+            // if the task is done, we don't need to update the candidate's nb of active tasks
             return result;
           }
-          const { data: contact } = await dataProvider.getOne("contacts", {
-            id: contact_id,
+          const { data: candidate } = await dataProvider.getOne("candidates", {
+            id: candidate_id,
           });
-          await dataProvider.update("contacts", {
-            id: contact_id,
+          await dataProvider.update("candidates", {
+            id: candidate_id,
             data: {
-              nb_tasks: (contact.nb_tasks ?? 0) - 1,
+              nb_tasks: (candidate.nb_tasks ?? 0) - 1,
             },
-            previousData: contact,
+            previousData: candidate,
           });
           return result;
         },
       } satisfies ResourceCallbacks<Task>,
       {
-        resource: "companies",
+        resource: "units",
         beforeCreate: async (params) => {
-          const createParams = await processCompanyLogo(params);
+          const createParams = await processUnitLogo(params);
 
           return {
             ...createParams,
@@ -638,32 +648,35 @@ export const createDataProvider = ({
           };
         },
         beforeUpdate: async (params) => {
-          return await processCompanyLogo(params);
+          return await processUnitLogo(params);
         },
         afterUpdate: async (result, dataProvider) => {
-          // get all contacts of the company and for each contact, update the company_name
+          // get all candidates of the unit and for each candidate, update the unit_name
           const { id, name } = result.data;
-          const { data: contacts } = await dataProvider.getList("contacts", {
-            filter: { company_id: id },
-            pagination: { page: 1, perPage: 1000 },
-            sort: { field: "id", order: "ASC" },
-          });
+          const { data: candidates } = await dataProvider.getList(
+            "candidates",
+            {
+              filter: { unit_id: id },
+              pagination: { page: 1, perPage: 1000 },
+              sort: { field: "id", order: "ASC" },
+            },
+          );
 
-          const contactIds = contacts.map((contact) => contact.id);
-          await dataProvider.updateMany("contacts", {
-            ids: contactIds,
-            data: { company_name: name },
+          const candidateIds = candidates.map((candidate) => candidate.id);
+          await dataProvider.updateMany("candidates", {
+            ids: candidateIds,
+            data: { unit_name: name },
           });
           return result;
         },
-      } satisfies ResourceCallbacks<Company>,
+      } satisfies ResourceCallbacks<Unit>,
       {
         resource: "tags",
         afterDelete: async (result, dataProvider) => {
-          // remove the deleted tag from all contacts, like the on_tag_deleted DB trigger
+          // remove the deleted tag from all candidates, like the on_tag_deleted DB trigger
           const tagId = result.data.id;
-          const { data: contacts } = await dataProvider.getList<Contact>(
-            "contacts",
+          const { data: candidates } = await dataProvider.getList<Candidate>(
+            "candidates",
             {
               filter: { "tags@cs": `{${tagId}}` },
               pagination: { page: 1, perPage: 10_000 },
@@ -671,11 +684,11 @@ export const createDataProvider = ({
             },
           );
           await Promise.all(
-            contacts.map((contact) =>
-              dataProvider.update("contacts", {
-                id: contact.id,
-                data: { tags: contact.tags.filter((id) => id !== tagId) },
-                previousData: contact,
+            candidates.map((candidate) =>
+              dataProvider.update("candidates", {
+                id: candidate.id,
+                data: { tags: candidate.tags.filter((id) => id !== tagId) },
+                previousData: candidate,
               }),
             ),
           );
@@ -683,9 +696,9 @@ export const createDataProvider = ({
         },
       } satisfies ResourceCallbacks<Tag>,
       {
-        resource: "contact_notes",
+        resource: "candidate_notes",
         beforeSave: async (params) => preserveAttachmentMimeType(params),
-      } satisfies ResourceCallbacks<ContactNote>,
+      } satisfies ResourceCallbacks<CandidateNote>,
       ...foundationRules.callbacks,
     ],
   ) as CrmDataProvider;

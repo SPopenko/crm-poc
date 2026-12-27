@@ -10,7 +10,7 @@ import { useImportFromJson } from "./useImportFromJson";
 
 const Harness = ({ json }: { json: string }) => {
   const [state, importFile] = useImportFromJson();
-  const { data: contacts } = useGetList("contacts", {
+  const { data: candidates } = useGetList("candidates", {
     pagination: { page: 1, perPage: 50 },
   });
   return (
@@ -22,8 +22,8 @@ const Harness = ({ json }: { json: string }) => {
       <p data-testid="stats">{JSON.stringify(state.stats)}</p>
       <p data-testid="error">{state.error?.message}</p>
       <p data-testid="oksana-tags">
-        {contacts?.find((contact) => contact.first_name === "Oksana")?.tags
-          .length ?? "none"}
+        {candidates?.find((candidate) => candidate.first_name === "Oksana")
+          ?.tags.length ?? "none"}
       </p>
     </>
   );
@@ -48,10 +48,10 @@ describe("import from JSON", () => {
     expect(
       JSON.parse(page.getByTestId("stats").element().textContent ?? "{}"),
     ).toEqual({
-      sales: 1,
-      companies: 2,
+      staff: 1,
+      units: 2,
       contactPoints: 1,
-      contacts: 3,
+      candidates: 3,
       notes: 1,
       tasks: 1,
     });
@@ -62,16 +62,16 @@ describe("import from JSON", () => {
   });
 
   it("refuses an invalid file and imports nothing", async () => {
-    await runImport(JSON.stringify({ contacts: [{ id: 1 }] }));
+    await runImport(JSON.stringify({ candidates: [{ id: 1 }] }));
 
     await expect
       .poll(() => page.getByTestId("state").element().textContent)
       .toBe("error");
     expect(page.getByTestId("error").element().textContent).toContain(
-      "contacts[0] is not a valid record",
+      "candidates[0] is not a valid record",
     );
     expect(page.getByTestId("stats").element().textContent).toContain(
-      '"contacts":0',
+      '"candidates":0',
     );
   });
 });
@@ -88,7 +88,7 @@ describe("validateImportFile", () => {
   });
 
   it("refuses a file with no records", () => {
-    expect(validateImportFile('{"jobs": []}')).toEqual([
+    expect(validateImportFile('{"vacancies": []}')).toEqual([
       "The file has no users, units, candidates, notes or tasks.",
     ]);
   });

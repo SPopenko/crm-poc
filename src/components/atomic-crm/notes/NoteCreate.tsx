@@ -25,7 +25,7 @@ export const NoteCreate = ({
   showStatus,
   className,
 }: {
-  reference: "contacts";
+  reference: "candidates";
   showStatus?: boolean;
   className?: string;
 }) => {
@@ -35,7 +35,7 @@ export const NoteCreate = ({
 
   if (!record || !identity) return null;
 
-  const defaultStatus = reference === "contacts" ? record.status : undefined;
+  const defaultStatus = reference === "candidates" ? record.status : undefined;
 
   return (
     <CreateBase resource={resource} redirect={false}>
@@ -44,7 +44,7 @@ export const NoteCreate = ({
           <NoteInputs
             defaultStatus={defaultStatus}
             showStatus={showStatus}
-            contactId={record.id}
+            candidateId={record.id}
           />
           <NoteCreateButton
             defaultStatus={defaultStatus}
@@ -63,7 +63,7 @@ const NoteCreateButton = ({
   record,
 }: {
   defaultStatus?: string;
-  reference: "contacts";
+  reference: "candidates";
   record: RaRecord<Identifier>;
 }) => {
   const [update] = useUpdate();
@@ -91,7 +91,7 @@ const NoteCreateButton = ({
   };
 
   const handleSuccess = (data: any) => {
-    if (reference === "contacts") {
+    if (reference === "candidates") {
       resetValues.status = data.status ?? defaultStatus;
     }
 
@@ -101,7 +101,7 @@ const NoteCreateButton = ({
       id: (record && record.id) as unknown as Identifier,
       data: {
         last_seen:
-          reference === "contacts" ? new Date().toISOString() : undefined,
+          reference === "candidates" ? new Date().toISOString() : undefined,
         status: data.status,
       },
       previousData: record,
@@ -121,7 +121,7 @@ const NoteCreateButton = ({
         transform={(data) => ({
           ...data,
           [foreignKeyMapping[reference]]: record.id,
-          sales_id: identity.id,
+          staff_id: identity.id,
           date: new Date(data.date || getCurrentDate()).toISOString(),
         })}
         mutationOptions={{

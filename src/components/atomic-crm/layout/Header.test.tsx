@@ -49,7 +49,7 @@ describe("Header", () => {
   it("hides Users, Settings and Import from JSON from recruiters", async () => {
     const screen = await renderHeader({
       canAccess: async ({ resource }) =>
-        resource !== "sales" && resource !== "configuration",
+        resource !== "staff" && resource !== "configuration",
     });
 
     await screen.getByRole("button", { name: "Profile", exact: true }).click();

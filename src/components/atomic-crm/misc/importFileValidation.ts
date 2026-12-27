@@ -1,15 +1,15 @@
 import {
-  isCompany,
-  isContact,
+  isUnit,
+  isCandidate,
   isNote,
-  isSale,
+  isStaffMember,
   isTask,
 } from "./importRecordGuards";
 
 const SECTIONS = [
-  ["sales", isSale],
-  ["companies", isCompany],
-  ["contacts", isContact],
+  ["staff", isStaffMember],
+  ["units", isUnit],
+  ["candidates", isCandidate],
   ["notes", isNote],
   ["tasks", isTask],
 ] as const;

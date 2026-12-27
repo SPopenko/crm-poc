@@ -9,7 +9,7 @@ import type { DataProvider } from "ra-core";
 import { DataImportButton } from "./DataImportButton";
 import { AllResources, SingleResource } from "./DataImportButton.stories";
 import type { ImportRow, ProcessImportBatch } from "./types";
-import { useCompanyImport } from "./useCompanyImport";
+import { useUnitImport } from "./useUnitImport";
 
 const mockIsMobile = vi.hoisted(() => vi.fn(() => false));
 vi.mock("@/hooks/use-mobile", () => ({ useIsMobile: mockIsMobile }));
@@ -94,8 +94,8 @@ describe("DataImportButton", () => {
   });
 
   it.each([
-    ["contacts", "Import contacts"],
-    ["companies", "Import companies"],
+    ["candidates", "Import candidates"],
+    ["units", "Import units"],
   ] as const)(
     "imports %s from a dialog with no resource to pick",
     async (resource, heading) => {
@@ -113,17 +113,17 @@ describe("DataImportButton", () => {
   );
 
   it("offers the sample CSV of the imported resource", async () => {
-    const screen = await render(<SingleResource resource="companies" />);
+    const screen = await render(<SingleResource resource="units" />);
 
     await screen.getByRole("button", { name: "Import CSV" }).click();
 
     await expect
       .element(screen.getByRole("link", { name: "Download CSV sample" }))
-      .toHaveAttribute("download", "crm_companies_sample.csv");
+      .toHaveAttribute("download", "crm_units_sample.csv");
   });
 
-  it("imports companies, mapping sector labels and ignoring removed columns", async () => {
-    const { dataProvider, screen } = await renderImport(useCompanyImport, [
+  it("imports units, mapping sector labels and ignoring removed columns", async () => {
+    const { dataProvider, screen } = await renderImport(useUnitImport, [
       {
         name: "Acme",
         sector: "Information Technology",
@@ -137,21 +137,21 @@ describe("DataImportButton", () => {
     await screen.getByRole("button", { name: "run import" }).click();
     await expect.element(screen.getByText("imported")).toBeVisible();
 
-    const { data: companies } = await listAll(dataProvider, "companies");
-    expect(companies).toHaveLength(2);
-    expect(companies[0]).toMatchObject({
+    const { data: units } = await listAll(dataProvider, "units");
+    expect(units).toHaveLength(2);
+    expect(units[0]).toMatchObject({
       city: "New York",
       name: "Acme",
       sector: "information-technology",
       website: "https://acme.example",
     });
     // An unknown sector is dropped rather than stored as a free-text value
-    expect(companies[1].sector).toBeUndefined();
+    expect(units[1].sector).toBeUndefined();
     // A column the unit form no longer has is not stored
-    expect(companies[0].size).toBeUndefined();
+    expect(units[0].size).toBeUndefined();
   });
 
-  it("keeps the leading zero of the text columns of a company CSV", async () => {
+  it("keeps the leading zero of the text columns of a unit CSV", async () => {
     const dataProvider = createDataProvider({
       db: createCrmDb(),
       latency: 0,
@@ -159,27 +159,25 @@ describe("DataImportButton", () => {
     });
     const screen = await render(
       <StoryWrapper dataProvider={dataProvider}>
-        <DataImportButton resource="companies" />
+        <DataImportButton resource="units" />
       </StoryWrapper>,
     );
 
     await screen.getByRole("button", { name: "Import CSV" }).click();
     await screen
       .getByLabelText("CSV File")
-      .upload(
-        csvFile("companies.csv", ["name,phone_number", "Acme,0155123456"]),
-      );
+      .upload(csvFile("units.csv", ["name,phone_number", "Acme,0155123456"]));
     await screen.getByRole("button", { name: "Start import" }).click();
 
     await expect.element(screen.getByText(/Import complete/)).toBeVisible();
 
-    const { data: companies } = await listAll(dataProvider, "companies");
-    expect(companies[0]).toMatchObject({
+    const { data: units } = await listAll(dataProvider, "units");
+    expect(units[0]).toMatchObject({
       phone_number: "0155123456",
     });
   });
 
-  it("keeps the leading zero of the phone columns of a contact CSV", async () => {
+  it("keeps the leading zero of the phone columns of a candidate CSV", async () => {
     const dataProvider = createDataProvider({
       db: createCrmDb(),
       latency: 0,
@@ -187,7 +185,7 @@ describe("DataImportButton", () => {
     });
     const screen = await render(
       <StoryWrapper dataProvider={dataProvider}>
-        <DataImportButton resource="contacts" />
+        <DataImportButton resource="candidates" />
       </StoryWrapper>,
     );
 
@@ -195,7 +193,7 @@ describe("DataImportButton", () => {
     await screen
       .getByLabelText("CSV File")
       .upload(
-        csvFile("contacts.csv", [
+        csvFile("candidates.csv", [
           "first_name,last_name,phone_work,phone_home,phone_other",
           "Jane,Doe,0155123456,0033123456,0987654321",
         ]),
@@ -204,10 +202,10 @@ describe("DataImportButton", () => {
 
     await expect.element(screen.getByText(/Import complete/)).toBeVisible();
 
-    const { data: contacts } = await listAll(dataProvider, "contacts");
+    const { data: candidates } = await listAll(dataProvider, "candidates");
     // Stored as numbers, these would lose their leading zero and stop matching
     // the `{ number: string }` the column declares
-    expect(contacts[0].phone_jsonb).toEqual([
+    expect(candidates[0].phone_jsonb).toEqual([
       { number: "0155123456", type: "Work" },
       { number: "0033123456", type: "Home" },
       { number: "0987654321", type: "Other" },
@@ -226,12 +224,12 @@ describe("DataImportButton", () => {
           ...dataProvider,
           // `name` is NOT NULL in the database
           create: (resource, params) =>
-            resource === "companies" && params.data.name === undefined
+            resource === "units" && params.data.name === undefined
               ? Promise.reject(new Error("null value in column name"))
               : dataProvider.create(resource, params),
         }}
       >
-        <DataImportButton resource="companies" />
+        <DataImportButton resource="units" />
       </StoryWrapper>,
     );
 
@@ -239,7 +237,7 @@ describe("DataImportButton", () => {
     await screen
       .getByLabelText("CSV File")
       .upload(
-        csvFile("companies.csv", [
+        csvFile("units.csv", [
           "name,city",
           "Acme,New York",
           ",Boston",
@@ -256,7 +254,7 @@ describe("DataImportButton", () => {
       )
       .toBeVisible();
 
-    const { data: companies } = await listAll(dataProvider, "companies");
-    expect(companies.map(({ name }) => name)).toEqual(["Acme", "Globex"]);
+    const { data: units } = await listAll(dataProvider, "units");
+    expect(units.map(({ name }) => name)).toEqual(["Acme", "Globex"]);
   });
 });

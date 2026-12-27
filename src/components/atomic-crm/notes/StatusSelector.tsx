@@ -30,7 +30,7 @@ export const StatusSelector = ({
   const { candidateStatuses } = useConfigurationContext();
   const translate = useTranslate();
   const isMobile = useIsMobile();
-  const noneLabel = translate("resources.contacts.background.status_none", {
+  const noneLabel = translate("resources.candidates.background.status_none", {
     _: "None",
   });
 

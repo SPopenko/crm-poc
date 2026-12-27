@@ -1,24 +1,24 @@
 import { useGetList } from "ra-core";
 
-import type { Company, Contact, Job } from "../types";
+import type { Unit, Candidate, Vacancy } from "../types";
 
 const FIRST = { page: 1, perPage: 1 };
 
 /**
- * Whether the account is new (no job and no candidate yet), and how far the
+ * Whether the account is new (no vacancy and no candidate yet), and how far the
  * onboarding steps got. Counts the whole team's data, not the scope.
  */
 export const useDashboardOnboarding = () => {
-  const contacts = useGetList<Contact>("contacts", { pagination: FIRST });
-  const jobs = useGetList<Job>("jobs", {
+  const candidates = useGetList<Candidate>("candidates", { pagination: FIRST });
+  const vacancies = useGetList<Vacancy>("vacancies", {
     pagination: FIRST,
     sort: { field: "id", order: "ASC" },
   });
-  const companies = useGetList<Company>("companies", { pagination: FIRST });
+  const units = useGetList<Unit>("units", { pagination: FIRST });
   return {
-    isPending: contacts.isPending || jobs.isPending || companies.isPending,
-    isNewAccount: !jobs.total && !contacts.total,
-    hasUnit: !!companies.total,
-    firstJobId: jobs.data?.[0]?.id,
+    isPending: candidates.isPending || vacancies.isPending || units.isPending,
+    isNewAccount: !vacancies.total && !candidates.total,
+    hasUnit: !!units.total,
+    firstVacancyId: vacancies.data?.[0]?.id,
   };
 };

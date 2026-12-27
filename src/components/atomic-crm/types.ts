@@ -2,9 +2,9 @@ import type { Identifier, RaRecord } from "ra-core";
 import type { ComponentType } from "react";
 
 import type {
-  COMPANY_CREATED,
-  CONTACT_CREATED,
-  CONTACT_NOTE_CREATED,
+  UNIT_CREATED,
+  CANDIDATE_CREATED,
+  CANDIDATE_NOTE_CREATED,
 } from "./consts";
 
 export type SignUpData = {
@@ -14,7 +14,7 @@ export type SignUpData = {
   last_name: string;
 };
 
-export type SalesFormData = {
+export type StaffFormData = {
   avatar?: string;
   email: string;
   secondary_emails?: string[];
@@ -25,7 +25,7 @@ export type SalesFormData = {
   disabled: boolean;
 };
 
-export type Sale = {
+export type StaffMember = {
   first_name: string;
   last_name: string;
   administrator: boolean;
@@ -49,7 +49,7 @@ export type Sale = {
   password?: string;
 } & Pick<RaRecord, "id">;
 
-export type Company = {
+export type Unit = {
   name: string;
   logo: RAFile;
   sector: string;
@@ -58,21 +58,21 @@ export type Company = {
   phone_number: string;
   address: string;
   city: string;
-  sales_id?: Identifier;
+  staff_id?: Identifier;
   created_at: string;
   description: string;
   country: string;
   context_links?: string[];
-  nb_contacts?: number;
-  nb_open_jobs?: number;
-  /** v1.1: a company is a unit; the unit type comes from Settings */
+  nb_candidates?: number;
+  nb_open_vacancies?: number;
+  /** v1.1: a unit is a unit; the unit type comes from Settings */
   unit_type?: string | null;
   region?: string | null;
   notes?: string | null;
-  /** From companies_summary */
+  /** From units_summary */
   nb_contact_points?: number;
   open_recruiter_ids?: Identifier[];
-  nb_unassigned_open_jobs?: number;
+  nb_unassigned_open_vacancies?: number;
 } & Pick<RaRecord, "id">;
 
 export type EmailAndType = {
@@ -85,11 +85,11 @@ export type PhoneNumberAndType = {
   type: "Work" | "Home" | "Other";
 };
 
-export type Contact = {
+export type Candidate = {
   first_name: string;
   last_name: string;
   title: string;
-  company_id?: Identifier | null;
+  unit_id?: Identifier | null;
   email_jsonb: EmailAndType[];
   avatar?: Partial<RAFile>;
   linkedin_url?: string | null;
@@ -98,13 +98,12 @@ export type Contact = {
   has_newsletter: boolean;
   tags: number[];
   gender: string;
-  sales_id?: Identifier;
+  staff_id?: Identifier;
   status: string;
   background: string;
   phone_jsonb: PhoneNumberAndType[];
   nb_tasks?: number;
-  company_name?: string;
-  contact_type?: ContactType;
+  unit_name?: string;
   current_company?: string | null;
   location?: string | null;
   skills?: string[];
@@ -127,20 +126,18 @@ export type Contact = {
   /** Permanent candidate ID (UA-######-c / FN-######-L), issued once on insert */
   candidate_code?: string | null;
   /** Stamps and answers of the public application form; read-only */
-  intake?: ContactIntake | null;
-  /** From contacts_summary: applications not in a recommended or declined stage */
+  intake?: CandidateIntake | null;
+  /** From candidates_summary: applications not in a recommended or declined stage */
   active_applications?: number;
 } & Pick<RaRecord, "id">;
 
-export type ContactType = "candidate";
-
 export type ConsentLegalBasis = "consent" | "legitimate_interest" | "contract";
 
-export type ContactNote = {
-  contact_id: Identifier;
+export type CandidateNote = {
+  candidate_id: Identifier;
   text: string;
   date: string;
-  sales_id: Identifier;
+  staff_id: Identifier;
   status: string;
   attachments?: AttachmentNote[];
   /** A noteTypes value: note, call, whatsapp, email, meeting, linkedin */
@@ -155,42 +152,44 @@ export type Tag = {
 };
 
 export type Task = {
-  contact_id: Identifier;
+  candidate_id: Identifier;
   type: string;
   text: string;
   due_date: string;
   done_date?: string | null;
-  sales_id?: Identifier;
+  staff_id?: Identifier;
   created_at?: string;
   application_id?: Identifier | null;
 } & Pick<RaRecord, "id">;
 
-export type ActivityCompanyCreated = {
-  type: typeof COMPANY_CREATED;
-  company_id: Identifier;
-  company: Company;
-  sales_id: Identifier;
+export type ActivityUnitCreated = {
+  type: typeof UNIT_CREATED;
+  unit_id: Identifier;
+  unit: Unit;
+  staff_id: Identifier;
   date: string;
 } & Pick<RaRecord, "id">;
 
-export type ActivityContactCreated = {
-  type: typeof CONTACT_CREATED;
-  company_id: Identifier;
-  sales_id?: Identifier;
-  contact: Contact;
+export type ActivityCandidateCreated = {
+  type: typeof CANDIDATE_CREATED;
+  unit_id: Identifier;
+  staff_id?: Identifier;
+  candidate: Candidate;
   date: string;
 } & Pick<RaRecord, "id">;
 
-export type ActivityContactNoteCreated = {
-  type: typeof CONTACT_NOTE_CREATED;
-  sales_id?: Identifier;
-  contactNote: ContactNote;
+export type ActivityCandidateNoteCreated = {
+  type: typeof CANDIDATE_NOTE_CREATED;
+  staff_id?: Identifier;
+  candidateNote: CandidateNote;
   date: string;
 } & Pick<RaRecord, "id">;
 
 export type Activity = RaRecord &
   (
-    ActivityCompanyCreated | ActivityContactCreated | ActivityContactNoteCreated
+    | ActivityUnitCreated
+    | ActivityCandidateCreated
+    | ActivityCandidateNoteCreated
   );
 
 export interface RAFile {
@@ -212,22 +211,22 @@ export interface CandidateStatus extends LabeledValue {
   color: string;
 }
 
-export interface ContactGender {
+export interface CandidateGender {
   value: string;
   label: string;
   icon: ComponentType<{ className?: string }>;
 }
 
 export type SearchResourceName =
-  "companies" | "contacts" | "jobs" | "tasks" | "contact_notes";
+  "units" | "candidates" | "vacancies" | "tasks" | "candidate_notes";
 
 export type SearchResult = {
   resource: SearchResourceName;
   record_id: Identifier;
   title: string | null;
   subtitle: string | null;
-  contact_id: Identifier | null;
-  job_id: Identifier | null;
+  candidate_id: Identifier | null;
+  vacancy_id: Identifier | null;
   date: string | null;
   /** The searched fields, to show and highlight where the query matched. */
   content: string | null;
@@ -235,7 +234,7 @@ export type SearchResult = {
 
 export * from "./recruitingTypes";
 
-export type ContactIntake = {
+export type CandidateIntake = {
   source?: string;
   website?: string | null;
   utm_source?: string | null;

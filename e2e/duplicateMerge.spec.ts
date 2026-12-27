@@ -4,12 +4,12 @@ test.describe("duplicate candidates", () => {
   test("merging from the record keeps the merged-away ID searchable", async ({
     page,
     isMobile,
-    createSales,
-    createContact,
-    createCompany,
+    createStaff,
+    createCandidate,
+    createUnit,
   }) => {
     test.skip(isMobile, "Merging is a desktop action");
-    const sales = await createSales({
+    const staff = await createStaff({
       first_name: "Rita",
       last_name: "Recruiter",
       email: "rita@agency.test",
@@ -17,20 +17,20 @@ test.describe("duplicate candidates", () => {
       // only an administrator merges candidates
       administrator: true,
     });
-    const kept = await createContact({
+    const kept = await createCandidate({
       first_name: "Ada",
       last_name: "Lovelace",
-      sales_id: sales.id,
+      staff_id: staff.id,
     });
-    const duplicate = await createContact({
+    const duplicate = await createCandidate({
       first_name: "Ada",
       last_name: "Lovelace-King",
-      sales_id: sales.id,
+      staff_id: staff.id,
     });
     // Both records applied to the same vacancy and both got a letter
-    const company = await createCompany({
+    const unit = await createUnit({
       name: "Globex Unit",
-      salesId: sales.id,
+      staffId: staff.id,
     });
     const { data: stage } = await adminSupabase
       .from("pipeline_stages")
@@ -38,21 +38,21 @@ test.describe("duplicate candidates", () => {
       .eq("kind", "recommended")
       .limit(1)
       .single();
-    const { data: job } = await adminSupabase
-      .from("jobs")
+    const { data: vacancy } = await adminSupabase
+      .from("vacancies")
       .insert({
         title: "Systems technician",
-        company_id: company.id,
+        unit_id: unit.id,
         pipeline_id: stage!.pipeline_id,
       })
       .select("id")
       .single();
-    for (const contact of [kept, duplicate]) {
+    for (const candidate of [kept, duplicate]) {
       const { data: application } = await adminSupabase
         .from("applications")
         .insert({
-          job_id: job!.id,
-          contact_id: contact.id,
+          vacancy_id: vacancy!.id,
+          candidate_id: candidate.id,
           stage_id: stage!.id,
         })
         .select("id")
@@ -61,9 +61,9 @@ test.describe("duplicate candidates", () => {
         .from("recommendation_letters")
         .insert({
           application_id: application!.id,
-          contact_id: contact.id,
-          job_id: job!.id,
-          letter_number: `RL-${contact.id}`,
+          candidate_id: candidate.id,
+          vacancy_id: vacancy!.id,
+          letter_number: `RL-${candidate.id}`,
           decision_date: "2026-12-01",
           body: "Recommended",
         });
@@ -76,7 +76,7 @@ test.describe("duplicate candidates", () => {
       expect(interview.error).toBeNull();
     }
     const { data: duplicateRow } = await adminSupabase
-      .from("contacts")
+      .from("candidates")
       .select("candidate_code")
       .eq("id", duplicate.id)
       .single();
@@ -89,7 +89,7 @@ test.describe("duplicate candidates", () => {
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page.getByRole("link", { name: "Candidates" })).toBeVisible();
 
-    await page.goto(`/#/contacts/${duplicate.id}/show`);
+    await page.goto(`/#/candidates/${duplicate.id}/show`);
     await page.getByRole("button", { name: "Merge with a duplicate" }).click();
     const dialog = page.getByRole("dialog");
     await dialog.getByRole("combobox").click();
@@ -107,10 +107,12 @@ test.describe("duplicate candidates", () => {
       mergedAwayCode,
     );
     await dialog.getByRole("button", { name: "Merge", exact: true }).click();
-    await expect(page.getByText("Contacts merged successfully")).toBeVisible();
+    await expect(
+      page.getByText("Candidates merged successfully"),
+    ).toBeVisible();
 
     const { count } = await adminSupabase
-      .from("contacts")
+      .from("candidates")
       .select("id", { count: "exact", head: true })
       .eq("id", duplicate.id);
     expect(count).toBe(0);
@@ -118,20 +120,23 @@ test.describe("duplicate candidates", () => {
     // Neither letter is lost
     const { data: letters } = await adminSupabase
       .from("recommendation_letters")
-      .select("contact_id")
-      .eq("job_id", job!.id);
-    expect(letters).toEqual([{ contact_id: kept.id }, { contact_id: kept.id }]);
+      .select("candidate_id")
+      .eq("vacancy_id", vacancy!.id);
+    expect(letters).toEqual([
+      { candidate_id: kept.id },
+      { candidate_id: kept.id },
+    ]);
 
     // Nor is the interview of the duplicate application
     const { data: applications } = await adminSupabase
       .from("applications")
       .select("interviews(id)")
-      .eq("job_id", job!.id);
+      .eq("vacancy_id", vacancy!.id);
     expect(applications).toHaveLength(1);
     expect(applications![0].interviews).toHaveLength(2);
 
     // The old ID still finds the record that was kept
-    await page.goto("/#/contacts");
+    await page.goto("/#/candidates");
     await page.getByPlaceholder(/Search name, ID/).fill(mergedAwayCode);
     await expect(page.getByText("Ada Lovelace")).toBeVisible();
   });

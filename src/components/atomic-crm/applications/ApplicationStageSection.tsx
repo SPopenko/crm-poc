@@ -1,6 +1,6 @@
 import { useLocaleState } from "ra-core";
 import { useConfigurationContext } from "../root/ConfigurationContext";
-import type { ApplicationSummary, Job, PipelineStage } from "../types";
+import type { ApplicationSummary, Vacancy, PipelineStage } from "../types";
 import { isDeclinedKind } from "../pipelines/stageKinds";
 import { ApplicationStageSelect } from "./ApplicationStageSelect";
 import { useApplicationTranslate } from "./useApplicationTranslate";
@@ -15,7 +15,7 @@ export const ApplicationStageSection = ({
 }: {
   application: ApplicationSummary;
   stages: PipelineStage[];
-  pipelineId: Job["pipeline_id"];
+  pipelineId: Vacancy["pipeline_id"];
 }) => {
   const t = useApplicationTranslate();
   const [locale = "en"] = useLocaleState();

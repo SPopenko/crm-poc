@@ -93,7 +93,7 @@ export const UpcomingInterviews = () => {
                   <li key={interview.id}>
                     <Link
                       to={applicationPath(
-                        interview.job_id,
+                        interview.vacancy_id,
                         interview.application_id,
                       )}
                       className="flex gap-3 rounded-md px-1 py-1 text-sm hover:bg-muted"
@@ -110,7 +110,7 @@ export const UpcomingInterviews = () => {
                             .join(" ")}
                         </span>
                         <span className="block text-muted-foreground truncate">
-                          {[interview.job_title, interview.company_name]
+                          {[interview.vacancy_title, interview.unit_name]
                             .filter(Boolean)
                             .join(" · ")}
                         </span>

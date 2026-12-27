@@ -2,7 +2,7 @@ import { useDataProvider, type DataProvider } from "ra-core";
 import { describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
-import { buildContact, StoryWrapper } from "@/test/StoryWrapper";
+import { buildCandidate, StoryWrapper } from "@/test/StoryWrapper";
 
 import { generatePipelines } from "../providers/fakerest/dataGenerator/pipelines";
 import type { Db } from "../providers/fakerest/dataGenerator/types";
@@ -167,9 +167,9 @@ describe("SettingsPage", () => {
   it("warns before deleting a source still used by candidates", async () => {
     // Arrange
     const { screen, getStoredConfig } = await renderSettings({
-      contacts: [
-        buildContact({ id: 1, source: "referral" }),
-        buildContact({ id: 2, source: "referral" }),
+      candidates: [
+        buildCandidate({ id: 1, source: "referral" }),
+        buildCandidate({ id: 2, source: "referral" }),
       ],
     });
 

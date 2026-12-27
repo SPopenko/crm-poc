@@ -2,7 +2,7 @@ import { config } from "../root/config";
 import { DashboardActivityLog } from "./DashboardActivityLog";
 import { DashboardHeader } from "./DashboardHeader";
 import { DashboardStepper } from "./DashboardStepper";
-import { OpenJobs } from "./OpenJobs";
+import { OpenVacancies } from "./OpenVacancies";
 import { PipelineHealth } from "./PipelineHealth";
 import { RecentRecommendations } from "./RecentRecommendations";
 import { TasksList } from "./TasksList";
@@ -12,7 +12,7 @@ import { Welcome } from "./Welcome";
 
 /** The recruiter dashboard (docs/v1/design/screens.md § Dashboard) */
 export const Dashboard = () => {
-  const { isPending, isNewAccount, hasUnit, firstJobId } =
+  const { isPending, isNewAccount, hasUnit, firstVacancyId } =
     useDashboardOnboarding();
 
   if (isPending) {
@@ -20,7 +20,9 @@ export const Dashboard = () => {
   }
 
   if (isNewAccount) {
-    return <DashboardStepper hasUnit={hasUnit} firstJobId={firstJobId} />;
+    return (
+      <DashboardStepper hasUnit={hasUnit} firstVacancyId={firstVacancyId} />
+    );
   }
 
   return (
@@ -29,7 +31,7 @@ export const Dashboard = () => {
       <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
         <div className="md:col-span-8 flex flex-col gap-6">
           {config.isDemo ? <Welcome /> : null}
-          <OpenJobs />
+          <OpenVacancies />
           <RecentRecommendations />
           <PipelineHealth />
           <DashboardActivityLog />

@@ -78,7 +78,7 @@ export const ACTIVE_STAGE_KINDS_FILTER = `(${STAGE_KINDS.filter(
   .map((kind) => `"${kind}"`)
   .join(",")})`;
 
-/** Non-empty stage counts of a job, in pipeline order, rejected excluded */
+/** Non-empty stage counts of a vacancy, in pipeline order, rejected excluded */
 export const stageChips = (
   stageCounts: Record<string, number>,
   pipelineId: Identifier,
@@ -94,8 +94,8 @@ export const stageChips = (
     .sort((a, b) => a.position - b.position)
     .map((stage) => ({ stage, count: stageCounts[String(stage.id)] }));
 
-/** The job page URL that opens the application panel */
+/** The vacancy page URL that opens the application panel */
 export const applicationPath = (
-  jobId: Identifier,
+  vacancyId: Identifier,
   applicationId: Identifier,
-): string => `/jobs/${jobId}/show?application=${applicationId}`;
+): string => `/vacancies/${vacancyId}/show?application=${applicationId}`;

@@ -3,9 +3,9 @@ import { describe, expect, it, vi } from "vitest";
 
 import { fetchRecordsWithCache } from "./fetchRecordsWithCache";
 
-type Company = { id: number; name: string };
+type Unit = { id: number; name: string };
 
-const makeDataProvider = (records: Company[]) => {
+const makeDataProvider = (records: Unit[]) => {
   let nextId = 100;
   return {
     getList: vi.fn(async (_resource, { filter, pagination, sort }) => {
@@ -30,27 +30,27 @@ const makeDataProvider = (records: Company[]) => {
 
 describe("fetchRecordsWithCache", () => {
   it("escapes quotes and backslashes in names without changing cached records", async () => {
-    const companies = [
+    const units = [
       { id: 1, name: 'Acme "Research"' },
       { id: 2, name: "Back\\slash" },
       { id: 3, name: 'Mixed\\"Name' },
       { id: 4, name: "Comma, (Inc.)" },
     ];
     const dataProvider = {
-      getList: vi.fn().mockResolvedValue({ data: companies }),
+      getList: vi.fn().mockResolvedValue({ data: units }),
       create: vi.fn(),
     } as unknown as DataProvider;
-    const cache = new Map<string, Company>();
+    const cache = new Map<string, Unit>();
 
-    const records = await fetchRecordsWithCache<Company>(
-      "companies",
+    const records = await fetchRecordsWithCache<Unit>(
+      "units",
       cache,
-      companies.map(({ name }) => name),
+      units.map(({ name }) => name),
       (name) => ({ name }),
       dataProvider,
     );
 
-    expect(dataProvider.getList).toHaveBeenCalledWith("companies", {
+    expect(dataProvider.getList).toHaveBeenCalledWith("units", {
       filter: {
         "name@in": String.raw`("Acme \"Research\"","Back\\slash","Mixed\\\"Name","Comma, (Inc.)")`,
       },
@@ -58,8 +58,8 @@ describe("fetchRecordsWithCache", () => {
       sort: { field: "id", order: "ASC" },
     });
     expect(dataProvider.create).not.toHaveBeenCalled();
-    expect([...records.values()]).toEqual(companies);
-    expect([...cache.keys()]).toEqual(companies.map(({ name }) => name));
+    expect([...records.values()]).toEqual(units);
+    expect([...cache.keys()]).toEqual(units.map(({ name }) => name));
   });
 
   it("finds existing records when another name has duplicates", async () => {
@@ -69,8 +69,8 @@ describe("fetchRecordsWithCache", () => {
       { id: 3, name: "Beta" },
     ]);
 
-    const records = await fetchRecordsWithCache<Company>(
-      "companies",
+    const records = await fetchRecordsWithCache<Unit>(
+      "units",
       new Map(),
       ["Acme", "Beta"],
       (name) => ({ name }),

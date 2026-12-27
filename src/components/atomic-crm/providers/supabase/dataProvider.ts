@@ -10,11 +10,11 @@ import {
   type ResourceCallbacks,
 } from "ra-core";
 import type {
-  Contact,
-  ContactNote,
+  Candidate,
+  CandidateNote,
   RAFile,
-  Sale,
-  SalesFormData,
+  StaffMember,
+  StaffFormData,
   SearchResourceName,
   SearchResult,
   SignUpData,
@@ -37,7 +37,7 @@ const getBaseDataProvider = () =>
     sortOrder: "asc,desc.nullslast" as any,
   });
 
-const processCompanyLogo = async (params: any) => {
+const processUnitLogo = async (params: any) => {
   const logo = params.data.logo;
 
   if (logo?.rawFile instanceof File) {
@@ -67,11 +67,11 @@ const getDataProviderWithCustomMethods = () => {
         ...listParams,
         filter: toSafeFilter(listParams.filter),
       };
-      if (resource === "companies") {
-        return baseDataProvider.getList("companies_summary", params);
+      if (resource === "units") {
+        return baseDataProvider.getList("units_summary", params);
       }
-      if (resource === "contacts") {
-        return baseDataProvider.getList("contacts_summary", params);
+      if (resource === "candidates") {
+        return baseDataProvider.getList("candidates_summary", params);
       }
       if (resource === "activity_log") {
         const { data, total } = await baseDataProvider.getList(
@@ -82,8 +82,8 @@ const getDataProviderWithCustomMethods = () => {
         return {
           data: data.map((row: any) => ({
             ...row,
-            contactNote: row.contact_note ?? undefined,
-            contact_note: undefined,
+            candidateNote: row.candidate_note ?? undefined,
+            candidate_note: undefined,
           })),
           total,
         };
@@ -98,11 +98,11 @@ const getDataProviderWithCustomMethods = () => {
       });
     },
     async getOne(resource: string, params: any) {
-      if (resource === "companies") {
-        return baseDataProvider.getOne("companies_summary", params);
+      if (resource === "units") {
+        return baseDataProvider.getOne("units_summary", params);
       }
-      if (resource === "contacts") {
-        return baseDataProvider.getOne("contacts_summary", params);
+      if (resource === "candidates") {
+        return baseDataProvider.getOne("candidates_summary", params);
       }
 
       return baseDataProvider.getOne(resource, params);
@@ -134,16 +134,16 @@ const getDataProviderWithCustomMethods = () => {
         password,
       };
     },
-    async salesCreate(body: SalesFormData) {
+    async staffCreate(body: StaffFormData) {
       const { data, error } = await getSupabaseClient().functions.invoke<{
-        data: Sale;
+        data: StaffMember;
       }>("users", {
         method: "POST",
         body,
       });
 
       if (!data || error) {
-        console.error("salesCreate.error", error);
+        console.error("staffCreate.error", error);
         const errorDetails = await (async () => {
           try {
             return (await error?.context?.json()) ?? {};
@@ -159,9 +159,9 @@ const getDataProviderWithCustomMethods = () => {
 
       return data.data;
     },
-    async salesUpdate(
+    async staffUpdate(
       id: Identifier,
-      data: Partial<Omit<SalesFormData, "password">>,
+      data: Partial<Omit<StaffFormData, "password">>,
     ) {
       const {
         email,
@@ -175,11 +175,11 @@ const getDataProviderWithCustomMethods = () => {
 
       const { data: updatedData, error } =
         await getSupabaseClient().functions.invoke<{
-          data: Sale;
+          data: StaffMember;
         }>("users", {
           method: "PATCH",
           body: {
-            sales_id: id,
+            staff_id: id,
             email,
             secondary_emails,
             first_name,
@@ -191,7 +191,7 @@ const getDataProviderWithCustomMethods = () => {
         });
 
       if (!updatedData || error) {
-        console.error("salesUpdate.error", error);
+        console.error("staffUpdate.error", error);
         const errorDetails = await (async () => {
           try {
             return (await error?.context?.json()) ?? {};
@@ -214,7 +214,7 @@ const getDataProviderWithCustomMethods = () => {
         await getSupabaseClient().functions.invoke<boolean>("update_password", {
           method: "PATCH",
           body: {
-            sales_id: id,
+            staff_id: id,
           },
         });
 
@@ -255,9 +255,9 @@ const getDataProviderWithCustomMethods = () => {
       }
       return data;
     },
-    async mergeContacts(sourceId: Identifier, targetId: Identifier) {
+    async mergeCandidates(sourceId: Identifier, targetId: Identifier) {
       const { data, error } = await getSupabaseClient().functions.invoke(
-        "merge_contacts",
+        "merge_candidates",
         {
           method: "POST",
           body: { loserId: sourceId, winnerId: targetId },
@@ -265,8 +265,8 @@ const getDataProviderWithCustomMethods = () => {
       );
 
       if (error) {
-        console.error("merge_contacts.error", error);
-        throw new Error("Failed to merge contacts");
+        console.error("merge_candidates.error", error);
+        throw new Error("Failed to merge candidates");
       }
 
       return data;
@@ -316,8 +316,8 @@ const lifeCycleCallbacks: ResourceCallbacks[] = [
     },
   },
   {
-    resource: "contact_notes",
-    beforeSave: async (data: ContactNote, _, __) => {
+    resource: "candidate_notes",
+    beforeSave: async (data: CandidateNote, _, __) => {
       if (data.attachments) {
         data.attachments = await Promise.all(
           data.attachments.map((fi) => uploadToBucket(fi)),
@@ -327,11 +327,11 @@ const lifeCycleCallbacks: ResourceCallbacks[] = [
     },
   },
   {
-    resource: "sales",
+    resource: "staff",
     beforeGetList: async (params) => {
       return applyFullTextSearch(["first_name", "last_name"])(params);
     },
-    beforeSave: async (data: Sale, _, __) => {
+    beforeSave: async (data: StaffMember, _, __) => {
       if (data.avatar) {
         await uploadToBucket(data.avatar);
       }
@@ -339,8 +339,8 @@ const lifeCycleCallbacks: ResourceCallbacks[] = [
     },
   },
   {
-    resource: "contacts",
-    beforeSave: async (data: Contact, _, __) => {
+    resource: "candidates",
+    beforeSave: async (data: Candidate, _, __) => {
       // The candidate resume is a file of the attachments bucket (E08)
       if (data.resume?.rawFile instanceof File) {
         data.resume = await uploadToBucket(data.resume as RAFile);
@@ -351,7 +351,7 @@ const lifeCycleCallbacks: ResourceCallbacks[] = [
       return applyFullTextSearch([
         "first_name",
         "last_name",
-        "company_name",
+        "unit_name",
         "title",
         "email",
         "phone",
@@ -362,14 +362,14 @@ const lifeCycleCallbacks: ResourceCallbacks[] = [
     },
   },
   {
-    resource: "companies",
+    resource: "units",
     beforeGetList: async (params) => {
       return applyFullTextSearch(["name", "phone_number", "website", "city"])(
         params,
       );
     },
     beforeCreate: async (params) => {
-      const createParams = await processCompanyLogo(params);
+      const createParams = await processUnitLogo(params);
 
       return {
         ...createParams,
@@ -380,17 +380,17 @@ const lifeCycleCallbacks: ResourceCallbacks[] = [
       };
     },
     beforeUpdate: async (params) => {
-      return await processCompanyLogo(params);
+      return await processUnitLogo(params);
     },
   },
   {
-    resource: "contacts_summary",
+    resource: "candidates_summary",
     beforeGetList: async (params) => {
       return applyFullTextSearch(["first_name", "last_name"])(params);
     },
   },
   {
-    resource: "jobs_summary",
+    resource: "vacancies_summary",
     beforeGetList: async (params) => {
       return applyFullTextSearch(["title", "position_code", "skills_text"])(
         params,

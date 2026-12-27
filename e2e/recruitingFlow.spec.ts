@@ -13,19 +13,19 @@ test.describe("recruiting flow", () => {
   test("a public application ends as a recommendation shown on the dashboard", async ({
     page,
     isMobile,
-    createSales,
-    createCompany,
+    createStaff,
+    createUnit,
   }) => {
     test.skip(isMobile, "The mobile app has no vacancy pages");
-    const sales = await createSales({
+    const staff = await createStaff({
       first_name: "Rita",
       last_name: "Recruiter",
       email: "rita@agency.test",
       password: "password",
     });
-    const company = await createCompany({
+    const unit = await createUnit({
       name: "Globex Unit",
-      salesId: sales.id,
+      staffId: staff.id,
     });
     const { data: pipeline } = await adminSupabase
       .from("pipelines")
@@ -33,20 +33,20 @@ test.describe("recruiting flow", () => {
       .eq("is_default", true)
       .single();
     // No recruiter yet: the first one who takes the vacancy works it
-    const { data: job, error: jobError } = await adminSupabase
-      .from("jobs")
+    const { data: vacancy, error: vacancyError } = await adminSupabase
+      .from("vacancies")
       .insert({
         title: "Systems technician",
-        company_id: company.id,
+        unit_id: unit.id,
         pipeline_id: pipeline!.id,
         is_public: true,
       })
       .select("id")
       .single();
-    expect(jobError).toBeNull();
+    expect(vacancyError).toBeNull();
 
     // 1. A candidate applies through the public form, with no account
-    await page.goto(`/#/apply?vacancy=${job!.id}&lang=en`);
+    await page.goto(`/#/apply?vacancy=${vacancy!.id}&lang=en`);
     await page.getByLabel(/Full name/).fill("Olena Shevchenko");
     await page.getByLabel(/Date of birth/).fill("1994-03-12");
     await page.getByLabel(/Phone/).fill("+380501234567");
@@ -59,20 +59,22 @@ test.describe("recruiting flow", () => {
 
     const { data: application } = await adminSupabase
       .from("applications")
-      .select("id, contact_id, contacts(candidate_code)")
-      .eq("job_id", job!.id)
+      .select("id, candidate_id, candidates(candidate_code)")
+      .eq("vacancy_id", vacancy!.id)
       .single();
     expect(application).not.toBeNull();
 
     // 2. The recruiter takes the vacancy and works the pipeline
     await signIn(page, "rita@agency.test", "password");
-    await page.goto(`/#/jobs/${job!.id}/show`);
+    await page.goto(`/#/vacancies/${vacancy!.id}/show`);
     await page.getByRole("button", { name: "Take this vacancy" }).click();
     await expect(
       page.getByRole("button", { name: "Take this vacancy" }),
     ).toBeHidden();
 
-    await page.goto(`/#/jobs/${job!.id}/show?application=${application!.id}`);
+    await page.goto(
+      `/#/vacancies/${vacancy!.id}/show?application=${application!.id}`,
+    );
     const stageSelect = page.getByLabel(
       "Move Olena Shevchenko to another stage",
     );
@@ -121,9 +123,9 @@ test.describe("recruiting flow", () => {
     await expect
       .poll(async () => {
         const { data } = await adminSupabase
-          .from("jobs")
+          .from("vacancies")
           .select("status")
-          .eq("id", job!.id)
+          .eq("id", vacancy!.id)
           .single();
         return data?.status;
       })

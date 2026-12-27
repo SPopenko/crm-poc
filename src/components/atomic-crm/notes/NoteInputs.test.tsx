@@ -46,7 +46,7 @@ describe("NoteInputs", () => {
     await expect.element(screen.getByText("Status")).toBeVisible();
   });
 
-  it("defaults the status selector to the current contact status", async () => {
+  it("defaults the status selector to the current candidate status", async () => {
     const screen = await render(
       <NoteInputsStory defaultStatus="open-to-offers" showStatus />,
     );
@@ -64,13 +64,13 @@ describe("NoteInputs", () => {
     await expect.element(screen.getByText("Status")).not.toBeInTheDocument();
   });
 
-  it("renders the contact reference selector when selectReference is contacts", async () => {
+  it("renders the candidate reference selector when selectReference is candidates", async () => {
     const screen = await render(
-      <NoteInputsStory reference="contacts" selectReference />,
+      <NoteInputsStory reference="candidates" selectReference />,
     );
 
     await expect
-      .element(screen.getByRole("combobox", { name: "Contact" }))
+      .element(screen.getByRole("combobox", { name: "Candidate" }))
       .toBeVisible();
   });
 
@@ -78,7 +78,7 @@ describe("NoteInputs", () => {
     const screen = await render(<Default />);
 
     await expect
-      .element(screen.getByRole("combobox", { name: "Contact" }))
+      .element(screen.getByRole("combobox", { name: "Candidate" }))
       .not.toBeInTheDocument();
   });
 
