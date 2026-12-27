@@ -1,5 +1,6 @@
 import type { Identifier, DataProvider } from "ra-core";
 
+import { mergeSubmission } from "../../../../../supabase/functions/_shared/mergeSubmission";
 import type {
   Application,
   AuditLogEntry,
@@ -126,16 +127,20 @@ export const mergeCandidates = async (
     const kept = winnerApplications.find(
       (application) => application.vacancy_id === duplicate.vacancy_id,
     );
-    if (!kept || rankOf(duplicate) <= rankOf(kept)) continue;
+    if (!kept) continue;
+    const further = rankOf(duplicate) > rankOf(kept);
+    const submission = mergeSubmission(kept, duplicate);
+    if (!further && !submission) continue;
     await dataProvider.update<Application>("applications", {
       id: kept.id,
       data: {
-        stage_id: duplicate.stage_id,
-        stage_entered_at: duplicate.stage_entered_at,
-        rejection_reason: duplicate.rejection_reason ?? null,
-        rejected_at: duplicate.rejected_at ?? null,
-        submitted_at: kept.submitted_at ?? duplicate.submitted_at,
-        submitted_by: kept.submitted_by ?? duplicate.submitted_by,
+        ...(further && {
+          stage_id: duplicate.stage_id,
+          stage_entered_at: duplicate.stage_entered_at,
+          rejection_reason: duplicate.rejection_reason ?? null,
+          rejected_at: duplicate.rejected_at ?? null,
+        }),
+        ...submission,
       },
       previousData: kept,
     });
