@@ -137,4 +137,28 @@ describe("cleanup-session", () => {
     expect(r.status).toBe(0);
     expect(existsSync(base)).toBe(true);
   });
+
+  test("preserves a simple change that never reached the session branch", () => {
+    const { base, run } = setup();
+    const gw = (...a) =>
+      spawnSync("git", ["-C", join(base, "simple"), ...a], {
+        encoding: "utf8",
+      });
+    writeFileSync(join(base, "simple", "fix.txt"), "x\n");
+    gw("add", ".");
+    gw("commit", "-qm", "simple: fix");
+
+    run();
+
+    expect(existsSync(join(base, "simple", "fix.txt"))).toBe(true);
+  });
+
+  test("preserves uncommitted edits on the simple worktree", () => {
+    const { base, run } = setup();
+    writeFileSync(join(base, "simple", "draft.txt"), "x\n");
+
+    run();
+
+    expect(existsSync(join(base, "simple", "draft.txt"))).toBe(true);
+  });
 });

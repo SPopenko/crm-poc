@@ -16,7 +16,8 @@
 // diff cannot pass block-merger-without-review on a previous attempt's APPROVED.
 //
 // Recovery: already-registered worktree → skip (restart / retry); orphan dir →
-// rm -rf then recreate; orphan branch with no worktree → force-delete so -b works.
+// rm -rf then recreate; orphan branch with no worktree → check it out again if it
+// has commits of its own, else force-delete so -b works.
 
 import {
   existsSync,
@@ -29,6 +30,7 @@ import {
 import { dirname, join } from "node:path";
 import { createHookContext } from "./lib/context.mjs";
 import { parseDispatch } from "./lib/dispatch-parse.mjs";
+import { exec } from "./lib/process.mjs";
 import { getBaseBranch, getWorktreePaths, git } from "./lib/git.mjs";
 import { REVIEW_ROLES, reviewFlag } from "./lib/reviews.mjs";
 import { getFirstTaskId } from "./lib/teams.mjs";
@@ -208,6 +210,18 @@ ctx.log(
 );
 
 if (getWorktreePaths().includes(worktreePath)) {
+  // The simple worktree outlives its merge. Bring it up to the session branch;
+  // --ff-only leaves it alone when it holds commits of its own.
+  if (!taskId) {
+    exec("git", [
+      "-C",
+      worktreePath,
+      "merge",
+      "--ff-only",
+      "--quiet",
+      integrationBranch,
+    ]);
+  }
   ctx.accept(`already registered (${worktreePath})`);
 }
 
@@ -218,26 +232,36 @@ if (existsSync(worktreePath)) {
 
 mkdirSync(dirname(worktreePath), { recursive: true });
 
+// An orphan branch with commits the session branch lacks is unfinished work (its
+// worktree was wiped or torn down): check it out again instead of deleting it.
+let resumeBranch = false;
 if (git(["branch", "--list", branchName]).stdout.trim()) {
-  git(["branch", "-D", branchName]);
-  ctx.log(`DELETED orphan branch ${branchName}`);
+  const ahead = git([
+    "rev-list",
+    "--count",
+    `${integrationBranch}..${branchName}`,
+  ]);
+  resumeBranch = ahead.status !== 0 || ahead.stdout.trim() !== "0";
+  if (!resumeBranch) {
+    git(["branch", "-D", branchName]);
+    ctx.log(`DELETED orphan branch ${branchName}`);
+  }
 }
 
-const add = git([
-  "worktree",
-  "add",
-  worktreePath,
-  "-b",
-  branchName,
-  integrationBranch,
-]);
+const add = git(
+  resumeBranch
+    ? ["worktree", "add", worktreePath, branchName]
+    : ["worktree", "add", worktreePath, "-b", branchName, integrationBranch],
+);
 if (add.status !== 0) {
   ctx.fail(
     `Cannot create worktree at ${worktreePath} (branch=${branchName}): ${add.stderr}\n`,
     { log: `path=${worktreePath} err=${add.stderr}` },
   );
 }
-ctx.log(`CREATED branch=${branchName} path=${worktreePath}`);
+ctx.log(
+  `${resumeBranch ? "RESUMED" : "CREATED"} branch=${branchName} path=${worktreePath}`,
+);
 toProvision.push(worktreePath);
 
 // Surface this worktree in the editor (files + live Source Control) for a

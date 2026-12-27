@@ -4,7 +4,13 @@
 // accept/block/fail add the `ACCEPT|BLOCK|FAIL` verb on top — so call sites pass
 // only the detail and never repeat the name.
 
-import { appendFileSync, existsSync, mkdirSync, rmSync } from "node:fs";
+import {
+  appendFileSync,
+  existsSync,
+  mkdirSync,
+  realpathSync,
+  rmSync,
+} from "node:fs";
 import { dirname, isAbsolute, join } from "node:path";
 import { decisionBlock } from "./io.mjs";
 import { REPO, TMP_ROOT, canonicalPath, sanitizePath } from "./paths.mjs";
@@ -69,8 +75,10 @@ export function createHookContext(input, name = "hook") {
   const linkNodeModules = (wt) => {
     const target = join(wt, "node_modules");
     if (existsSync(target)) return;
-    const source = join(REPO, "node_modules");
-    if (!existsSync(source)) return;
+    const repoModules = join(REPO, "node_modules");
+    if (!existsSync(repoModules)) return;
+    // Follow a symlinked node_modules, or `cp -a` would copy the link itself.
+    const source = realpathSync(repoModules);
     // Fast path: hardlink tree (cp -al) when the worktree base shares a
     // filesystem with the repo. In dev containers /tmp and /workspaces are
     // different mounts (cross-device), so cp -al fails; fall back to a full

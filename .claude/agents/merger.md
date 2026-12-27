@@ -122,14 +122,16 @@ the real base branch. So the lock block resolves the target explicitly and check
 it out first, then merges.
 
 ```bash
-cd $CLAUDE_PROJECT_DIR && flock $CLAUDE_PROJECT_DIR/.promote.lock bash -c '
+cd "${CLAUDE_PROJECT_DIR:?}" && flock "$CLAUDE_PROJECT_DIR/.promote.lock" bash -c '
   DEFAULT=$(git config --get sessionbase.<SESSION_SHORT_ID>.branch 2>/dev/null)
   # Recorded base deleted/renamed since the fork → discard, fall through to the default chain.
   [ -n "$DEFAULT" ] && ! git show-ref --verify --quiet "refs/heads/$DEFAULT" && DEFAULT=
   [ -z "$DEFAULT" ] && DEFAULT=$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null | sed "s@^origin/@@")
   [ -z "$DEFAULT" ] && { git show-ref --verify --quiet refs/heads/master && DEFAULT=master || DEFAULT=main; }
   case "$DEFAULT" in main|master) [ "$ALLOW_MAIN" = "1" ] || { echo "main opt-in required for $DEFAULT"; exit 3; } ;; esac
-  git checkout -f "$DEFAULT" || { echo "cannot check out $DEFAULT"; exit 4; }        # switch to the promotion target (session fork-base branch, NOT $CLAUDE_PROJECT_DIR HEAD), discarding working-tree debris in the same step. `-f` replaces the old `git reset --hard HEAD; git checkout`: same clean-then-switch effect, but without `git reset --hard`, which the auto-mode command classifier blocks.
+  # Never discard work in the project folder: stop on uncommitted tracked changes. MEMORY.md is excluded because the documentator may be writing it; a plain checkout keeps it.
+  [ -z "$(git status --porcelain --untracked-files=no -- . ":(exclude)MEMORY.md")" ] || { echo "uncommitted changes in the project folder"; exit 5; }
+  git checkout "$DEFAULT" || { echo "cannot check out $DEFAULT"; exit 4; }        # switch to the promotion target (the session fork-base branch, NOT the current HEAD)
   git merge --no-ff session/<SESSION_SHORT_ID> -m "merge(session): <SESSION_SHORT_ID>" \
     || { git merge --abort; exit 1; }
 '
@@ -146,6 +148,9 @@ correct.
 - On `exit 4` (the target could not be checked out, for example because another worktree
   holds it): nothing was merged and it is not a conflict. Emit
   `FAILED: <PROMOTE|SIMPLE|MIGRATION> cannot check out <branch>`.
+- On `exit 5` (the project folder has uncommitted changes to tracked files): nothing was
+  merged. Do NOT stash, reset or discard them. Emit
+  `FAILED: <PROMOTE|SIMPLE|MIGRATION> uncommitted changes in the project folder`.
 - On any other non-zero exit (conflict): the lock block already ran `git merge --abort` before releasing the lock. Read the conflicting files from the merge output and emit:
   - promotion-only: `FAILED: PROMOTE promote conflict: files=[<paths>]`
   - SIMPLE / MIGRATION: `FAILED: SIMPLE promote conflict: files=[<paths>]` / `FAILED: MIGRATION promote conflict: files=[<paths>]`
