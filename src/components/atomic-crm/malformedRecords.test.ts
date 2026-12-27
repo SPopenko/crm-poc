@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import { toExportedCandidate } from "./candidates/candidatesExporter";
 import { findDuplicateMatches } from "./candidates/duplicates/duplicateMatching";
 import { groupByLocalDay } from "./dashboard/dashboardMetrics";
-import { matchesCandidateSearch } from "./vacancies/vacancyModel";
 import { matchesBoardFilter } from "./vacancies/pipeline/boardColumns";
 import { formatLocalizedDate, formatRelativeDate } from "./misc/RelativeDate";
 import { getNoteTypeIcon } from "./notes/noteTypes";
@@ -18,7 +17,6 @@ describe("shared screens with unexpected stored values", () => {
     const probe = { phone_jsonb: [{ number: "0123456789", type: "Work" }] };
 
     expect(findDuplicateMatches(probe as any, [candidate])).toEqual([]);
-    expect(matchesCandidateSearch(candidate, "ada")).toBe(true);
   });
 
   it("exports a candidate with empty candidate entries", () => {

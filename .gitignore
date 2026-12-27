@@ -37,9 +37,6 @@ dist-demo/
 .env
 *storybook.log
 
-# Shadcn Registry
-public/r/
-
 !supabase/functions/.env
 .claude/settings.local.json
 
@@ -58,7 +55,9 @@ node_modules/
 /playwright/.auth/
 
 *.lock
- .vitest/
+.vitest/
+# Screenshots of the deployed app taken by scripts/smoke-test.mjs
+smoke-results/
 
 # ANALYZE=1 build report
 bundle-stats.html

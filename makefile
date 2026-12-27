@@ -146,9 +146,6 @@ lint:
 	npm run lint
 	npm run prettier
 
-publish:
-	npm publish
-
 typecheck:
 	npm run typecheck
 

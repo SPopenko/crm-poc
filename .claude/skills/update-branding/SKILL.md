@@ -23,7 +23,7 @@ Confirm which the user means — most requests mean only #1.
 
 1. **App logo / wordmark** (common) — `src/components/atomic-crm/root/logos/`, imported as module assets by `defaultConfiguration.ts` (Vite resolves the URL relative to the JS chunk, so it survives nested routes like `/oauth/consent` and sub-path deploys). `logo_dark.svg` is **light-colored** art shown in **dark mode** + all auth pages; `logo_light.svg` is **dark-colored** art shown in **light mode**. (A standalone unused `logo.svg` still lives in `public/logos/`.) The current artwork is the template's, kept on purpose until there is an own logo (`adr/ADR-0268-keep-template-logo.md`).
    > Files are named by **the mode they display in**, not their color — the "dark-mode" logo must read on a dark background.
-2. **Favicon + PWA icons** — only if asked. Much bigger (34 PNGs); see [below](#favicon--app-icons-optional).
+2. **Favicon + PWA icons** — only if asked. Much bigger (23 PNGs); see [below](#favicon--app-icons-optional).
 
 ## Code defaults vs. runtime Settings — they conflict
 
@@ -54,7 +54,7 @@ Consumers (no edits if you keep the config keys): `layout/Header.tsx` + `dashboa
 | "I changed the logo file, that's the whole job." | The logo shows in two themes across five screens and the title lives in three files. One edit leaves a stale variant. |
 | "My code change has no visual effect, so it didn't apply." | The stored settings or the browser's copy shadow `defaultConfiguration.ts`. See the warning above. |
 | "One image is fine for both themes." | The auth pages always use the dark-mode key; a single asset reads wrong on one background. Warn or derive the second variant. |
-| "I'll regenerate a couple of favicon sizes." | The PWA set is 34 PNGs. Regenerate every size from one source or ask for the set don't hand-edit a few. |
+| "I'll regenerate a couple of favicon sizes." | The PWA set is 23 PNGs. Regenerate every size from one source or ask for the set don't hand-edit a few. |
 
 ## Red Flags
 
@@ -76,6 +76,6 @@ Consumers (no edits if you keep the config keys): `layout/Header.tsx` + `dashboa
 
 ## Favicon & app icons (optional)
 
-Only if asked. Referenced by `index.html` + `public/manifest.json`: `public/favicon.ico` and `public/appIcon/*.png` (34 sizes incl. `maskable_icon*`). Regenerate **every** size from one square source (`sharp` / `pwa-asset-generator`) or ask the user for the set — don't hand-edit a few. Confirm scope first; `theme_color`/`background_color` in `manifest.json` may also need updating.
+Only if asked. Referenced by `index.html` + `public/manifest.json`: `public/favicon.ico` and `public/appIcon/*.png` (23 files incl. `maskable_icon*`). Regenerate **every** size from one square source (`sharp` / `pwa-asset-generator`) or ask the user for the set — don't hand-edit a few. Confirm scope first; `theme_color`/`background_color` in `manifest.json` may also need updating.
 
 > The docs-site icon (`doc/astro.config.mjs` → `doc/public/favicon.svg`) belongs to a separate Astro site — leave it unless asked.

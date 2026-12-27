@@ -1,13 +1,5 @@
-import {
-  useCanAccess,
-  useGetIdentity,
-  useGetList,
-  useTranslate,
-} from "ra-core";
-import { AutocompleteInput } from "@/components/admin/autocomplete-input";
-import { ReferenceInput } from "@/components/admin/reference-input";
+import { useCanAccess, useGetIdentity, useGetList } from "ra-core";
 import { ToggleFilterButton } from "@/components/admin/toggle-filter-button";
-import { useIsMobile } from "@/hooks/use-mobile";
 
 import type { StaffMember } from "../types";
 
@@ -15,33 +7,6 @@ const MAX_DISPLAYED_STAFF = 10;
 
 const staffMemberOptionRenderer = (choice: StaffMember) =>
   `${choice.first_name} ${choice.last_name}`;
-
-export const AccountManagerInput = ({
-  source = "staff_id",
-}: {
-  source?: string;
-  alwaysOn?: boolean;
-}) => {
-  const translate = useTranslate();
-  const isMobile = useIsMobile();
-  return (
-    <ReferenceInput
-      source={source}
-      reference="staff"
-      filter={{ "disabled@neq": true }}
-      sort={{ field: "last_name", order: "ASC" }}
-    >
-      <AutocompleteInput
-        label={false}
-        helperText={false}
-        clearable
-        modal={isMobile}
-        optionText={staffMemberOptionRenderer}
-        placeholder={translate("crm.common.account_manager")}
-      />
-    </ReferenceInput>
-  );
-};
 
 export const AccountManagerFilter = ({
   className,

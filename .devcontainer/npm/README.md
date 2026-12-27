@@ -1,1 +1,1 @@
-# PNPM integration
+# npm integration

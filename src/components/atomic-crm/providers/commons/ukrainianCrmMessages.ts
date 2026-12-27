@@ -34,16 +34,8 @@ export const ukrainianCrmMessages = {
       action: {
         create: "Створити підрозділ",
         edit: "Редагувати підрозділ",
-        new: "Новий підрозділ",
         show: "Переглянути підрозділ",
       },
-      added_on: "Додано %{date}",
-      followed_by: "Веде %{name}",
-      followed_by_you: "Ви ведете",
-      no_candidates: "Немає кандидатів",
-      nb_open_vacancies:
-        "відкрита вакансія |||| відкриті вакансії |||| відкритих вакансій",
-      candidates: "Кандидати",
       autocomplete: {
         create_error: "Не вдалося створити підрозділ",
         create_item: "Створити «%{item}»",
@@ -58,7 +50,6 @@ export const ukrainianCrmMessages = {
         identity: "Особисті дані",
         misc: "Інше",
         personal_info: "Контактна інформація",
-        position: "Посада",
       },
       fields: {
         first_name: "Ім’я",
@@ -75,18 +66,11 @@ export const ukrainianCrmMessages = {
         recruiter: "Рекрутер",
       },
       action: {
-        add: "Додати кандидата",
-        add_first: "Додайте свого першого кандидата",
         create: "Створити кандидата",
         edit: "Редагувати кандидата",
         export_candidate: "Експортувати кандидата",
-        export_vcard: "Експортувати у vCard",
         new: "Новий кандидат",
         show: "Переглянути кандидата",
-      },
-      autocomplete: {
-        create_item: "Створити «%{item}»",
-        create_label: "Почніть вводити, щоб створити нового кандидата",
       },
       background: {
         last_activity_on: "Остання активність: %{date}",
@@ -170,21 +154,8 @@ export const ukrainianCrmMessages = {
         what_will_be_merged: "Що буде об’єднано:",
       },
       filters: {
-        before_last_month: "До минулого місяця",
-        before_this_month: "До цього місяця",
-        before_this_week: "До цього тижня",
         managed_by_me: "Мої",
-        search: "Пошук за іменем, підрозділом…",
-        this_week: "Цього тижня",
-        today: "Сьогодні",
         tags: "Теги",
-        tasks: "Завдання",
-      },
-      hot: {
-        empty_change_status:
-          "Змініть статус кандидата: додайте до нього нотатку й натисніть «Показати параметри».",
-        empty_hint: "Тут з’являтимуться кандидати зі статусом «гарячий».",
-        title: "Гарячі кандидати",
       },
     },
     vacancies: {
@@ -218,17 +189,10 @@ export const ukrainianCrmMessages = {
       tabs: {
         pipeline: "Воронка",
         details: "Деталі",
-        activity: "Активність",
       },
-      active_count:
-        "%{smart_count} активний кандидат |||| %{smart_count} активні кандидати |||| %{smart_count} активних кандидатів",
       action: {
         new: "Нова вакансія",
         edit: "Редагувати вакансію",
-      },
-      sections: {
-        vacancy: "Вакансія",
-        position: "Позиція",
       },
       form: {
         recruiter_help:
@@ -246,19 +210,11 @@ export const ukrainianCrmMessages = {
         openings_filled:
           "Заповнено %{filled} з %{openings} позиції |||| Заповнено %{filled} з %{openings} позицій |||| Заповнено %{filled} з %{openings} позицій",
         label: "Коротко про вакансію",
-        filled: "Заповнено %{filled} з %{openings}",
-        days_open:
-          "відкрита %{smart_count} день |||| відкрита %{smart_count} дні |||| відкрита %{smart_count} днів",
-        days_open_label: "Днів відкрита",
       },
       details: {
         public_note:
           "Показується на публічній формі та в API лише для читання, поки вакансія активна.",
         no_description: "Опису ще немає",
-      },
-      activity: {
-        moved: "переміщено на етап «%{stage}»",
-        empty: "Активності ще немає",
       },
       add_candidates: {
         title: "Додати кандидатів",
@@ -351,7 +307,6 @@ export const ukrainianCrmMessages = {
         stage_id: "Етап",
         rejection_reason: "Причина відмови",
       },
-      submitted_on: "Подано %{date}",
       days_in_stage:
         "%{smart_count} день на етапі |||| %{smart_count} дні на етапі |||| %{smart_count} днів на етапі",
     },
@@ -371,7 +326,6 @@ export const ukrainianCrmMessages = {
     },
     pipelines: {
       name: "Воронка |||| Воронки |||| Воронок",
-      default: "Типова",
     },
     pipeline_stages: {
       name: "Етап |||| Етапи |||| Етапів",
@@ -387,7 +341,6 @@ export const ukrainianCrmMessages = {
       },
       action: {
         add: "Додати нотатку",
-        add_first: "Додайте свою першу нотатку",
         delete: "Видалити нотатку",
         edit: "Редагувати нотатку",
         update: "Оновити нотатку",
@@ -408,9 +361,6 @@ export const ukrainianCrmMessages = {
         error_loading: "Не вдалося завантажити нотатки",
       },
       note_for_candidate: "Нотатка для %{name}",
-      stepper: {
-        hint: "Відкрийте сторінку кандидата й додайте нотатку",
-      },
       added: "Нотатку додано",
       inputs: {
         add_note: "Додати нотатку",
@@ -490,7 +440,6 @@ export const ukrainianCrmMessages = {
         this_week: "Цього тижня",
         today: "Сьогодні",
         tomorrow: "Завтра",
-        with_pending: "З невиконаними завданнями",
       },
       regarding_candidate: "(щодо: %{name})",
       updated: "Завдання оновлено",
@@ -567,15 +516,11 @@ export const ukrainianCrmMessages = {
     },
     common: {
       list_truncated: "Показано лише перші %{shown} з %{total}",
-      account_manager: "Рекрутер",
       activity: "Активність",
-      added: "додано",
       details: "Деталі",
       last_activity_with_date: "остання активність: %{date}",
       load_error: "Не вдалося завантажити дані",
       load_more: "Завантажити ще",
-      misc: "Інше",
-      past: "Минулі",
       read_more: "Читати далі",
       retry: "Повторити",
       show_less: "Згорнути",
@@ -593,14 +538,12 @@ export const ukrainianCrmMessages = {
       you_added_candidate: "Ви додали",
       added_note: "%{name} додає нотатку про",
       you_added_note: "Ви додали нотатку про",
-      at_unit: "у",
       load_more: "Завантажити більше подій",
     },
     dashboard: {
       latest_activity: "Остання активність",
       latest_activity_error: "Не вдалося завантажити останню активність",
       stepper: {
-        install: "Встановіть Recruiting CRM",
         progress: "Виконано %{step}/3",
         whats_next: "Що далі?",
       },
@@ -706,17 +649,9 @@ export const ukrainianCrmMessages = {
         sources: "Джерела кандидатів",
         closure_reasons: "Причини закриття вакансій",
       },
-      activity: {
-        note_types: "Типи нотаток",
-        task_types: "Типи завдань",
-      },
       units: {
-        rejection_reasons: "Причини відмови",
         unit_types: "Типи підрозділів",
-        whole_days: "Введіть ціле число днів",
       },
-      dark_mode_logo: "Логотип для темної теми",
-      light_mode_logo: "Логотип для світлої теми",
       reset_defaults: "Скинути до типових",
       save_conflict:
         "Налаштування змінили в іншому місці, тому ваші правки не збережено. Зараз показано збережені значення.",
@@ -728,7 +663,6 @@ export const ukrainianCrmMessages = {
       },
       preferences: "Параметри",
       title: "Налаштування",
-      app_title: "Назва застосунку",
       reset_tab_title: "Скинути налаштування до типових значень?",
       reset_tab_content:
         "Типові значення замінять списки на цій сторінці. Нічого не збережеться, доки ви не натиснете «Зберегти».",
@@ -738,8 +672,6 @@ export const ukrainianCrmMessages = {
         delete: "Видалити «%{label}»",
         locked: "Заблоковано",
         locked_reason: {
-          candidateStatuses:
-            "Встановлюється автоматично, коли кандидата працевлаштовано. Можна перейменувати, але не видалити.",
           rejectionReasons:
             "Використовується, коли вакансію закрито як заповнену. Можна перейменувати, але не видалити.",
           closureReasons:
@@ -768,9 +700,7 @@ export const ukrainianCrmMessages = {
         tasks: "Завдання",
         letter: "Лист-рекомендація",
         retention: "Зберігання даних",
-        branding: "Брендинг",
         candidates: "Кандидати",
-        activity: "Активність",
       },
       retention: {
         description:
@@ -784,16 +714,6 @@ export const ukrainianCrmMessages = {
         confirm_content: "Цю дію не можна скасувати.",
         done: "Персональні дані стерто",
         error: "Не вдалося виконати запит",
-      },
-      validation: {
-        duplicate: "Дублікат (%{display_name}): %{items}",
-        in_use:
-          "Не можна вилучити (%{display_name}), що досі використовуються: %{items}",
-        validating: "Перевірка…",
-        entities: {
-          categories: "категорії",
-          stages: "етапи",
-        },
       },
     },
     stage_kinds: {
@@ -811,39 +731,18 @@ export const ukrainianCrmMessages = {
         stage_name: "Кожен етап повинен мати назву.",
       },
       stages: "Етапи",
-      preview: "Попередній перегляд дошки",
-      archived: "В архіві",
-      copy_suffix: "(копія)",
-      stage_count:
-        "%{smart_count} етап |||| %{smart_count} етапи |||| %{smart_count} етапів",
-      vacancy_count:
-        "%{smart_count} вакансія |||| %{smart_count} вакансії |||| %{smart_count} вакансій",
       applications_count:
         "%{smart_count} заявка |||| %{smart_count} заявки |||| %{smart_count} заявок",
       saved: "Воронку збережено",
       reloaded:
         "Етапи змінили в іншому місці, тому їх перезавантажено. Незбережені правки етапів відкинуто.",
-      duplicated: "Воронку продубльовано",
-      default_set: "Типову воронку змінено",
-      archived_done: "Воронку архівовано",
-      restored: "Воронку відновлено",
-      deleted: "Воронку видалено",
-      default_cannot_archive: "Типову воронку не можна архівувати",
       fields: {
-        name: "Назва воронки",
         stage_name: "Назва етапу %{position}",
         kind: "Тип етапу «%{name}»",
         color: "Колір етапу «%{name}»",
       },
       action: {
-        new: "Нова воронка",
-        duplicate: "Дублювати",
-        set_default: "Зробити типовою",
-        archive: "Архівувати",
-        restore: "Відновити",
-        delete: "Видалити",
         add_stage: "Додати етап",
-        save: "Зберегти воронку",
         move_up: "Перемістити «%{name}» вгору",
         move_down: "Перемістити «%{name}» вниз",
         delete_stage: "Видалити «%{name}»",
@@ -859,11 +758,6 @@ export const ukrainianCrmMessages = {
     },
     stage_move: {
       skip: "Пропустити",
-      reject_title: "Відхилити кандидата: %{name}",
-      rejection_reason: "Причина відмови",
-      note: "Нотатка",
-      interview_title: "Призначити співбесіду: %{name}",
-      move_to: "Перемістити",
       move_to_label: "Перемістити «%{name}» на інший етап",
     },
     theme: {
@@ -916,7 +810,6 @@ export const ukrainianCrmMessages = {
     },
     validation: {
       invalid_url: "Має бути коректна URL-адреса",
-      invalid_linkedin_url: "URL-адреса має бути з linkedin.com",
     },
   },
 } satisfies CrmMessages;

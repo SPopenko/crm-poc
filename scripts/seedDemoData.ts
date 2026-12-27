@@ -9,7 +9,7 @@
  *   SUPABASE_URL=https://<ref>.supabase.co SUPABASE_SERVICE_ROLE_KEY=<key> \
  *   SEED_ADMIN_PASSWORD=<password> make seed-demo
  *
- * - Pipelines, stages and vacancy types are not inserted: the recruiting migration
+ * - Pipelines and stages are not inserted: the recruiting migration
  *   seeds them, and generated records are mapped onto them by name.
  * - Recruiters become auth users (invited like the users edge function does)
  *   with a random password. When the project has no user yet, the generated

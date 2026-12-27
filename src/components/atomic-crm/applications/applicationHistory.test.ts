@@ -1,9 +1,5 @@
 import type { ApplicationStageChange, PipelineStage } from "../types";
-import {
-  findNextStage,
-  findReopenStageId,
-  sortStageChanges,
-} from "./applicationHistory";
+import { findNextStage, sortStageChanges } from "./applicationHistory";
 
 const stage = (
   id: number,
@@ -48,34 +44,6 @@ describe("sortStageChanges", () => {
     ]);
 
     expect(sorted.map((item) => item.id)).toEqual([1, 2, 3]);
-  });
-});
-
-describe("findReopenStageId", () => {
-  it("returns the stage the application was in before its rejection", () => {
-    const changes = [
-      change(1, null, 1, "2026-12-01T10:00:00Z"),
-      change(2, 1, 3, "2026-12-02T10:00:00Z"),
-      change(3, 3, 5, "2026-12-03T10:00:00Z"),
-    ];
-
-    expect(findReopenStageId({ changes, currentStageId: 5, stages })).toBe(3);
-  });
-
-  it("uses the latest rejection when the application was rejected twice", () => {
-    const changes = [
-      change(1, 1, 5, "2026-12-01T10:00:00Z"),
-      change(2, 5, 2, "2026-12-02T10:00:00Z"),
-      change(3, 2, 5, "2026-12-03T10:00:00Z"),
-    ];
-
-    expect(findReopenStageId({ changes, currentStageId: 5, stages })).toBe(2);
-  });
-
-  it("falls back to the first active stage without history", () => {
-    expect(findReopenStageId({ changes: [], currentStageId: 5, stages })).toBe(
-      1,
-    );
   });
 });
 

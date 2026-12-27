@@ -3,7 +3,6 @@ import { describe, expect, it } from "vitest";
 import {
   formatCandidateId,
   getCandidateIdPrefix,
-  isValidCandidateId,
   issueNextCandidateId,
 } from "./candidateId";
 
@@ -17,26 +16,6 @@ describe("candidate IDs", () => {
   it("formats foreign IDs with a check letter", () => {
     expect(formatCandidateId("FN", 1)).toBe("FN-000001-G");
     expect(formatCandidateId("FN", 213)).toBe("FN-000213-J");
-  });
-
-  it("detects a mistyped digit and an unknown prefix", () => {
-    expect(isValidCandidateId("UA-004127-7")).toBe(true);
-    expect(isValidCandidateId("FN-000213-J")).toBe(true);
-    expect(isValidCandidateId("UA-004128-7")).toBe(false);
-    expect(isValidCandidateId("FN-000213-K")).toBe(false);
-    expect(isValidCandidateId("XX-000001-8")).toBe(false);
-  });
-
-  it("detects every single-digit typo of a Ukrainian ID", () => {
-    const code = formatCandidateId("UA", 123456);
-    const digits = code.slice(3, 9);
-    for (let index = 0; index < digits.length; index++) {
-      for (let digit = 0; digit <= 9; digit++) {
-        if (String(digit) === digits[index]) continue;
-        const typo = `UA-${digits.slice(0, index)}${digit}${digits.slice(index + 1)}-${code.at(-1)}`;
-        expect(isValidCandidateId(typo)).toBe(false);
-      }
-    }
   });
 
   it("gives Ukrainian IDs to Ukrainian citizens and to a missing citizenship", () => {

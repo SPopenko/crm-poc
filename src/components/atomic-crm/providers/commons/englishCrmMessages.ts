@@ -30,15 +30,8 @@ export const englishCrmMessages = {
       action: {
         create: "Create Unit",
         edit: "Edit unit",
-        new: "New Unit",
         show: "Show unit",
       },
-      added_on: "Added on %{date}",
-      followed_by: "Followed by %{name}",
-      followed_by_you: "Followed by you",
-      no_candidates: "No candidate",
-      nb_open_vacancies: "open vacancy |||| open vacancies",
-      candidates: "Candidates",
       autocomplete: {
         create_error: "An error occurred while creating the unit",
         create_item: "Create %{item}",
@@ -53,7 +46,6 @@ export const englishCrmMessages = {
         identity: "Identity",
         misc: "Misc",
         personal_info: "Personal info",
-        position: "Position",
       },
       fields: {
         first_name: "First name",
@@ -70,18 +62,11 @@ export const englishCrmMessages = {
         recruiter: "Recruiter",
       },
       action: {
-        add: "Add candidate",
-        add_first: "Add your first candidate",
         create: "Create candidate",
         edit: "Edit candidate",
         export_candidate: "Export candidate",
-        export_vcard: "Export to vCard",
         new: "New Candidate",
         show: "Show candidate",
-      },
-      autocomplete: {
-        create_item: "Create %{item}",
-        create_label: "Start typing to create a new candidate",
       },
       background: {
         last_activity_on: "Last activity on %{date}",
@@ -164,21 +149,8 @@ export const englishCrmMessages = {
         what_will_be_merged: "What will be merged:",
       },
       filters: {
-        before_last_month: "Before last month",
-        before_this_month: "Before this month",
-        before_this_week: "Before this week",
         managed_by_me: "Managed by me",
-        search: "Search name, unit...",
-        this_week: "This week",
-        today: "Today",
         tags: "Tags",
-        tasks: "Tasks",
-      },
-      hot: {
-        empty_change_status:
-          'Change the status of a candidate by adding a note to that candidate and clicking on "show options".',
-        empty_hint: 'Candidates with a "hot" status will appear here.',
-        title: "Hot Candidates",
       },
     },
     vacancies: {
@@ -212,17 +184,10 @@ export const englishCrmMessages = {
       tabs: {
         pipeline: "Pipeline",
         details: "Details",
-        activity: "Activity",
       },
-      active_count:
-        "%{smart_count} active candidate |||| %{smart_count} active candidates",
       action: {
         new: "New vacancy",
         edit: "Edit vacancy",
-      },
-      sections: {
-        vacancy: "Vacancy",
-        position: "Position",
       },
       form: {
         recruiter_help:
@@ -240,18 +205,11 @@ export const englishCrmMessages = {
         openings_filled:
           "%{filled} of %{openings} opening filled |||| %{filled} of %{openings} openings filled",
         label: "Vacancy facts",
-        filled: "%{filled} of %{openings} filled",
-        days_open: "%{smart_count} day open |||| %{smart_count} days open",
-        days_open_label: "Days open",
       },
       details: {
         public_note:
           "Shown on the public form and in the read-only API while the vacancy is Active.",
         no_description: "No description yet",
-      },
-      activity: {
-        moved: "moved to %{stage}",
-        empty: "No activity yet",
       },
       add_candidates: {
         title: "Add candidates",
@@ -343,7 +301,6 @@ export const englishCrmMessages = {
         stage_id: "Stage",
         rejection_reason: "Rejection reason",
       },
-      submitted_on: "Submitted on %{date}",
       days_in_stage:
         "%{smart_count} day in stage |||| %{smart_count} days in stage",
     },
@@ -363,7 +320,6 @@ export const englishCrmMessages = {
     },
     pipelines: {
       name: "Pipeline |||| Pipelines",
-      default: "Default",
     },
     pipeline_stages: {
       name: "Stage |||| Stages",
@@ -379,7 +335,6 @@ export const englishCrmMessages = {
       },
       action: {
         add: "Add note",
-        add_first: "Add your first note",
         delete: "Delete note",
         edit: "Edit note",
         update: "Update note",
@@ -400,9 +355,6 @@ export const englishCrmMessages = {
         error_loading: "Error loading notes",
       },
       note_for_candidate: "Note for %{name}",
-      stepper: {
-        hint: "Go to a candidate page and add a note",
-      },
       added: "Note added",
       inputs: {
         add_note: "Add a note",
@@ -481,7 +433,6 @@ export const englishCrmMessages = {
         this_week: "This week",
         today: "Today",
         tomorrow: "Tomorrow",
-        with_pending: "With pending tasks",
       },
       regarding_candidate: "(Re: %{name})",
       updated: "Task updated",
@@ -557,15 +508,11 @@ export const englishCrmMessages = {
     },
     common: {
       list_truncated: "Only the first %{shown} of %{total} are shown",
-      account_manager: "Recruiter",
       activity: "Activity",
-      added: "added",
       details: "Details",
       last_activity_with_date: "last activity %{date}",
       load_error: "Could not load this data",
       load_more: "Load more",
-      misc: "Misc",
-      past: "Past",
       read_more: "Read more",
       retry: "Retry",
       show_less: "Show less",
@@ -582,14 +529,12 @@ export const englishCrmMessages = {
       you_added_candidate: "You added",
       added_note: "%{name} added a note about",
       you_added_note: "You added a note about",
-      at_unit: "at",
       load_more: "Load more activity",
     },
     dashboard: {
       latest_activity: "Latest Activity",
       latest_activity_error: "Error loading latest activity",
       stepper: {
-        install: "Install Recruiting CRM",
         progress: "%{step}/3 done",
         whats_next: "What's next?",
       },
@@ -694,17 +639,9 @@ export const englishCrmMessages = {
         sources: "Candidate sources",
         closure_reasons: "Vacancy closure reasons",
       },
-      activity: {
-        note_types: "Note types",
-        task_types: "Task types",
-      },
       units: {
-        rejection_reasons: "Rejection reasons",
         unit_types: "Unit types",
-        whole_days: "Enter a whole number of days",
       },
-      dark_mode_logo: "Dark Mode Logo",
-      light_mode_logo: "Light Mode Logo",
       reset_defaults: "Reset to Defaults",
       save_conflict:
         "The settings were changed elsewhere, so your edits were not saved. The stored values are shown now.",
@@ -716,7 +653,6 @@ export const englishCrmMessages = {
       },
       preferences: "Preferences",
       title: "Settings",
-      app_title: "App Title",
       reset_tab_title: "Reset the settings to defaults?",
       reset_tab_content:
         "The default values replace the lists on this page. Nothing is stored until you save.",
@@ -726,8 +662,6 @@ export const englishCrmMessages = {
         delete: "Delete %{label}",
         locked: "Locked",
         locked_reason: {
-          candidateStatuses:
-            "Set automatically when a candidate is placed. It can be renamed, not deleted.",
           rejectionReasons:
             "Used when a vacancy is closed as filled. It can be renamed, not deleted.",
           closureReasons:
@@ -744,9 +678,7 @@ export const englishCrmMessages = {
           "Used by %{count} %{noun} — they keep the old value.",
       },
       sections: {
-        branding: "Branding",
         candidates: "Candidates",
-        activity: "Activity",
         pipeline: "Pipeline",
         units_vacancies: "Units & vacancies",
         tasks: "Tasks",
@@ -772,15 +704,6 @@ export const englishCrmMessages = {
         decline_reasons: "Decline reasons",
         decline_reasons_help: "Asked when a candidate moves to Declined.",
       },
-      validation: {
-        duplicate: "Duplicate %{display_name}: %{items}",
-        in_use: "Cannot remove %{display_name} that are still in use: %{items}",
-        validating: "Validating\u2026",
-        entities: {
-          categories: "categories",
-          stages: "stages",
-        },
-      },
     },
     stage_kinds: {
       in_progress: "In progress",
@@ -797,37 +720,18 @@ export const englishCrmMessages = {
         stage_name: "Every stage needs a name.",
       },
       stages: "Stages",
-      preview: "Board preview",
-      archived: "Archived",
-      copy_suffix: "(copy)",
-      stage_count: "%{smart_count} stage |||| %{smart_count} stages",
-      vacancy_count: "%{smart_count} vacancy |||| %{smart_count} vacancies",
       applications_count:
         "%{smart_count} application |||| %{smart_count} applications",
       saved: "Pipeline saved",
       reloaded:
         "The stages were changed elsewhere and have been reloaded. Your unsaved stage edits were dropped.",
-      duplicated: "Pipeline duplicated",
-      default_set: "Default pipeline changed",
-      archived_done: "Pipeline archived",
-      restored: "Pipeline restored",
-      deleted: "Pipeline deleted",
-      default_cannot_archive: "The default pipeline cannot be archived",
       fields: {
-        name: "Pipeline name",
         stage_name: "Name of stage %{position}",
         kind: "Kind of %{name}",
         color: "Colour of %{name}",
       },
       action: {
-        new: "New pipeline",
-        duplicate: "Duplicate",
-        set_default: "Set default",
-        archive: "Archive",
-        restore: "Restore",
-        delete: "Delete",
         add_stage: "Add stage",
-        save: "Save pipeline",
         move_up: "Move %{name} up",
         move_down: "Move %{name} down",
         delete_stage: "Delete %{name}",
@@ -843,11 +747,6 @@ export const englishCrmMessages = {
     },
     stage_move: {
       skip: "Skip",
-      reject_title: "Reject %{name}",
-      rejection_reason: "Rejection reason",
-      note: "Note",
-      interview_title: "Schedule an interview with %{name}",
-      move_to: "Move",
       move_to_label: "Move %{name} to another stage",
     },
     theme: {
@@ -898,7 +797,6 @@ export const englishCrmMessages = {
     },
     validation: {
       invalid_url: "Must be a valid URL",
-      invalid_linkedin_url: "URL must be from linkedin.com",
     },
   },
 } as const;
