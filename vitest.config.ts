@@ -4,7 +4,6 @@ import { playwright } from "@vitest/browser-playwright";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
- 
 const timezoneSessions = new WeakMap<object, Promise<any>>();
 
 // Four test projects (https://vitest.dev/guide/projects.html):
