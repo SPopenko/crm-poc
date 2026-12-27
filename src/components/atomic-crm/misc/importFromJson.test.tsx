@@ -151,8 +151,8 @@ describe("import from JSON: tags", () => {
 
   it("creates the possible-duplicate tag once when the file also names it", async () => {
     const { tags, imported } = await importCandidates([
-      { tags: ["possible-duplicate"], document_number: "AB1" },
-      { tags: [], document_number: "AB1" },
+      { tags: ["possible-duplicate"], document_number: "AB123456" },
+      { tags: [], document_number: "AB123456" },
     ]);
 
     expect(tags.map(({ name }) => name)).toEqual(["possible-duplicate"]);
