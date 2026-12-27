@@ -162,7 +162,6 @@ it from this abbreviation; it ends with the computed columns):
 create or replace view public.units_summary with (security_invoker = on) as
 select
     c.id, c.created_at, c.name, …, c.notes,
-    count(distinct j.id) as nb_vacancies,
     …,
     count(distinct j.id) filter (where j.status = 'active' and j.staff_id is null) as nb_unassigned_open_vacancies,
     c.importance                              -- LAST, after every existing item

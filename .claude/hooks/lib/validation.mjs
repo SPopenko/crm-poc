@@ -172,7 +172,7 @@ function runStep(ctx, step, { cwd, base }) {
 // `validation.steps` (single source of truth, shared with bash-guard) and run in
 // config order: steps without `cwd:"repo"` run per dirty worktree (fail-fast);
 // `cwd:"repo"` steps run once in the repo after the per-worktree pass (none today:
-// e2e is end-of-feature only, run by the orchestrator on the session worktree).
+// e2e is end-of-feature only, run by the e2e-on-feature-review hook on the session worktree).
 // VALIDATE_DRY_RUN=1 skips everything, =fail simulates a failure. A malformed
 // config fails closed. Returns { ok:true, skipReason? } or { ok:false, step, output }.
 export function runValidationSteps(ctx, { worktree = "", base = "" } = {}) {

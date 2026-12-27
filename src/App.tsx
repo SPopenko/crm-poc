@@ -4,14 +4,11 @@ import { CRM } from "@/components/atomic-crm/root/CRM";
  * Application entry point
  *
  * Customize Recruiting CRM by passing props to the CRM component:
- *  - darkTheme
- *  - lightTheme
- *  - darkModeLogo / lightModeLogo
- *  - candidateStatuses / candidateSources / rejectionReasons
- *  - noteTypes / taskTypes
- *  - currency
- *  - title
- * ... as well as all the props accepted by shadcn-admin-kit's <Admin> component.
+ *  - title / darkModeLogo / lightModeLogo
+ *  - candidateStatuses / candidateSources / rejectionReasons / closureReasons
+ *  - unitTypes / noteTypes / taskTypes
+ *  - letterTemplate / currency
+ *  - dataProvider / authProvider / i18nProvider / store / dashboard / layout
  *
  * Logos must be an imported asset, an absolute URL, or a data URI — never a
  * route-relative path like "./img/logo.png", which breaks on nested routes.
@@ -24,7 +21,7 @@ import { CRM } from "@/components/atomic-crm/root/CRM";
  *    <CRM
  *       darkModeLogo={logoDark}
  *       lightModeLogo={logoLight}
- *       title="Acme CRM"
+ *       title="Acme Recruiting"
  *    />
  * );
  */

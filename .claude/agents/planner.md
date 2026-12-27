@@ -85,11 +85,11 @@ Rules:
   },
   "files_to_modify": [
     "src/components/atomic-crm/types.ts",
-    "src/components/atomic-crm/deals/DealInputs.tsx"
+    "src/components/atomic-crm/candidates/CandidateInputs.tsx"
   ],
   "dependencies": ["TASK-000"],
   "parallel_safe": true,
-  "branch_name": "TASK-001-company-importance-type",
+  "branch_name": "TASK-001-candidate-priority-type",
   "visual_customization": false,
   "separate_test_writer": false,
   "status": "pending"
@@ -112,7 +112,7 @@ Normal feature tickets (type / component / config prop) → `parallel_safe: true
 
 **`issue_number`**: copy the number from the `ISSUE_NUMBER=` line of your spawn prompt into every ticket. Leave the field out when there is no such line; never guess one. The developer uses it to name an ADR.
 
-**`branch_name`**: descriptive only — a human-readable label, `<TICKET_ID>-<short-kebab>` (e.g. `TASK-002-deal-stage-filter`). It is NOT used as the git branch: the orchestrator always dispatches with the canonical `BRANCH_NAME: <SESSION_SHORT_ID>/TASK-XXX`, and `setup-worktree` derives the branch it creates solely from the ticket id (`<SESSION_SHORT_ID>/TASK-XXX`), ignoring any suffix. Keep it readable; never prefix with `feature/` or `fix/`.
+**`branch_name`**: descriptive only — a human-readable label, `<TICKET_ID>-<short-kebab>` (e.g. `TASK-002-candidate-source-filter`). It is NOT used as the git branch: the orchestrator always dispatches with the canonical `BRANCH_NAME: <SESSION_SHORT_ID>/TASK-XXX`, and `setup-worktree` derives the branch it creates solely from the ticket id (`<SESSION_SHORT_ID>/TASK-XXX`), ignoring any suffix. Keep it readable; never prefix with `feature/` or `fix/`.
 
 **`visual_customization`**: set `true` when the ticket touches colors, theme, component styling, dark/light mode, or layout preferences. The developer loads `Skill({skill: "shadcn-customization"})` as its first action on such tickets.
 
@@ -203,7 +203,7 @@ pass and reviewers check the same line:
 - Ticket touches UI / filter / form / interaction → add:
   *"An e2e spec in `e2e/` covers <the main user-visible behavior>"*
 - Ticket introduces new user-facing labels/strings → add:
-  *"New labels have i18n keys in both `englishCrmMessages.ts` and `frenchCrmMessages.ts`"*
+  *"New labels have English and Ukrainian texts, following the catalog pattern of the screen (`englishCrmMessages.ts` + `ukrainianCrmMessages.ts`, or an English default + `ukrainianRecruitingMessages.ts`)"*
 - Ticket touches `supabase/schemas/01_tables.sql` → add:
   *"The new column is exposed in the matching `03_views.sql` view"*
 

@@ -1,3 +1,4 @@
+import { LoadError } from "../misc/LoadError";
 import { DashboardActivityLog } from "./DashboardActivityLog";
 import { DashboardHeader } from "./DashboardHeader";
 import { DashboardStepper } from "./DashboardStepper";
@@ -10,11 +11,15 @@ import { useDashboardOnboarding } from "./useDashboardOnboarding";
 
 /** The recruiter dashboard (docs/v1/design/screens.md § Dashboard) */
 export const Dashboard = () => {
-  const { isPending, isNewAccount, hasUnit, firstVacancyId } =
+  const { isPending, isUnknown, retry, isNewAccount, hasUnit, firstVacancyId } =
     useDashboardOnboarding();
 
   if (isPending) {
     return null;
+  }
+
+  if (isUnknown) {
+    return <LoadError onRetry={retry} className="mt-4" />;
   }
 
   if (isNewAccount) {

@@ -154,6 +154,8 @@ export type Task = {
   staff_id?: Identifier;
   created_at?: string;
   application_id?: Identifier | null;
+  /** The interview this task stands for: the task follows it */
+  interview_id?: Identifier | null;
 } & Pick<RaRecord, "id">;
 
 export type ActivityUnitCreated = {

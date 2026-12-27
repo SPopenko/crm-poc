@@ -9,10 +9,10 @@ import {
 import { useIsMobile } from "@/hooks/use-mobile";
 
 import type { Task as TaskRecord } from "../types";
+import { LoadError } from "../misc/LoadError";
 import { TruncatedListNotice } from "../misc/TruncatedListNotice";
 import { TaskListFilter } from "./TasksListFilter";
 import {
-  isBeforeFriday,
   isDone,
   isDueLater,
   isDueThisWeek,
@@ -119,6 +119,16 @@ export const TasksListByDueDate = ({
     return null;
   }
 
+  // without the open tasks, or with nothing to show, a failure is not "no task"
+  const failed = [open, justDone].filter((list) => list.isLoadingError);
+  if (open.isLoadingError || (failed.length && !ongoingTasks.length)) {
+    return (
+      <LoadError
+        onRetry={() => failed.forEach((list) => void list.refetch())}
+      />
+    );
+  }
+
   if (!ongoingTasks.length) {
     return emptyPlaceholder ?? null;
   }
@@ -150,14 +160,13 @@ export const TasksListByDueDate = ({
         showCandidate={showCandidate}
         isMobile={isMobile}
       />
-      {(!filterByCandidate || (filterByCandidate && isBeforeFriday())) && (
-        <TaskListFilter
-          tasks={dueThisWeekTasks}
-          title={translate("resources.tasks.filters.this_week")}
-          showCandidate={showCandidate}
-          isMobile={isMobile}
-        />
-      )}
+      <TaskListFilter
+        tasks={dueThisWeekTasks}
+        title={translate("resources.tasks.filters.this_week")}
+        showCandidate={showCandidate}
+        isMobile={isMobile}
+      />
+
       <TaskListFilter
         tasks={dueLaterTasks}
         title={translate("resources.tasks.filters.later")}

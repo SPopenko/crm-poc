@@ -570,6 +570,7 @@ export const ukrainianCrmMessages = {
       added: "додано",
       details: "Деталі",
       last_activity_with_date: "остання активність: %{date}",
+      load_error: "Не вдалося завантажити дані",
       load_more: "Завантажити ще",
       misc: "Інше",
       past: "Минулі",

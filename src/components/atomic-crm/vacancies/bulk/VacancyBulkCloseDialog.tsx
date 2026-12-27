@@ -17,6 +17,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
+import { allSettledInBatches } from "@/lib/allSettledInBatches";
 
 import type { CrmDataProvider } from "../../providers/types";
 import { useConfigurationContext } from "../../root/ConfigurationContext";
@@ -83,15 +84,13 @@ export const VacancyBulkCloseDialog = ({
   const handleConfirm = async () => {
     if (!eligible || !closureReason) return;
     setIsSaving(true);
-    const results = await Promise.allSettled(
-      eligible.allowed.map((vacancy) =>
-        closeVacancy(dataProvider, {
-          vacancyId: vacancy.id,
-          status,
-          closureReason,
-          declineRest: declineRest && (vacancy.active_count ?? 0) > 0,
-        }),
-      ),
+    const results = await allSettledInBatches(eligible.allowed, (vacancy) =>
+      closeVacancy(dataProvider, {
+        vacancyId: vacancy.id,
+        status,
+        closureReason,
+        declineRest: declineRest && (vacancy.active_count ?? 0) > 0,
+      }),
     );
     const failed = results.filter((item) => item.status === "rejected").length;
     notify("resources.vacancies.bulk.closed", {

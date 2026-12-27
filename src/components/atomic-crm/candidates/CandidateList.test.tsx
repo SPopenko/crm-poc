@@ -4,6 +4,8 @@ import { page } from "vitest/browser";
 import {
   AdminAccountManagerFilter,
   DesktopEmpty,
+  DesktopManyTags,
+  DesktopOldLocationFilter,
   DesktopSuccess,
   DesktopError,
   BulkTagButton,
@@ -12,6 +14,8 @@ import {
 } from "./CandidateList.stories";
 import {
   MobileSuccess,
+  MobileWithLateTagFilter,
+  MobileWithLocationFilter,
   MobileWithNameSearch,
 } from "./CandidateList.mobile.stories";
 
@@ -47,6 +51,28 @@ describe("CandidateList", () => {
     await expect
       .element(screen.getByText("Error loading candidates"))
       .toBeVisible();
+  });
+
+  it("applies an old location filter to the city too, and shows it", async () => {
+    const screen = await render(<DesktopOldLocationFilter />);
+
+    await expect
+      .element(screen.getByPlaceholder("City or country"))
+      .toHaveValue("new york");
+    await expect.element(screen.getByText("Ada Lovelace")).toBeVisible();
+    await expect
+      .element(screen.getByText("Grace Hopper"))
+      .not.toBeInTheDocument();
+  });
+
+  it("offers every tag in a filter list that scrolls", async () => {
+    const screen = await render(<DesktopManyTags />);
+
+    const last = screen.getByRole("button", { name: "Tag 25" });
+    await expect.element(last).toBeInTheDocument();
+    const list = last.element().parentElement!;
+    expect(list.scrollHeight).toBeGreaterThan(list.clientHeight);
+    expect(getComputedStyle(list).overflowY).toBe("auto");
   });
 
   it("shows the bulk tag button only after selecting candidates", async () => {
@@ -280,6 +306,26 @@ describe("CandidateList", () => {
       const screen = await render(<MobileWithNameSearch />);
 
       await expect.element(screen.getByText("Ada Lovelace")).toBeVisible();
+      await expect.element(screen.getByText("Grace Hopper")).toBeVisible();
+    });
+
+    it("shows a chip for a tag that sorts after the first ten", async () => {
+      const screen = await render(<MobileWithLateTagFilter />);
+
+      await expect
+        .element(screen.getByRole("button", { name: "Tag 25" }))
+        .toBeVisible();
+    });
+
+    it("shows the location filter as a chip that clears it", async () => {
+      const screen = await render(<MobileWithLocationFilter />);
+      await expect.element(screen.getByText("Ada Lovelace")).toBeVisible();
+      await expect
+        .element(screen.getByText("Grace Hopper"))
+        .not.toBeInTheDocument();
+
+      await screen.getByRole("button", { name: "new york" }).click();
+
       await expect.element(screen.getByText("Grace Hopper")).toBeVisible();
     });
   });

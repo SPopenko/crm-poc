@@ -55,7 +55,7 @@ Check in this order — first match wins:
 
 SIMPLE vs COMPLEX is a routing decision you own — the `developer` itself has no modes. SIMPLE skips the planner and the wave: dispatch ONE developer directly (review only if the diff touches `supabase/`). COMPLEX runs the full pipeline (planner → wave → review → merge). When in doubt push to COMPLEX — false positives toward COMPLEX are cheap, missed reviews are not.
 
-**SIMPLE examples:** "Rename the Login button to 'Sign in'"; "Add a 'birthday' field to candidates"; "Remove the 'fax' field on units"; "Hide the export button"; "Add a 'this month' filter to the contacts list".
+**SIMPLE examples:** "Rename the Login button to 'Sign in'"; "Add a 'birthday' field to candidates"; "Remove the 'fax' field on units"; "Hide the export button"; "Add a 'this month' filter to the candidates list".
 
 **NOT SIMPLE (push to COMPLEX):** "Add an 'industry' field importable from CSV" (import); "Add a 'manager' relation to candidates" (cross-entity); "Add a tags field with its own table" (new entity); "Add two fields" (multiple); "Add a date-range filter with a calendar picker" (new custom component).
 

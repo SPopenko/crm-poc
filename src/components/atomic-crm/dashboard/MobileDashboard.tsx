@@ -1,6 +1,7 @@
 import { useTimeout } from "ra-core";
 import { Skeleton } from "@/components/ui/skeleton";
 
+import { LoadError } from "../misc/LoadError";
 import { DashboardActivityLog } from "./DashboardActivityLog";
 import { DashboardScopeToggle } from "./DashboardHeader";
 import { DashboardStepper } from "./DashboardStepper";
@@ -49,12 +50,20 @@ const Loading = () => (
 );
 
 export const MobileDashboard = () => {
-  const { isPending, isNewAccount, hasUnit, firstVacancyId } =
+  const { isPending, isUnknown, retry, isNewAccount, hasUnit, firstVacancyId } =
     useDashboardOnboarding();
   const oneSecondHasPassed = useTimeout(1000);
 
   if (isPending) {
     return oneSecondHasPassed ? <Loading /> : null;
+  }
+
+  if (isUnknown) {
+    return (
+      <Wrapper>
+        <LoadError onRetry={retry} />
+      </Wrapper>
+    );
   }
 
   if (isNewAccount) {
