@@ -381,7 +381,7 @@ Examples:
 - "SELECT id, first_name, last_name, email_fts FROM candidates_summary WHERE email_fts LIKE '%@unit.com%'"
 - "SELECT title, unit_name, active_count FROM vacancies_summary WHERE status = 'active' ORDER BY active_count DESC"
 - "SELECT COUNT(*) as total_tasks, type FROM tasks WHERE done_date IS NULL GROUP BY type"
-- "SELECT c.first_name, c.last_name, co.name as unit_name FROM candidates c JOIN units co ON c.unit_id = co.id WHERE co.city = 'Kyivnology'"`,
+- "SELECT c.first_name, c.last_name, co.name as unit_name FROM candidates c JOIN units co ON c.unit_id = co.id WHERE co.city = 'Kyiv'"`,
       inputSchema: z.object({
         sql: z
           .string()

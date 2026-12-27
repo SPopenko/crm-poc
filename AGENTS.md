@@ -124,8 +124,6 @@ The codebase includes mutable dependencies that should be modified directly if n
 
 The `src/App.tsx` file renders the `<CRM>` component, which accepts props for domain-specific configuration:
 - `candidateGender`: Gender options
-- `unitSectors`: Unit sectors
-- `noteStatuses`: Note status options with colors
 - `taskTypes`: Task type options
 - `logo`, `title`: Branding
 - `lightTheme`, `darkTheme`: Theme customization

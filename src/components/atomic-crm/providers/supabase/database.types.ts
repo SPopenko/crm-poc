@@ -1113,7 +1113,6 @@ export type Database = {
           created_at: string;
           decision_maker_id: number | null;
           description: string | null;
-          employment_type: string;
           fts: unknown;
           id: number;
           is_public: boolean;
@@ -1128,7 +1127,6 @@ export type Database = {
           title: string;
           unit_id: number;
           who_can_apply: string | null;
-          workplace: string;
         };
         ComputedFields: never;
         Insert: {
@@ -1137,7 +1135,6 @@ export type Database = {
           created_at?: string;
           decision_maker_id?: number | null;
           description?: string | null;
-          employment_type?: string;
           fts?: never;
           id?: number;
           is_public?: boolean;
@@ -1152,7 +1149,6 @@ export type Database = {
           title: string;
           unit_id: number;
           who_can_apply?: string | null;
-          workplace?: string;
         };
         Update: {
           closed_at?: string | null;
@@ -1160,7 +1156,6 @@ export type Database = {
           created_at?: string;
           decision_maker_id?: number | null;
           description?: string | null;
-          employment_type?: string;
           fts?: never;
           id?: number;
           is_public?: boolean;
@@ -1175,7 +1170,6 @@ export type Database = {
           title?: string;
           unit_id?: number;
           who_can_apply?: string | null;
-          workplace?: string;
         };
         Relationships: [
           {
@@ -1699,7 +1693,6 @@ export type Database = {
           decision_maker_id: number | null;
           decision_maker_name: string | null;
           description: string | null;
-          employment_type: string;
           id: number;
           is_public: boolean;
           location: string | null;
@@ -1718,7 +1711,6 @@ export type Database = {
           unit_id: number;
           unit_name: string | null;
           who_can_apply: string | null;
-          workplace: string;
         };
         ComputedFields: never;
         Relationships: [
