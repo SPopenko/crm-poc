@@ -1,5 +1,5 @@
 import { useDataProvider, useGetIdentity } from "ra-core";
-import { useCallback, useMemo, useRef } from "react";
+import { useCallback, useRef } from "react";
 
 import { toWebUrl } from "@/lib/urls";
 
@@ -91,23 +91,29 @@ export function useCandidateImport() {
     [dataProvider],
   );
 
+  const duplicateChecker = useRef<ReturnType<
+    typeof createImportDuplicateChecker
+  > | null>(null);
+
   /** Call when an import starts: records may have been deleted since the last */
   const resetCaches = useCallback(() => {
     resetUnits();
     tagsCache.current = new Map();
+    duplicateChecker.current = null;
   }, [resetUnits]);
-
-  const isDuplicate = useMemo(
-    () => createImportDuplicateChecker(dataProvider),
-    [dataProvider],
-  );
 
   const processBatch = useCallback(
     async (batch: CandidateImportSchema[]) => {
       // sequential, so a person listed twice in one batch is caught as well
+      // a row that will be refused is not remembered as a possible duplicate
+      const rowErrors = batch.map(getRowError);
+      const isDuplicate = (duplicateChecker.current ??=
+        createImportDuplicateChecker(dataProvider));
       const duplicateFlags: boolean[] = [];
-      for (const row of batch) {
-        duplicateFlags.push(await isDuplicate(toDuplicateProbe(row)));
+      for (const [index, row] of batch.entries()) {
+        duplicateFlags.push(
+          !rowErrors[index] && (await isDuplicate(toDuplicateProbe(row))),
+        );
       }
       const duplicates = duplicateFlags.filter(Boolean).length;
       const [units, tags] = await Promise.all([
@@ -151,31 +157,17 @@ export function useCandidateImport() {
             consent_date,
             consent_source,
           } = row;
-          if (!toText(first_name) || !toText(last_name)) {
-            throw new Error("First name and last name are required");
-          }
-          if (date_of_birth && !toIsoDate(date_of_birth)) {
-            throw new Error(`Invalid date of birth "${date_of_birth}"`);
-          }
-          const consentBasis = toEnum(
-            consent_legal_basis,
-            consentLegalBases.map(({ id }) => id),
-          );
-          if (toText(consent_legal_basis) && !consentBasis) {
-            throw new Error(
-              `Invalid consent legal basis "${consent_legal_basis}"`,
-            );
-          }
-          const consentDay = toIsoDate(consent_date)?.slice(0, 10);
-          if (toText(consent_date) && !consentDay) {
-            throw new Error(`Invalid consent date "${consent_date}"`);
+          if (rowErrors[index]) {
+            throw new Error(rowErrors[index]);
           }
           const email_jsonb = toEmails(row);
           const phone_jsonb = toPhones(row);
           const unit = units.get(toText(unitName) ?? "");
           const tagList = [
-            ...parseTags(tagNames),
-            ...(duplicateFlags[index] ? [POSSIBLE_DUPLICATE_TAG] : []),
+            ...new Set([
+              ...parseTags(tagNames),
+              ...(duplicateFlags[index] ? [POSSIBLE_DUPLICATE_TAG] : []),
+            ]),
           ]
             .map((name) => tags.get(name))
             .filter((tag): tag is Tag => !!tag);
@@ -189,8 +181,8 @@ export function useCandidateImport() {
               email_jsonb,
               phone_jsonb,
               background,
-              first_seen: readTimestamp(first_seen, "first_seen") ?? today,
-              last_seen: readTimestamp(last_seen, "last_seen") ?? today,
+              first_seen: toTimestamp(first_seen) ?? today,
+              last_seen: toTimestamp(last_seen) ?? today,
               status,
               unit_id: unit?.id,
               tags: tagList.map((tag) => tag.id),
@@ -209,8 +201,8 @@ export function useCandidateImport() {
               city: toText(city),
               document_type: toText(document_type),
               document_number: toText(document_number),
-              consent_legal_basis: consentBasis,
-              consent_date: consentDay,
+              consent_legal_basis: toConsentBasis(consent_legal_basis),
+              consent_date: toIsoDate(consent_date)?.slice(0, 10),
               consent_source: toText(consent_source) ?? "CSV import",
             },
           });
@@ -218,7 +210,7 @@ export function useCandidateImport() {
       );
       return { created, duplicates, errors };
     },
-    [dataProvider, getUnits, getTags, isDuplicate, user?.identity?.id, today],
+    [dataProvider, getUnits, getTags, user?.identity?.id, today],
   );
 
   return { processBatch, resetCaches };
@@ -249,11 +241,32 @@ const parseTags = (cell: ImportCell) =>
     .map((tag) => tag.trim())
     .filter((tag) => tag) ?? [];
 
-/** The timestamp of a date cell; a cell that cannot be read refuses its row */
-const readTimestamp = (cell: ImportCell, column: string) => {
-  const timestamp = toTimestamp(cell);
-  if (toText(cell) && !timestamp) {
-    throw new Error(`Invalid ${column} "${cell}"`);
+const toConsentBasis = (cell: ImportCell) =>
+  toEnum(
+    cell,
+    consentLegalBases.map(({ id }) => id),
+  );
+
+/** Why a row is refused, if it is */
+const getRowError = (row: CandidateImportSchema): string | undefined => {
+  if (!toText(row.first_name) || !toText(row.last_name)) {
+    return "First name and last name are required";
   }
-  return timestamp;
+  if (row.date_of_birth && !toIsoDate(row.date_of_birth)) {
+    return `Invalid date of birth "${row.date_of_birth}"`;
+  }
+  if (
+    toText(row.consent_legal_basis) &&
+    !toConsentBasis(row.consent_legal_basis)
+  ) {
+    return `Invalid consent legal basis "${row.consent_legal_basis}"`;
+  }
+  if (toText(row.consent_date) && !toIsoDate(row.consent_date)) {
+    return `Invalid consent date "${row.consent_date}"`;
+  }
+  for (const column of ["first_seen", "last_seen"] as const) {
+    if (toText(row[column]) && !toTimestamp(row[column])) {
+      return `Invalid ${column} "${row[column]}"`;
+    }
+  }
 };

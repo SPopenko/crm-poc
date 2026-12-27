@@ -141,6 +141,18 @@ describe("candidate CSV import", () => {
     expect(created[0].tags).toHaveLength(1);
   });
 
+  it("does not flag the corrected row after a refused one with the same phone", async () => {
+    const created = renderImport([
+      row({ phone_mobile: "555 010 9999", consent_legal_basis: "GDPR" }),
+      row({ phone_mobile: "555 010 9999", tags: "a, a" }),
+    ]);
+
+    const result = await runImport();
+
+    expect(result.duplicates).toBe(0);
+    expect(created.map(({ tags }) => (tags as unknown[]).length)).toEqual([1]);
+  });
+
   it("maps the candidate columns, flags a shared document number and reports the refused row", async () => {
     const created = renderImport([
       row({

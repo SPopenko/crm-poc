@@ -394,7 +394,8 @@ export const useImportFromJson = (): [
           ...(Array.isArray(dataToImport.tags) ? dataToImport.tags : []),
           ...(isDuplicateRecord ? [POSSIBLE_DUPLICATE_TAG] : []),
         ]
-          .map((name) => String(name).trim())
+          .filter((name): name is string => typeof name === "string")
+          .map((name) => name.trim())
           .filter(Boolean);
         const tagsIds = await Promise.all([...new Set(tagNames)].map(getTagId));
 
