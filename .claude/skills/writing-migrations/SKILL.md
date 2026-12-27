@@ -101,7 +101,15 @@ full net delta from `session-base` (not an increment on a prior session migratio
 Write to `supabase/migrations/<YYYYMMDDHHMMSS>_<SESSION_SHORT_ID>_migration_<slug>.sql`
 (timestamp via `date -u +%Y%m%d%H%M%S`). Use `IF NOT EXISTS` / `IF EXISTS`,
 column types matching `supabase/schemas/`, FKs, and RLS for new tables (RLS
-enabled + policies, never `USING (true)`).
+enabled + policies). `USING (true)` is allowed in one case only, as in
+`05_policies.sql`: a `for select to authenticated` policy on records every staff
+member may read. Never use it for writes, `anon` or `public`; the older write
+policies that do are not a precedent.
+
+A new function needs `revoke all on function ... from public, anon` (also from
+`authenticated` for trigger and service-only functions), then explicit
+`grant execute` to the roles that call it (`authenticated`, `service_role`), as
+in `06_grants.sql`.
 
 Grants follow `supabase/schemas/06_grants.sql`: each new table, view and
 sequence is granted to `authenticated` and `service_role` as needed, in the same
@@ -112,7 +120,7 @@ exposes new `public` objects to the Data API automatically, so a missing grant
 answers `permission denied` (42501) on a fresh project even if it works locally.
 
 **Checkpoint:** re-running the migration on an already-migrated database is a
-no-op (every statement is guarded), every new table has RLS enabled with at least one non-`USING (true)` policy, and the grants in the migration match `06_grants.sql`, with no `anon` grant the ticket does not need.
+no-op (every statement is guarded), every new table has RLS enabled with policies (`USING (true)` only as allowed above), new functions are revoked and granted explicitly, and the grants in the migration match `06_grants.sql`, with no `anon` grant the ticket does not need.
 
 ### 5. View-recreation rule (BLOCKING correctness)
 
@@ -170,7 +178,8 @@ positions 1..N of the recreated view match the old view exactly, the new column 
 ### 6. Check the migration and regenerate the types
 
 Both commands need the local stack (Docker, the Supabase CLI and `psql`). Run
-them in this order, after writing the SQL:
+them in this order, after writing the SQL. Run the drift check with a Bash
+`timeout` of 600000 ms (it resets the database several times):
 
 ```bash
 cd <WORKTREE_PATH> && npm run check:schema-drift
@@ -192,7 +201,7 @@ both are reported as not run with the reason.
 Commit the SQL and the regenerated types on `<SESSION_SHORT_ID>/simple`:
 
 ```bash
-cd <WORKTREE_PATH> && git add supabase/migrations src/components/atomic-crm/providers/supabase/database.types.ts && git commit -m "migration(<SESSION_SHORT_ID>): <slug>"
+cd <WORKTREE_PATH> && git add supabase/migrations supabase/schemas src/components/atomic-crm/providers/supabase/database.types.ts && git commit -m "migration(<SESSION_SHORT_ID>): <slug>"
 ```
 
 Then stop and emit the output contract as your very last line — one of:
@@ -221,7 +230,8 @@ the merger.
 
 - Diff computed via `git merge-base` or against the base branch.
 - A migration statement without an `IF [NOT] EXISTS` guard.
-- A new table with no RLS, or an RLS policy using `USING (true)`.
+- A new table with no RLS, or `USING (true)` anywhere but a `select to authenticated` policy on shared records.
+- A new function without `revoke ... from public, anon` and explicit grants.
 - A view recreated by `DROP … CASCADE` for a mere column *addition*.
 - A new column inserted anywhere but the last position of an existing view.
 - `03_views.sql` and the migration's view definition disagreeing on column order.
@@ -232,7 +242,8 @@ the merger.
 - [ ] Diff taken from `session-base/<SESSION_SHORT_ID>..session/<SESSION_SHORT_ID>`.
 - [ ] Every emitted statement is an incremental delta not already in `supabase/migrations/`.
 - [ ] All statements are idempotent (`IF [NOT] EXISTS`).
-- [ ] New tables have RLS enabled with real policies (never `USING (true)`).
+- [ ] New tables have RLS enabled with real policies (`USING (true)` only for `select to authenticated` on shared records).
+- [ ] New functions are revoked from `public, anon` and granted explicitly.
 - [ ] Affected views recreated via `CREATE OR REPLACE`, new column last, matching `03_views.sql`.
 - [ ] Grants match `06_grants.sql`; `anon` only where the ticket needs public access.
 - [ ] `check:schema-drift` then `gen:types` ran and `database.types.ts` is committed, or both are reported as not run.

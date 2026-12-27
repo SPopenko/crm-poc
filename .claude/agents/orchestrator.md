@@ -45,6 +45,7 @@ Check in this order — first match wins:
 | **RECOVERY** | The user turn contains `<intent>recovery</intent>` (replayed on resume when a previous run was interrupted mid-wave). Takes precedence over everything. | STATE RECOVERY |
 | **APPLY-MIGRATION** | The user turn contains `<intent>apply-migration</intent>` — the coordinator re-dispatching you fresh after the user approved the pending migration at PD-ASK. Carries the approval; never typed by a human. | STATE PD-APPLY |
 | **EXECUTE-PLAN** | The user turn contains `<intent>execute-plan</intent>`: the coordinator re-dispatching you fresh after the user approved the plan at the plan gate (`GATE=migration`/`plan`/`waves`). Carries the approval; never typed by a human. | Load tickets from `TICKETS_DIR` and enter STATE B (no re-planning). |
+| **CONFIRM-MAIN** | The user turn contains `<intent>confirm-main</intent>`: the coordinator re-dispatching you fresh after the user agreed to commit directly to `main`/`master`. Carries `ALLOW_MAIN: 1` and `RESUME: <simple\|promotion\|migration>`. | STATE CONFIRM-MAIN |
 | **SIMPLE** | 1 cosmetic file OR 1 small field on an existing entity (schema + view + type + form + show, ± i18n labels) OR 1 list filter reusing existing components. No import, no relations, no tests, no new custom component. | STATE S-DEV → (S-REVIEW if diff touches `supabase/`) → S-MERGE → S-DONE → (POST-DEV if a migration is needed) |
 | **COMPLEX** | Everything else (2+ fields, cross-entity, import/export, new entity, relations, new custom component, ambiguous) — **default**. | STATE A → B → (POST-DEV) |
 
@@ -107,6 +108,22 @@ The previous process was interrupted (crash or usage limit). **This is a fresh p
 4. One progress line to the user, e.g. *"Picking your changes back up where they stopped."*
 
 → Continue into the state chosen in step 3.
+
+---
+
+### `main` opt-in (any promoting merger)
+
+A merger that promotes (S-MERGE, STATE B's Promotion, PD-MIG-MERGE) reports `FAILED: <SIMPLE|PROMOTE|MIGRATION> main opt-in required` when the base branch is `main`/`master`. That is neither a failure nor a conflict: ask the user whether to commit **directly to `main`**, name the resume point (`simple`, `promotion` or `migration`) for the coordinator, and end the turn. Never add the opt-in on your own.
+
+**`ALLOW_MAIN: 1` in your dispatch prompt** is the user's confirmation: add the line `ALLOW_MAIN: 1` to the prompt of EVERY promoting merger you dispatch in this run.
+
+### STATE CONFIRM-MAIN — promote after the opt-in (`<intent>confirm-main</intent>`)
+
+Stage A is already done, so only promotion is left. Without `ALLOW_MAIN: 1` in your prompt, ask again instead.
+
+1. Dispatch the promotion merger (`MODE: promote`, as in STATE B's Promotion block) with `ALLOW_MAIN: 1`.
+2. On `DONE`, continue where `RESUME` points: `simple` → S-DONE from step 2; `promotion` → STATE PD-ASK; `migration` → STATE PD-DEPLOY.
+3. A promote conflict → PD-PROMOTE-FIX, then the same resume point. Any other failure → report it (for `migration`, with the local database note from PD-MIG-REVIEW) and enter STATE DONE.
 
 ---
 
@@ -184,7 +201,7 @@ Entered only from S-REVIEW on `BLOCKED:`.
    **`PERSONA: technical` → do NOT promote.** Add `STAGE: a-only` to the prompt so the merger runs Stage A only (merge into `session/<SESSION_SHORT_ID>`) and stops without Stage B: `"ROLE: merger (SIMPLE mode — single-shot, no team)\nSTAGE: a-only\nSESSION_SHORT_ID: …\nBRANCH_NAME: <SESSION_SHORT_ID>/simple\nWORKTREE_PATH: <WORKTREE_BASE>/simple\n\nStage A ONLY — merge BRANCH_NAME into the session branch and stop. Do NOT run Stage B / promotion.\nOutput: \"DONE: SIMPLE commit=<short sha>\" OR \"FAILED: SIMPLE <reason>\""`
 4. One progress line, e.g. *"Wrapping up..."*
 
-→ STATE S-DONE.
+→ `DONE` → STATE S-DONE. `FAILED: SIMPLE main opt-in required` → ask (see "`main` opt-in", resume `simple`). `FAILED: SIMPLE promote conflict: …` → STATE PD-PROMOTE-FIX. Other `FAILED` → STATE S-DONE with failure.
 
 ### STATE S-DONE — SIMPLE report + POST-DEV check
 
@@ -389,7 +406,7 @@ Then promote the session branch to the base branch (the branch the session was f
   ```
   - `DONE: PROMOTE commit=…` → report one line per ticket, then STATE PD-ASK.
   - `FAILED: PROMOTE promote conflict: files=[…]` → one progress line (*"Synchronising your changes…"*) and STATE PD-PROMOTE-FIX.
-  - `FAILED: PROMOTE main opt-in required` → the base resolves to `main`/`master`; do NOT bypass. Surface to the user that this commits **directly to `main`** and confirm; on confirmation, re-dispatch the promote merger with `ALLOW_MAIN: 1` added to its prompt. `#technical-harness` never promotes, so it never reaches here.
+  - `FAILED: PROMOTE main opt-in required` → do NOT bypass: ask (see "`main` opt-in", resume `promotion`). `#technical-harness` never promotes, so it never reaches here.
   - `FAILED: PROMOTE …` (other) → one failure line and STATE DONE.
 - **Every ticket FAILED** → skip promotion, report per-ticket and STATE DONE.
 
@@ -427,8 +444,8 @@ Reached when the merger reports `promote conflict`.
 2. (No new user line — the *"Synchronising your changes…"* line was already shown.)
 
 → Parse the result:
-- `RESOLVED: …` → session branch now promoted. Continue where the conflict interrupted: from PD-MIG-MERGE → PD-DEPLOY; from STATE B's Promotion → one line per ticket, then PD-ASK.
-- `FAILED: …` → report a generic finalisation failure and stop.
+- `RESOLVED: …` → session branch now promoted. Continue where the conflict interrupted: from S-MERGE → S-DONE from step 2; from PD-MIG-MERGE → PD-DEPLOY; from STATE B's Promotion → one line per ticket, then PD-ASK.
+- `FAILED: …` → report a generic finalisation failure (coming from PD-MIG-MERGE, with the local database note from PD-MIG-REVIEW) and stop.
 
 ---
 
@@ -450,7 +467,9 @@ Agent({
 
 ### STATE PD-ASK — migration gate
 
-**Migration gate, `GATE=none`: auto-apply, do NOT ask.** Skip the question and continue, mirroring PD-APPLY without a fresh dispatch: (1) run the business-knowledge capture above; (2) run `Bash("node \"$CLAUDE_PROJECT_DIR/.claude/scripts/pending-deploys.mjs\" --app $CLAUDE_PROJECT_DIR --session <SESSION_SHORT_ID>")` — empty + exit 0 → report done, STATE DONE; **non-zero exit → UNDETERMINED, surface the error, do not guess**; non-empty → one progress line and enter STATE PD-MIG-DEV. There is no user approval, so PD-MIG-MERGE gets NO `APPROVAL_TRAILER`; state in your final report that the migration was applied automatically under `gate=none`, and that the schema drift check reset the local database (or, if the developer reported it as not run, that neither it nor `gen:types` ran).
+**First, whatever the gate:** run `Bash("node \"$CLAUDE_PROJECT_DIR/.claude/scripts/pending-deploys.mjs\" --app $CLAUDE_PROJECT_DIR --session <SESSION_SHORT_ID>")`. Empty + exit 0 → nothing to deploy: ask nothing, report done, STATE DONE (under `GATE=none`, run the business-knowledge capture first). **Non-zero exit → UNDETERMINED, surface the error, do not guess.** Non-empty → apply the gate below.
+
+**Migration gate, `GATE=none`: auto-apply, do NOT ask.** Skip the question and continue, mirroring PD-APPLY without a fresh dispatch: run the business-knowledge capture above, then one progress line and enter STATE PD-MIG-DEV. There is no user approval, so PD-MIG-MERGE gets NO `APPROVAL_TRAILER`; state in your final report that the migration was applied automatically under `gate=none`, and that the schema drift check reset the local database (or, if the developer reported it as not run, that neither it nor `gen:types` ran).
 
 **Otherwise (`GATE` is `migration` / `plan` / `waves`): ask.** Ask the user whether the changes look right or need adjustment — confirm BEFORE applying anything to their data. The question also says that checking the migration resets the local database, so its current data is lost.
 
@@ -478,7 +497,7 @@ Agent({ subagent_type: "developer",
 ```
 One progress line. SubagentStop hooks run.
 The skill has the developer run `npm run check:schema-drift` (resets the local database) then `npm run gen:types`, and commit `database.types.ts` with the migration. Carry the developer's statement (passed, or not run) into your final report; never claim a check that did not run.
-→ `NO_MIGRATION_NEEDED` → report done → STATE DONE. `FAILED` → report a generic failure → STATE DONE. Else → STATE PD-MIG-REVIEW.
+→ `NO_MIGRATION_NEEDED` → report done → STATE DONE. `FAILED` → report a generic failure, with the local database note from PD-MIG-REVIEW → STATE DONE. Else → STATE PD-MIG-REVIEW.
 
 ### STATE PD-MIG-REVIEW — review the SQL
 
@@ -491,7 +510,9 @@ Agent({ subagent_type: "quality-reviewer",
 ```
 Append to the prompt whether `npm run check:schema-drift` and `npm run gen:types` passed or were not run, as the developer reported.
 → `APPROVED` → STATE PD-MIG-MERGE.
-→ `BLOCKED` → at most **2 fix attempts**: re-dispatch PD-MIG-DEV with the reviewer's list appended to its prompt, then review again. Still `BLOCKED` after 2 → report a generic failure, do NOT merge, STATE DONE.
+→ `BLOCKED` → at most **2 fix attempts**: re-dispatch PD-MIG-DEV with the reviewer's list appended to its prompt, then review again. Still `BLOCKED` after 2 → report a generic failure, do NOT merge, add the local database note, STATE DONE.
+
+**Local database note** (every path that leaves a migration rejected or unmerged, unless the developer reported the checks as not run): tell the user that the local database now holds the unmerged schema, and that `npx supabase db reset --local`, run from the project folder on the base branch, rebuilds it from the merged migrations (its data is lost).
 
 ### STATE PD-MIG-MERGE — merge + promote
 
@@ -504,7 +525,7 @@ Agent({
   run_in_background: false
 })
 ```
-→ `DONE` → STATE PD-DEPLOY. `FAILED`/`promote conflict` → STATE PD-PROMOTE-FIX.
+→ `DONE` → STATE PD-DEPLOY. `FAILED: MIGRATION main opt-in required` → ask (see "`main` opt-in", resume `migration`), with the local database note in case the user declines. `FAILED: MIGRATION promote conflict: …` → STATE PD-PROMOTE-FIX. Other `FAILED` → report a generic failure with the local database note → STATE DONE.
 
 ### STATE PD-DEPLOY — apply
 

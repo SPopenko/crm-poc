@@ -170,8 +170,15 @@ describe("bash-guard hook", () => {
         "cat .claude/scripts/e2e-smoke.sh 2>&1 | head -20",
         'git commit -m "fix: explain e2e-smoke.sh"',
         'cd /tmp/wt && git add -A && git commit -m "e2e-smoke.sh; then more"',
+        "cat .claude/scripts/e2e-smoke.sh 2>/dev/null",
+        'git commit -m "test: fix a flaky playwright test"',
+        'rg "npx playwright test" .claude',
+        "npx playwright install chromium",
+        "E2E_SMOKE_DRY=1 bash .claude/scripts/e2e-smoke.sh > /tmp/dry.log 2>&1",
+        'E2E_SMOKE_DRY=1 bash "/tmp/my wt/.claude/scripts/e2e-smoke.sh"',
       ])("only reading or mentioning the script: '%s' → allowed", (command) => {
-        expect(isBlocked(runHook("developer", command))).toBe(false);
+        // not a developer: its own rule refuses any redirection to a file
+        expect(isBlocked(runHook("orchestrator", command))).toBe(false);
       });
 
       test.each([
@@ -190,7 +197,19 @@ describe("bash-guard hook", () => {
         "rg --pre bash x .claude/scripts/e2e-smoke.sh",
         "E2E_SMOKE_DRY=1 bash e2e-smoke.sh && bash e2e-smoke.sh",
         "npx playwright test",
+        "npx -y playwright test",
+        "npm exec playwright test",
+        "npm exec -- playwright test",
+        "node_modules/.bin/playwright test",
+        "playwright test",
+        "npx playwright --config x test",
+        'echo "playwright test" | bash',
         "make test-e2e",
+        "make -C /tmp/wt test-e2e-ci",
+        "make -s test-e2e",
+        "make -s test-e2e-mobile",
+        "cat .claude/scripts/e2e-smoke.sh > /tmp/copy.sh",
+        "rg . .claude/scripts/e2e-smoke.sh >> run.sh",
       ])("starting the suite: '%s' → blocked", (command) => {
         for (const agent of ["", "developer", "orchestrator"]) {
           expect(isBlocked(runHook(agent, command))).toBe(true);

@@ -3,7 +3,12 @@
 
 const SCRIPT = "e2e-smoke.sh";
 
-const OTHER_STARTERS = /(npx\s+playwright\s+test|make\s+test-e2e)/;
+// `make [options] test-e2e*` and `playwright [options] test`, however the
+// binary is reached (npx, npm exec, node_modules/.bin or PATH).
+const OTHER_STARTERS = [
+  /\bmake(\s+(-[CfIjlo]\s+\S+|--(directory|file|makefile)\s+\S+|-\S+|\w+=\S*))*\s+test-e2e/,
+  /\bplaywright(@\S+)?(\s+(-c\s+\S+|--config\s+\S+|-\S+))*\s+test\b/,
+];
 
 // Commands that read or mention a file without running it.
 const READERS =
@@ -14,7 +19,14 @@ const GIT_READERS =
 const RUNS_A_PROGRAM = /\s(--pre\b|--open-files-in-pager\b|-O)/;
 
 const DRY_RUN =
-  /^(\w+=\S*\s+)*E2E_SMOKE_DRY=1\s+(\w+=\S*\s+)*(bash\s+|sh\s+)?\S*e2e-smoke\.sh$/;
+  /^(\w+=\S*\s+)*E2E_SMOKE_DRY=1\s+(\w+=\S*\s+)*(bash\s+|sh\s+)?("[^"]*e2e-smoke\.sh"|'[^']*e2e-smoke\.sh'|[^\s"']*e2e-smoke\.sh)(\s*(\d*>&\d|(\d*>>?|&>)\s*[^\s<>&]+))*$/;
+
+const QUOTED = /\\.|"(\\.|[^"\\])*"|'[^']*'/g;
+// Duplicating a descriptor or discarding output writes no file.
+const HARMLESS_REDIRECT = /\d*>&\d|(\d*>>?|&>)\s*\/dev\/null\b/g;
+
+const writesAFile = (segment) =>
+  segment.replace(QUOTED, "_").replace(HARMLESS_REDIRECT, "").includes(">");
 
 /**
  * Splits a command line at its unquoted `;`, `&`, `|` and newlines. Returns null
@@ -58,11 +70,14 @@ function splitCommands(command) {
 const onlyReads = (segment) =>
   DRY_RUN.test(segment) ||
   ((READERS.test(segment) || GIT_READERS.test(segment)) &&
-    !RUNS_A_PROGRAM.test(segment));
+    !RUNS_A_PROGRAM.test(segment) &&
+    !writesAFile(segment));
 
 export function startsE2eSuite(command) {
-  if (OTHER_STARTERS.test(command)) return true;
-  if (!command.replace(/["'\\]/g, "").includes(SCRIPT)) return false;
+  const bare = command.replace(/["'\\]/g, "");
+  const mentions =
+    bare.includes(SCRIPT) || OTHER_STARTERS.some((re) => re.test(bare));
+  if (!mentions) return false;
   const segments = splitCommands(command);
   return !segments || !segments.every(onlyReads);
 }

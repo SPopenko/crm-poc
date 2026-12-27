@@ -146,7 +146,10 @@ Migration checklist (BLOCKING):
 - Idempotent (`IF [NOT] EXISTS`), no destructive change without intent.
 - Column types/constraints/FKs match `supabase/schemas/`, which the migration
   is derived from.
-- RLS enabled + real policies on every new table (never `USING (true)`).
+- RLS enabled + real policies on every new table (`USING (true)` only in a
+  `for select to authenticated` policy on records every staff member may read).
+- A new function is revoked from `public, anon` (also `authenticated` for
+  trigger and service-only functions) and granted explicitly to its callers.
 - Grants follow `06_grants.sql`: each new table, view and sequence is granted
   to `authenticated` and `service_role` as needed, in the migration itself
   (a missing grant fails with 42501 in production). A grant to `anon` without a
@@ -178,8 +181,8 @@ Detection: your spawn prompt contains `ROLE: quality-reviewer (SIMPLE mode — s
    git -C <WORKTREE_PATH> diff "session-base/$SHORT"..HEAD
    ```
 2. **Apply the scope-relevant rubric only** — SIMPLE diffs are small and schema-focused:
-   - **A.6b (schema changes)** — no `supabase/migrations/*.sql` in the diff (off-limits to SIMPLE); schema files in `supabase/schemas/*.sql` only; new column appended at the end of the `03_views.sql` SELECT, no ordinal shift; every new table, view and sequence granted in `06_grants.sql` to `authenticated` and `service_role` as needed (a missing one means `permission denied`); a grant to `anon` without a need for public access is BLOCKING, a missing `anon` grant is not.
-   - **B.1 (RLS)** — RLS enabled, policies cover required ops, no `USING (true)`.
+   - **A.6b (schema changes)** — no `supabase/migrations/*.sql` in the diff (off-limits to SIMPLE); schema files in `supabase/schemas/*.sql` only; new column appended at the end of the `03_views.sql` SELECT, no ordinal shift; every new table, view and sequence granted in `06_grants.sql` to `authenticated` and `service_role` as needed (a missing one means `permission denied`); a grant to `anon` without a need for public access is BLOCKING, a missing `anon` grant is not; a new function is revoked from `public, anon` and granted explicitly to its callers.
+   - **B.1 (RLS)** — RLS enabled, policies cover required ops, `USING (true)` only for `select to authenticated` on shared records.
    - **B.3 (injection)** — no string-concatenated SQL, no `||` of user input.
    - **A.6 (backend patterns)** — input validation, no unbounded queries.
    - **B.2 (secrets)** — no service_role key, no hardcoded tokens.
@@ -315,6 +318,7 @@ What to check in the schema files:
 - Schema change → view update: when `01_tables.sql` adds/removes a column on a table referenced by a view in `03_views.sql`, the view must be updated in the same TASK. Missing update → BLOCKING (PostgREST queries the view, not the table — column invisible to the app).
 - Column order in `03_views.sql` must be **append-at-end** (new column placed after every existing column AND every existing computed `AS` alias). Reordering existing columns for aesthetics = BLOCKING (the deploy-time migration round generates `CREATE OR REPLACE VIEW` and PostgreSQL rejects any ordinal shift — error 42P16).
 - For column removal or rename: ensure the view in `03_views.sql` is updated coherently; the deploy round will use `DROP VIEW IF EXISTS … CASCADE; CREATE VIEW …` automatically.
+- A new function is revoked from `public, anon` (also `authenticated` for trigger and service-only functions) and granted explicitly to its callers in `06_grants.sql`; otherwise BLOCKING.
 - Check `06_grants.sql` when a NEW table, view or sequence is added (existing objects keep the grants declared there): granted to `authenticated` and `service_role` as needed, and to `anon` only when the ticket needs public access. An `anon` grant without that need is BLOCKING; a missing `anon` grant is not.
 
 If you see a `supabase/migrations/*.sql` file in a feature-TASK diff, that's a
@@ -333,7 +337,7 @@ See "Where Decisions and Documentation Live" in `AGENTS.md`. Search `doc/src/con
 
 - A page now states something the diff made false, and the diff does not correct it → BLOCKING. Name the page and the line. A subject that no page covers is not a finding.
 - The diff makes a structural decision (the "When to write one" list in the `adr-writing` skill) without a record in `adr/`, or contradicts an accepted record without superseding it → BLOCKING.
-- A new document outside `doc/` and `adr/` → BLOCKING.
+- A new document outside the places the table names (`doc/`, `adr/`, `.claude/rules/`, `.claude/skills/`, `AGENTS.md`, `MEMORY.md`) → BLOCKING.
 
 ### A.8 AI-generated code lens
 - Behavioral regressions, edge-case handling
@@ -349,7 +353,7 @@ Flag only issues with a realistic attack vector.
 ### B.1 Supabase RLS (BLOCKING)
 - RLS enabled on every custom table created/modified
 - Policies cover SELECT/INSERT/UPDATE/DELETE or explicitly justify gaps
-- Policies use `auth.jwt() ->> 'role'` or `auth.uid()` — never `USING (true)` in production
+- Policies use `is_admin()`, `current_staff_id()` or the `can_work_*` helpers; `USING (true)` only in a `for select to authenticated` policy on records every staff member may read
 - No table with RLS enabled but zero policies
 - Roles match the project's `user_roles`
 - `WITH CHECK` constrains **every** field a non-admin can set (`status`, `type`, amounts, flags) — not just ownership. Ownership-only `WITH CHECK` = privilege escalation (caller forges other columns via PostgREST)

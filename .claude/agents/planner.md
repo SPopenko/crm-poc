@@ -126,7 +126,7 @@ Normal feature tickets (type / component / config prop) → `parallel_safe: true
 
 `files_to_modify` is a hint, not a contract. DEVELOPER may add/remove/substitute.
 
-**List the FULL set, and ONLY files the ticket MODIFIES.** Undercounting is what makes two tickets wrongly look `parallel_safe` when they share a file. For an entity / field change, include: the TS type, the schema file(s) (`supabase/schemas/*`), the view(s) it feeds (`03_views.sql`), i18n labels, the e2e spec, unit tests, and the 2nd-provider (FakeRest) parity files / generators, not just the primary component. A file the ticket only READS for reference goes in a separate `reference_files` array (or is omitted); never list a reference file as a target, since it corrupts the overlap and dependency computation.
+**List the FULL set, and ONLY files the ticket MODIFIES.** Undercounting is what makes two tickets wrongly look `parallel_safe` when they share a file. For an entity / field change, include: the TS type, the schema file(s) (`supabase/schemas/*`), the view(s) it feeds (`03_views.sql`), i18n labels, the e2e spec, unit tests, and the 2nd-provider (FakeRest) parity files / generators, not just the primary component. For any change, include the pages under `doc/src/content/docs/` it makes wrong (search them for the names that change). A file the ticket only READS for reference goes in a separate `reference_files` array (or is omitted); never list a reference file as a target, since it corrupts the overlap and dependency computation.
 
 ## Step 4 — Persist tickets
 

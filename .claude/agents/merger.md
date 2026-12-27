@@ -51,6 +51,7 @@ The orchestrator parses this line by regex. Any other format is treated as `FAIL
 | `WORKTREE_PATH` | Stage A / SIMPLE / MIGRATION | Absolute path to the feature worktree (`<WORKTREE_BASE>/<TASK_ID>` or `<WORKTREE_BASE>/simple`). |
 | `SESSION_SHORT_ID` | always recommended | Short session id. The orchestrator passes it directly. If absent, derive it as the first `-`-segment of `basename(TICKETS_DIR)` (wave) or of the session-id directory in `WORKTREE_PATH`. |
 | `TICKETS_DIR` | wave only | Directory holding ticket JSON files; absent in SIMPLE / migration flow. |
+| `ALLOW_MAIN` | after the user's opt-in | `ALLOW_MAIN: 1` permits Stage B to target `main`/`master`. |
 | `APPROVAL_TRAILER` | MIGRATION only | One-line `Approved-by-user: ...` provenance the orchestrator built from the user's migration approval. When present, append it to the migration merge commit (Stage A) so the approval trail lives in git history. Absent = no trailer. |
 
 `WORKTREE_BASE` is the per-session worktree root the `setup-worktree` hook uses — defined in `.claude/rules/worktree-scope.md` as `/tmp/<$CLAUDE_PROJECT_DIR with every "/" replaced by "_">/<SESSION_ID>` (the repository itself is `$CLAUDE_PROJECT_DIR`). The integration worktree is `<WORKTREE_BASE>/_session`.
@@ -141,7 +142,8 @@ correct.
 - Success → capture the short SHA (`cd $CLAUDE_PROJECT_DIR && git rev-parse --short HEAD`) and emit:
   - promotion-only: `DONE: PROMOTE commit=<short_sha>`
   - SIMPLE / MIGRATION: `DONE: SIMPLE commit=<short_sha>` / `DONE: MIGRATION commit=<short_sha>` (echo the value passed as `TASK_ID`)
-- On non-zero exit (conflict): the lock block already ran `git merge --abort` before releasing the lock. Read the conflicting files from the merge output and emit:
+- On `exit 3`: see the opt-in rule below; it is not a conflict.
+- On any other non-zero exit (conflict): the lock block already ran `git merge --abort` before releasing the lock. Read the conflicting files from the merge output and emit:
   - promotion-only: `FAILED: PROMOTE promote conflict: files=[<paths>]`
   - SIMPLE / MIGRATION: `FAILED: SIMPLE promote conflict: files=[<paths>]` / `FAILED: MIGRATION promote conflict: files=[<paths>]`
 
@@ -151,8 +153,9 @@ correct.
   refuses (`exit 3`) when the resolved target is `main`/`master` and `ALLOW_MAIN` is not set,
   so the harness never silently commits to main. If your dispatch prompt carries `ALLOW_MAIN`,
   prefix the `flock` command with `ALLOW_MAIN=1` (it propagates into the `bash -c` subshell).
-  On `exit 3`, emit `FAILED: PROMOTE main opt-in required` (distinct from a conflict) so the
-  orchestrator confirms with the user and re-dispatches with the opt-in.
+  On `exit 3`, emit the line matching your `TASK_ID`: `FAILED: PROMOTE main opt-in required`,
+  `FAILED: SIMPLE main opt-in required` or `FAILED: MIGRATION main opt-in required`
+  (distinct from a conflict), so the orchestrator asks the user and re-dispatches with the opt-in.
 
 ---
 
