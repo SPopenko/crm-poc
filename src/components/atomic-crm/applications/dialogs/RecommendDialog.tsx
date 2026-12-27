@@ -20,6 +20,7 @@ import {
   buildLetterValues,
   findMissingRequiredFields,
   letterFieldKey,
+  letterYear,
   renderLetterBody,
 } from "../../letters/letterTemplate";
 import { isClosedKind } from "../../pipelines/stageKinds";
@@ -90,7 +91,7 @@ export const RecommendDialog = ({
   const [declineRest, setDeclineRest] = useState(true);
   const [isSaving, setIsSaving] = useState(false);
 
-  const year = new Date(decisionDate || Date.now()).getFullYear();
+  const year = letterYear(decisionDate || today());
   // a preview: the database hands out the number when the letter is saved
   const { data: nextNumber = "" } = useQuery({
     queryKey: [

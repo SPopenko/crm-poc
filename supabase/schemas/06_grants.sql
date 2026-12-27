@@ -229,6 +229,10 @@ revoke all on function public.close_vacancy(bigint, text, text, boolean, text) f
 grant execute on function public.close_vacancy(bigint, text, text, boolean, text) to authenticated, service_role;
 revoke all on function public.replace_pipeline_stage(bigint, bigint) from public, anon;
 grant execute on function public.replace_pipeline_stage(bigint, bigint) to authenticated, service_role;
+revoke all on function public.check_letter_number_unused() from public, anon, authenticated;
+grant execute on function public.check_letter_number_unused() to service_role;
+revoke all on function public.deleted_letter_numbers() from public, anon;
+grant execute on function public.deleted_letter_numbers() to authenticated, service_role;
 revoke all on function public.next_letter_number(text, integer) from public, anon;
 grant execute on function public.next_letter_number(text, integer) to authenticated, service_role;
 revoke all on function public.issue_recommendation_letter(bigint, bigint, date, text, text, text, text, text, text, boolean, boolean, text, text) from public, anon;

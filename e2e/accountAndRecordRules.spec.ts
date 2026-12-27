@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 
 import { adminSupabase, expect, test } from "./fixtures";
+import { uniqueTag } from "./recruitingScenarios";
 
 const signedInClient = async (email: string) => {
   const client = createClient(
@@ -118,16 +119,38 @@ test("closed vacancies, issued letters and deleted candidates are protected", as
     body: "As issued",
   };
   // a typed number at the top of the range must not stop the numbering
+  const tag = uniqueTag();
   const letter = await insert("recommendation_letters", {
     ...letterFields,
-    letter_number: "RL-2026-999999999",
+    letter_number: `${tag}-2026-999999999`,
   });
   const own = await signedInClient(recruiter.email);
   const next = await own.rpc("next_letter_number", {
-    p_format: "RL-[year]-[sequence]",
+    p_format: `${tag}-[year]-[sequence]`,
     p_year: 2026,
   });
-  expect(next.data).toBe("RL-2026-0001");
+  expect(next.data).toBe(`${tag}-2026-0001`);
+
+  // the number of a deleted letter is refused, whoever inserts it
+  const used = `${tag}-2026-0001`;
+  const spare = await insert("recommendation_letters", {
+    ...letterFields,
+    letter_number: used,
+  });
+  await adminSupabase
+    .from("recommendation_letters")
+    .delete()
+    .eq("id", spare.id);
+  const asAdmin = await signedInClient(admin.email);
+  for (const client of [own, asAdmin, adminSupabase]) {
+    const reused = await client
+      .from("recommendation_letters")
+      .insert({ ...letterFields, letter_number: used });
+    expect(reused.error?.code).toBe("23505");
+    expect(reused.error?.message).toContain(
+      "recommendation_letters_letter_number_key",
+    );
+  }
 
   const rewritten = await own
     .from("recommendation_letters")
@@ -164,4 +187,11 @@ test("closed vacancies, issued letters and deleted candidates are protected", as
   expect((await history()).data).toEqual([{ field: "city" }]);
   await adminSupabase.from("candidates").delete().eq("id", candidate.id);
   expect((await history()).data).toEqual([]);
+
+  // a disabled account reads no deleted numbers
+  await adminSupabase
+    .from("staff")
+    .update({ disabled: true })
+    .eq("id", recruiter.id);
+  expect((await own.rpc("deleted_letter_numbers")).data).toEqual([]);
 });

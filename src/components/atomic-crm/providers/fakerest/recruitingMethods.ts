@@ -5,6 +5,7 @@ import {
 } from "../../pipelines/stageKinds";
 import {
   formatLetterNumber,
+  letterYear,
   nextLetterSequence,
 } from "../../letters/letterTemplate";
 import type { DataProvider, Identifier, RaRecord } from "ra-core";
@@ -17,6 +18,7 @@ import type {
   CloseVacancyAsFilledParams,
   CloseVacancyAsFilledResult,
   ApplicationPosition,
+  AuditLogEntry,
   Candidate,
   IssueRecommendationLetterParams,
   Vacancy,
@@ -383,21 +385,31 @@ export const createRecruitingMethods = ({
     numberFormat,
     year,
   }: NextLetterNumberParams): Promise<string> => {
-    const letters = await getAll<RecommendationLetter>(
-      dataProvider,
-      "recommendation_letters",
-      {},
-    );
+    const [letters, deleted] = await Promise.all([
+      getAll<RecommendationLetter>(dataProvider, "recommendation_letters", {}),
+      deletedLetterNumbers(),
+    ]);
     return formatLetterNumber(
       numberFormat,
       year,
       nextLetterSequence(
-        letters.map((letter) => letter.letter_number),
+        [...letters.map((letter) => letter.letter_number), ...deleted],
         numberFormat,
         year,
       ),
     );
   };
+
+  /** Like deleted_letter_numbers: from the audit log, never used again */
+  const deletedLetterNumbers = async (): Promise<string[]> =>
+    (
+      await getAll<AuditLogEntry>(dataProvider, "audit_log", {
+        entity: "letter",
+        action: "delete",
+      })
+    ).map(
+      (entry) => (entry.old_value as { letter_number: string }).letter_number,
+    );
 
   const issueRecommendationLetter = async ({
     applicationId,
@@ -425,14 +437,14 @@ export const createRecruitingMethods = ({
       letterNumber?.trim() ||
       (await nextLetterNumber({
         numberFormat,
-        year: new Date(decisionDate).getFullYear(),
+        year: letterYear(decisionDate),
       }));
     const { total } = await dataProvider.getList("recommendation_letters", {
       filter: { letter_number: number },
       pagination: { page: 1, perPage: 1 },
       sort: { field: "id", order: "ASC" },
     });
-    if (total) {
+    if (total || (await deletedLetterNumbers()).includes(number)) {
       // the message of the database constraint, which the dialog recognizes
       throw new Error("recommendation_letters_letter_number_key");
     }

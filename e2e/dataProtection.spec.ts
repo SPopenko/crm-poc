@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 
 import { adminSupabase, expect, test } from "./fixtures";
+import { uniqueTag } from "./recruitingScenarios";
 
 const signedInClient = async (email: string) => {
   const client = createClient(
@@ -186,7 +187,8 @@ test.describe("data protection rules", () => {
       application_id: ended.applications[0].id,
       candidate_id: ended.candidate.id,
       vacancy_id: old.id,
-      letter_number: "T-1",
+      // a deleted number stays taken in the audit log, across runs
+      letter_number: uniqueTag(),
       decision_date: "2020-01-15",
       body: "Personal text",
     });
