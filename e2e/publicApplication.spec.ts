@@ -25,6 +25,16 @@ const rowCount = async (table: string) => {
   return count;
 };
 
+// Stages are not reset between tests: each one removes the pipeline it made
+const created: { vacancyId: number; pipelineId: number }[] = [];
+
+test.afterEach(async () => {
+  for (const { vacancyId, pipelineId } of created.splice(0)) {
+    await adminSupabase.from("vacancies").delete().eq("id", vacancyId);
+    await adminSupabase.from("pipelines").delete().eq("id", pipelineId);
+  }
+});
+
 /** A public vacancy whose pipeline starts with a stage that is not an entry */
 const createVacancy = async (values: Record<string, unknown> = {}) => {
   const [unit] = await insert("units", [{ name: "Acme" }]);
@@ -49,6 +59,7 @@ const createVacancy = async (values: Record<string, unknown> = {}) => {
       ...values,
     },
   ]);
+  created.push({ vacancyId: vacancy.id, pipelineId: pipeline.id });
   return { id: vacancy.id, entryStageId: stages[1].id };
 };
 
@@ -203,7 +214,7 @@ test.describe("saving a public application", () => {
     const closing = spawn("psql", [DB_URL, "-XAtq", "-v", "ON_ERROR_STOP=1"]);
     try {
       closing.stdin.write(
-        `begin;\nupdate public.vacancies set status = 'filled' where id = ${vacancy.id};\n\\echo held\n`,
+        `begin;\nupdate public.vacancies set status = 'filled' where id = ${vacancy.id};\nselect 'held';\n`,
       );
       await once(closing.stdout, "data");
 
