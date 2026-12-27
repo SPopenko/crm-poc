@@ -32,7 +32,7 @@ async function updateStaffMemberAdministrator(
 
   if (!staff?.length || staffError) {
     console.error("Error updating user:", staffError);
-    throw staffError ?? new Error("Failed to update sale");
+    throw staffError ?? new Error("Failed to update staff member");
   }
   return staff.at(0);
 }
@@ -55,7 +55,7 @@ async function createStaffMember(
 
   if (!staff?.length || staffError) {
     console.error("Error creating user:", staffError);
-    throw staffError ?? new Error("Failed to create sale");
+    throw staffError ?? new Error("Failed to create staff member");
   }
   return staff.at(0);
 }
@@ -124,7 +124,7 @@ async function updateStaffMemberAvatar(user_id: string, avatar: string) {
 
   if (!staff?.length || staffError) {
     console.error("Error updating user:", staffError);
-    throw staffError ?? new Error("Failed to update sale");
+    throw staffError ?? new Error("Failed to update staff member");
   }
   return staff.at(0);
 }
@@ -194,7 +194,7 @@ async function inviteUser(req: Request, currentUserStaffMember: any) {
       if (existingStaffMember.length > 0) {
         return createErrorResponse(
           400,
-          "A staff for this email already exists",
+          "A staff member for this email already exists",
         );
       }
 

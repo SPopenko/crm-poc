@@ -1069,17 +1069,25 @@ update public.audit_log set
   entity = case entity when 'contact' then 'candidate' when 'job' then 'vacancy' else entity end,
   field = case field
     when 'sales_id' then 'staff_id' when 'company_id' then 'unit_id'
-    when 'contact_id' then 'candidate_id' when 'job_id' then 'vacancy_id' else field end
+    when 'contact_id' then 'candidate_id' when 'job_id' then 'vacancy_id'
+    -- the read policy hides merge snapshots by this name
+    when 'merged_contact' then 'merged_candidate' else field end
 where entity in ('contact', 'job')
-  or field in ('sales_id', 'company_id', 'contact_id', 'job_id');
--- snapshots of deleted records keep their columns under the new names
-update public.audit_log set old_value = (
-    select jsonb_object_agg(case key
+  or field in ('sales_id', 'company_id', 'contact_id', 'job_id', 'merged_contact');
+-- snapshots of deleted and merged records keep their columns under the new names
+update public.audit_log set
+  old_value = case when jsonb_typeof(old_value) = 'object' then (
+    select coalesce(jsonb_object_agg(case key
       when 'sales_id' then 'staff_id' when 'company_id' then 'unit_id'
-      when 'contact_id' then 'candidate_id' when 'job_id' then 'vacancy_id' else key end, value)
-    from jsonb_each(old_value))
-where jsonb_typeof(old_value) = 'object'
-  and old_value ?| array['sales_id', 'company_id', 'contact_id', 'job_id'];
+      when 'contact_id' then 'candidate_id' when 'job_id' then 'vacancy_id' else key end, value), '{}'::jsonb)
+    from jsonb_each(old_value)) else old_value end,
+  new_value = case when jsonb_typeof(new_value) = 'object' then (
+    select coalesce(jsonb_object_agg(case key
+      when 'sales_id' then 'staff_id' when 'company_id' then 'unit_id'
+      when 'contact_id' then 'candidate_id' when 'job_id' then 'vacancy_id' else key end, value), '{}'::jsonb)
+    from jsonb_each(new_value)) else new_value end
+where old_value ?| array['sales_id', 'company_id', 'contact_id', 'job_id']
+  or new_value ?| array['sales_id', 'company_id', 'contact_id', 'job_id'];
 alter table public.audit_log enable trigger user;
 alter table public.audit_log add constraint audit_log_entity_check check (entity in ('candidate', 'vacancy', 'application', 'interview', 'letter', 'note', 'unit', 'stage_change', 'recruiter'));
 
@@ -1088,6 +1096,14 @@ update public.configuration set config =
   || case when config ? 'companySectors' then jsonb_build_object('unitSectors', config -> 'companySectors') else '{}'::jsonb end
   || case when config ? 'contactGender' then jsonb_build_object('candidateGender', config -> 'contactGender') else '{}'::jsonb end
 where config ?| array['companySectors', 'contactGender'];
+
+-- A stored decline reason
+update public.applications set rejection_reason = 'vacancy-cancelled' where rejection_reason = 'job-cancelled';
+update public.configuration set config = jsonb_set(config, '{rejectionReasons}', (
+    select coalesce(jsonb_agg(case when r ->> 'value' = 'job-cancelled'
+      then jsonb_set(r, '{value}', '"vacancy-cancelled"') else r end), '[]'::jsonb)
+    from jsonb_array_elements(config -> 'rejectionReasons') r))
+where jsonb_typeof(config -> 'rejectionReasons') = 'array';
 
 -- Policies to re-create
 drop policy "Candidate Notes Update policy" on public.candidate_notes;

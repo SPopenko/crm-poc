@@ -29,7 +29,7 @@ const QuickAction = ({
     </a>
   ) : null;
 
-/** Candidate, civilian vacancy · ID, "Vacancy at Unit" and Call · Email */
+/** Candidate, civilian job · ID, "Vacancy at Unit" and Call · Email */
 export const ApplicationPanelHeader = ({
   application,
 }: {

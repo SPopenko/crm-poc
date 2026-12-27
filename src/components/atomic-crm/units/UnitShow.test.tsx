@@ -180,7 +180,7 @@ describe("Unit page", () => {
   });
 
   it("adds a contact point from the short form", async () => {
-    const screen = await renderUnit("/units/1/show/candidate-points");
+    const screen = await renderUnit("/units/1/show/contact-points");
 
     await screen.getByRole("button", { name: "Add contact point" }).click();
     await screen

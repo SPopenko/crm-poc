@@ -64,9 +64,9 @@ export const InterviewFields = ({
         />
       </div>
       <div className="col-span-2 space-y-1">
-        <Label htmlFor="interview-candidate-point">{t("contact_point")}</Label>
+        <Label htmlFor="interview-contact-point">{t("contact_point")}</Label>
         <select
-          id="interview-candidate-point"
+          id="interview-contact-point"
           className="w-full rounded-md border bg-background px-3 py-2 text-sm"
           value={values.contactPoint}
           onChange={set("contactPoint")}

@@ -195,7 +195,7 @@ const AvailabilityBadge = ({
 
 const MAX_SKILL_CHIPS = 4;
 
-/** "ID · civilian vacancy · city", falling back to the v1 title and location */
+/** "ID · civilian job · city", falling back to the v1 title and location */
 export const CandidateHeadline = ({ candidate }: { candidate: Candidate }) => {
   const parts = [
     candidate.candidate_code,

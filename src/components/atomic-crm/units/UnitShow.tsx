@@ -71,7 +71,7 @@ const UnitShowContentMobile = () => {
 
 const UNIT_TABS = [
   "vacancies",
-  "candidate-points",
+  "contact-points",
   "submissions",
   "activity",
 ] as const;
@@ -105,7 +105,7 @@ const UnitTabs = () => {
 
   const tabLabels: Record<UnitTab, string> = {
     vacancies: translate("units.tabs.vacancies", { _: "Vacancies" }),
-    "candidate-points": translate("units.tabs.contact_points", {
+    "contact-points": translate("units.tabs.contact_points", {
       _: "Contact points",
     }),
     submissions: translate("resources.submissions.name", { smart_count: 2 }),
@@ -124,7 +124,7 @@ const UnitTabs = () => {
       <TabsContent value="vacancies" className="pt-2">
         <UnitVacanciesTab />
       </TabsContent>
-      <TabsContent value="candidate-points" className="pt-2">
+      <TabsContent value="contact-points" className="pt-2">
         <UnitContactPointsTab />
       </TabsContent>
       <TabsContent value="submissions" className="pt-2">
