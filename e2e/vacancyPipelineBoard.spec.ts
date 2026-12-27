@@ -2,8 +2,8 @@ import { createClient } from "@supabase/supabase-js";
 
 import { expect, test } from "./fixtures";
 
-// Recruiting records the shared fixtures don't create yet (E05 only needs a
-// vacancy and two applications on the seeded default pipeline).
+// Recruiting records the shared fixtures don't create yet (the board only needs
+// a vacancy and two applications on the seeded default pipeline).
 const adminSupabase = createClient(
   process.env.VITE_SUPABASE_URL ?? "http://127.0.0.1:54341",
   process.env.SERVICE_ROLE_KEY!,

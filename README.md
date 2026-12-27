@@ -12,14 +12,12 @@ This is a proof of concept. It focuses on business behaviour; security hardening
 - 🗂️ **One recruitment pipeline**: a board on each vacancy (Applied, Screening call, Documents check, Tests, Interview, Recommended, Declined), edited by the administrator in Settings. The dialog that opens depends on the stage kind: schedule an interview, recommend with a letter, decline with a reason.
 - 📖 **Application panel**: stage history, interviews, letter and notes for each candidate in a vacancy.
 - 🧑‍💼 **Candidates**: a permanent ID (`UA-` or `FN-` format), activity timeline, tasks, quick actions, filters and bulk add to a vacancy, possible-duplicate flag and merge (the merged ID stays searchable), CSV import and export.
-- 📝 **Public application form** in Ukrainian, English, Spanish and Portuguese, plus a read-only public API with open vacancies and their form URLs (see [`docs/public-api.md`](./docs/public-api.md)).
+- 📝 **Public application form** in Ukrainian, English, Spanish and Portuguese, plus a read-only public API with open vacancies and their form URLs (see [Public Vacancies API](./doc/src/content/docs/developers/public-api.mdx)).
 - 📤 **Submissions**: every candidate sent to a unit for interview, listed globally and per unit.
 - 📜 **Recommendation letter**: generated from a template in Settings and printed or saved as PDF from the browser.
 - 🛠️ **Settings**: pipeline stages, decline reasons, candidate statuses and sources, unit types, vacancy closure reasons, task types, tags, letter template. Administrators also manage users and import JSON.
 - 🌍 **Languages**: the interface is in English and Ukrainian.
 - 🔌 **From the Atomic CRM template**: notes with attachments, global search (Ctrl K), user management, inbound email capture, an MCP server and a REST API.
-
-The design lives in [`docs/design/`](./docs/design/README.md) (the v1.1 page of the design canvas is the primary source) and the implementation backlog in [`docs/backlog/`](./docs/backlog/README.md). The first version is kept as history in [`docs/v1/`](./docs/v1/README.md).
 
 ### Core concepts
 
@@ -75,7 +73,7 @@ If you need to debug the backend, you can access the following services:
 
 ## Documentation
 
-- Product design and business rules (v1.1): [`docs/design/`](./docs/design/README.md), with the implementation backlog in [`docs/backlog/`](./docs/backlog/README.md).
+- Decisions and their reasons: [`adr/`](./adr/), starting with the [product decisions](./adr/ADR-0036-product-decisions.md).
 - User and developer documentation (using the CRM, import, search, users, deployment, customizing, migrations...): [`doc/`](./doc/), run it with `make doc`. It is published with the app on every deployment, at <https://spopenko.github.io/crm-poc/doc/>; `base` in `doc/astro.config.mjs` must match that address in a copy deployed elsewhere.
 
 ## Testing

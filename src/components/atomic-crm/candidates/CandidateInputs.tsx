@@ -16,7 +16,7 @@ import {
 } from "./candidateModel";
 
 /**
- * Candidate-specific sections of the candidate form (E08): profile, resume and
+ * Candidate-specific sections of the candidate form: profile, resume and
  * consent. Labels default to resources.candidates.fields.<source>, humanized.
  */
 

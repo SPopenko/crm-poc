@@ -6,7 +6,7 @@ import type { Interview } from "../../types";
 import { toInterviewData, type InterviewFormValues } from "./interviewForm";
 
 /**
- * Creates an interview for an application (flows.md §3). Its notes, when
+ * Creates an interview for an application. Its notes, when
  * given, become a "meeting" note on the application.
  */
 export const useScheduleInterview = () => {
