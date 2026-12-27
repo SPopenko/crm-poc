@@ -329,18 +329,19 @@ describe("VacancyPipelineBoard recommending a candidate", () => {
 
   it("still saves the card positions when the vacancy stays open", async () => {
     const { screen, reorderApplications } = await renderInterviewBoard();
-    await screen
-      .getByRole("checkbox", { name: /Mark vacancy as filled/ })
-      .click();
+    const markFilled = screen.getByRole("checkbox", {
+      name: /Mark vacancy as filled/,
+    });
+    // ticked by default only once the records have loaded: an earlier click
+    // would tick it instead of clearing it
+    await expect.element(markFilled).toBeChecked();
+    await markFilled.click();
+    await expect.element(markFilled).not.toBeChecked();
 
     await confirm(screen);
 
-    // the positions are saved last, after the letter and the refetch it causes
     await expect
-      .element(screen.getByText(/Ada Candidate recommended/))
-      .toBeVisible();
-    await expect
-      .poll(() => reorderApplications.mock.calls, { timeout: 10_000 })
+      .poll(() => reorderApplications.mock.calls, { timeout: 5_000 })
       .toEqual([[[{ id: 2, index: 0 }]]]);
   });
 });

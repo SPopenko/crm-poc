@@ -32,17 +32,12 @@ describe("parseDispatch", () => {
     expect(d.taskId).toBe("");
   });
 
-  test("recognises MIGRATION / ROLLBACK skip keys", () => {
+  test("recognises the MIGRATION skip key", () => {
     expect(
       parseDispatch({
         tool_input: { prompt: "ROLE: merger\nTASK_ID: MIGRATION" },
       }).taskId,
     ).toBe("MIGRATION");
-    expect(
-      parseDispatch({
-        tool_input: { prompt: "ROLE: merger\nTASK_ID: ROLLBACK" },
-      }).taskId,
-    ).toBe("ROLLBACK");
   });
 
   test("promotion-only dispatch carries MODE + SESSION_SHORT_ID", () => {

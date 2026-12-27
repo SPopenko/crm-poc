@@ -4,7 +4,7 @@ paths: []
 
 # Agent output format
 
-All ticket agents are spawned one-shot (in the background) by the chat orchestrator. Each agent's last line of output is parsed by regex against an output contract. Anything else in the body is informational and ignored by the orchestrator's parser.
+All ticket agents are spawned one-shot (in the foreground) by the orchestrator. Each agent's last line of output is parsed by regex against an output contract. Anything else in the body is informational and ignored by the orchestrator's parser.
 
 The developer and quality-reviewer read their ticket from `${TICKET_FILE}` (an absolute path passed in the spawn prompt). The merger additionally receives `${TICKETS_DIR}` (the per-session directory holding all ticket JSON files) so it can update the ticket's `status` field after a successful merge.
 
@@ -32,13 +32,13 @@ When the spawn prompt includes a `RETRY_FEEDBACK=...` block, the developer is on
 
 Any other shape is treated by the orchestrator as `FAILED`.
 
-(The two single-shot skill-driven developer dispatches define their OWN contract in their skill — these supersede the line above for that dispatch only: `writing-migrations` emits `DONE: branch=<short>/simple migration=<filename> summary=<...>` or `NO_MIGRATION_NEEDED`; `resolving-rollback-conflicts` emits `DONE: branch=<short>/simple files=[<...>]`. The orchestrator parses these in their respective states, PD-MIG-DEV / STATE RB-DEV.)
+(The single-shot skill-driven developer dispatch defines its OWN contract in its skill, which supersedes the line above for that dispatch only: `writing-migrations` emits `DONE: branch=<short>/simple migration=<filename> summary=<...>` or `NO_MIGRATION_NEEDED`. The orchestrator parses it in STATE PD-MIG-DEV.)
 
 ## Merger agent
 
 Last line of output MUST be exactly one of:
 
-- `DONE: <TASK_ID> commit=<short_sha>` — `<TASK_ID>` matches the spawn prompt (e.g. `TASK-003`, or the literal `MIGRATION` / `ROLLBACK` / `PROMOTE`).
+- `DONE: <TASK_ID> commit=<short_sha>` — `<TASK_ID>` matches the spawn prompt (e.g. `TASK-003`, or the literal `MIGRATION` / `PROMOTE`).
 - `FAILED: <TASK_ID> <one-line reason>`
 
 Any other shape is treated by the orchestrator as `FAILED: <TASK_ID> <malformed merger output>`.

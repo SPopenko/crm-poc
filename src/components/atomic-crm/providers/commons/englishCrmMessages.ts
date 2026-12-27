@@ -159,12 +159,11 @@ export const englishCrmMessages = {
           "%{smart_count} application will be moved |||| %{smart_count} applications will be moved",
         phones_added:
           "%{smart_count} phone number will be added |||| %{smart_count} phone numbers will be added",
-        select_target: "Please select a candidate to merge with",
         success: "Candidates merged successfully",
         target_candidate: "Record to keep",
         title: "Merge duplicate",
         warning_description:
-          "All data moves to the record you keep. This action cannot be undone.",
+          "All data moves to %{name}. This action cannot be undone.",
         warning_title: "This cannot be undone",
         what_will_be_merged: "What will be merged:",
       },

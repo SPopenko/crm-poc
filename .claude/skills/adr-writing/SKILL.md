@@ -1,11 +1,13 @@
 ---
 name: adr-writing
-description: Architecture Decision Record format and rules for the developer agent. Load when the implementation introduces a structural decision worth remembering 6 months later — new pattern, new dependency, deliberate departure from convention, non-obvious schema choice. Skip for naming and file-layout micro-choices. No ADR is the default.
+description: Architecture Decision Record format and rules, for any session or agent. Load when the implementation introduces a structural decision worth remembering 6 months later — new pattern, new dependency, deliberate departure from convention, non-obvious schema choice. Skip for naming and file-layout micro-choices. No ADR is the default.
 ---
 
 # ADR — Architecture Decision Record
 
-Load only when you have a structural decision to record. Default behaviour for any developer is **no ADR**.
+Load only when you have a structural decision to record. Default behaviour is **no ADR**.
+
+An ADR says why something was decided. How it works now belongs on a page in `doc/` (see "Where Decisions and Documentation Live" in `AGENTS.md`).
 
 ## When to write one
 
@@ -20,44 +22,46 @@ No:
 - A bug fix or refactor with no structural impact.
 - Style decisions already captured by lint/prettier.
 
-## File naming — namespaced by session + ticket
+## File naming
 
-Path: `<WORKTREE_PATH>/adr/ADR-<SESSION_SHORT_ID>-<TASK-XXX>-<slug>.md`
+Path: `adr/ADR-<NNNN>-<slug>.md`, from the repository root. In a harness ticket that is `<WORKTREE_PATH>/adr/`, and the merger ships it.
 
-- `<SESSION_SHORT_ID>` is your session id — the prefix of your `BRANCH_NAME` before the `/` (e.g. `BRANCH_NAME=58e4ec51/TASK-004` → `58e4ec51`). It scopes the ADR to this session.
-- `<TASK-XXX>` is the literal ticket id. Together with the session id it forms the namespace — there is no separate sequence number (e.g. `ADR-58e4ec51-TASK-004-supabase-rls-strategy.md`).
-- `<slug>` is kebab-case, ASCII, ≤ 40 chars.
-- One ADR per ticket is the common case. If the same ticket genuinely needs two ADRs, the distinct slugs keep them apart.
+- `<NNNN>` is the GitHub issue the decision belongs to, padded to four digits: `adr/ADR-0079-public-read-only-api.md`. A harness ticket carries it as `issue_number`. Never guess one, and never take the next free number.
+- `<slug>` is kebab-case, ASCII, ≤ 40 chars, and names the decision.
+- Several records may share an issue; the slugs keep them apart.
+- **No issue?** Use `ADR-<SESSION_SHORT_ID>-<TASK-XXX>-<slug>.md` in a harness ticket (the session id is the prefix of your `BRANCH_NAME`), or `ADR-<YYYYMMDD>-<slug>.md` elsewhere.
 
-**Why the session+ticket namespace**: in a wave, N developers run in parallel on worktrees branched from the same base. A monotonically-incremented `ADR-NNN-…` scheme makes every worker independently pick the same next number (e.g. all land on `ADR-003`); different slugs hide the collision from `git merge`, so duplicate numbers land in `$CLAUDE_PROJECT_DIR/adr/` silently. `<TASK-XXX>` removes the intra-wave collision; the `<SESSION_SHORT_ID>` prefix removes the cross-session one — ticket numbering restarts at TASK-001 each session, so two sessions both producing a `TASK-004` would otherwise overwrite each other's ADR in the shared `$CLAUDE_PROJECT_DIR/adr/`.
+**Why not a running number**: parallel developers branch from the same base and would all pick the same next one. Different slugs hide that from `git merge`, so duplicates land silently. An issue number means the same thing to everyone.
+
+## Changing a decision
+
+An accepted record is history: do not rewrite it. Write a new one, and change only the status line of the old one to `Superseded by ADR-<NNNN>-<slug>`. Then correct the page in `doc/` that describes the behavior.
 
 ## Source-code reference
 
 One comment at the most representative line of the change, pointing at the ADR you just wrote:
 
-- TS/JS/CSS: `// See adr/ADR-<SESSION_SHORT_ID>-<TASK-XXX>-<slug>.md`
-- Python/SQL/shell: `# See adr/ADR-<SESSION_SHORT_ID>-<TASK-XXX>-<slug>.md`
+- TS/JS/CSS: `// See adr/ADR-<NNNN>-<slug>.md`
+- Python/SQL/shell: `# See adr/ADR-<NNNN>-<slug>.md` (SQL: `--`)
 
-No need for more than one reference; reviewers follow the link.
+No need for more than one; reviewers follow the link. A decision without code needs none.
 
 ## Commit
 
-The ADR + its reference comment go in the same commit as the code they describe (WORKFLOW step 3). Subject:
+The ADR and its reference comment go in the same commit as the code they describe. In a harness ticket the subject is:
 
 ```
-docs(TASK-XXX): ADR-<SESSION_SHORT_ID>-<TASK-XXX> <title>
+docs(TASK-XXX): ADR-<NNNN> <title>
 ```
-
-Reviewers see the ADR alongside the implementation.
 
 ## Template (≤ 25 lines)
 
 ```markdown
-# ADR-<SESSION_SHORT_ID>-<TASK-XXX> — <decision title>
+# ADR-<NNNN>: <decision title>
 
+- **Status**: Accepted
 - **Date**: YYYY-MM-DD
-- **Ticket**: TASK-XXX
-- **Session**: <SESSION_SHORT_ID>
+- **Issue**: #<number> (or the harness session and ticket)
 
 ## Context
 
@@ -76,20 +80,22 @@ Reviewers see the ADR alongside the implementation.
 - Up to 3, one line each, with reason for rejection. If none were captured, write `- _Not captured at decision time._` — never invent.
 ```
 
-Keep it short. An ADR longer than 25 lines is a sign that the decision either belongs in code comments or is actually several decisions that should be split.
+Keep it short. An ADR longer than 25 lines is a sign that the decision either belongs in code comments or is actually several decisions that should be split. The one exception is the record of the product decisions D1 to D24, which keeps them as one list because the code cites those numbers.
 
 ## Red Flags
 
 - An ADR written for a naming, file-placement, or pure-style choice (no ADR is the default).
-- A monotonic `ADR-NNN-…` filename instead of the `ADR-<SESSION_SHORT_ID>-<TASK-XXX>-<slug>` namespace parallel workers collide on the same number.
-- An ADR file written outside the worktree, or committed separately from the code it describes.
+- A running or guessed number in the filename instead of the issue number.
+- An accepted record rewritten instead of superseded.
+- A description of how something works now: that is a page in `doc/`.
+- An ADR committed separately from the code it describes, or written outside the worktree of a harness ticket.
 - `Alternatives considered` invented after the fact instead of `- _Not captured at decision time._`.
 - An ADR past 25 lines likely belongs in code comments or is several decisions.
 
 ## Verification
 
 - [ ] The change is a genuine structural decision (new pattern, dependency, convention departure, non-obvious schema) otherwise no ADR.
-- [ ] Filename is `<WORKTREE_PATH>/adr/ADR-<SESSION_SHORT_ID>-<TASK-XXX>-<slug>.md`.
-- [ ] Exactly one source-code reference comment points at the ADR.
-- [ ] ADR + reference comment are in the same commit as the code, with the `docs(TASK-XXX):` subject.
-- [ ] Body follows the template and is ≤ 25 lines.
+- [ ] The filename follows "File naming", and the number is a real issue.
+- [ ] The body has a status and follows the template in ≤ 25 lines.
+- [ ] If there is code, exactly one source-code comment points at the ADR, in the same commit.
+- [ ] A record it replaces says so in its status line.

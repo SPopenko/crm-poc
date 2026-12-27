@@ -188,17 +188,6 @@
         ]
       }
     ],
-    "Stop": [
-      {
-        "hooks": [
-          {
-            "type": "command",
-            "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/turn-complete.mjs",
-            "timeout": 5
-          }
-        ]
-      }
-    ],
     "SubagentStop": [
       {
         "matcher": "merger",
@@ -249,7 +238,7 @@
         ]
       },
       {
-        "matcher": "developer|simple-developer|test-writer|quality-reviewer|merger|planner|orchestrator",
+        "matcher": "developer|test-writer|quality-reviewer|merger|planner|orchestrator",
         "hooks": [
           {
             "type": "command",

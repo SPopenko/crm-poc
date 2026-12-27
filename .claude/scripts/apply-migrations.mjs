@@ -19,13 +19,9 @@
 //    After applying, the PostgREST schema cache is reloaded so
 //    new columns/tables are visible immediately.
 //
-//  Portability (works on both crm-builder and a bare AtomicCRM checkout):
-//    APP_DIR  — repo root. Defaults to $CLAUDE_PROJECT_DIR, then /app.
-//    Migrations are always applied regardless of the app's data mode:
-//    crm-builder runs in demo (FakeRest) by default at migration time,
-//    but the committed migrations must still land in local Supabase so
-//    they are ready when the app is switched to live data. The demo|full
-//    MODE distinction belongs only to the live-switch step, not here.
+//  Portability:
+//    APP_DIR  — repo root. Defaults to $CLAUDE_PROJECT_DIR, then the git
+//    toplevel.
 //    Supabase is driven via the `supabase` CLI, which manages its own
 //    Docker containers — we do NOT gate on /var/run/docker.sock so the
 //    same script works wherever the CLI is available (e.g. `make`).
@@ -35,10 +31,8 @@ import { mkdirSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
 
 // Resolve the repo root robustly. Prefer an explicit override / the env var, then
-// the git toplevel — works on any surface (local, devcontainer, CRM Builder)
-// without relying on CLAUDE_PROJECT_DIR being EXPORTED to this node process. The
-// old "/app" hardcoded fallback was a CRM-Builder-ism: on a bare checkout where the
-// env var wasn't exported, it chdir'd into a non-writable /app → EACCES on mkdir.
+// the git toplevel — works on any surface (local, devcontainer) without relying
+// on CLAUDE_PROJECT_DIR being EXPORTED to this node process.
 // git is only spawned as the fallback — when an env var is set (the common harness
 // case) we never shell out.
 const gitToplevel = () => {
