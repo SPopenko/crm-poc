@@ -1,5 +1,7 @@
 import type { DataProvider } from "ra-core";
 
+import { readApplicant } from "../../../../supabase/functions/_shared/applicationRules";
+import { getEntryStage } from "../pipelines/stageKinds";
 import { config } from "../root/config";
 import type { PipelineStage } from "../recruitingTypes";
 import type { Unit, Candidate, Vacancy } from "../types";
@@ -38,10 +40,19 @@ export interface PublicVacancy {
 export type ApplyErrorKind = "not_found" | "too_many" | "invalid" | "failed";
 
 export class ApplyError extends Error {
-  constructor(readonly kind: ApplyErrorKind) {
+  constructor(
+    readonly kind: ApplyErrorKind,
+    /** Refused answers by name, as the server or the demo rules report them */
+    readonly fields: Record<string, unknown> = {},
+  ) {
     super(kind);
   }
 }
+
+const refusedFields = async (response: Response) => {
+  const body = await response.json().catch(() => null);
+  return body?.errors ?? {};
+};
 
 // A value of the configured candidate sources, so the list filter finds it
 const SOURCE = "public-form";
@@ -112,7 +123,12 @@ export const submitApplication = async (
       body: JSON.stringify(payload),
     }).catch(() => null);
     if (!response) throw new ApplyError("failed");
-    if (!response.ok) throw new ApplyError(kindFromStatus(response.status));
+    if (!response.ok) {
+      throw new ApplyError(
+        kindFromStatus(response.status),
+        response.status === 422 ? await refusedFields(response) : {},
+      );
+    }
     return response.json();
   }
   return submitInDemo(dataProvider, payload);
@@ -128,15 +144,19 @@ const submitInDemo = async (
     .catch(() => null);
   if (!vacancy || vacancy.status !== "active" || !vacancy.is_public)
     throw new ApplyError("not_found");
+  const { errors } = readApplicant({ ...payload });
+  if (Object.keys(errors).length > 0) throw new ApplyError("invalid", errors);
   const { data: stages } = await dataProvider.getList<PipelineStage>(
     "pipeline_stages",
     {
       filter: { pipeline_id: vacancy.pipeline_id },
       sort: { field: "position", order: "ASC" },
-      pagination: { page: 1, perPage: 1 },
+      pagination: { page: 1, perPage: 100 },
     },
   );
-  if (stages.length === 0) throw new ApplyError("failed");
+  // the same entry stage as submit_public_application
+  const stage = getEntryStage(stages) ?? stages.at(0);
+  if (!stage) throw new ApplyError("failed");
 
   const receivedAt = new Date().toISOString();
   const reference = newReference();
@@ -183,16 +203,27 @@ const submitInDemo = async (
       },
     },
   );
-  await dataProvider.create("applications", {
+  const { data: application } = await dataProvider.create("applications", {
     data: {
       vacancy_id: vacancy.id,
       candidate_id: candidate.id,
-      stage_id: stages[0].id,
+      stage_id: stage.id,
       stage_entered_at: receivedAt,
       created_at: receivedAt,
       source: SOURCE,
       staff_id: vacancy.staff_id ?? null,
       index: 0,
+    },
+  });
+  await dataProvider.create("application_stage_changes", {
+    data: {
+      application_id: application.id,
+      from_stage_id: null,
+      to_stage_id: stage.id,
+      to_stage_name: stage.name,
+      changed_at: receivedAt,
+      created_at: receivedAt,
+      staff_id: null,
     },
   });
   return { reference };
