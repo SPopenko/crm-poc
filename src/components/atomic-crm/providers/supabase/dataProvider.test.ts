@@ -152,6 +152,90 @@ describe("list order", () => {
   });
 });
 
+describe("candidates list search", () => {
+  const searchCandidates = (search: string) =>
+    getDataProvider().getList(
+      "candidates",
+      listParams({
+        filter: { search, "tags@cs": "{1}", "location_text@ilike": "york" },
+        pagination: { page: 2, perPage: 25 },
+        sort: { field: "last_seen", order: "DESC" },
+      }),
+    );
+
+  beforeEach(() => {
+    rpc.mockResolvedValue({ data: [], error: null, status: 200 });
+  });
+
+  it("sends one list request carrying the search, filters, sort and page", async () => {
+    await searchCandidates("driver");
+
+    expect(requests).toHaveLength(1);
+    expect(requests[0].pathname).toBe("/rest/v1/rpc/search_candidates");
+    expect(Object.fromEntries(requests[0].searchParams)).toEqual({
+      // the space keeps PostgREST from reading an operator in the text
+      query: " driver",
+      tags: "cs.{1}",
+      location_text: "ilike.*york*",
+      order: "last_seen.desc.nullslast,id.asc",
+      offset: "25",
+      limit: "25",
+    });
+    expect(vi.mocked(window.fetch).mock.calls[0][1]?.headers).toSatisfy(
+      (headers: Headers) => headers.get("Prefer") === "count=exact",
+    );
+  });
+
+  it.each(["in.progress", "eq.driver", "not.x"])(
+    "passes %s as text to search for",
+    async (search) => {
+      await searchCandidates(search);
+
+      expect(requests[0].searchParams.get("query")).toBe(` ${search}`);
+    },
+  );
+
+  it("lists without the function when the search is blank", async () => {
+    await searchCandidates("  ");
+
+    expect(requests.map(({ pathname }) => pathname)).toEqual([
+      "/rest/v1/candidates_summary",
+    ]);
+    expect(requests[0].searchParams.has("search")).toBe(false);
+  });
+
+  it("shows the excerpt of a candidate found through a note", async () => {
+    rpc.mockResolvedValue({
+      data: [
+        {
+          resource: "candidate_notes",
+          record_id: 9,
+          candidate_id: 4,
+          content: "Mentored a team on terraform",
+        },
+      ],
+      error: null,
+      status: 200,
+    });
+    vi.mocked(window.fetch).mockResolvedValue(
+      new Response('[{"id":4},{"id":5}]', {
+        headers: {
+          "Content-Type": "application/json",
+          "Content-Range": "0-1/2",
+        },
+      }),
+    );
+
+    const { data, total } = await searchCandidates("terraform");
+
+    expect(total).toBe(2);
+    expect(data.map(({ search_snippet }) => search_snippet)).toEqual([
+      "Mentored a team on terraform",
+      undefined,
+    ]);
+  });
+});
+
 describe("globalSearch", () => {
   it("rejects with the HTTP status so an expired session logs out", async () => {
     rpc.mockResolvedValue({

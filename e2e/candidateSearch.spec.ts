@@ -83,3 +83,106 @@ test("recruiter searches the talent pool and adds candidates to a vacancy", asyn
     })
     .toBe(3);
 });
+
+test("recruiter combines the search with the Location filter", async ({
+  page,
+  isMobile,
+  createCandidate,
+  createStaff,
+  menu,
+}) => {
+  test.skip(isMobile, "The list search and filter rail are desktop only");
+
+  const staff = await createStaff({
+    email: "rita@doe.com",
+    first_name: "Rita",
+    last_name: "Recruiter",
+    password: "password",
+  });
+  for (const [first_name, last_name, city] of [
+    ["Ada", "Welder", "New York"],
+    ["Grace", "Welder", "York"],
+    ["Alan", "Cook", "New York"],
+  ]) {
+    const { id } = await createCandidate({
+      first_name,
+      last_name,
+      staff_id: staff.id,
+    });
+    await adminSupabase.from("candidates").update({ city }).eq("id", id);
+  }
+
+  await page.goto("/");
+  await page.getByLabel("Email").fill("rita@doe.com");
+  await page.getByLabel("Password").fill("password");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("link", { name: "Candidates" })).toBeVisible();
+  await menu.goToCandidates();
+
+  await page.getByPlaceholder(/Search name, ID/).fill("welder");
+  await expect(page.getByText("Alan Cook")).toBeHidden();
+  await expect(page.getByText("Grace Welder")).toBeVisible();
+
+  await page.getByPlaceholder("City or country").fill("new york");
+
+  await expect(page.getByText("Grace Welder")).toBeHidden();
+  await expect(page.getByText("Ada Welder")).toBeVisible();
+});
+
+// Database function only, no browser: one project is enough
+test("the candidates search finds notes, former IDs and applicant references", async ({
+  isMobile,
+  createCandidate,
+  createStaff,
+}) => {
+  test.skip(isMobile, "No user interface involved");
+  const staff = await createStaff({
+    email: "rita@doe.com",
+    first_name: "Rita",
+    last_name: "Recruiter",
+    password: "password",
+  });
+  const { id } = await createCandidate({
+    first_name: "Ada",
+    last_name: "Lovelace",
+    staff_id: staff.id,
+    notes: [{ text: "Mentored a team on terraform" }],
+  });
+  await createCandidate({
+    first_name: "Grace",
+    last_name: "Hopper",
+    staff_id: staff.id,
+  });
+  const updated = await adminSupabase
+    .from("candidates")
+    .update({ intake: { reference: "A-7F3K9" } })
+    .eq("id", id)
+    .select("candidate_code")
+    .single();
+  expect(updated.error).toBeNull();
+  const alias = await adminSupabase
+    .from("candidate_id_aliases")
+    .insert({ alias_code: "FN-000318-L", candidate_id: id });
+  expect(alias.error).toBeNull();
+
+  const search = async (query: string) => {
+    const { data, error } = await adminSupabase.rpc("search_candidates", {
+      query,
+    });
+    expect(error).toBeNull();
+    return data!.map((candidate: { id: number }) => candidate.id);
+  };
+
+  for (const query of [
+    "terraform",
+    "FN-000318-L",
+    "000318",
+    updated.data!.candidate_code.slice(0, -2),
+    " a-7f3k9",
+  ]) {
+    expect(await search(query), query).toEqual([id]);
+  }
+  for (const query of ["in.progress", "eq.driver", "not.x"]) {
+    expect(await search(` ${query}`), query).toEqual([]);
+  }
+});

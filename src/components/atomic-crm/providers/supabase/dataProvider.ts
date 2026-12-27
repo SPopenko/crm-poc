@@ -25,7 +25,7 @@ import { isSafeObjectName, safeExtension } from "./objectNames";
 import { config } from "../../root/config";
 import { getIsInitialized } from "./authProvider";
 import { toSearchFilter, withUniqueOrder } from "./listQuery";
-import { withCandidateSearch } from "../commons/candidateSearch";
+import { getCandidatesList } from "./candidateSearch";
 import { createRpcRecruitingMethods } from "./recruitingRpc";
 import { toSafeFilter } from "./safeFilters";
 import { toStoredFileUrls, withSignedFiles } from "./signedFiles";
@@ -55,6 +55,23 @@ const processUnitLogo = async (params: any) => {
   };
 };
 
+const globalSearch = async (
+  query: string,
+  resources: readonly SearchResourceName[],
+  maxResults: number,
+): Promise<SearchResult[]> => {
+  const { data, error, status } = await getSupabaseClient().rpc(
+    "global_search",
+    { query, resources, max_results: maxResults },
+  );
+  if (error) {
+    console.error("global_search.error", error);
+    // the status lets authProvider.checkError log out an expired session
+    throw new HttpError("Failed to search", status, error);
+  }
+  return data ?? [];
+};
+
 const getDataProviderWithCustomMethods = () => {
   const baseDataProvider = getBaseDataProvider();
   const recruitingMethods = createRpcRecruitingMethods((fn, args) =>
@@ -74,7 +91,7 @@ const getDataProviderWithCustomMethods = () => {
         return baseDataProvider.getList("units_summary", params);
       }
       if (resource === "candidates") {
-        return baseDataProvider.getList("candidates_summary", params);
+        return getCandidatesList(baseDataProvider, globalSearch, params);
       }
       if (resource === "activity_log") {
         const { data, total } = await baseDataProvider.getList(
@@ -232,22 +249,7 @@ const getDataProviderWithCustomMethods = () => {
     async isInitialized() {
       return getIsInitialized();
     },
-    async globalSearch(
-      query: string,
-      resources: readonly SearchResourceName[],
-      maxResults: number,
-    ): Promise<SearchResult[]> {
-      const { data, error, status } = await getSupabaseClient().rpc(
-        "global_search",
-        { query, resources, max_results: maxResults },
-      );
-      if (error) {
-        console.error("global_search.error", error);
-        // the status lets authProvider.checkError log out an expired session
-        throw new HttpError("Failed to search", status, error);
-      }
-      return data ?? [];
-    },
+    globalSearch,
     async purgeExpiredPersonalData(dryRun: boolean): Promise<PurgeResult> {
       const { data, error } = await getSupabaseClient().rpc(
         "purge_expired_personal_data",
@@ -385,12 +387,10 @@ export const getDataProvider = () => {
     );
   }
   return withSignedFiles(
-    withCandidateSearch(
-      withLifecycleCallbacks(
-        getDataProviderWithCustomMethods(),
-        lifeCycleCallbacks,
-      ) as CrmDataProvider,
-    ),
+    withLifecycleCallbacks(
+      getDataProviderWithCustomMethods(),
+      lifeCycleCallbacks,
+    ) as CrmDataProvider,
   );
 };
 

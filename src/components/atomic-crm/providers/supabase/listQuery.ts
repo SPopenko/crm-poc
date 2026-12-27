@@ -50,7 +50,9 @@ export const toSearchFilter = (
  * Ends a sort with the id: rows with equal values otherwise have no fixed
  * order, and can repeat or go missing from one page to the next.
  */
-export const withUniqueOrder = (sort: SortPayload): SortPayload => {
+export const withUniqueOrder = (
+  sort?: SortPayload,
+): SortPayload | undefined => {
   if (!sort?.field || sort.field === "id") return sort;
   const direction = sort.order === "DESC" ? "desc.nullslast" : "asc";
   // ra-data-postgrest prints the field unchanged, then appends ".asc"

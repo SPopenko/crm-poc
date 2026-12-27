@@ -464,3 +464,34 @@ describe("candidates by city and civilian job", () => {
     },
   );
 });
+
+describe("search with many matches", () => {
+  const withMany = () => {
+    const db = buildDb();
+    db.candidates = Array.from(
+      { length: 250 },
+      (_, index) =>
+        candidate({
+          id: index + 1,
+          first_name: "Nurse",
+          last_name: `Number${index + 1}`,
+          // the last ones, which a capped search would drop
+          tags: index >= 220 ? [1] : [],
+        }) as unknown as Candidate,
+    );
+    return createDataProvider({ db, latency: 0, silent: true });
+  };
+
+  it.each([
+    ["every match", {}, 250],
+    ["every match with the tag", { "tags@cs": "{1}" }, 30],
+  ])("counts %s", async (_, filter, expected) => {
+    const { total } = await withMany().getList("candidates", {
+      filter: { search: "nurse", ...filter },
+      pagination: { page: 1, perPage: 10 },
+      sort: { field: "id", order: "ASC" },
+    });
+
+    expect(total).toBe(expected);
+  });
+});
