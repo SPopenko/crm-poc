@@ -164,7 +164,8 @@ select
             join public.pipeline_stages ps on ps.id = a.stage_id
         where a.vacancy_id = j.id and ps.kind = 'recommended'
     ) as placed_count,
-    (coalesce(j.closed_at, current_date) - j.opened_at) as days_open,
+    -- the opening date is the user's local one, which can be ahead of the server
+    greatest(coalesce(j.closed_at, current_date) - j.opened_at, 0) as days_open,
     array_to_string(j.skills, ' ') as skills_text
 from public.vacancies j
     left join public.units c on c.id = j.unit_id

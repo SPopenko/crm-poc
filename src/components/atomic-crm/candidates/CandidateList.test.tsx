@@ -2,7 +2,7 @@ import { render } from "vitest-browser-react";
 import { page } from "vitest/browser";
 
 import {
-  AdminAccountManagerFilter,
+  AdminRecruiterFilter,
   DesktopEmpty,
   DesktopManyTags,
   DesktopOldLocationFilter,
@@ -10,7 +10,7 @@ import {
   DesktopError,
   BulkTagButton,
   CitizenshipFilter,
-  NonAdminAccountManagerFilter,
+  NonAdminRecruiterFilter,
 } from "./CandidateList.stories";
 import {
   MobileSuccess,
@@ -228,13 +228,13 @@ describe("CandidateList", () => {
     });
   });
 
-  describe("account manager filter", () => {
+  describe("recruiter filter", () => {
     beforeAll(() => {
       page.viewport(1600, 900);
     });
 
-    it("restricts the list to the candidates of the account manager an admin picks", async () => {
-      const screen = await render(<AdminAccountManagerFilter />);
+    it("restricts the list to the candidates of the recruiter an admin picks", async () => {
+      const screen = await render(<AdminRecruiterFilter />);
 
       await expect.element(screen.getByText("Ada Lovelace")).toBeVisible();
       await expect.element(screen.getByText("Grace Hopper")).toBeVisible();
@@ -247,8 +247,8 @@ describe("CandidateList", () => {
         .not.toBeInTheDocument();
     });
 
-    it("brings every candidate back when the admin untoggles the account manager", async () => {
-      const screen = await render(<AdminAccountManagerFilter />);
+    it("brings every candidate back when the admin untoggles the recruiter", async () => {
+      const screen = await render(<AdminRecruiterFilter />);
 
       await screen.getByRole("button", { name: "Marie Curie" }).click();
       await expect
@@ -261,8 +261,8 @@ describe("CandidateList", () => {
       await expect.element(screen.getByText("Grace Hopper")).toBeVisible();
     });
 
-    it("keeps the current user out of the account manager list, offering only Me", async () => {
-      const screen = await render(<AdminAccountManagerFilter />);
+    it("keeps the current user out of the recruiter list, offering only Me", async () => {
+      const screen = await render(<AdminRecruiterFilter />);
 
       await expect
         .element(screen.getByRole("button", { name: "Me" }))
@@ -272,8 +272,8 @@ describe("CandidateList", () => {
         .not.toBeInTheDocument();
     });
 
-    it("offers no account manager list to a user who is not an admin", async () => {
-      const screen = await render(<NonAdminAccountManagerFilter />);
+    it("offers no recruiter list to a user who is not an admin", async () => {
+      const screen = await render(<NonAdminRecruiterFilter />);
 
       await expect
         .element(screen.getByRole("button", { name: "Me" }))
@@ -330,7 +330,7 @@ describe("CandidateList", () => {
     });
   });
 
-  describe("account manager filter on mobile", () => {
+  describe("recruiter filter on mobile", () => {
     beforeAll(() => {
       // Under the `md` breakpoint, so ResponsiveFilters renders its sheet, but
       // still wide enough for the desktop list itself: production serves
@@ -339,8 +339,8 @@ describe("CandidateList", () => {
       page.viewport(700, 800);
     });
 
-    it("picks an account manager from inside the filter sheet", async () => {
-      const screen = await render(<AdminAccountManagerFilter />);
+    it("picks a recruiter from inside the filter sheet", async () => {
+      const screen = await render(<AdminRecruiterFilter />);
 
       await expect.element(screen.getByText("Ada Lovelace")).toBeVisible();
 

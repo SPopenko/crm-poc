@@ -84,6 +84,23 @@ describe("i18nProvider", () => {
     expect(countLabel(24)).toBe("24 кандидати");
   });
 
+  it.each([
+    ["en", 1, "0 of 1 opening filled"],
+    ["en", 2, "0 of 2 openings filled"],
+    ["uk", 1, "Заповнено 0 з 1 позиції"],
+    ["uk", 5, "Заповнено 0 з 5 позицій"],
+  ])("agrees the openings noun in %s for %i", async (locale, total, text) => {
+    await i18nProvider.changeLocale(locale);
+
+    expect(
+      i18nProvider.translate("resources.vacancies.facts.openings_filled", {
+        filled: 0,
+        openings: total,
+        smart_count: total,
+      }),
+    ).toBe(text);
+  });
+
   it("translates every english crm message into ukrainian", async () => {
     await i18nProvider.changeLocale("uk");
     const sameAsEnglish = flattenKeys(englishCrmMessages).filter((key) => {

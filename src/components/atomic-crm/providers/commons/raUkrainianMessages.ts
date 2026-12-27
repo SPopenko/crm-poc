@@ -85,12 +85,13 @@ export const raUkrainianMessages = {
       are_you_sure: "Ви впевнені?",
       auth_error: "Під час перевірки аутентифікації сталася помилка.",
       bulk_delete_content:
-        "Ви дійсно хочете видалити це %{name}? |||| Ви впевнені що хочете видалити ці %{smart_count} %{name}?",
+        "Ви дійсно хочете видалити це %{name}? |||| Ви впевнені що хочете видалити ці %{smart_count} %{name}? |||| Ви впевнені що хочете видалити ці %{smart_count} %{name}?",
       bulk_delete_title:
-        "Видалити %{name} |||| Видалити %{smart_count} %{name} елементів",
+        "Видалити %{name} |||| Видалити %{smart_count} %{name} елементи |||| Видалити %{smart_count} %{name} елементів",
       bulk_update_content:
-        "Ви дійсно хочете оновити це %{name}? |||| Ви впевнені що хочете оновити ці %{smart_count} %{name}?",
-      bulk_update_title: "Оновити %{name} |||| Оновити %{smart_count} %{name}",
+        "Ви дійсно хочете оновити це %{name}? |||| Ви впевнені що хочете оновити ці %{smart_count} %{name}? |||| Ви впевнені що хочете оновити ці %{smart_count} %{name}?",
+      bulk_update_title:
+        "Оновити %{name} |||| Оновити %{smart_count} %{name} |||| Оновити %{smart_count} %{name}",
       clear_array_input: "Ви впевнені що хочете видалити всі елементи?",
       delete_content: "Ви впевнені що хочете видалити цей елемент?",
       delete_title: "Видалити %{name} №%{id}",
@@ -141,9 +142,11 @@ export const raUkrainianMessages = {
       logout: "Вийти",
     },
     notification: {
-      updated: "Елемент оновлено |||| %{smart_count} елемент оновлено",
+      updated:
+        "Елемент оновлено |||| %{smart_count} елементи оновлено |||| %{smart_count} елементів оновлено",
       created: "Елемент створений",
-      deleted: "Елемент видалений |||| %{smart_count} елемент видалено",
+      deleted:
+        "Елемент видалений |||| %{smart_count} елементи видалено |||| %{smart_count} елементів видалено",
       bad_item: "Хибний елемент",
       item_doesnt_exist: "Елемент не існує",
       http_error: "Помилка сервера",

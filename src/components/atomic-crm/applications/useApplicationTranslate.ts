@@ -131,7 +131,7 @@ export const applicationPanelMessages = {
     "The letter cannot be issued: %{fields} missing on the record.",
   mark_filled: "Mark vacancy as filled",
   mark_filled_help:
-    "%{filled} of %{openings} openings filled with this recommendation",
+    "%{filled} of %{openings} opening filled with this recommendation |||| %{filled} of %{openings} openings filled with this recommendation",
   decline_rest:
     "Decline the %{smart_count} other active candidate |||| Decline the %{smart_count} other active candidates",
   decline_rest_help: "They move to Declined with the reason %{reason}",

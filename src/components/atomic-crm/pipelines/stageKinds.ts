@@ -103,7 +103,7 @@ export const onEnterStage = (kind: StageKind): StageEntryBehaviour => {
   }
 };
 
-/** Board order: by position, with the rejected stage always last */
+/** Board order: by position, with the Declined stage always last */
 export const sortStagesForBoard = <
   T extends { kind: StageKind; position: number },
 >(
@@ -130,7 +130,7 @@ export interface PipelineValidationError {
 
 /**
  * Pipeline rules 1-2 (pipelines.md): exactly one recommended and one declined
- * stage, at least one active stage, and the first stage is active.
+ * stage, at least one in progress stage, and the first stage is in progress.
  */
 export const validatePipelineStages = (
   stages: Array<{ kind: StageKind; position: number }>,

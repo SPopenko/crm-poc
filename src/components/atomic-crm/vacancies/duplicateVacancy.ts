@@ -1,3 +1,4 @@
+import { toLocalIsoDate } from "../candidates/candidateProfile";
 import type { Vacancy } from "../types";
 
 /** Columns a copy keeps from the original (never summary columns or the owner) */
@@ -20,7 +21,7 @@ const COPIED_FIELDS = [
  */
 export const getDuplicateVacancyData = (
   vacancy: Vacancy,
-  today: string = new Date().toISOString().slice(0, 10),
+  today: string = toLocalIsoDate(new Date()),
 ): Omit<Vacancy, "id"> => ({
   ...(Object.fromEntries(
     COPIED_FIELDS.map((field) => [field, vacancy[field]]),

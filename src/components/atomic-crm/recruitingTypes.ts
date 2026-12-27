@@ -90,7 +90,7 @@ export type VacancySummary = Vacancy & {
   decision_maker_name?: string | null;
   unit_name?: string | null;
   recruiter_name?: string | null;
-  /** { [stage_id]: count } for non-rejected stages */
+  /** { [stage_id]: count } for every stage but Declined */
   stage_counts: Record<string, number>;
   active_count: number;
   placed_count: number;
