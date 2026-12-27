@@ -1,13 +1,6 @@
 import { ArrowDown, ArrowUp, Lock, Plus, Trash2 } from "lucide-react";
+import { useDataProvider, useGetList, useNotify, useTranslate } from "ra-core";
 import {
-  useDataProvider,
-  useGetList,
-  useNotify,
-  useRefresh,
-  useTranslate,
-} from "ra-core";
-import {
-  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -20,7 +13,11 @@ import { Input } from "@/components/ui/input";
 import type { CrmDataProvider } from "../providers/types";
 import type { Pipeline, PipelineStage, StageKind } from "../types";
 import { MoveApplicationsDialog } from "./MoveApplicationsDialog";
-import { savePipeline } from "./pipelineActions";
+import {
+  type CreatedRecords,
+  savePipeline,
+  withCreatedStages,
+} from "./pipelineActions";
 import {
   DEFAULT_STAGE_COLOR,
   type DraftStage,
@@ -28,8 +25,7 @@ import {
   hasStageChanges,
   moveItem,
   newDraftKey,
-  newPipelineStages,
-  toDraftStages,
+  toEditableStages,
   validateDraftStages,
 } from "./pipelineEditing";
 import {
@@ -64,6 +60,10 @@ export interface StageSettingsEditorProps {
   /** The one recruitment pipeline; undefined until it exists */
   pipeline?: Pipeline;
   stages: PipelineStage[];
+  /** Runs the writes of a save, ignoring a save made while one is running */
+  runSave: (write: () => Promise<void>) => Promise<void>;
+  /** Told whether the draft holds edits a reload would drop */
+  onEdits: (hasEdits: boolean) => void;
   /** Called on every render with the current handle, and with null on unmount */
   onHandle: (handle: StageEditorHandle | null) => void;
 }
@@ -77,17 +77,19 @@ export interface StageSettingsEditorProps {
 export const StageSettingsEditor = ({
   pipeline,
   stages,
+  runSave,
+  onEdits,
   onHandle,
 }: StageSettingsEditorProps) => {
   const translate = useTranslate();
   const notify = useNotify();
-  const refresh = useRefresh();
   const dataProvider = useDataProvider<CrmDataProvider>();
-  const initialDraft = useCallback(
-    () => (pipeline ? toDraftStages(stages) : newPipelineStages()),
-    [pipeline, stages],
-  );
-  const [draft, setDraft] = useState<DraftStage[]>(initialDraft);
+  // what a failed save created, until the stages are read again
+  const created = useRef<CreatedRecords>({ stages: new Map() });
+  const initialDraft = () =>
+    toEditableStages(withCreatedStages(stages, created.current));
+  const [untouchedDraft] = useState<DraftStage[]>(initialDraft);
+  const [draft, setDraft] = useState<DraftStage[]>(untouchedDraft);
   const [pendingMoves, setPendingMoves] = useState<Record<string, string>>({});
   const [deleting, setDeleting] = useState<DraftStage | null>(null);
   const [showErrors, setShowErrors] = useState(false);
@@ -121,6 +123,9 @@ export const StageSettingsEditor = ({
   const isDirty =
     !pipeline || hasStageChanges(diffStages(pipeline.id, stages, draft));
 
+  const hasEdits = pipeline ? isDirty : draft !== untouchedDraft;
+  useEffect(() => onEdits(hasEdits), [hasEdits, onEdits]);
+
   const removeStage = (stage: DraftStage, targetKey?: string) => {
     setDraft(draft.filter((other) => other.key !== stage.key));
     setPendingMoves(
@@ -138,22 +143,26 @@ export const StageSettingsEditor = ({
 
   const save = async () => {
     setShowErrors(true);
-    try {
-      await savePipeline(dataProvider, {
-        pipeline,
-        name: pipeline?.name ?? DEFAULT_PIPELINE_NAME,
-        originalStages: stages,
-        draftStages: draft,
-        pendingMoves,
-      });
-      notify("crm.pipelines.saved");
-      refresh();
-    } catch (error: unknown) {
-      notify(
-        error instanceof Error ? error.message : "ra.notification.http_error",
-        { type: "error" },
-      );
-    }
+    if (errors.length > 0) return;
+    await runSave(async () => {
+      try {
+        await savePipeline(dataProvider, {
+          pipeline,
+          name: pipeline?.name ?? DEFAULT_PIPELINE_NAME,
+          originalStages: stages,
+          draftStages: draft,
+          pendingMoves,
+          created: created.current,
+        });
+        notify("crm.pipelines.saved");
+      } catch (error: unknown) {
+        notify(
+          error instanceof Error ? error.message : "ra.notification.http_error",
+          { type: "error" },
+        );
+        throw error;
+      }
+    });
   };
 
   const reset = () => {

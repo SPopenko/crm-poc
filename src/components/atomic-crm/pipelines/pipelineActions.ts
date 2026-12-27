@@ -12,7 +12,26 @@ export interface SavePipelineParams {
   draftStages: DraftStage[];
   /** { [key of a removed stage]: key of the draft stage its applications move to } */
   pendingMoves: Record<string, string>;
+  /** Filled as records are created, so that a retry does not create them again */
+  created?: CreatedRecords;
 }
+
+export interface CreatedRecords {
+  pipeline?: Pipeline;
+  /** By draft stage key */
+  stages: Map<string, PipelineStage>;
+}
+
+/** The stored stages, plus those a failed save created and no read returned yet */
+export const withCreatedStages = (
+  stages: PipelineStage[],
+  { stages: created }: CreatedRecords,
+): PipelineStage[] => [
+  ...stages,
+  ...[...created.values()].filter(
+    ({ id }) => !stages.some((stage) => String(stage.id) === String(id)),
+  ),
+];
 
 /**
  * Writes the stage editor's draft: creates the pipeline if new, creates and
@@ -27,40 +46,48 @@ export const savePipeline = async (
     originalStages,
     draftStages,
     pendingMoves,
+    created = { stages: new Map() },
   }: SavePipelineParams,
 ): Promise<Pipeline> => {
-  const saved = pipeline
-    ? name.trim() !== pipeline.name
+  const existing = pipeline ?? created.pipeline;
+  const saved = existing
+    ? name.trim() !== existing.name
       ? (
           await dataProvider.update<Pipeline>("pipelines", {
-            id: pipeline.id,
+            id: existing.id,
             data: { name: name.trim() },
-            previousData: pipeline,
+            previousData: existing,
           })
         ).data
-      : pipeline
+      : existing
     : (
         await dataProvider.create<Pipeline>("pipelines", {
           data: { name: name.trim(), is_default: false },
         })
       ).data;
+  if (!pipeline) created.pipeline = saved;
 
+  const stagesToSave = draftStages.map((stage) => {
+    const id = created.stages.get(stage.key)?.id;
+    return id == null ? stage : { ...stage, id };
+  });
   const { creates, updates, deletes } = diffStages(
     saved.id,
-    originalStages,
-    draftStages,
+    withCreatedStages(originalStages, created),
+    stagesToSave,
   );
   const idsByKey = new Map<string, Identifier>(
-    draftStages
+    stagesToSave
       .filter((stage) => stage.id != null)
       .map((stage) => [stage.key, stage.id as Identifier]),
   );
   for (const { key, data } of creates) {
-    const { data: created } = await dataProvider.create<PipelineStage>(
+    const { data: stage } = await dataProvider.create<PipelineStage>(
       "pipeline_stages",
       { data },
     );
-    idsByKey.set(key, created.id);
+    created.stages.set(key, stage);
+    idsByKey.set(key, stage.id);
   }
   for (const { stage, data } of updates) {
     await dataProvider.update<PipelineStage>("pipeline_stages", {

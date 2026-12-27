@@ -824,6 +824,8 @@ export const ukrainianCrmMessages = {
       applications_count:
         "%{smart_count} заявка |||| %{smart_count} заявки |||| %{smart_count} заявок",
       saved: "Воронку збережено",
+      reloaded:
+        "Етапи змінили в іншому місці, тому їх перезавантажено. Незбережені правки етапів відкинуто.",
       duplicated: "Воронку продубльовано",
       default_set: "Типову воронку змінено",
       archived_done: "Воронку архівовано",

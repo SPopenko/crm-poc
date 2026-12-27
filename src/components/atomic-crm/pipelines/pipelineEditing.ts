@@ -50,6 +50,21 @@ export const newPipelineStages = (): DraftStage[] =>
     color,
   }));
 
+/**
+ * The draft of the stored stages. A first setup that stopped half-way lacks the
+ * fixed stages, which the editor cannot add: they are proposed again.
+ */
+export const toEditableStages = (stages: PipelineStage[]): DraftStage[] => {
+  if (stages.length === 0) return newPipelineStages();
+  const draft = toDraftStages(stages);
+  const missing = newPipelineStages().filter(
+    ({ kind }) =>
+      (kind === "recommended" || kind === "declined") &&
+      !draft.some((stage) => stage.kind === kind),
+  );
+  return [...draft, ...missing];
+};
+
 /** Rules 1-2 of pipelines.md, plus a name on every stage */
 export const validateDraftStages = (
   stages: DraftStage[],

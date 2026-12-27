@@ -808,6 +808,8 @@ export const englishCrmMessages = {
       applications_count:
         "%{smart_count} application |||| %{smart_count} applications",
       saved: "Pipeline saved",
+      reloaded:
+        "The stages were changed elsewhere and have been reloaded. Your unsaved stage edits were dropped.",
       duplicated: "Pipeline duplicated",
       default_set: "Default pipeline changed",
       archived_done: "Pipeline archived",
