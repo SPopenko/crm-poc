@@ -33,8 +33,8 @@ import { CollapsedColumn, PipelineColumn } from "./PipelineColumn";
 import { usePersistColumnOrder } from "./usePersistColumnOrder";
 
 /**
- * The vacancy's pipeline board (E05): one column per stage of the vacancy's pipeline,
- * drag and drop between and within columns through useStageMove (flows.md §2),
+ * The vacancy's pipeline board: one column per stage of the vacancy's pipeline,
+ * drag and drop between and within columns through useStageMove,
  * optimistic moves reverted when the stage dialog is cancelled.
  */
 export const VacancyPipelineBoard = ({

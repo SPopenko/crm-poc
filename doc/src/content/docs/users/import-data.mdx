@@ -58,4 +58,24 @@ Administrators can load users, units with contact points, candidates, notes and 
 
 ![Import from JSON](../../images/import-json.png)
 
-The page offers a sample file. The format and its rules are described in [`docs/import-json-format.md`](https://github.com/SPopenko/crm-poc/blob/main/docs/import-json-format.md). A file with an invalid record is refused as a whole.
+The page offers a sample file.
+
+### File Format
+
+The file is one JSON object. All sections are optional, but it must hold at least one record. Keep the sections in the order of this table, because later records refer to earlier ones.
+
+| Section | Required fields | Optional fields |
+| --- | --- | --- |
+| `staff` (users) | `id`, `email`, `first_name`, `last_name` | None. An existing email is reused. Imported users are not administrators |
+| `units` | `id`, `name` | `unit_type`, `region`, `notes`, `description`, `address`, `city`, `country`, `website`, `phone_number`, `staff_id`, and `contact_points`: a list of `{ name, role?, phone?, email? }` |
+| `candidates` | `id`, `first_name`, `last_name` | `date_of_birth`, `citizenship`, `civilian_job`, `city`, `document_type`, `document_number`, `gender` (`male`, `female` or `nonbinary`), `title`, `background`, `linkedin_url`, `emails`, `phones`, `tags`, `unit_id`, `staff_id`, `created_at`, `updated_at` |
+| `notes` | `candidate_id`, `staff_id`, `text`, `date` | `attachments`: a list of `{ url, name }` with web links |
+| `tasks` | `candidate_id`, `staff_id`, `text` | `due_date`, `done_date` |
+
+- `id` values in the file only link records to each other (`staff_id`, `unit_id`, `candidate_id`); the database assigns its own. A record without a known `staff_id` is assigned to you.
+- `emails` is a list of `{ email, type }` and `phones` a list of `{ number, type }`.
+- `tags` is a list of tag names. A tag is matched by name and created when missing.
+- The database issues the candidate ID.
+- A candidate that shares a document number or a phone with an existing record, or with an earlier one in the file, gets the `possible-duplicate` tag and is still imported.
+
+A file that is not valid JSON, or that has a record without its required fields, is refused as a whole and nothing is imported. A record that fails while it is saved, for example a note for an unknown candidate, is skipped, and the page offers a report of the skipped records.

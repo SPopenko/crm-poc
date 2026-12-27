@@ -180,11 +180,9 @@ export const SEARCH_RESOURCES: SearchResourceDescriptor[] = [
   },
 ];
 
-export const DESKTOP_SEARCH_RESOURCES: SearchResourceName[] =
-  SEARCH_RESOURCES.map(({ name }) => name);
-
-export const MOBILE_SEARCH_RESOURCES: SearchResourceName[] =
-  DESKTOP_SEARCH_RESOURCES.filter((name) => name !== "vacancies");
+export const SEARCH_RESOURCE_NAMES: SearchResourceName[] = SEARCH_RESOURCES.map(
+  ({ name }) => name,
+);
 
 type LinkableResult = Pick<
   SearchResult,
@@ -194,9 +192,8 @@ type LinkableResult = Pick<
 /**
  * Resolve the in-app URL for a global search result.
  *
- * Returns null when the result has no reachable page on the current layout:
- * the mobile app registers no vacancy resource, and a note or task whose parent
- * record is missing cannot be linked.
+ * Returns null when the result has no reachable page: a note or task whose
+ * parent record is missing cannot be linked.
  */
 export const getSearchResultUrl = (
   result: LinkableResult,
@@ -212,7 +209,7 @@ export const getSearchResultUrl = (
         ? `/candidates/${result.record_id}/show?tab=details`
         : `/candidates/${result.record_id}/show`;
     case "vacancies":
-      return isMobile ? null : `/vacancies/${result.record_id}/show`;
+      return `/vacancies/${result.record_id}/show`;
     case "tasks":
       // Tasks have no page of their own: link to the candidate they belong to,
       // on mobile straight to its tasks tab.

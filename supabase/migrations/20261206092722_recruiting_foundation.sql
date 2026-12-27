@@ -1646,7 +1646,7 @@ revoke execute on function public.global_search(text, text[], integer) from publ
 grant execute on function public.global_search(text, text[], integer) to authenticated, service_role;
 
 --
--- Seed data: the three pipelines and four job types of docs/design/pipelines.md,
+-- Seed data: three pipelines and four job types,
 -- so a fresh database is usable right away.
 --
 with agency as (

@@ -347,8 +347,8 @@ describe("VacancyPipelineBoard recommending a candidate", () => {
 });
 
 describe("VacancyPipelineBoard on mobile", () => {
-  beforeAll(() => {
-    page.viewport(390, 844);
+  beforeAll(async () => {
+    await page.viewport(390, 844);
   });
 
   it("moves a card with the stage select instead of drag and drop", async () => {

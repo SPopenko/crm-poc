@@ -10,9 +10,9 @@ import { useVacancyPermissions } from "./useVacancyPermissions";
 import { VacancyPipelineBoard } from "./pipeline/VacancyPipelineBoard";
 
 /**
- * Vacancy page shell. Its slots belong to feature epics: VacancyHeader and VacancyDetails
- * (E04), VacancyPipelineBoard (E05, vacancies/pipeline/), ApplicationSheet (E06). Reads
- * the vacancies_summary view, which adds the unit and counts.
+ * Vacancy page shell. Its slots are VacancyHeader and VacancyDetails,
+ * VacancyPipelineBoard (vacancies/pipeline/) and ApplicationSheet. Reads the
+ * vacancies_summary view, which adds the unit and counts.
  */
 export const VacancyShow = () => (
   <ShowBase resource="vacancies_summary">

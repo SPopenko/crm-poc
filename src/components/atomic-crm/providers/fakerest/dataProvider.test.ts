@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
 
+import { ConfigurationConflictError } from "../commons/configurationRecord";
 import type { Db } from "./dataGenerator/types";
 import { createDataProvider } from "./dataProvider";
 
@@ -206,5 +207,25 @@ describe("fakerest dataProvider", () => {
       "Design lead",
       "Senior designer",
     ]);
+  });
+
+  it("refuses a configuration update based on an outdated version", async () => {
+    const dataProvider = createDataProvider({
+      db: { configuration: [{ id: 1, config: {} }] } as unknown as Db,
+      latency: 0,
+      silent: true,
+    });
+    const { version } = await dataProvider.getConfigurationRecord();
+    await dataProvider.updateConfiguration(
+      { title: "Stored" } as never,
+      version,
+    );
+
+    await expect(
+      dataProvider.updateConfiguration({ title: "Other" } as never, version),
+    ).rejects.toBeInstanceOf(ConfigurationConflictError);
+    expect((await dataProvider.getConfigurationRecord()).config).toEqual({
+      title: "Stored",
+    });
   });
 });

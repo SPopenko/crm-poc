@@ -23,6 +23,10 @@ import type { ConfigurationContextValue } from "../../root/ConfigurationContext"
 import { ATTACHMENTS_BUCKET } from "../commons/attachments";
 import { isSafeObjectName, safeExtension } from "./objectNames";
 import { config } from "../../root/config";
+import {
+  getConfigurationRecord,
+  updateConfiguration,
+} from "./configurationRecord";
 import { clearStaffMemberCache, getIsInitialized } from "./authProvider";
 import { batchedIdMethods } from "./idBatches";
 import { toSearchFilter, withUniqueOrder } from "./listQuery";
@@ -296,16 +300,8 @@ const getDataProviderWithCustomMethods = () => {
       });
       return (data?.config as ConfigurationContextValue) ?? {};
     },
-    async updateConfiguration(
-      config: ConfigurationContextValue,
-    ): Promise<ConfigurationContextValue> {
-      const { data } = await baseDataProvider.update("configuration", {
-        id: 1,
-        data: { config },
-        previousData: { id: 1 },
-      });
-      return data.config as ConfigurationContextValue;
-    },
+    getConfigurationRecord,
+    updateConfiguration,
   } satisfies DataProvider;
 };
 
@@ -313,27 +309,7 @@ export type CrmDataProvider = ReturnType<
   typeof getDataProviderWithCustomMethods
 >;
 
-const processConfigLogo = async (logo: any): Promise<string> => {
-  if (typeof logo === "string") return logo;
-  if (logo?.rawFile instanceof File) {
-    await uploadToBucket(logo);
-    return logo.src;
-  }
-  return logo?.src ?? "";
-};
-
 const lifeCycleCallbacks: ResourceCallbacks[] = [
-  {
-    resource: "configuration",
-    beforeUpdate: async (params) => {
-      const config = params.data.config;
-      if (config) {
-        config.lightModeLogo = await processConfigLogo(config.lightModeLogo);
-        config.darkModeLogo = await processConfigLogo(config.darkModeLogo);
-      }
-      return params;
-    },
-  },
   {
     resource: "candidate_notes",
     beforeSave: async (data: CandidateNote, _, __) => {
@@ -357,7 +333,7 @@ const lifeCycleCallbacks: ResourceCallbacks[] = [
   {
     resource: "candidates",
     beforeSave: async (data: Candidate, _, __) => {
-      // The candidate resume is a file of the attachments bucket (E08)
+      // The candidate resume is a file of the attachments bucket
       if (data.resume?.rawFile instanceof File) {
         data.resume = await uploadToBucket(data.resume as RAFile);
       }

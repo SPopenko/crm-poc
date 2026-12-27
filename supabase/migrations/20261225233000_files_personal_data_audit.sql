@@ -1,4 +1,5 @@
--- File storage, personal data and audit log rules (docs/design/data-handling.md)
+-- File storage, personal data and audit log rules
+-- (doc/src/content/docs/developers/data-handling.mdx)
 
 -- Storage: users no longer delete objects directly; limit size and types.
 drop policy if exists "Attachments 1mt4rzk_3" on storage.objects;

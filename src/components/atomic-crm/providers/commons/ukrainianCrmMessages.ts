@@ -716,6 +716,8 @@ export const ukrainianCrmMessages = {
       dark_mode_logo: "Логотип для темної теми",
       light_mode_logo: "Логотип для світлої теми",
       reset_defaults: "Скинути до типових",
+      save_conflict:
+        "Налаштування змінили в іншому місці, тому ваші правки не збережено. Зараз показано збережені значення.",
       save_error: "Не вдалося зберегти конфігурацію",
       saved: "Конфігурацію успішно збережено",
       saving: "Збереження…",
@@ -817,6 +819,8 @@ export const ukrainianCrmMessages = {
       applications_count:
         "%{smart_count} заявка |||| %{smart_count} заявки |||| %{smart_count} заявок",
       saved: "Воронку збережено",
+      reloaded:
+        "Етапи змінили в іншому місці, тому їх перезавантажено. Незбережені правки етапів відкинуто.",
       duplicated: "Воронку продубльовано",
       default_set: "Типову воронку змінено",
       archived_done: "Воронку архівовано",

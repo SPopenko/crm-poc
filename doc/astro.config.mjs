@@ -37,6 +37,8 @@ export default defineConfig({
         {
           label: "Users Documentation",
           items: [
+            "users/dashboard",
+            "users/tasks",
             "users/vacancies",
             "users/candidates",
             "users/units",

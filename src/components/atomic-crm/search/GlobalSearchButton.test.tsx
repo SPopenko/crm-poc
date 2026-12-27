@@ -434,18 +434,18 @@ describe("GlobalSearchDialog on mobile", () => {
     await page.viewport(375, 667);
   });
 
-  it("omits vacancies, which have no page on the mobile layout", async () => {
+  it("finds vacancies too", async () => {
     const screen = await render(<Dialog />);
 
     await screen.getByPlaceholder(PLACEHOLDER).fill("sourdough");
 
-    // The note matches too, so a visible result proves the query ran.
     await expect
-      .element(screen.getByText("Called about the sourdough contract"))
+      .element(
+        screen
+          .getByRole("group", { name: "Vacancies" })
+          .getByText("Sourdough baker"),
+      )
       .toBeVisible();
-    await expect
-      .element(screen.getByText("Sourdough baker"))
-      .not.toBeInTheDocument();
   });
 
   it("still finds tasks, which link to their candidate", async () => {

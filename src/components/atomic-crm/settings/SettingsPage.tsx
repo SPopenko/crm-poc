@@ -1,20 +1,22 @@
 import { Save, Undo2 } from "lucide-react";
 import {
-  EditBase,
   Form,
-  useEditContext,
-  useNotify,
+  ResourceContextProvider,
+  useCanAccess,
+  useRequireAccess,
   useTranslate,
 } from "ra-core";
-import { useCallback, useMemo, useRef, useState, type MouseEvent } from "react";
+import {
+  useCallback,
+  useRef,
+  useState,
+  type MouseEvent,
+  type RefObject,
+} from "react";
 import { useFormContext } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 
-import {
-  useConfigurationContext,
-  useConfigurationUpdater,
-  type ConfigurationContextValue,
-} from "../root/ConfigurationContext";
+import type { ConfigurationRecord } from "../providers/commons/configurationRecord";
 import type { StageEditorHandle } from "../pipelines/StageSettingsEditor";
 import { CandidatesSection } from "./sections/CandidatesSection";
 import { LetterSection } from "./sections/LetterSection";
@@ -24,8 +26,13 @@ import { TagsSection } from "./sections/TagsSection";
 import { TasksSection } from "./sections/TasksSection";
 import { UnitsVacanciesSection } from "./sections/UnitsVacanciesSection";
 import { StageEditorContext } from "./stageEditorContext";
-import { normalizeLabeledValues } from "./tabs/labeledValues";
 import { ResetTabButton } from "./tabs/ResetTabButton";
+import {
+  useAdoptWhenClean,
+  useConfigurationRecord,
+  useConfigurationSnapshot,
+  type ConfigurationSnapshot,
+} from "./useConfigurationSnapshot";
 
 /**
  * Settings is one page: a side menu scrolls to its sections (v1.1 design,
@@ -76,99 +83,81 @@ const RESET_KEYS = [
   "taskTypes",
 ] as const;
 
-const LABELED_VALUE_KEYS = [
-  "unitTypes",
-  "candidateStatuses",
-  "candidateSources",
-  "rejectionReasons",
-  "closureReasons",
-  "noteTypes",
-  "taskTypes",
-] as const;
-
-const transformFormValues = (data: Record<string, any>) => ({
-  config: {
-    // Branding has no input here: keep what is stored
-    title: data.title,
-    lightModeLogo: data.lightModeLogo,
-    darkModeLogo: data.darkModeLogo,
-    letterTemplate: data.letterTemplate,
-    ...Object.fromEntries(
-      LABELED_VALUE_KEYS.map((key) => [key, normalizeLabeledValues(data[key])]),
-    ),
-  } as ConfigurationContextValue,
-});
-
+/** Administrators only: nothing is read or mounted before that is known */
 export const SettingsPage = () => {
-  const updateConfiguration = useConfigurationUpdater();
-  const notify = useNotify();
+  const params = { resource: "configuration", action: "edit" };
+  // redirects a user without access; the check below keeps the page unmounted
+  useRequireAccess(params);
+  const { canAccess } = useCanAccess(params);
+  return canAccess ? <SettingsRecord /> : null;
+};
 
+const SettingsRecord = () => {
+  const { record, reload } = useConfigurationRecord();
+  // Mount the form once the stored configuration is read
+  if (!record) return null;
   return (
-    <EditBase
-      resource="configuration"
-      id={1}
-      mutationMode="pessimistic"
-      redirect={false}
-      transform={transformFormValues}
-      mutationOptions={{
-        onSuccess: (data: any) => {
-          updateConfiguration(data.config);
-          notify("crm.settings.saved");
-        },
-        onError: () => {
-          notify("crm.settings.save_error", {
-            type: "error",
-          });
-        },
-      }}
-    >
-      <SettingsForm />
-    </EditBase>
+    <ResourceContextProvider value="configuration">
+      <SettingsForm record={record} reload={reload} />
+    </ResourceContextProvider>
   );
 };
 
-const SettingsForm = () => {
-  const config = useConfigurationContext();
-  const { isPending } = useEditContext();
-
-  const defaultValues = useMemo(
-    () => ({
-      ...config,
-      lightModeLogo: { src: config.lightModeLogo },
-      darkModeLogo: { src: config.darkModeLogo },
-    }),
-    [config],
+const SettingsForm = ({
+  record,
+  reload,
+}: ReturnType<typeof useConfigurationRecord> & {
+  record: ConfigurationRecord;
+}) => {
+  const { snapshot, adopt, save, areStagesSaved } = useConfigurationSnapshot(
+    record,
+    reload,
   );
 
-  // Mount the form once the stored configuration is loaded, so that loading it
-  // never resets edits already made
-  if (isPending) return null;
-
   return (
-    <Form defaultValues={defaultValues}>
-      <SettingsFormFields />
+    <Form defaultValues={snapshot.values} onSubmit={save}>
+      <SettingsFormFields
+        snapshot={snapshot}
+        record={record}
+        adopt={adopt}
+        areStagesSaved={areStagesSaved}
+      />
     </Form>
   );
 };
 
-const SettingsFormFields = () => {
+const SettingsFormFields = ({
+  snapshot,
+  record,
+  adopt,
+  areStagesSaved,
+}: {
+  snapshot: ConfigurationSnapshot;
+  record: ConfigurationRecord;
+  adopt: (record: ConfigurationRecord) => void;
+  areStagesSaved: RefObject<boolean>;
+}) => {
   const translate = useTranslate();
   const {
     reset,
     formState: { isDirty, isSubmitting },
   } = useFormContext();
+  useAdoptWhenClean({ snapshot, record, adopt, isDirty, reset });
   const stageEditor = useRef<StageEditorHandle | null>(null);
   const [areStagesDirty, setAreStagesDirty] = useState(false);
+  const [isSavingStages, setIsSavingStages] = useState(false);
   const registerStageEditor = useCallback(
     (handle: StageEditorHandle | null) => {
       stageEditor.current = handle;
       setAreStagesDirty(handle?.isDirty ?? false);
+      setIsSavingStages(handle?.isSaving ?? false);
     },
     [],
   );
 
-  const onSave = (event: MouseEvent) => {
+  const onSave = (event: MouseEvent<HTMLButtonElement>) => {
     const editor = stageEditor.current;
+    areStagesSaved.current = false;
     if (!editor?.isDirty) return;
     if (editor.hasErrors) {
       // Show the stage errors and keep every edit unsaved
@@ -176,6 +165,11 @@ const SettingsFormFields = () => {
       void editor.save();
       return;
     }
+    areStagesSaved.current = true;
+    // Submit first: saving the stages disables this button, and a disabled
+    // button no longer submits its form
+    event.preventDefault();
+    event.currentTarget.form?.requestSubmit();
     void editor.save();
   };
 
@@ -229,7 +223,9 @@ const SettingsFormFields = () => {
             <Button
               type="button"
               variant="outline"
-              disabled={(!isDirty && !areStagesDirty) || isSubmitting}
+              disabled={
+                (!isDirty && !areStagesDirty) || isSubmitting || isSavingStages
+              }
               onClick={() => {
                 reset();
                 stageEditor.current?.reset();
@@ -238,7 +234,11 @@ const SettingsFormFields = () => {
               <Undo2 className="h-4 w-4 mr-1" />
               {translate("ra.action.cancel")}
             </Button>
-            <Button type="submit" disabled={isSubmitting} onClick={onSave}>
+            <Button
+              type="submit"
+              disabled={isSubmitting || isSavingStages}
+              onClick={onSave}
+            >
               <Save className="h-4 w-4 mr-1" />
               {isSubmitting
                 ? translate("crm.settings.saving")
