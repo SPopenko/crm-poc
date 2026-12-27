@@ -717,7 +717,7 @@ declare
   vacancy public.vacancies;
   entry public.pipeline_stages;
   application public.applications;
-  candidate_id bigint;
+  picked_id bigint;
   added jsonb := '[]';
   skipped jsonb := '[]';
 begin
@@ -736,20 +736,20 @@ begin
     raise exception 'This pipeline has no stage to add candidates to';
   end if;
 
-  for candidate_id in
+  for picked_id in
     select r.id from unnest(p_candidate_ids) with ordinality as r(id, position)
     group by r.id order by min(r.position)
   loop
     insert into public.applications (vacancy_id, candidate_id, stage_id, source, staff_id)
     values (
-      vacancy.id, candidate_id, entry.id,
-      coalesce(p_source, (select c.source from public.candidates c where c.id = candidate_id)),
+      vacancy.id, picked_id, entry.id,
+      coalesce(p_source, (select c.source from public.candidates c where c.id = picked_id)),
       public.current_staff_id()
     )
     on conflict (vacancy_id, candidate_id) do nothing
     returning * into application;
     if not found then
-      skipped := skipped || to_jsonb(candidate_id);
+      skipped := skipped || to_jsonb(picked_id);
       continue;
     end if;
     insert into public.application_stage_changes (application_id, to_stage_id, to_stage_name, staff_id)

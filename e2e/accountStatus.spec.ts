@@ -26,7 +26,7 @@ test("a disabled user loses access with a session that is still open", async ({
   await createCandidate({
     first_name: "Carl",
     last_name: "Candidate",
-    staffId: admin.id,
+    staff_id: admin.id,
   });
   const session = client();
   await session.auth.signInWithPassword({

@@ -172,7 +172,7 @@ test("the database applies the recruiter rules to authorship, closed vacancies a
     .insert({ unit_id: unit.id, name: "Dana Decider" })
     .select("id")
     .single();
-  const vacancy = {
+  const vacancyFields = {
     title: "Systems technician",
     unit_id: unit.id,
     pipeline_id: interview.pipeline_id,
@@ -181,7 +181,7 @@ test("the database applies the recruiter rules to authorship, closed vacancies a
   };
   const { data: vacancy } = await adminSupabase
     .from("vacancies")
-    .insert(vacancy)
+    .insert(vacancyFields)
     .select("id")
     .single();
 
@@ -240,7 +240,7 @@ test("the database applies the recruiter rules to authorship, closed vacancies a
   expect(edited.data).toEqual([]);
   const assigned = await recruiter
     .from("vacancies")
-    .insert({ ...vacancy, decision_maker_id: null });
+    .insert({ ...vacancyFields, decision_maker_id: null });
   expect(assigned.error?.code).toBe("42501");
   const removed = await recruiter
     .from("unit_contact_points")
