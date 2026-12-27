@@ -20,6 +20,7 @@ Keep your own notes outside those folders.
 |---|---|
 | Before merging a PR that touches sign-in, permissions, database rules, edge functions, CI workflows or the public form | changes scan of the branch |
 | Monthly, or before a release | whole repository on a clean `main`, `medium`, no `--scope` |
+| One area, when asked | codebase scan of that area |
 
 ## Steps
 
@@ -30,7 +31,9 @@ Keep your own notes outside those folders.
 
        git rev-parse --is-shallow-repository | grep -q true && git fetch --unshallow
        cp -r ARCHIVE/CLAUDE-SECURITY-* START/ 2>/dev/null   # nothing to copy on the first scan
-2. Run the plugin skill. It asks the user to accept the time and token cost: never answer
+2. Run the plugin skill with the user's instruction as given; the plugin decides how to scan.
+   It re-uses an earlier report only for exactly the same scope, so when an earlier report
+   covered the area asked for, take its `scope` from its revision file. The plugin asks the user to accept the time and token cost: never answer
    that for them.
 3. Copy the new report folder back:
 
