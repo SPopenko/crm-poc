@@ -3,6 +3,7 @@ import type { Identifier } from "ra-core";
 import type { CrmDataProvider } from "../providers/types";
 import type { Pipeline, PipelineStage } from "../types";
 import { type DraftStage, diffStages } from "./pipelineEditing";
+import { newSaveProgress, type SaveProgress } from "./saveProgress";
 
 export interface SavePipelineParams {
   /** Undefined for a new pipeline */
@@ -12,6 +13,8 @@ export interface SavePipelineParams {
   draftStages: DraftStage[];
   /** { [key of a removed stage]: key of the draft stage its applications move to } */
   pendingMoves: Record<string, string>;
+  /** Filled as records are written, so that a failed save can be retried */
+  progress?: SaveProgress;
 }
 
 /**
@@ -27,6 +30,7 @@ export const savePipeline = async (
     originalStages,
     draftStages,
     pendingMoves,
+    progress = newSaveProgress(),
   }: SavePipelineParams,
 ): Promise<Pipeline> => {
   const saved = pipeline
@@ -44,6 +48,7 @@ export const savePipeline = async (
           data: { name: name.trim(), is_default: false },
         })
       ).data;
+  progress.pipeline = saved;
 
   const { creates, updates, deletes } = diffStages(
     saved.id,
@@ -56,11 +61,12 @@ export const savePipeline = async (
       .map((stage) => [stage.key, stage.id as Identifier]),
   );
   for (const { key, data } of creates) {
-    const { data: created } = await dataProvider.create<PipelineStage>(
+    const { data: stage } = await dataProvider.create<PipelineStage>(
       "pipeline_stages",
       { data },
     );
-    idsByKey.set(key, created.id);
+    progress.created.set(key, stage);
+    idsByKey.set(key, stage.id);
   }
   for (const { stage, data } of updates) {
     await dataProvider.update<PipelineStage>("pipeline_stages", {
@@ -68,22 +74,29 @@ export const savePipeline = async (
       data,
       previousData: stage,
     });
+    progress.updated.set(String(stage.id), data);
   }
   for (const stage of deletes) {
     const targetKey = pendingMoves[String(stage.id)];
     const targetStageId =
       targetKey != null ? idsByKey.get(targetKey) : undefined;
-    if (targetStageId != null) {
-      await dataProvider.replacePipelineStage({
-        stageId: stage.id,
-        targetStageId,
-      });
-    } else {
-      await dataProvider.delete<PipelineStage>("pipeline_stages", {
-        id: stage.id,
-        previousData: stage,
-      });
+    try {
+      if (targetStageId != null) {
+        await dataProvider.replacePipelineStage({
+          stageId: stage.id,
+          targetStageId,
+        });
+      } else {
+        await dataProvider.delete<PipelineStage>("pipeline_stages", {
+          id: stage.id,
+          previousData: stage,
+        });
+      }
+    } catch (error: unknown) {
+      progress.refused = stage.id;
+      throw error;
     }
+    progress.deleted.add(String(stage.id));
   }
   return saved;
 };

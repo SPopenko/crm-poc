@@ -31,6 +31,10 @@ import {
   USER_STORAGE_KEY,
 } from "./authProvider";
 import generateData from "./dataGenerator";
+import {
+  ConfigurationConflictError,
+  type ConfigurationRecord,
+} from "../commons/configurationRecord";
 import type { Db } from "./dataGenerator/types";
 import { withSupabaseFilterAdapter } from "./internal/supabaseAdapter";
 import { withRecruitingViews } from "./views";
@@ -67,14 +71,6 @@ export interface CreateFakeRestDataProviderOptions {
   authProvider?: Pick<typeof defaultAuthProvider, "getIdentity">;
   silent?: boolean;
 }
-
-const processConfigLogo = async (logo: any): Promise<string> => {
-  if (typeof logo === "string") return logo;
-  if (logo?.rawFile instanceof File) {
-    return (await convertFileToBase64(logo)) as string;
-  }
-  return logo?.src ?? "";
-};
 
 const preserveAttachmentMimeType = <
   NoteType extends { attachments?: Array<{ rawFile?: File; type?: string }> },
@@ -168,6 +164,12 @@ export const createDataProvider = ({
     },
     getCurrentStaffId: async () => (await getIdentity())?.id,
   });
+
+  // The demo has no row version: the stored value itself serves as one
+  const getConfigurationRecord = async (): Promise<ConfigurationRecord> => {
+    const { data } = await baseDataProvider.getOne("configuration", { id: 1 });
+    return { config: data.config, version: JSON.stringify(data.config) };
+  };
 
   const dataProviderWithCustomMethod: CrmDataProvider = {
     ...baseDataProvider,
@@ -318,18 +320,23 @@ export const createDataProvider = ({
       });
       return (data?.config as ConfigurationContextValue) ?? {};
     },
+    getConfigurationRecord,
     updateConfiguration: async (
       config: ConfigurationContextValue,
-    ): Promise<ConfigurationContextValue> => {
+      version: string,
+    ): Promise<ConfigurationRecord> => {
       const { data: prev } = await baseDataProvider.getOne("configuration", {
         id: 1,
       });
+      if (JSON.stringify(prev.config) !== version) {
+        throw new ConfigurationConflictError();
+      }
       await baseDataProvider.update("configuration", {
         id: 1,
         data: { config },
         previousData: prev,
       });
-      return config;
+      return { config, version: JSON.stringify(config) };
     },
   };
 
@@ -338,19 +345,6 @@ export const createDataProvider = ({
       withSupabaseFilterAdapter(dataProviderWithCustomMethod),
     ),
     [
-      {
-        resource: "configuration",
-        beforeUpdate: async (params) => {
-          const config = params.data.config;
-          if (config) {
-            config.lightModeLogo = await processConfigLogo(
-              config.lightModeLogo,
-            );
-            config.darkModeLogo = await processConfigLogo(config.darkModeLogo);
-          }
-          return params;
-        },
-      },
       {
         resource: "staff",
         beforeCreate: async (params) => {

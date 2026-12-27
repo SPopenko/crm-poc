@@ -192,9 +192,8 @@ body {
    gesture: without this, Chrome for Android runs its own pull-to-refresh — a full
    page reload — on top of ours, and iOS rubber-bands the page under the indicator.
    Suppressing both here is what lets our touch listeners stay passive.
-   767px is the mobile breakpoint of useIsMobile(). */
-@media (max-width: 767px) {
-  html {
-    overscroll-behavior-y: none;
-  }
+   The class is set with the mobile layout (root/PageLoadLayout.tsx), which a
+   phone held in landscape keeps beyond any width breakpoint. */
+html.mobile-layout {
+  overscroll-behavior-y: none;
 }
