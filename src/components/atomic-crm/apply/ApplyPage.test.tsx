@@ -256,7 +256,9 @@ describe("public application form with a backend", () => {
 
     await expect
       .element(screen.getByRole("alert"))
-      .toHaveTextContent(/Something went wrong/);
+      .toHaveTextContent(
+        "Something went wrong. Please try again in a few minutes.",
+      );
     expect(apply.mock.calls.length).toBeGreaterThan(1);
 
     apply.mockImplementation(async () => reply(200, openVacancy));
