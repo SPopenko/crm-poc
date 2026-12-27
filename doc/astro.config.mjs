@@ -5,7 +5,7 @@ import tailwindcss from "@tailwindcss/vite";
 
 // https://astro.build/config
 export default defineConfig({
-  base: "/atomic-crm/doc/",
+  base: "/crm-poc/doc/",
   vite: {
     plugins: [tailwindcss()],
   },
@@ -19,66 +19,14 @@ export default defineConfig({
   },
   integrations: [
     starlight({
-      title: "Atomic CRM",
+      title: "Recruiting CRM",
       favicon: "./favicon.svg",
       customCss: ["./src/styles/global.css"],
-      logo: {
-        dark: "./public/logo_atomic_crm_dark.svg",
-        light: "./public/logo_atomic_crm_light.svg",
-      },
-      head: [
-        {
-          tag: "meta",
-          attrs: {
-            property: "og:title",
-            content: "Atomic CRM Documentation",
-          },
-        },
-        {
-          tag: "meta",
-          attrs: {
-            property: "og:description",
-            content: "A full-featured CRM toolkit for personalized solutions.",
-          },
-        },
-        {
-          tag: "meta",
-          attrs: {
-            property: "og:type",
-            content: "website",
-          },
-        },
-        {
-          tag: "meta",
-          attrs: {
-            property: "og:url",
-            content: "https://marmelab.com/atomic-crm/doc",
-          },
-        },
-        {
-          tag: "meta",
-          attrs: {
-            property: "og:image",
-            content:
-              "https://marmelab.com/atomic-crm/img/atomic-crm-banner.png",
-          },
-        },
-        // add Umami analytics script tag.
-        {
-          tag: "script",
-          attrs: {
-            src: "https://gursikso.marmelab.com/script.js",
-            "data-website-id": "1dc1c802-5494-4c69-b507-3f2eff25091f",
-            defer: true,
-            async: true,
-          },
-        },
-      ],
       social: [
         {
           icon: "github",
           label: "GitHub",
-          href: "https://github.com/marmelab/atomic-crm",
+          href: "https://github.com/SPopenko/crm-poc",
         },
       ],
       sidebar: [
@@ -89,12 +37,15 @@ export default defineConfig({
         {
           label: "Users Documentation",
           items: [
-            "users/user-management",
-            "users/preferences",
-            "users/settings",
+            "users/vacancies",
+            "users/candidates",
+            "users/units",
             "users/global-search",
             "users/import-data",
-            "users/merging-contacts",
+            "users/merging-candidates",
+            "users/preferences",
+            "users/user-management",
+            "users/settings",
             "users/inbound-email",
             "users/mobile-app",
             "users/mcp-server",
@@ -103,11 +54,6 @@ export default defineConfig({
         {
           label: "Developers Documentation",
           items: [{ autogenerate: { directory: "developers" } }],
-        },
-        {
-          label: "What's New",
-          link: "https://github.com/marmelab/atomic-crm/releases",
-          attrs: { target: "_blank" },
         },
       ],
     }),

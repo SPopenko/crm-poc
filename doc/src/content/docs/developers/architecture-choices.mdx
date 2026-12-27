@@ -1,63 +1,52 @@
 ---
 title: Architecture Choices
-description: This document explains some of the architecture decisions made in the development of Atomic CRM.
+description: The main architecture decisions of the Recruiting CRM.
 ---
-
-This document explains some of the architecture decisions made in the development of Atomic CRM.
 
 ## Components
 
-![Architecture Diagram](../../images/architecture.png)
+The frontend is a Single-Page Application built with [Shadcn Admin Kit](https://marmelab.com/shadcn-admin-kit/), which combines [React Router](https://reactrouter.com/), [React Query](https://tanstack.com/query/latest), [React Hook Form](https://react-hook-form.com/), [Shadcn UI](https://ui.shadcn.com/) on [Base UI](https://base-ui.com/), and [Tailwind CSS](https://tailwindcss.com/).
 
-The frontend is a Single-Page Application built with [Shadcn Admin Kit](https://marmelab.com/shadcn-admin-kit/), a React application framework that glues together the most popular and robust React libraries, such as:
+The backend is [Supabase](https://supabase.com/): PostgreSQL, a REST API, authentication, storage and edge functions.
 
-- [React Router](https://reactrouter.com/) for routing
-- [React Query](https://tanstack.com/query/latest) for data fetching and caching
-- [React Hook Form](https://react-hook-form.com/) for form management
-- [Shadcn UI](https://ui.shadcn.com/) for beautiful, accessible, and customizable components
-- [Base UI](https://base-ui.com/) for accessible UI components
-- [Tailwind CSS](https://tailwindcss.com/) for styling
+```txt
+React app ── data provider ──> Supabase REST API ──> PostgreSQL (RLS, views, triggers)
+          │                    Supabase Auth
+          │                    Supabase Storage (private attachments)
+          └──────────────────> Edge functions
+```
 
-For the backend, Atomic CRM leverages [Supabase](https://supabase.com/). Supabase provides a PostgreSQL database, a REST API, authentication, storage, and edge functions. In practice, this means that there is very little backend code to maintain (a few edge functions for user management and inbound email processing).
+## Code Layout
 
-## Mutable Dependencies
+Application code is in `src/components/atomic-crm`, one folder per feature (`units`, `vacancies`, `candidates`, `applications`, `submissions`, and so on).
 
-The Atomic CRM code primarily lives in the `src/components/atomic-crm` directory. With less than 15,000 lines of code, it is a small codebase that can be easily customized.
+`src/components/admin` (Shadcn Admin Kit) and `src/components/ui` (Shadcn UI) are libraries copied into the repository. Edit them when needed.
 
-The Atomic CRM code also contains some mutable dependencies, i.e. libraries that are directly integrated into the codebase to be modified if needed. These dependencies are located in the following directories:
+## Permissions
 
-- `src/components/admin`: [Shadcn Admin Kit](https://marmelab/shadcn-admin-kit), providing the frontend architecture and the glue code to integrate the various libraries.
-- `src/copmponents/ui`: [Shadcn UI](https://ui.shadcn.com/), providing beautiful, accessible, and customizable components powered by Tailwind CSS.
-
-You can modify or replaces the files in these directories. It's the recommended way to customize the application.
-
-If you want to upgrade these dependencies, you can follow the instructions in their respective documentation.
+Row level security enforces the business rules in the database: every recruiter reads everything, only the vacancy's recruiter or an administrator moves its candidates, and only an administrator deletes candidates and units.
 
 ## Views
 
-Some pages in Atomic CRM require data from multiple tables. To simplify the frontend code and reduce the HTTP overhead, Atomic CRM uses database views to abstract the complexity of the queries.
-
-For instance, the contact list page displays the number of tasks for each contact. This information is provided by the `candidates_summary` view, defined in the `supabase/migrations/init_db.sql` file.
-
-When using [the FakeRest data provider](../data-providers#setting-up-the-fakerest-data-provider), these views are emulated in the frontend.
+Screens that need data from several tables read database views, such as `candidates_summary` or `vacancies_summary`, defined in `supabase/schemas/03_views.sql`. The [FakeRest data provider](../data-providers#setting-up-the-fakerest-data-provider) emulates them in the browser.
 
 ## Triggers
 
-User credentials are stored in Supabase's `auth.users` table. Supabase does not allow to add columns to this table. That's why additional user details are stored in a `staff` table created by Atomic CRM. A database trigger is used to automatically sync the `staff` record when a user is created or updated (e.g. for the `first_name` and `last_name` fields).
-
-The trigger can be found in the `supabase/migrations/20240730075425_init_triggers.sql` file.
+Credentials are in Supabase's `auth.users` table; user details are in `staff`, kept in step by a trigger. Triggers also issue candidate IDs and write the append-only audit log. See `supabase/schemas/04_triggers.sql`.
 
 ## Edge Functions
 
-Due to the limitations of Supabase, the API does not have a public endpoint to manage users.
+In `supabase/functions/`:
 
-To solve this problem, Atomic CRM uses a `users` edge function in charge of:
+| Function                  | Role                                       |
+| ------------------------- | ------------------------------------------ |
+| `users`                   | Create and update users, disable accounts  |
+| `update_password`         | Send a password reset                      |
+| `apply`                   | Public application form                    |
+| `public_vacancies`        | Read-only vacancies API with API keys      |
+| `merge_candidates`        | Merge two candidate records                |
+| `postmark`                | [Inbound email](../inbound-email-configuration) |
+| `delete_note_attachments` | Remove files no record uses                |
+| `mcp`                     | [MCP server](../../users/mcp-server)       |
 
-- Verifying the current user's permissions
-- Creating and updating users
-
-Atomic CRM does not support user deletion to avoid data losses. Yet, it is possible to disable a user's account (relying on Supabase's ban feature).
-
-Atomic also uses Edge functions to handle the webhook and process the received emails. Check the [Inbound Email](../inbound-email-configuration) documentation for more information.
-
-The edge functions can be found in the `supabase/functions/` directory.
+Users are never deleted, to avoid data loss; their accounts are disabled.

@@ -1,11 +1,11 @@
 ---
 title: Deploying to Production
-description: This document explains how to deploy Atomic CRM to production.
+description: This document explains how to deploy the CRM to production.
 ---
 
 ## Deploying The Backend
 
-The entire backend of Atomic CRM is hosted on Supabase. The backend is composed of a Postgres database, a REST API, and edge functions. Check out the [Supabase Configuration](../supabase-configuration) section for details.
+The entire backend of the CRM is hosted on Supabase. The backend is composed of a Postgres database, a REST API, and edge functions. Check out the [Supabase Configuration](../supabase-configuration) section for details.
 
 After [configuring your Supabase instance](../supabase-configuration), you can deploy the backend changes with the following command:
 
@@ -95,7 +95,7 @@ It will apply migrations, deploy edge functions and push the built applications 
 
 ## Automating Deployments With GitHub Actions
 
-Atomic CRM contains GitHub actions for continuous integration and delivery. On every push to the `main` branch, the check GitHub action builds the frontend once and runs the tests against that build. Once all checks pass, the deploy action updates the Supabase instance and deploys that same build to GitHub Pages, with a `config.js` generated from the secrets and variables below (see [Runtime Configuration](#runtime-configuration)).
+The repository contains GitHub actions for continuous integration and delivery. On every push to the `main` branch, the check GitHub action builds the frontend once and runs the tests against that build. Once all checks pass, the deploy action updates the Supabase instance and deploys that same build to GitHub Pages, with a `config.js` generated from the secrets and variables below (see [Runtime Configuration](#runtime-configuration)).
 
 The deploy action skips the deployment until Supabase is configured. To enable it:
 
@@ -118,7 +118,7 @@ The deploy action skips the deployment until Supabase is configured. To enable i
 
     > **Note:** `SUPABASE_PROJECT_ID`, `SUPABASE_URL` and `SB_PUBLISHABLE_KEY` are public values, so they can also be set in the **Variables** tab.
 
-    > **Note:** The `POSTMARK_*` and `VITE_INBOUND_EMAIL` variables are required for Atomic CRM's inbound email features. Have a look at the [inbound email configuration](../inbound-email-configuration) to learn more about their usage and setup.
+    > **Note:** The `POSTMARK_*` and `VITE_INBOUND_EMAIL` variables are required for the inbound email features. Have a look at the [inbound email configuration](../inbound-email-configuration) to learn more about their usage and setup.
 
 3. Push to the `main` branch, or re-run the latest deploy action.
 
@@ -132,10 +132,14 @@ The CRM will be available at `https://<username>.github.io/<repository>/`.
 
 ## Smoke Testing The Deployment
 
-After each successful deploy, the smoke test GitHub action opens the deployed CRM in a headless browser, signs in as `SMOKE_ADMIN_EMAIL` (a repository variable, `smoke-admin@example.com` by default) with the `SMOKE_ADMIN_PASSWORD` secret, and creates, edits and deletes a contact. On a fresh instance it creates that user as the first administrator. Screenshots are attached to the run as the `smoke-results` artifact. You can also run it locally:
+After each successful deploy, the smoke test GitHub action opens the deployed CRM in a headless browser, signs in as `SMOKE_ADMIN_EMAIL` (a repository variable, `smoke-admin@example.com` by default) with the `SMOKE_ADMIN_PASSWORD` secret, and creates, edits and deletes a candidate, and opens the recruiting pages. On a fresh instance it creates that user as the first administrator. The workflow uploads no screenshots, because they show live records. You can also run it locally:
 
 ```sh
 APP_URL=https://<username>.github.io/<repository>/ \
 SMOKE_ADMIN_EMAIL=<email> SMOKE_ADMIN_PASSWORD=<password> \
 node scripts/smoke-test.mjs
 ```
+
+## Demo Data On The Hosted Project
+
+The **Seed demo data** workflow, run by hand from the Actions tab, fills the hosted project with demo records. It refuses to run on a project that already has vacancies unless you tick **force**.

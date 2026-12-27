@@ -1,9 +1,9 @@
 ---
 title: Single Sign-On (SSO) with SAML
-description: This document explains how to configure SSO for Atomic CRM.
+description: This document explains how to configure SSO for the CRM.
 ---
 
-Atomic CRM supports SSO (Single Sign-On) authentication through SAML 2.0. This allows your users to authenticate using their existing credentials from an identity provider, such as Google Workspace, Okta, or Microsoft Azure AD.
+The CRM supports SSO (Single Sign-On) authentication through SAML 2.0. This allows your users to authenticate using their existing credentials from an identity provider, such as Google Workspace, Okta, or Microsoft Azure AD.
 
 ## Setup SSO with Google Workspace
 
@@ -27,7 +27,7 @@ In _Authentication > Sign in / Providers_, enable _SAML 2.0_:
 
 3. **Fill out app details**
 
-   The information you enter here is for visibility into your Google Workspace. You can choose any values you like. _Atomic CRM_ as a name works well for most use cases. Optionally enter a description and a logo.
+   The information you enter here is for visibility into your Google Workspace. You can choose any values you like. _Recruiting CRM_ as a name works well for most use cases. Optionally enter a description and a logo.
 
    ![New app details screen](../../images/sso-google-3.png)
 
@@ -53,7 +53,7 @@ In _Authentication > Sign in / Providers_, enable _SAML 2.0_:
 
 6. **Configure attribute mapping**
 
-   To properly map the identity details to the sales fields in Atomic CRM, add the following mappings:
+   To properly map the identity details to the user fields in the CRM, add the following mappings:
 
    | Google Directory attributes | App attributes |
    |-----------------------------|----------------|
@@ -65,7 +65,7 @@ In _Authentication > Sign in / Providers_, enable _SAML 2.0_:
 
 7. **Configure user access**
    
-   You can configure which Google Workspace user accounts will get access to Atomic CRM. This is important if you wish to limit access to your software engineering teams.
+   You can configure which Google Workspace user accounts will get access to the CRM. This is important if you wish to limit access to your software engineering teams.
 
    You can configure this access by clicking on the _User access_ card (or down-arrow). Follow the instructions on screen.
    ![App details screen](../../images/sso-google-7.png)
@@ -90,13 +90,13 @@ Save the following JSON in a `mapping.json` file:
 }
 ```
 
-Then, run the following command where the `metadata.xml` file is the file you downloaded at _step 4_ and `mapping.json` the file you created just now. Replace `<your-project>` with your Supabase project identifier and `unit.com` with your company domain:
+Then, run the following command where the `metadata.xml` file is the file you downloaded at _step 4_ and `mapping.json` the file you created just now. Replace `<your-project>` with your Supabase project identifier and `example.com` with your company domain:
 
 ```sh
 npx supabase sso add --type saml --project-ref <your-project> \
   --metadata-file /path/to/saml/metadata.xml \
   --attribute-mapping-file /path/to/mapping.json \
-  --domains unit.com
+  --domains example.com
 ```
 
 ### Enable Google Workspace SSO in Login Page
@@ -104,7 +104,7 @@ npx supabase sso add --type saml --project-ref <your-project> \
 Provide the `VITE_GOOGLE_WORKPLACE_DOMAIN` environment variable, for instance by adding it to your `.env` file:
 ```sh title=".env"
 ...
-VITE_GOOGLE_WORKPLACE_DOMAIN=unit.com
+VITE_GOOGLE_WORKPLACE_DOMAIN=example.com
 ```
 
 You can optionally disable email/password authentication by providing the `VITE_DISABLE_EMAIL_PASSWORD_AUTHENTICATION` environment variable:
@@ -115,6 +115,4 @@ VITE_DISABLE_EMAIL_PASSWORD_AUTHENTICATION=true
 
 The login page will now show a button to log in with Google Workspace SSO.
 
-![Login page with Google Workspace SSO](../../images/sso-google.png)
-
-When users click on this button, they will be redirected to the Google login page. After they log in, they will be redirected back to Atomic CRM and logged in automatically.
+When users click on this button, they will be redirected to the Google login page. After they log in, they will be redirected back to the CRM and logged in automatically.
