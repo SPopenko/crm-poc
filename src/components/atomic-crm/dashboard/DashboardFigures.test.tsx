@@ -24,6 +24,7 @@ const INTERVIEW = 5;
 const DECLINED = 7;
 
 const now = new Date();
+const weekStart = weekRange(now).start.toISOString();
 const thisWeek = setHours(startOfDay(weekRange(now).start), 12).toISOString();
 const upcoming = setHours(addDays(startOfDay(now), 1), 10).toISOString();
 const longAgo = subDays(now, 20).toISOString();
@@ -81,6 +82,9 @@ const data = {
     interview(3, 3, upcoming),
     interview(4, 2, thisWeek, "completed"),
     interview(5, 1, thisWeek, "cancelled"),
+    // past and not logged yet: declined, then closed
+    interview(6, 2, weekStart),
+    interview(7, 3, weekStart),
   ],
 } as unknown as Partial<Db>;
 
@@ -137,8 +141,8 @@ describe("Dashboard figures", () => {
     await expect
       .element(interviews.getByText("Cam Test"))
       .not.toBeInTheDocument();
-    // Ann's upcoming one and Dan's held one
-    const weekly = weekRange(now).end >= new Date(upcoming) ? 2 : 1;
+    // Dan's held one, the two past unlogged ones, and Ann's upcoming one
+    const weekly = weekRange(now).end >= new Date(upcoming) ? 4 : 3;
     await expect
       .poll(() => health.element().textContent)
       .toContain(`${weekly}Interviews this week`);
@@ -176,6 +180,23 @@ describe("Dashboard figures", () => {
         .toBeVisible();
     },
   );
+
+  it("does not show the first steps of a new account without its units", async () => {
+    const failing = new Set(["units"]);
+    const screen = await renderDashboard(failing, {
+      db: { units: [buildUnit({ id: 1 })] },
+    });
+
+    await expect.element(screen.getByRole("alert")).toBeVisible();
+    await expect
+      .element(screen.getByRole("heading", { name: "What's next?" }))
+      .not.toBeInTheDocument();
+
+    failing.clear();
+    await screen.getByRole("button", { name: "Retry" }).click();
+
+    await expect.element(screen.getByText("1/3 done")).toBeVisible();
+  });
 
   it("shows a dash for a failed figure and reloads it", async () => {
     const failing = new Set(["recommendation_letters_summary"]);

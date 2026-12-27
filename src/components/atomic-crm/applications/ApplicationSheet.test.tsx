@@ -265,6 +265,27 @@ describe("ApplicationSheet", () => {
     await expect
       .element(interviews.getByRole("button", { name: "Reschedule" }))
       .not.toBeInTheDocument();
+    await expect
+      .element(interviews.getByRole("button", { name: "Log outcome" }))
+      .not.toBeInTheDocument();
+  });
+
+  it("neither schedules nor reschedules for a declined application", async () => {
+    const screen = await renderPanel({
+      application: buildApplication({ stage_id: DECLINED }),
+      interviews: [upcoming],
+    });
+    const interviews = screen.getByRole("region", { name: "Interviews" });
+
+    await expect
+      .element(interviews.getByRole("button", { name: "Cancel" }))
+      .toBeVisible();
+    await expect
+      .element(interviews.getByRole("button", { name: "Reschedule" }))
+      .not.toBeInTheDocument();
+    await expect
+      .element(interviews.getByRole("button", { name: "Schedule interview" }))
+      .not.toBeInTheDocument();
   });
 
   it("offers neither action to a recruiter who does not work the vacancy", async () => {

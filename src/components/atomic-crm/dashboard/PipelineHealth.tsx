@@ -67,8 +67,13 @@ const Kpi = ({
 export const PipelineHealth = () => {
   const translate = useTranslate();
   const week = useMemo(() => {
-    const { start, end } = weekRange(new Date());
-    return { from: start.toISOString(), to: end.toISOString() };
+    const now = new Date();
+    const { start, end } = weekRange(now);
+    return {
+      from: start.toISOString(),
+      now: now.toISOString(),
+      to: end.toISOString(),
+    };
   }, []);
   const active = useScopedList<ApplicationSummary>("applications_summary", {
     filter: {
@@ -80,21 +85,22 @@ export const PipelineHealth = () => {
     "applications_summary",
     { filter: { "submitted_at@gte": week.from, "submitted_at@lte": week.to } },
   );
-  // Held interviews count whatever became of the candidate; scheduled ones only
-  // while they are still to be held
-  const thisWeek = {
-    "scheduled_at@gte": week.from,
-    "scheduled_at@lte": week.to,
-  };
-  const held = useScopedList<InterviewSummary>("interviews_summary", {
-    filter: { "status@in": '("completed","no_show")', ...thisWeek },
-  });
-  const planned = useScopedList<InterviewSummary>("interviews_summary", {
+  // Past interviews count whatever became of the candidate, logged or not; those
+  // still to come only while their application and vacancy are open
+  const past = useScopedList<InterviewSummary>("interviews_summary", {
     filter: {
-      status: "scheduled",
+      "status@neq": "cancelled",
+      "scheduled_at@gte": week.from,
+      "scheduled_at@lte": week.now,
+    },
+  });
+  const coming = useScopedList<InterviewSummary>("interviews_summary", {
+    filter: {
+      "status@neq": "cancelled",
       "stage_kind@neq": "declined",
       vacancy_status: "active",
-      ...thisWeek,
+      "scheduled_at@gt": week.now,
+      "scheduled_at@lte": week.to,
     },
   });
   const letters = useScopedList<RecommendationLetter>(
@@ -112,16 +118,16 @@ export const PipelineHealth = () => {
   });
   const [isShowingStuck, setIsShowingStuck] = useState(false);
   const hiddenStuck = (stuck.total ?? 0) - (stuck.data?.length ?? 0);
-  const queries = [active, submissions, held, planned, letters, stuck];
+  const queries = [active, submissions, past, coming, letters, stuck];
   // a retry keeps the block on screen, with its other figures
   const isPending = queries.some(
     (query) => query.isPending && !query.errorUpdateCount,
   );
   const failed = queries.filter((query) => query.isLoadingError);
   const interviews =
-    held.total == null || planned.total == null
+    past.total == null || coming.total == null
       ? undefined
-      : held.total + planned.total;
+      : past.total + coming.total;
 
   return (
     <DashboardSection

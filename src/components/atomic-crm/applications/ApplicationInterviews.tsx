@@ -62,6 +62,8 @@ export const ApplicationInterviews = ({
     sort: { field: "scheduled_at", order: "ASC" },
   });
   const name = candidateName(application);
+  // a declined application has no interview ahead of it
+  const isDeclined = isDeclinedKind(application.stage_kind);
 
   const handleOutcome = (interview: Interview) => {
     setLogging(null);
@@ -87,7 +89,7 @@ export const ApplicationInterviews = ({
         <h3 id="application-interviews-title" className="font-medium">
           {t("interviews")}
         </h3>
-        {canWork ? (
+        {canWork && !isDeclined ? (
           <Button
             type="button"
             variant="outline"
@@ -107,6 +109,11 @@ export const ApplicationInterviews = ({
             const scheduledAt = new Date(interview.scheduled_at);
             const canLog =
               interview.status === "scheduled" ? scheduledAt <= now : false;
+            // an outcome can be corrected, but nothing happened yet at an
+            // interview cancelled ahead of its time
+            const canEditOutcome =
+              interview.status !== "scheduled" &&
+              !(interview.status === "cancelled" && scheduledAt > now);
             return (
               <li
                 key={interview.id}
@@ -148,7 +155,7 @@ export const ApplicationInterviews = ({
                 ) : null}
                 {canWork ? (
                   <div className="flex flex-wrap gap-2">
-                    {canLog || interview.status !== "scheduled" ? (
+                    {canLog || canEditOutcome ? (
                       <Button
                         type="button"
                         variant={canLog ? "default" : "ghost"}
@@ -160,14 +167,16 @@ export const ApplicationInterviews = ({
                     ) : null}
                     {interview.status === "scheduled" ? (
                       <>
-                        <Button
-                          type="button"
-                          variant="outline"
-                          size="sm"
-                          onClick={() => setRescheduling(interview)}
-                        >
-                          {t("reschedule")}
-                        </Button>
+                        {isDeclined ? null : (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setRescheduling(interview)}
+                          >
+                            {t("reschedule")}
+                          </Button>
+                        )}
                         <Button
                           type="button"
                           variant="ghost"
