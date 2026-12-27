@@ -48,6 +48,7 @@ const buildData = (): Partial<Db> =>
         unit_type: "field-unit",
         region: "Northern",
         notes: "Interviews on Tuesdays",
+        description: "About this unit",
       }),
       buildUnit({ id: 2, name: "Unit Beta" }),
     ],
@@ -130,12 +131,43 @@ describe("Unit page", () => {
       .element(screen.getByRole("link", { name: "Edit" }))
       .toBeVisible();
     await expect
-      .element(screen.getByRole("link", { name: "New vacancy" }))
+      .element(screen.getByRole("button", { name: "New vacancy" }))
       .toBeVisible();
     await expect
       .element(screen.getByText("Interviews on Tuesdays"))
       .toBeVisible();
   });
+
+  it.each([
+    ["desktop", false],
+    ["phone", true],
+  ])(
+    "opens the vacancy form with this unit preselected on %s",
+    async (_, isMobile) => {
+      mockIsMobile.mockReturnValue(isMobile);
+      const screen = await renderUnit();
+
+      await screen.getByRole("button", { name: "New vacancy" }).click();
+
+      const form = screen.getByRole("dialog");
+      await expect
+        .element(form.getByRole("combobox", { name: "Unit", exact: true }))
+        .toHaveTextContent("Unit Alpha");
+      // nothing else of the unit is carried into the new vacancy
+      await expect
+        .element(form.getByRole("textbox", { name: "Description" }))
+        .toHaveValue("");
+      await form
+        .getByRole("textbox", { name: "Title", exact: true })
+        .fill("Radio operator");
+      await form.getByRole("textbox", { name: /^Position code/ }).fill("P-202");
+      await form.getByRole("button", { name: "Save" }).click();
+
+      await expect
+        .element(screen.getByRole("heading", { name: "Radio operator" }))
+        .toBeVisible();
+    },
+  );
 
   it("lists this unit's vacancies with position code, filled, funnel and decision-maker", async () => {
     const screen = await renderUnit();
