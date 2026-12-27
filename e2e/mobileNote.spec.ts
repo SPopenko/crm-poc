@@ -31,7 +31,7 @@ test.describe("notes from the mobile menu", () => {
     await page.getByRole("button", { name: "Sign in" }).click();
     await expect(page.getByRole("link", { name: "Candidates" })).toBeVisible();
 
-    await page.getByRole("button", { name: "Create" }).click();
+    await page.getByRole("button", { name: "Create", exact: true }).click();
     await page.getByRole("menuitem", { name: "Note" }).click();
     await page.getByPlaceholder("Add a note").fill("Met at the fair");
     await page.getByRole("combobox").click();

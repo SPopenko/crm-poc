@@ -58,6 +58,9 @@ test.describe("recruiter opening a vacancy", () => {
       page.getByRole("heading", { name: "Head of Engineering" }),
     ).toBeVisible();
 
+    // saved without a recruiter: unassigned until someone takes it
+    await page.getByRole("button", { name: "Take this vacancy" }).click();
+
     await page.getByRole("button", { name: "Add candidates" }).first().click();
     const dialog = page.getByRole("dialog");
     await dialog.getByRole("checkbox", { name: "Ada Lovelace" }).click();

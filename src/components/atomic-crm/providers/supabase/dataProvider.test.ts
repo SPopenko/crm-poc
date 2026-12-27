@@ -1,14 +1,33 @@
 import type { GetListParams } from "ra-core";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { getAuthProvider } from "./authProvider";
 import { getDataProvider } from "./dataProvider";
 
-const rpc = vi.fn();
+const { rpc, invoke, upload, getSession, getUser, single } = vi.hoisted(() => ({
+  rpc: vi.fn(),
+  invoke: vi.fn(),
+  upload: vi.fn(),
+  getSession: vi.fn(),
+  getUser: vi.fn(),
+  single: vi.fn(),
+}));
+
+const PUBLIC_URL =
+  "http://localhost:54321/storage/v1/object/public/attachments/0.1.png";
 
 vi.mock("./supabase", () => ({
   getSupabaseClient: () => ({
     rpc,
-    auth: { getSession: async () => ({ data: { session: null } }) },
+    functions: { invoke },
+    auth: { getSession, getUser },
+    from: () => ({ select: () => ({ match: () => ({ single }) }) }),
+    storage: {
+      from: () => ({
+        upload,
+        getPublicUrl: () => ({ data: { publicUrl: PUBLIC_URL } }),
+      }),
+    },
   }),
 }));
 
@@ -26,6 +45,7 @@ let requests: URL[] = [];
 beforeEach(() => {
   requests = [];
   rpc.mockReset();
+  getSession.mockResolvedValue({ data: { session: null } });
   vi.spyOn(window, "fetch").mockImplementation(async (input) => {
     requests.push(new URL(String(input)));
     return new Response("[]", {
@@ -283,5 +303,70 @@ describe("globalSearch", () => {
     await expect(
       getDataProvider().globalSearch("acme", ["units"], 10),
     ).rejects.toMatchObject({ status: 401 });
+  });
+});
+
+describe("staffUpdate", () => {
+  const newPicture = () => ({
+    src: "data:image/png;base64,iVBORw0KGgo=",
+    title: "me.png",
+    rawFile: new File(["x"], "me.png", { type: "image/png" }),
+  });
+  const sentBody = () => invoke.mock.calls[0][1].body;
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+    invoke.mockResolvedValue({ data: { data: { id: 1 } }, error: null });
+    upload.mockResolvedValue({ error: null });
+  });
+
+  it("uploads a new picture and sends its stored URL, leaving the form value alone", async () => {
+    const avatar = newPicture();
+    const original = { ...avatar };
+
+    await getDataProvider().staffUpdate(1, { avatar });
+
+    expect(upload).toHaveBeenCalledTimes(1);
+    expect(sentBody().avatar.src).toBe(PUBLIC_URL);
+    expect(avatar).toEqual(original);
+  });
+
+  it("does not call the users function when the upload fails", async () => {
+    upload.mockResolvedValue({ error: new Error("refused") });
+
+    await expect(
+      getDataProvider().staffUpdate(1, { avatar: newPicture() }),
+    ).rejects.toThrow("Failed to upload attachment");
+    expect(invoke).not.toHaveBeenCalled();
+  });
+
+  it("sends null to remove the picture", async () => {
+    await getDataProvider().staffUpdate(1, { avatar: null });
+
+    expect(sentBody().avatar).toBeNull();
+  });
+
+  it("lets the next identity read see the change", async () => {
+    getUser.mockResolvedValue({ data: { user: { id: "u1" } }, error: null });
+    getSession.mockResolvedValue({
+      data: { session: { user: { id: "u1" } } },
+      error: null,
+    });
+    single.mockResolvedValue({
+      data: { id: 1, first_name: "John", last_name: "Doe" },
+      error: null,
+    });
+    const { getIdentity } = getAuthProvider();
+    await getIdentity!();
+    single.mockResolvedValue({
+      data: { id: 1, first_name: "Jane", last_name: "Doe" },
+      error: null,
+    });
+
+    await getDataProvider().staffUpdate(1, { first_name: "Jane" });
+
+    await expect(getIdentity!()).resolves.toMatchObject({
+      fullName: "Jane Doe",
+    });
   });
 });

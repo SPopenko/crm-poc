@@ -51,6 +51,17 @@ describe("getStaffErrorNotification", () => {
     });
   });
 
+  it("says how to send an invitation that failed", () => {
+    expect(
+      getStaffErrorNotification(
+        Object.assign(new Error("Failed to send invitation mail"), {
+          code: "invitation_not_sent",
+        }),
+        "resources.staff.create.error",
+      ).message,
+    ).toBe("crm.profile.invitation_not_sent");
+  });
+
   it("names the address that is already the main one", () => {
     expect(
       getStaffErrorNotification(

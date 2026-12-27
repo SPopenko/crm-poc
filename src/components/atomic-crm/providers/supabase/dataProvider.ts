@@ -23,7 +23,7 @@ import type { ConfigurationContextValue } from "../../root/ConfigurationContext"
 import { ATTACHMENTS_BUCKET } from "../commons/attachments";
 import { isSafeObjectName, safeExtension } from "./objectNames";
 import { config } from "../../root/config";
-import { getIsInitialized } from "./authProvider";
+import { clearStaffMemberCache, getIsInitialized } from "./authProvider";
 import { batchedIdMethods } from "./idBatches";
 import { toSearchFilter, withUniqueOrder } from "./listQuery";
 import { getCandidatesList } from "./candidateSearch";
@@ -196,6 +196,16 @@ const getDataProviderWithCustomMethods = () => {
         disabled,
       } = data;
 
+      let storedAvatar = avatar;
+      if (avatar?.rawFile instanceof File) {
+        // A copy: the form still shows the preview held by the original
+        storedAvatar = await uploadToBucket({ ...avatar });
+        // uploadToBucket gives the picture back as it is if it cannot read it
+        if (/^(data|blob):/.test(storedAvatar.src)) {
+          throw new Error("Failed to upload attachment");
+        }
+      }
+
       const { data: updatedData, error } =
         await getSupabaseClient().functions.invoke<{
           data: StaffMember;
@@ -209,7 +219,7 @@ const getDataProviderWithCustomMethods = () => {
             last_name,
             administrator,
             disabled,
-            avatar: toStoredFileUrls(avatar),
+            avatar: toStoredFileUrls(storedAvatar),
           },
         });
 
@@ -230,6 +240,7 @@ const getDataProviderWithCustomMethods = () => {
         );
       }
 
+      clearStaffMemberCache();
       return updatedData.data;
     },
     async updatePassword(id: Identifier) {
