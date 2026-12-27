@@ -183,12 +183,13 @@ test.describe("data protection rules", () => {
     };
     const ended = await candidate("Ended", [old.id]);
     const active = await candidate("Active", [old.id, open.id]);
+    const purgedNumber = uniqueTag();
     const letter = await insert("recommendation_letters", {
       application_id: ended.applications[0].id,
       candidate_id: ended.candidate.id,
       vacancy_id: old.id,
       // a deleted number stays taken in the audit log, across runs
-      letter_number: uniqueTag(),
+      letter_number: purgedNumber,
       decision_date: "2020-01-15",
       body: "Personal text",
     });
@@ -236,7 +237,11 @@ test.describe("data protection rules", () => {
       .eq("entity_id", letter.id)
       .eq("action", "delete")
       .single();
-    expect(snapshot.data!.old_value).toMatchObject({ purged: true });
+    expect(snapshot.data!.old_value).toMatchObject({
+      purged: true,
+      // the number stays taken after the purge
+      letter_number: purgedNumber,
+    });
     expect(snapshot.data!.old_value).not.toHaveProperty("body");
     const merged = await adminSupabase
       .from("audit_log")
