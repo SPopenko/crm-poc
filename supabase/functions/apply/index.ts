@@ -66,7 +66,7 @@ const findOpenVacancy = async (id: number) => {
     .maybeSingle();
   if (error) console.error("apply: vacancy lookup failed", error);
   const isOpen = data?.status === "active" && data.is_public;
-  return { vacancy: isOpen ? data : null, failed: Boolean(error) };
+  return { vacancy: isOpen ? data : null, hasFailed: Boolean(error) };
 };
 
 const handleGet = async (req: Request) => {
@@ -74,8 +74,8 @@ const handleGet = async (req: Request) => {
   if (!Number.isSafeInteger(id) || id <= 0) {
     return createErrorResponse(400, "Invalid vacancy");
   }
-  const { vacancy, failed } = await findOpenVacancy(id);
-  if (failed) return createErrorResponse(500, "Could not load the vacancy");
+  const { vacancy, hasFailed } = await findOpenVacancy(id);
+  if (hasFailed) return createErrorResponse(500, "Could not load the vacancy");
   if (!vacancy) return createErrorResponse(404, "Vacancy not found");
   const unit = Array.isArray(vacancy.units) ? vacancy.units[0] : vacancy.units;
   return json({
@@ -101,8 +101,8 @@ const handlePost = async (req: Request) => {
   }
   const input = result.value;
 
-  const { vacancy, failed } = await findOpenVacancy(input.vacancyId);
-  if (failed) {
+  const { vacancy, hasFailed } = await findOpenVacancy(input.vacancyId);
+  if (hasFailed) {
     return createErrorResponse(500, "Could not save the application");
   }
   if (!vacancy) return createErrorResponse(404, "Vacancy not found");

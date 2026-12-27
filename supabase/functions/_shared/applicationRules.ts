@@ -6,6 +6,8 @@
 const MIN_AGE_YEARS = 14;
 const MAX_AGE_YEARS = 100;
 const MIN_NAME_LENGTH = 2;
+const MAX_NAME_LENGTH = 200;
+const MAX_EMAIL_LENGTH = 254;
 const EMAIL_PATTERN = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 const PHONE_PATTERN = /^\+?[0-9 ()\-.]{7,24}$/;
 const DOCUMENT_PATTERN = /^[\p{L}\p{N} \-/]{3,40}$/u;
@@ -62,6 +64,8 @@ export const readApplicant = (
   today: Date = new Date(),
 ) => {
   const errors: FieldErrors = {};
+  // Answers are read one character past their limit, so that an over-long one
+  // is refused rather than saved cut off
   const check = (
     field: ApplicantField,
     value: string | null,
@@ -71,17 +75,20 @@ export const readApplicant = (
     else if (!isValid(value)) errors[field] = "invalid";
   };
 
-  const fullName = readText(input.full_name, 200);
+  const fullName = readText(input.full_name, MAX_NAME_LENGTH + 1);
   check(
     "full_name",
     fullName,
-    (name) => name.length >= MIN_NAME_LENGTH && !UNSAFE_NAME_PATTERN.test(name),
+    (name) =>
+      name.length >= MIN_NAME_LENGTH &&
+      name.length <= MAX_NAME_LENGTH &&
+      !UNSAFE_NAME_PATTERN.test(name),
   );
 
   const dateOfBirth = readText(input.date_of_birth, 10);
   check("date_of_birth", dateOfBirth, (date) => isWorkingAge(date, today));
 
-  const phone = readText(input.phone, 24);
+  const phone = readText(input.phone, 25);
   check("phone", phone, (value) => PHONE_PATTERN.test(value));
 
   const isUkrainian = input.citizenship === "UA";
@@ -90,13 +97,18 @@ export const readApplicant = (
     check("country", country, (code) => /^[A-Z]{2}$/.test(code));
   }
 
-  const documentNumber = readText(input.document_number, 40);
+  const documentNumber = readText(input.document_number, 41);
   check("document_number", documentNumber, (value) =>
     DOCUMENT_PATTERN.test(value),
   );
 
-  const email = readText(input.email, 254);
-  if (email && !EMAIL_PATTERN.test(email)) errors.email = "invalid";
+  const email = readText(input.email, MAX_EMAIL_LENGTH + 1);
+  if (
+    email &&
+    (email.length > MAX_EMAIL_LENGTH || !EMAIL_PATTERN.test(email))
+  ) {
+    errors.email = "invalid";
+  }
 
   if (input.consent !== true) errors.consent = "required";
 

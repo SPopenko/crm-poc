@@ -19,6 +19,7 @@ import {
 } from "../../../../supabase/functions/_shared/applicationRules";
 import {
   ApplyError,
+  type ApplyErrorKind,
   submitApplication,
   type ApplicationPayload,
 } from "./applyClient";
@@ -60,7 +61,8 @@ export const ApplyForm = ({
   const [experience, setExperience] = useState<boolean | null>(null);
   const [consent, setConsent] = useState(false);
   const [errors, setErrors] = useState<FieldErrors>({});
-  const [submitError, setSubmitError] = useState<string | null>(null);
+  // The kind, not the text, so that the message follows the form language
+  const [submitError, setSubmitError] = useState<ApplyErrorKind | null>(null);
   const [isSending, setIsSending] = useState(false);
 
   const countryNames = useMemo(() => {
@@ -117,13 +119,7 @@ export const ApplyForm = ({
       const refused = shownErrors(fields, citizenship);
       setErrors(refused);
       if (Object.keys(refused).length > 0) return;
-      setSubmitError(
-        kind === "too_many"
-          ? t.tooMany
-          : kind === "not_found"
-            ? t.vacancyMissing
-            : t.failed,
-      );
+      setSubmitError(kind);
     } finally {
       setIsSending(false);
     }
@@ -252,7 +248,11 @@ export const ApplyForm = ({
       </div>
       {submitError ? (
         <p className="text-sm text-destructive" role="alert">
-          {submitError}
+          {submitError === "too_many"
+            ? t.tooMany
+            : submitError === "not_found"
+              ? t.vacancyMissing
+              : t.failed}
         </p>
       ) : null}
       <Button type="submit" size="lg" disabled={isSending}>

@@ -51,3 +51,15 @@ describe("readApplicant", () => {
     expect(errorsOf({ [field]: value })).toEqual({ [field]: "invalid" });
   });
 });
+
+describe("over-long answers", () => {
+  it.each([
+    ["phone", "050 123 45 67  067 123 45 67"],
+    ["document_number", "A".repeat(41)],
+    ["full_name", "A".repeat(201)],
+    ["email", `${"a".repeat(250)}@b.co`],
+  ])("refuses %s instead of cutting it off", (field, value) => {
+    const { errors } = readApplicant({ ...valid, [field]: value }, TODAY);
+    expect(errors).toEqual({ [field]: "invalid" });
+  });
+});
