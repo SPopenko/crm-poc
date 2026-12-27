@@ -39,13 +39,16 @@ make build
 
 This will create a `dist` directory with the built application made of static HTML, CSS, and JS files. Upload this directory to the CDN of your choice (e.g. Netlify, Vercel, etc.).
 
-If you want to deploy it to GitHub pages, you can use the following command:
+If you want to deploy it to GitHub pages, add the documentation site to the build, then publish both:
 
 ```sh
+make doc-build-dist
 npm run ghpages:deploy
 ```
 
-The CRM will be available at `https://<username>.github.io/<repository>/`.
+The command replaces the whole content of the `gh-pages` branch with `dist`, and refuses to run if the documentation is missing from it.
+
+The CRM will be available at `https://<username>.github.io/<repository>/`, and its documentation at `https://<username>.github.io/<repository>/doc/`. In your own copy, set `base` in `doc/astro.config.mjs` to `/<repository>/doc/`, or the documentation pages load without their styles.
 
 ## Runtime Configuration
 
@@ -90,11 +93,11 @@ If you've modified the code, run the following command to deploy a new version o
 make prod-deploy
 ```
 
-It will apply migrations, deploy edge functions and push the built applications to the `gh-pages` branch.
+It will apply migrations, deploy edge functions and push the built app and its documentation to the `gh-pages` branch.
 
 ## Automating Deployments With GitHub Actions
 
-The repository contains GitHub actions for continuous integration and delivery. On every push to the `main` branch, the check GitHub action builds the frontend once and runs the tests against that build. Once all checks pass, the deploy action updates the Supabase instance and deploys that same build to GitHub Pages, with a `config.js` generated from the secrets and variables below (see [Runtime Configuration](#runtime-configuration)).
+The repository contains GitHub actions for continuous integration and delivery. On every push to the `main` branch, the check GitHub action builds the frontend and the documentation once and runs the tests against that build. Once all checks pass, the deploy action updates the Supabase instance and deploys that same build to GitHub Pages, with a `config.js` generated from the secrets and variables below (see [Runtime Configuration](#runtime-configuration)).
 
 The deploy action skips the deployment until Supabase is configured. To enable it:
 

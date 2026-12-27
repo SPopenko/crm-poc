@@ -225,12 +225,13 @@ jobs:
               run: |
                   echo "Deploying to pages to $DEPLOY_REPOSITORY"
                   git remote set-url origin "$DEPLOY_REMOTE"
-                  git remote add production "$DEPLOY_REMOTE"
                   git config --global user.email support+actions@github.com
                   git config --global user.name github-actions-bot
 
             - if: ${{ env.IS_SUPABASE_CONFIGURED }}
               name: 📡 Deploy GitHub pages
-              run: npx gh-pages --remote production -d dist -b ${{ vars.DEPLOY_BRANCH || 'gh-pages' }}
+              # Publishes to the origin remote set above
+              run: npm run ghpages:deploy
               env:
+                  DEPLOY_BRANCH: ${{ vars.DEPLOY_BRANCH || 'gh-pages' }}
                   GITHUB_TOKEN: ${{ secrets.DEPLOY_TOKEN || secrets.GITHUB_TOKEN }}

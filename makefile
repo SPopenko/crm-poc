@@ -111,7 +111,7 @@ build-demo: ## build the app in demo mode
 prod-start: build supabase-deploy
 	open http://127.0.0.1:3000 && npx serve -l tcp://127.0.0.1:3000 dist
 
-prod-deploy: build supabase-deploy
+prod-deploy: build doc-build-dist supabase-deploy
 	npm run ghpages:deploy
 
 supabase-remote-init:
@@ -164,11 +164,11 @@ doc-dev:
 doc-build:
 	@(cd doc && npm run build)
 
+doc-build-dist: doc-install ## build the documentation into dist/doc, to publish it with the app (after `make build`)
+	@(cd doc && npm run build -- --outDir ../dist/doc)
+
 doc-preview: doc-build
 	@(cd doc && npm run preview)
-
-doc-deploy:
-	@(cd doc && npx gh-pages -b gh-pages -d dist -e doc -m "Deploy docs" --remove doc)
 
 storybook: ## start storybook
 	npm run storybook
