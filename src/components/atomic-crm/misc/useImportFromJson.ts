@@ -10,13 +10,13 @@ import {
 import { JSONParser, type JsonTypes } from "@streamparser/json-whatwg";
 import mime from "mime/lite";
 import type { CrmDataProvider } from "../providers/types";
-import type { RAFile, Tag } from "../types";
-import { colors } from "../tags/colors";
+import type { RAFile } from "../types";
 import { candidateGender } from "../candidates/candidateModel";
 import {
   createImportDuplicateChecker,
-  createPossibleDuplicateTagResolver,
+  POSSIBLE_DUPLICATE_TAG,
 } from "../candidates/duplicates/importDuplicates";
+import { createImportTagResolver } from "./createImportTagResolver";
 import { validateImportFile } from "./importFileValidation";
 import {
   isUnit,
@@ -157,18 +157,16 @@ export const useImportFromJson = (): [
       return;
     }
     const isDuplicate = createImportDuplicateChecker(dataProvider);
-    const getDuplicateTagId = createPossibleDuplicateTagResolver(dataProvider);
+    const getTagId = createImportTagResolver(dataProvider);
 
     const idsMaps: {
       staff: Record<number, Identifier>;
       units: Record<number, Identifier>;
       candidates: Record<number, Identifier>;
-      tags: Record<string, Identifier>;
     } = {
       staff: {},
       units: {},
       candidates: {},
-      tags: {},
     };
 
     const importStaffMember = async (
@@ -392,31 +390,14 @@ export const useImportFromJson = (): [
           phone_jsonb,
         });
 
-        let tagsIds: Array<Identifier> = [];
-        if (dataToImport.tags && Array.isArray(dataToImport.tags)) {
-          tagsIds = await Promise.all(
-            dataToImport.tags.map(async (tag) => {
-              if (idsMaps.tags[tag]) {
-                return idsMaps.tags[tag];
-              }
-              const { data } = await dataProvider.create<Tag>("tags", {
-                data: {
-                  name: tag,
-                  color: colors[Math.floor(Math.random() * colors.length)],
-                },
-              });
-              idsMaps.tags[tag] = data.id;
-              return data.id;
-            }),
-          );
-        }
-
-        if (isDuplicateRecord) {
-          const duplicateTagId = await getDuplicateTagId();
-          if (duplicateTagId != null && !tagsIds.includes(duplicateTagId)) {
-            tagsIds = [...tagsIds, duplicateTagId];
-          }
-        }
+        const tagNames = [
+          ...(Array.isArray(dataToImport.tags) ? dataToImport.tags : []),
+          ...(isDuplicateRecord ? [POSSIBLE_DUPLICATE_TAG] : []),
+        ]
+          .filter((name): name is string => typeof name === "string")
+          .map((name) => name.trim())
+          .filter(Boolean);
+        const tagsIds = await Promise.all([...new Set(tagNames)].map(getTagId));
 
         const { data } = await dataProvider.create("candidates", {
           data: {

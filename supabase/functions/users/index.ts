@@ -12,10 +12,8 @@ import {
 import { findForbiddenChange } from "./profileRules.ts";
 import { canInviteAgain } from "./invitationRules.ts";
 import { getStoredFileNames } from "../_shared/candidateNames.ts";
-import {
-  ATTACHMENTS_BUCKET,
-  getUnreferencedNames,
-} from "../_shared/unreferencedFiles.ts";
+import { ATTACHMENTS_BUCKET } from "../_shared/storageTypes.ts";
+import { getUnreferencedNames } from "../_shared/unreferencedFiles.ts";
 
 const BAN_DURATION = "87600h";
 

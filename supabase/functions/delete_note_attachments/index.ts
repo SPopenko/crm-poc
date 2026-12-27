@@ -1,15 +1,13 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { sql } from "https://esm.sh/kysely@0.27.2";
 import { db } from "../_shared/db.ts";
+import { ATTACHMENTS_BUCKET } from "../_shared/storageTypes.ts";
 import { supabaseAdmin } from "../_shared/supabaseAdmin.ts";
 import {
   getCandidateNames,
   type WebhookPayload,
 } from "../_shared/candidateNames.ts";
-import {
-  ATTACHMENTS_BUCKET,
-  getUnreferencedNames,
-} from "../_shared/unreferencedFiles.ts";
+import { getUnreferencedNames } from "../_shared/unreferencedFiles.ts";
 
 // The note and candidate triggers call this function when files are dropped,
 // sending the files as they were before the change. Only the database can call

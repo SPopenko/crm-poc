@@ -75,12 +75,12 @@ export type Unit = {
 
 export type EmailAndType = {
   email: string;
-  type: "Work" | "Home" | "Other";
+  type: "Work" | "Home" | "Other" | "Mobile";
 };
 
 export type PhoneNumberAndType = {
   number: string;
-  type: "Work" | "Home" | "Other";
+  type: "Work" | "Home" | "Other" | "Mobile";
 };
 
 export type Candidate = {

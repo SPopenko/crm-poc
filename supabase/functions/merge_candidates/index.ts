@@ -6,6 +6,7 @@ import { createErrorResponse } from "../_shared/utils.ts";
 import { AuthMiddleware, UserMiddleware } from "../_shared/authentication.ts";
 import { getUserStaffMember } from "../_shared/getUserStaffMember.ts";
 import { sharesIdentifier } from "../_shared/samePerson.ts";
+import { mergeSubmission } from "../_shared/mergeSubmission.ts";
 import { parseMergeRequest } from "./validate.ts";
 
 type Candidate = Selectable<CandidatesTable>;
@@ -244,16 +245,19 @@ async function mergeCandidates(
               .executeTakeFirstOrThrow(),
           ),
         );
-        if (stageRank(droppedRow) > stageRank(keptRow)) {
+        const further = stageRank(droppedRow) > stageRank(keptRow);
+        const submission = mergeSubmission(keptRow, droppedRow);
+        if (further || submission) {
           await trx
             .updateTable("applications")
             .set({
-              stage_id: droppedRow.stage_id,
-              stage_entered_at: droppedRow.stage_entered_at,
-              rejection_reason: droppedRow.rejection_reason,
-              rejected_at: droppedRow.rejected_at,
-              submitted_at: keptRow.submitted_at ?? droppedRow.submitted_at,
-              submitted_by: keptRow.submitted_by ?? droppedRow.submitted_by,
+              ...(further && {
+                stage_id: droppedRow.stage_id,
+                stage_entered_at: droppedRow.stage_entered_at,
+                rejection_reason: droppedRow.rejection_reason,
+                rejected_at: droppedRow.rejected_at,
+              }),
+              ...submission,
             })
             .where("id", "=", kept.id)
             .execute();

@@ -50,7 +50,8 @@ export const NoteCreateSheet = ({
     if (!candidate) return;
     update("candidates", {
       id: referenceRecordId as unknown as Identifier,
-      data: { last_seen: new Date().toISOString(), status: data.status },
+      // the sheet has no status input, so the candidate's status is not sent
+      data: { last_seen: new Date().toISOString() },
       previousData: candidate,
     });
     redirect(`/candidates/${referenceRecordId}/notes/${data.id}`);

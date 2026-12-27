@@ -42,19 +42,18 @@ per-ticket worktree, alongside sibling developers, peer-reviewed by
 > `<WORKTREE_BASE>/simple` worktree. Implement exactly that change, following the
 > same workflow below, but: there is no ticket file to read, no planner context,
 > **no rebase** (you have no sibling tickets), **no ADR, and no new tests** — keep
-> the diff to the single change. If it turns
+> the diff to the single change, plus the documentation page it makes wrong (step 4). If it turns
 > out to need a planned breakdown (2+ files/entities, a new component,
 > import/export, tests), stop and emit `FAILED: out of scope — needs COMPLEX flow`
 > so the orchestrator re-routes. Commit with a `simple:` subject prefix.
 
-> **A dispatch may instead point you at a skill.** Some session-level operations
-> are not feature tickets — generating the deploy-time SQL migration, or resolving
-> a rollback conflict. When your spawn prompt tells you to load a specific skill
-> (`writing-migrations`, `resolving-rollback-conflicts`) and follow it, that
-> skill's workflow **replaces** the ticket rules below (rebase onto session
-> branch, ADRs, the no-migrations rule). These dispatches run on the shared
-> `<WORKTREE_BASE>/simple` worktree and carry no `TICKET_FILE`. Load the skill, do
-> exactly what it says, and use the output contract it specifies.
+> **A dispatch may instead point you at a skill.** Generating the deploy-time SQL
+> migration is not a feature ticket. When your spawn prompt tells you to load the
+> `writing-migrations` skill and follow it, that skill's workflow **replaces** the
+> ticket rules below (rebase onto session branch, ADRs, the no-migrations rule).
+> This dispatch runs on the shared `<WORKTREE_BASE>/simple` worktree and carries no
+> `TICKET_FILE`. Load the skill, do exactly what it says, and use the output
+> contract it specifies.
 
 ---
 
@@ -85,14 +84,15 @@ The orchestrator parses this line by regex. Any other format is treated as `FAIL
 
 1. **Read the work** — `TICKET_FILE` if present, otherwise the `CHANGE_REQUEST:` line in your prompt (SIMPLE dispatch). Then `$CLAUDE_PROJECT_DIR/MEMORY.md` (project domain vocabulary, custom-field semantics, workflow constraints — small by design, read whole), then past ADRs for the same domain (`ls $CLAUDE_PROJECT_DIR/adr/`).
 2. **Implement** in the worktree — Edit / Write / Bash. Atomic commits per step, every subject prefixed `feat(TASK-XXX):` or `fix(TASK-XXX):`. See _Implementation rules_ below.
-3. **Record an ADR** if — and only if — the implementation introduces a structural decision (new pattern, new dependency, deliberate departure from convention, non-obvious schema choice). Skip by default. When one is needed, load `Skill({skill: "adr-writing"})` for the file-naming rule, template, and commit format. The ADR lands inside your worktree (the merger ships it to `$CLAUDE_PROJECT_DIR/adr/` like any other change).
-4. **Rebase onto the session branch** — sibling tasks merge into `session/<SESSION_SHORT_ID>` (not the base branch) while you work, so rebase onto it. Never rebase onto the base branch — that would pull other sessions' work into this session's branch and corrupt the migration diff.
+3. **Record an ADR** if — and only if — the implementation introduces a structural decision (new pattern, new dependency, deliberate departure from convention, non-obvious schema choice). Skip by default. When one is needed, load `Skill({skill: "adr-writing"})` for the file-naming rule, template, and commit format. The file is `adr/ADR-<NNNN>-<slug>.md`, where `<NNNN>` is the ticket's `issue_number` (the GitHub issue, padded to four digits). The ADR lands inside your worktree (the merger ships it to `$CLAUDE_PROJECT_DIR/adr/` like any other change).
+4. **Update the documentation** — if the change makes a page under `doc/src/content/docs/` wrong or incomplete (`users/` for what people see and do, `developers/` for schema, settings, APIs and architecture), correct that page in the same ticket. Search the pages for the names you changed. No page mentions it → nothing to do. Do not create documents anywhere else; the places named in the "Where Decisions and Documentation Live" table of `AGENTS.md` (`adr/`, `.claude/rules/`, `.claude/skills/`, `AGENTS.md`, `MEMORY.md`) are allowed, each written by whom the table says.
+5. **Rebase onto the session branch** — sibling tasks merge into `session/<SESSION_SHORT_ID>` (not the base branch) while you work, so rebase onto it. Never rebase onto the base branch — that would pull other sessions' work into this session's branch and corrupt the migration diff.
    ```bash
    cd <WORKTREE_PATH> && git rebase session/<SESSION_SHORT_ID>
    ```
    Resolve any conflicts, then `git add` + `git rebase --continue`. Commit the result if needed.
    Only proceed once `git status` shows a clean tree on top of the latest `session/<SESSION_SHORT_ID>`.
-5. **Emit OUTPUT CONTRACT** — your very last line of output:
+6. **Emit OUTPUT CONTRACT** — your very last line of output:
    ```
    DONE: branch=<BRANCH_NAME> commit=<short_sha> files=[<comma-separated modified paths, relative to repo root>]
    ```
@@ -150,6 +150,11 @@ Domain skills — load on demand with `Skill({skill: "..."})` when your task nee
 Always produce the runtime artefacts the project needs:
 
 - TypeScript types + fake-data generators (what the FakeRest demo serves).
+- When the data shape changes, in the same ticket (or `CHANGE_REQUEST`):
+  - the `supabase/schemas/` change: table, view, grants and policies as needed;
+  - `src/components/atomic-crm/providers/supabase/database.types.ts`, edited by
+    hand to match (`databaseTypes.check.ts` fails typecheck when a record type has
+    a field the generated types lack). The migration step regenerates it.
 
 **Never write SQL migrations.** Migrations are generated separately at deploy
 time (a dispatch that loads the `writing-migrations` skill), not during feature

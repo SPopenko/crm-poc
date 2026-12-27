@@ -1,9 +1,6 @@
 import { sql } from "https://esm.sh/kysely@0.27.2";
 import { db } from "./db.ts";
 
-export const ATTACHMENTS_BUCKET =
-  Deno.env.get("VITE_ATTACHMENTS_BUCKET") || "attachments";
-
 // Returns the files that no row uses anymore, among the given ones.
 //
 // A file counts as used when its number (`0.8262106278726917` for
