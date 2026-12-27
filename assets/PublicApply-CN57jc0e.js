@@ -1,0 +1,1 @@
+import{n as e}from"./index-j9uWiwFC.js";import{Rr as t,Sn as n,u as r,wr as i}from"./stageKinds-lVu3WwF9.js";import{ApplyPage as a}from"./ApplyPage-DD0tE6Vx.js";var o=e(),s=new i,PublicApply=()=>(0,o.jsx)(t,{client:s,children:(0,o.jsx)(r,{children:(0,o.jsx)(n,{children:(0,o.jsx)(a,{})})})});export{PublicApply as default};
