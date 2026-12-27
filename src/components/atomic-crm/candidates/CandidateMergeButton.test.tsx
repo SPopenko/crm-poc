@@ -1,6 +1,7 @@
 import { RecordContextProvider, ResourceContextProvider } from "ra-core";
 import { focusManager } from "@tanstack/react-query";
 import { render } from "vitest-browser-react";
+import { userEvent } from "vitest/browser";
 
 import { buildCandidate, createCrmDb, StoryWrapper } from "@/test/StoryWrapper";
 import { createDataProvider } from "../providers/fakerest";
@@ -168,5 +169,19 @@ describe("CandidateMergeButton", () => {
     await expect
       .poll(() => dialog.element().textContent)
       .toContain("All data moves to Cid Other.");
+  });
+
+  it("stays open while the merge is running", async () => {
+    const { dialog, mergeButton, pick, lookup, mergeCandidates } =
+      await setup();
+    mergeCandidates.mockReturnValue(new Promise(() => {}));
+    lookup.release();
+    await pick(/Cid Other/);
+    await mergeButton.click();
+    await expect.poll(() => mergeCandidates.mock.calls.length).toBe(1);
+
+    await userEvent.keyboard("{Escape}");
+
+    await expect.element(dialog).toBeVisible();
   });
 });

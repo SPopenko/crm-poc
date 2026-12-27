@@ -1,3 +1,4 @@
+import { useIsMutating } from "@tanstack/react-query";
 import { useState } from "react";
 import { Merge } from "lucide-react";
 import { useRecordContext, useTranslate } from "ra-core";
@@ -44,11 +45,14 @@ interface CandidateMergeDialogProps {
 const CandidateMergeDialog = ({ open, onClose }: CandidateMergeDialogProps) => {
   const loserCandidate = useRecordContext<Candidate>();
   const translate = useTranslate();
+  // closing would unmount the form and lose its pending state: a reopened
+  // dialog could then send the same merge twice
+  const isMerging = useIsMutating({ mutationKey: ["candidates", "merge"] }) > 0;
 
   if (!loserCandidate) return null;
 
   return (
-    <Dialog open={open} onOpenChange={onClose}>
+    <Dialog open={open} onOpenChange={() => !isMerging && onClose()}>
       <DialogContent className="md:min-w-lg max-w-2xl">
         <DialogHeader>
           <DialogTitle>
