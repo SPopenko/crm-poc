@@ -169,7 +169,7 @@ const createUser = async (
   if (error) fail(`creating user ${email}: ${error.message}`);
   const staffMemberId =
     (await findStaffMemberIdByEmail(supabase, email)) ??
-    fail(`no sale was created for ${email}`);
+    fail(`no staff member was created for ${email}`);
   if (staffMember.avatar) {
     await supabase
       .from("staff")

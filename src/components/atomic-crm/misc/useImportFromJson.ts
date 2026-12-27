@@ -178,7 +178,7 @@ export const useImportFromJson = (): [
     ) => {
       try {
         if (!isStaffMember(dataToImport)) {
-          throw new Error(`Error while importing sale: Invalid data`);
+          throw new Error(`Error while importing staff member: Invalid data`);
         }
         const existingRecordResponse = await dataProvider.getList("staff", {
           filter: { email: dataToImport.email.trim() },
@@ -226,7 +226,7 @@ export const useImportFromJson = (): [
           ...old,
           status: "error",
           error: new Error(
-            `Error while importing sale: ${(err as Error).message}`,
+            `Error while importing staff member: ${(err as Error).message}`,
           ),
           failedImports: {
             ...old.failedImports,
@@ -526,7 +526,7 @@ export const useImportFromJson = (): [
       try {
         if (idsMaps.staff[dataToImport.staff_id] == null) {
           console.error(
-            `note ${dataToImport.text} has an invalid staff ID: ${dataToImport.staff_id}. Fallback to default sale`,
+            `note ${dataToImport.text} has an invalid staff ID: ${dataToImport.staff_id}. Fallback to default staff member`,
           );
         }
         if (idsMaps.candidates[dataToImport.candidate_id] == null) {
@@ -624,7 +624,7 @@ export const useImportFromJson = (): [
       try {
         if (idsMaps.staff[dataToImport.staff_id] == null) {
           console.error(
-            `task ${dataToImport.text} has an invalid staff ID: ${dataToImport.staff_id}. Fallback to default sale`,
+            `task ${dataToImport.text} has an invalid staff ID: ${dataToImport.staff_id}. Fallback to default staff member`,
           );
         }
         if (idsMaps.candidates[dataToImport.candidate_id] == null) {

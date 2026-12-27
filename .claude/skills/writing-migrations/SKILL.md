@@ -137,19 +137,19 @@ PostgREST queries the view, not the table — a missing update makes the
 column invisible to the app. The view's column order doesn't matter to API
 consumers (they address by name), so "append at end" has no API cost.
 
-Example — adding `importance` to `companies_summary` (the view ends with
-`count(...) as nb_deals, count(...) as nb_contacts`):
+Example — adding `importance` to `units_summary` (the view ends with
+`count(...) as nb_vacancies, count(...) as nb_candidates`):
 
 ```sql
-create or replace view public.companies_summary with (security_invoker = on) as
+create or replace view public.units_summary with (security_invoker = on) as
 select
     c.id, c.created_at, c.name, …, c.logo,
-    count(distinct d.id) as nb_deals,
-    count(distinct co.id) as nb_contacts,
+    count(distinct v.id) as nb_vacancies,
+    count(distinct co.id) as nb_candidates,
     c.importance                              -- LAST, after every existing item
-from public.companies c
-    left join public.deals d on c.id = d.company_id
-    left join public.contacts co on c.id = co.company_id
+from public.units c
+    left join public.vacancies v on c.id = v.unit_id
+    left join public.candidates co on c.id = co.unit_id
 group by c.id;
 ```
 

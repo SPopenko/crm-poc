@@ -48,6 +48,206 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/vacancies/vacancyModel.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/vacancies/useWorkableVacanciesFilter.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/vacancies/useVacancyPermissions.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/vacancies/useStagesByPipeline.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/vacancies/useCandidateMatches.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/vacancies/index.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/vacancies/duplicateVacancy.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/vacancies/closeVacancy.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/vacancies/VacancyStatusMenu.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/vacancies/VacancyShow.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/vacancies/VacancyList.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/vacancies/VacancyInputs.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/vacancies/VacancyHeader.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/vacancies/VacancyEditSheet.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/vacancies/VacancyDetails.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/vacancies/VacancyCreateSheet.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/vacancies/VacancyCloseDialog.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/vacancies/PipelineMiniBar.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/vacancies/AddCandidatesDialog.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/vacancies/pipeline/usePersistColumnOrder.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/vacancies/pipeline/boardColumns.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/vacancies/pipeline/VacancyPipelineBoard.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/vacancies/pipeline/PipelineColumn.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/vacancies/pipeline/ApplicationCard.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/vacancies/pipeline/AddCandidatesButton.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/vacancies/import/vacancyImportRows.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/vacancies/import/useVacancyImport.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/vacancies/import/VacancyImportDialog.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/vacancies/bulk/useBulkRecruiter.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/vacancies/bulk/bulkRights.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/vacancies/bulk/VacancyBulkEditDialog.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/vacancies/bulk/VacancyBulkCloseDialog.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/vacancies/bulk/VacancyBulkActions.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/units/useUnitApplications.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/units/unitStats.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/units/index.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/units/UnitVacanciesTab.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/units/UnitShow.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/units/UnitQuarterPanel.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/units/UnitListFilter.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/units/UnitList.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/units/UnitInputs.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/units/UnitEmpty.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/units/UnitEdit.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/units/UnitCreate.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/units/UnitContactPointsTab.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/units/UnitContactPointDialog.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/units/UnitAvatar.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/units/UnitAside.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/units/AutocompleteUnitInput.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/tasks/tasksPredicate.ts",
           "type": "registry:component"
         },
@@ -156,6 +356,38 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/staff/useGetStaffName.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/staff/staffErrorNotification.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/staff/index.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/staff/StaffList.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/staff/StaffInputs.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/staff/StaffEdit.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/staff/StaffCreate.tsx",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/staff/AccountManagerInput.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/settings/stageEditorContext.ts",
           "type": "registry:component"
         },
@@ -224,43 +456,11 @@
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/search/RecentContactsGroup.tsx",
+          "path": "src/components/atomic-crm/search/RecentCandidatesGroup.tsx",
           "type": "registry:component"
         },
         {
           "path": "src/components/atomic-crm/search/GlobalSearchButton.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/sales/useGetSalesName.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/sales/salesErrorNotification.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/sales/index.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/sales/SalesList.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/sales/SalesInputs.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/sales/SalesEdit.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/sales/SalesCreate.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/sales/AccountManagerInput.tsx",
           "type": "registry:component"
         },
         {
@@ -388,7 +588,15 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/providers/fakerest/dataGenerator/vacancies.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/providers/fakerest/dataGenerator/utils.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/providers/fakerest/dataGenerator/units.ts",
           "type": "registry:component"
         },
         {
@@ -408,7 +616,7 @@
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/providers/fakerest/dataGenerator/sales.ts",
+          "path": "src/components/atomic-crm/providers/fakerest/dataGenerator/staff.ts",
           "type": "registry:component"
         },
         {
@@ -420,27 +628,19 @@
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/providers/fakerest/dataGenerator/jobs.ts",
-          "type": "registry:component"
-        },
-        {
           "path": "src/components/atomic-crm/providers/fakerest/dataGenerator/index.ts",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/providers/fakerest/dataGenerator/contacts.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/providers/fakerest/dataGenerator/contactNotes.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/providers/fakerest/dataGenerator/companies.ts",
-          "type": "registry:component"
-        },
-        {
           "path": "src/components/atomic-crm/providers/fakerest/dataGenerator/catalog.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/providers/fakerest/dataGenerator/candidates.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/providers/fakerest/dataGenerator/candidateNotes.ts",
           "type": "registry:component"
         },
         {
@@ -472,7 +672,7 @@
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/providers/commons/mergeContacts.ts",
+          "path": "src/components/atomic-crm/providers/commons/mergeCandidates.ts",
           "type": "registry:component"
         },
         {
@@ -480,11 +680,11 @@
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/providers/commons/getFaviconUrl.ts",
+          "path": "src/components/atomic-crm/providers/commons/getUnitAvatar.ts",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/providers/commons/getCompanyAvatar.ts",
+          "path": "src/components/atomic-crm/providers/commons/getFaviconUrl.ts",
           "type": "registry:component"
         },
         {
@@ -576,7 +776,7 @@
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/notes/NoteRelatedJob.tsx",
+          "path": "src/components/atomic-crm/notes/NoteRelatedVacancy.tsx",
           "type": "registry:component"
         },
         {
@@ -704,11 +904,11 @@
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/misc/ContactOption.tsx",
+          "path": "src/components/atomic-crm/misc/ChangelogPage.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/misc/ChangelogPage.tsx",
+          "path": "src/components/atomic-crm/misc/CandidateOption.tsx",
           "type": "registry:component"
         },
         {
@@ -804,151 +1004,19 @@
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/jobs/useWorkableJobsFilter.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/jobs/useVacancyPermissions.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/jobs/useStagesByPipeline.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/jobs/useCandidateMatches.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/jobs/jobModel.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/jobs/index.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/jobs/duplicateVacancy.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/jobs/closeVacancy.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/jobs/VacancyCloseDialog.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/jobs/PipelineMiniBar.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/jobs/JobStatusMenu.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/jobs/JobShow.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/jobs/JobList.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/jobs/JobInputs.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/jobs/JobHeader.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/jobs/JobEditSheet.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/jobs/JobDetails.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/jobs/JobCreateSheet.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/jobs/AddCandidatesDialog.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/jobs/pipeline/usePersistColumnOrder.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/jobs/pipeline/boardColumns.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/jobs/pipeline/PipelineColumn.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/jobs/pipeline/JobPipelineBoard.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/jobs/pipeline/ApplicationCard.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/jobs/pipeline/AddCandidatesButton.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/jobs/import/vacancyImportRows.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/jobs/import/useVacancyImport.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/jobs/import/VacancyImportDialog.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/jobs/bulk/useBulkRecruiter.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/jobs/bulk/bulkRights.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/jobs/bulk/VacancyBulkEditDialog.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/jobs/bulk/VacancyBulkCloseDialog.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/jobs/bulk/VacancyBulkActions.tsx",
-          "type": "registry:component"
-        },
-        {
           "path": "src/components/atomic-crm/filters/FilterCategory.tsx",
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/dataImport/useUnitResolver.ts",
+          "type": "registry:component"
+        },
+        {
+          "path": "src/components/atomic-crm/dataImport/useUnitImport.ts",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/dataImport/useImportableResources.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/dataImport/useCompanyResolver.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/dataImport/useCompanyImport.ts",
           "type": "registry:component"
         },
         {
@@ -1020,7 +1088,7 @@
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/dashboard/OpenJobs.tsx",
+          "path": "src/components/atomic-crm/dashboard/OpenVacancies.tsx",
           "type": "registry:component"
         },
         {
@@ -1048,251 +1116,183 @@
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/useRecentContacts.ts",
+          "path": "src/components/atomic-crm/candidates/useRecentCandidates.ts",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/useContactImport.tsx",
+          "path": "src/components/atomic-crm/candidates/useCandidateImport.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/useCanDeleteCandidate.ts",
+          "path": "src/components/atomic-crm/candidates/useCanDeleteCandidate.ts",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/index.tsx",
+          "path": "src/components/atomic-crm/candidates/index.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/countries.ts",
+          "path": "src/components/atomic-crm/candidates/countries.ts",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/contactsExporter.ts",
+          "path": "src/components/atomic-crm/candidates/candidatesExporter.ts",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/contactModel.ts",
+          "path": "src/components/atomic-crm/candidates/candidateTimeline.ts",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/candidateTimeline.ts",
+          "path": "src/components/atomic-crm/candidates/candidateProfile.ts",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/candidateProfile.ts",
+          "path": "src/components/atomic-crm/candidates/candidateModel.ts",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/candidateFields.ts",
+          "path": "src/components/atomic-crm/candidates/candidateFields.ts",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/TagsListEdit.tsx",
+          "path": "src/components/atomic-crm/candidates/TagsListEdit.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/TagsList.tsx",
+          "path": "src/components/atomic-crm/candidates/TagsList.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/QuickActions.tsx",
+          "path": "src/components/atomic-crm/candidates/QuickActions.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/ExportCandidateButton.tsx",
+          "path": "src/components/atomic-crm/candidates/ExportCandidateButton.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/ContactTasksList.tsx",
+          "path": "src/components/atomic-crm/candidates/CandidateTimeline.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/ContactShow.tsx",
+          "path": "src/components/atomic-crm/candidates/CandidateTasksList.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/ContactPersonalInfo.tsx",
+          "path": "src/components/atomic-crm/candidates/CandidateShow.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/ContactMergeButton.tsx",
+          "path": "src/components/atomic-crm/candidates/CandidateResume.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/ContactListFilterValues.ts",
+          "path": "src/components/atomic-crm/candidates/CandidatePersonalInfo.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/ContactListFilter.tsx",
+          "path": "src/components/atomic-crm/candidates/CandidateMergeButton.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/ContactListContent.tsx",
+          "path": "src/components/atomic-crm/candidates/CandidateListFilterValues.ts",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/ContactListAddToJobButton.tsx",
+          "path": "src/components/atomic-crm/candidates/CandidateListFilter.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/ContactList.tsx",
+          "path": "src/components/atomic-crm/candidates/CandidateListContent.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/ContactInputs.tsx",
+          "path": "src/components/atomic-crm/candidates/CandidateListAddToVacancyButton.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/ContactEmpty.tsx",
+          "path": "src/components/atomic-crm/candidates/CandidateList.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/ContactEditSheet.tsx",
+          "path": "src/components/atomic-crm/candidates/CandidateInputs.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/ContactEdit.tsx",
+          "path": "src/components/atomic-crm/candidates/CandidateHeader.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/ContactCreateSheet.tsx",
+          "path": "src/components/atomic-crm/candidates/CandidateFormInputs.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/ContactCreate.tsx",
+          "path": "src/components/atomic-crm/candidates/CandidateEmpty.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/ContactBackgroundInfo.tsx",
+          "path": "src/components/atomic-crm/candidates/CandidateEditSheet.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/ContactAside.tsx",
+          "path": "src/components/atomic-crm/candidates/CandidateEdit.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/CandidateTimeline.tsx",
+          "path": "src/components/atomic-crm/candidates/CandidateDocuments.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/CandidateResume.tsx",
+          "path": "src/components/atomic-crm/candidates/CandidateCreateSheet.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/CandidateInputs.tsx",
+          "path": "src/components/atomic-crm/candidates/CandidateCreate.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/CandidateHeader.tsx",
+          "path": "src/components/atomic-crm/candidates/CandidateConsent.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/CandidateDocuments.tsx",
+          "path": "src/components/atomic-crm/candidates/CandidateBackgroundInfo.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/CandidateConsent.tsx",
+          "path": "src/components/atomic-crm/candidates/CandidateAside.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/CandidateApplications.tsx",
+          "path": "src/components/atomic-crm/candidates/CandidateApplications.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/BulkTagButton.tsx",
+          "path": "src/components/atomic-crm/candidates/BulkTagButton.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/Avatar.tsx",
+          "path": "src/components/atomic-crm/candidates/Avatar.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/AutocompleteContactInput.tsx",
+          "path": "src/components/atomic-crm/candidates/AutocompleteCandidateInput.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/AddToJobButton.tsx",
+          "path": "src/components/atomic-crm/candidates/AddToVacancyButton.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/duplicates/importDuplicates.ts",
+          "path": "src/components/atomic-crm/candidates/duplicates/importDuplicates.ts",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/duplicates/fetchDuplicateCandidates.ts",
+          "path": "src/components/atomic-crm/candidates/duplicates/fetchDuplicateCandidates.ts",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/contacts/duplicates/duplicateMatching.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/companies/useUnitApplications.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/companies/unitStats.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/companies/index.ts",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/companies/UnitQuarterPanel.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/companies/UnitContactPointsTab.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/companies/UnitContactPointDialog.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/companies/CompanyShow.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/companies/CompanyListFilter.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/companies/CompanyList.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/companies/CompanyJobsTab.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/companies/CompanyInputs.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/companies/CompanyEmpty.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/companies/CompanyEdit.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/companies/CompanyCreate.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/companies/CompanyAvatar.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/companies/CompanyAside.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/companies/AutocompleteCompanyInput.tsx",
+          "path": "src/components/atomic-crm/candidates/duplicates/duplicateMatching.ts",
           "type": "registry:component"
         },
         {
@@ -1336,7 +1336,7 @@
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/applications/salesName.ts",
+          "path": "src/components/atomic-crm/applications/staffName.ts",
           "type": "registry:component"
         },
         {
@@ -1436,6 +1436,10 @@
           "type": "registry:component"
         },
         {
+          "path": "src/components/atomic-crm/activity/ActivityLogUnitCreated.tsx",
+          "type": "registry:component"
+        },
+        {
           "path": "src/components/atomic-crm/activity/ActivityLogNote.tsx",
           "type": "registry:component"
         },
@@ -1448,15 +1452,11 @@
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/activity/ActivityLogContactNoteCreated.tsx",
+          "path": "src/components/atomic-crm/activity/ActivityLogCandidateNoteCreated.tsx",
           "type": "registry:component"
         },
         {
-          "path": "src/components/atomic-crm/activity/ActivityLogContactCreated.tsx",
-          "type": "registry:component"
-        },
-        {
-          "path": "src/components/atomic-crm/activity/ActivityLogCompanyCreated.tsx",
+          "path": "src/components/atomic-crm/activity/ActivityLogCandidateCreated.tsx",
           "type": "registry:component"
         },
         {

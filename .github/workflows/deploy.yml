@@ -162,7 +162,7 @@ jobs:
                   has_users=$(curl --fail-with-body -sS -X POST "${api}/database/query" \
                       -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" \
                       -H "Content-Type: application/json" \
-                      -d '{"query":"select exists (select 1 from public.sales) as has_users"}' \
+                      -d '{"query":"select exists (select 1 from public.staff) as has_users"}' \
                       | jq -r '.[0].has_users')
                   if [ "$has_users" != "true" ] && [ "$has_users" != "false" ]; then
                       echo "::error::Could not tell whether the project has users"

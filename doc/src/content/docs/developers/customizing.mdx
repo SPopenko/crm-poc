@@ -28,7 +28,7 @@ import { CRM } from '@/components/atomic-crm/root/CRM';
 
 const App = () => (
     <CRM
-        companySectors={[
+        unitSectors={[
             { value: 'technology', label: 'Technology' },
             { value: 'finance', label: 'Finance' },
         ]}
@@ -63,7 +63,7 @@ export default App;
 
 | Props                  | Description                                                                          | Type           |
 | ---------------------- | ------------------------------------------------------------------------------------ | -------------- |
-| `companySectors`       | The list of company sectors used in the application.                                 | LabeledValue[] |
+| `unitSectors`       | The list of company sectors used in the application.                                 | LabeledValue[] |
 | `currency`             | The ISO 4217 currency code used to format monetary values (default: `"USD"`).        | string         |
 | `darkModeLogo`         | Logo shown in dark mode and on the auth pages. Use an imported asset, an absolute URL, or a data URI — never a route-relative path (it breaks on nested routes like `/oauth/consent`). | string         |
 | `darkTheme`            | The theme to use when the application is in dark mode.                               | RaThemeOptions |

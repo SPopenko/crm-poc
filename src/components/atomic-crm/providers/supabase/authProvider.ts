@@ -26,7 +26,7 @@ const getBaseAuthProvider = () =>
 // To speed up checks, we cache the initialization state in the local storage.
 // It is cleared on logout.
 const IS_INITIALIZED_CACHE_KEY = "RaStore.auth.is_initialized";
-const CURRENT_STAFF_MEMBER_CACHE_KEY = "RaStore.auth.current_staffMember";
+const CURRENT_STAFF_MEMBER_CACHE_KEY = "RaStore.auth.current_staff_member";
 
 function getLocalStorage(): Storage | null {
   if (typeof window !== "undefined" && window.localStorage) {

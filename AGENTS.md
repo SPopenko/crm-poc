@@ -2,19 +2,20 @@
 
 ## Project Overview
 
-Atomic CRM is a full-featured CRM built with React, shadcn-admin-kit, and Supabase. It provides contact management, task tracking, notes, email capture, and deal management with a Kanban board. This fork is a recruiting CRM.
+A recruiting CRM and applicant tracking system built on the Atomic CRM template (React, shadcn-admin-kit, Supabase): units, vacancies, candidates, a pipeline board per vacancy, tasks, notes and email capture.
 
 ## Glossary
 
-The UI speaks about recruiting; tables, resources and much of the code still use the template's names.
+The UI, API, database and code use the same names.
 
-| UI | Code and database |
-| --- | --- |
-| Unit | `companies` |
-| Candidate | `contacts` |
-| Recruiter | `sales` |
-| Vacancy | `jobs` |
-| Candidate in a vacancy | `applications` |
+| Term | Table | Meaning |
+| --- | --- | --- |
+| Unit | `units` | The organisation that opens vacancies |
+| Contact point | `unit_contact_points` | A person to reach at a unit; can be a vacancy's decision maker |
+| Vacancy | `vacancies` | An open position of a unit |
+| Candidate | `candidates` | A person who applies |
+| Application | `applications` | A candidate in a vacancy, at a pipeline stage |
+| Recruiter, Administrator | `staff` | The people who sign in to the CRM |
 
 ## Development Commands
 
@@ -82,22 +83,28 @@ src/
 │   ├── admin/              # Shadcn Admin Kit components (mutable dependency)
 │   ├── atomic-crm/         # Main CRM application code (~15,000 LOC)
 │   │   ├── activity/       # Activity logs
-│   │   ├── companies/      # Company management
-│   │   ├── contacts/       # Contact management (includes CSV import/export)
+│   │   ├── applications/   # Candidate in a vacancy
+│   │   ├── apply/          # Public application form
+│   │   ├── candidates/     # Candidates (includes CSV import/export)
 │   │   ├── dashboard/      # Dashboard widgets
-│   │   ├── deals/          # Deal pipeline (Kanban)
+│   │   ├── dataImport/     # CSV import of units
 │   │   ├── filters/        # List filters
 │   │   ├── layout/         # App layout components
+│   │   ├── letters/        # Recommendation letters
 │   │   ├── login/          # Authentication pages
 │   │   ├── misc/           # Shared utilities
 │   │   ├── notes/          # Note management
+│   │   ├── pipelines/      # Pipeline and stages
 │   │   ├── providers/      # Data providers (Supabase + FakeRest)
 │   │   ├── root/           # Root CRM component
-│   │   ├── sales/          # Sales team management
+│   │   ├── search/         # Global search
 │   │   ├── settings/       # Settings page
-│   │   ├── simple-list/    # List components
+│   │   ├── staff/          # Recruiters and administrators
+│   │   ├── submissions/    # Submissions list
 │   │   ├── tags/           # Tag management
-│   │   └── tasks/          # Task management
+│   │   ├── tasks/          # Task management
+│   │   ├── units/          # Units and their contact points
+│   │   └── vacancies/      # Vacancies and the pipeline board
 │   ├── supabase/           # Supabase-specific auth components
 │   └── ui/                 # Shadcn UI components (mutable dependency)
 ├── hooks/                  # Custom React hooks
@@ -123,9 +130,8 @@ The codebase includes mutable dependencies that should be modified directly if n
 #### Configuration via `<CRM>` Component
 
 The `src/App.tsx` file renders the `<CRM>` component, which accepts props for domain-specific configuration:
-- `contactGender`: Gender options
-- `companySectors`: Company industry sectors
-- `dealCategories`, `dealStages`, `dealPipelineStatuses`: Deal configuration
+- `candidateGender`: Gender options
+- `unitSectors`: Unit sectors
 - `noteStatuses`: Note status options with colors
 - `taskTypes`: Task type options
 - `logo`, `title`: Branding
@@ -137,11 +143,11 @@ Deployment settings (Supabase URL and key, inbound email, etc.) are not inlined 
 
 #### Database Views
 
-Complex queries are handled via database views to simplify frontend code and reduce HTTP overhead. For example, `contacts_summary` provides aggregated contact data including task counts.
+Complex queries are handled via database views to simplify frontend code and reduce HTTP overhead. For example, `candidates_summary` provides aggregated contact data including task counts.
 
 #### Database Triggers
 
-User data syncs between Supabase's `auth.users` table and the CRM's `sales` table via triggers (see `supabase/schemas/04_triggers.sql`).
+User data syncs between Supabase's `auth.users` table and the CRM's `staff` table via triggers (see `supabase/schemas/04_triggers.sql`).
 
 #### Edge Functions
 
@@ -173,21 +179,21 @@ The project uses TypeScript path aliases configured in `tsconfig.json` and `comp
 
 ### Adding Custom Fields
 
-When modifying contact or company data structures:
+When modifying candidate or unit data structures:
 1. Edit the relevant schema file in `supabase/schemas/` (table in `01_tables.sql`, views in `03_views.sql`, etc.)
 2. Generate a migration: `npx supabase db diff --local -f <name>`
 3. Apply it: `npx supabase migration up --local`
-4. Update the CSV sample of the resource: `src/components/atomic-crm/contacts/contacts_export.csv`, `src/components/atomic-crm/dataImport/companies_sample.csv` or `src/components/atomic-crm/dataImport/deals_sample.csv`
-5. Update the matching import function: `src/components/atomic-crm/contacts/useContactImport.tsx`, `src/components/atomic-crm/dataImport/useCompanyImport.ts` or `src/components/atomic-crm/dataImport/useDealImport.ts`
+4. Update the CSV sample of the resource: `src/components/atomic-crm/candidates/candidates_export.csv`, `src/components/atomic-crm/dataImport/units_sample.csv` or `src/components/atomic-crm/vacancies/import/vacancies_sample.csv`
+5. Update the matching import function: `src/components/atomic-crm/candidates/useCandidateImport.tsx`, `src/components/atomic-crm/dataImport/useUnitImport.ts` or `src/components/atomic-crm/vacancies/import/useVacancyImport.ts`
 6. If using FakeRest, update data generators in `src/components/atomic-crm/providers/fakerest/dataGenerator/`
-7. Don't forget to update the related view (`contacts_summary`, `companies_summary`) in `03_views.sql`
+7. Don't forget to update the related view (`candidates_summary`, `units_summary`) in `03_views.sql`
 8. Don't forget the export functions
-9. Don't forget the contact merge logic
+9. Don't forget the candidate merge logic
 10. If the new field stores files uploaded to the attachments bucket, add its column to the reference list in `supabase/functions/delete_note_attachments/index.ts`, otherwise a file it shares with a note gets deleted when that note drops it
 
 ### Running with Test Data
 
-Import `test-data/contacts.csv` via the Contacts page → Import button.
+Import `test-data/candidates.csv` via the Candidates page → Import button.
 
 ### Git Hooks
 

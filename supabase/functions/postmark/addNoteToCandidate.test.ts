@@ -365,7 +365,7 @@ describe("addNoteToCandidate", () => {
   });
 
   describe("findActiveStaffMemberByEmail", () => {
-    it("returns the active sale whose primary email matches the sender", async () => {
+    it("returns the active staff member whose primary email matches the sender", async () => {
       const staffRecord = { id: 1, email: "staff@unit.com" };
       mockFrom.mockReturnValueOnce({
         select: () => ({
