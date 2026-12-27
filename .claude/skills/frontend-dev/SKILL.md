@@ -22,7 +22,7 @@ Not for theming/colors — see `Skill({skill: "shadcn-customization"})`.
 
 - Import form inputs (`TextInput`, `SelectInput`, `ReferenceInput`, etc.) from `@/components/admin/`, not from shadcn/ui directly. The admin layer wraps shadcn with ra-core integration (labels, validation, data binding).
 - Import pure UI components (`Card`, `Button`, `Badge`, `Sheet`, etc.) from `@/components/ui/`.
-- Domain configuration (deal stages, note statuses, task types, company sectors) comes from `useConfigurationContext()`, never hardcoded.
+- Domain configuration (candidate statuses and sources, decline reasons, unit types, note and task types) comes from `useConfigurationContext()`, never hardcoded.
 
 ## Resource (CRUD) conventions
 
@@ -46,8 +46,8 @@ Resources are registered in `root/CRM.tsx` via `<Resource name="candidates" {...
 - Forms use `Form` from ra-core + `FormToolbar` for submit/cancel actions.
 - Ra-core's `Form` uses React Hook Form under the hood. Use `useFormContext()` for imperative operations (`setValue`, `reset`, `getValues`).
 - Top-level resource forms use full-page `CreateBase`/`EditBase` with `Card` (e.g. candidates), or `Dialog` (e.g. unit contact points).
-- On mobile, inline/sub-resource forms use `CreateSheet`/`EditSheet` from `misc/` (e.g. notes, tasks).
-- Split form fields into semantic sub-components (e.g. `CandidateIdentityInputs`, `CandidatePositionInputs`).
+- On mobile, inline/sub-resource forms use `CreateSheet`/`EditSheet` from `misc/` (e.g. notes, tasks, vacancies).
+- Split form fields into semantic sub-components (e.g. `CandidateIdentityInputs`, `CandidateProfileInputs`).
 
 ## Filters
 
@@ -63,7 +63,7 @@ Resources are registered in `root/CRM.tsx` via `<Resource name="candidates" {...
 ## Red Flags
 
 - Importing `TextInput`/`SelectInput`/etc. directly from `@/components/ui/` instead of `@/components/admin/`.
-- Hardcoding deal stages, note statuses, task types, or sectors instead of reading `useConfigurationContext()`.
+- Hardcoding statuses, sources, decline reasons, or types instead of reading `useConfigurationContext()`.
 - A new resource folder missing one of the standard files, or not registered in `root/CRM.tsx`.
 - A bespoke fetch/axios call where a ra-core hook or a dataProvider method belongs.
 - A new top-level page with only a desktop layout and no `useIsMobile()` branch.

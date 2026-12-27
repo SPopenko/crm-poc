@@ -87,7 +87,7 @@ npm run check:schema-drift              # Schema files vs migrations (resets the
 src/
 ├── components/
 │   ├── admin/              # Shadcn Admin Kit components (mutable dependency)
-│   ├── atomic-crm/         # Main CRM application code (~15,000 LOC)
+│   ├── atomic-crm/         # Main CRM application code
 │   │   ├── activity/       # Activity logs
 │   │   ├── applications/   # Candidate in a vacancy
 │   │   ├── apply/          # Public application form
@@ -115,10 +115,12 @@ src/
 │   └── ui/                 # Shadcn UI components (mutable dependency)
 ├── hooks/                  # Custom React hooks
 ├── lib/                    # Utility functions
-└── App.tsx                 # Application entry point
+├── test/                   # Test setup and helpers
+├── App.tsx                 # Application entry point
+└── PublicApply.tsx         # Public application form root
 
 supabase/
-├── functions/              # Edge functions (user management, inbound email)
+├── functions/              # Edge functions (see Edge Functions below)
 ├── migrations/             # Database migrations (auto-generated, do not edit directly)
 └── schemas/                # Declarative schema (source of truth for DB structure)
 ```
@@ -136,10 +138,11 @@ The codebase includes mutable dependencies that should be modified directly if n
 #### Configuration via `<CRM>` Component
 
 The `src/App.tsx` file renders the `<CRM>` component, which accepts props for domain-specific configuration:
-- `candidateGender`: Gender options
-- `taskTypes`: Task type options
-- `logo`, `title`: Branding
-- `lightTheme`, `darkTheme`: Theme customization
+- `title`, `lightModeLogo`, `darkModeLogo`: Branding
+- `candidateStatuses`, `candidateSources`, `rejectionReasons`, `closureReasons`, `unitTypes`, `noteTypes`, `taskTypes`: Business lists
+- `letterTemplate`, `currency`
+
+Props only seed the store on first load; a configuration saved from the Settings page wins. See `doc/src/content/docs/developers/customizing.mdx`.
 
 #### Runtime Configuration
 
@@ -147,7 +150,7 @@ Deployment settings (Supabase URL and key, inbound email, etc.) are not inlined 
 
 #### Database Views
 
-Complex queries are handled via database views to simplify frontend code and reduce HTTP overhead. For example, `candidates_summary` provides aggregated contact data including task counts.
+Complex queries are handled via database views to simplify frontend code and reduce HTTP overhead. For example, `candidates_summary` provides aggregated candidate data including task counts.
 
 #### Database Triggers
 
@@ -156,8 +159,13 @@ User data syncs between Supabase's `auth.users` table and the CRM's `staff` tabl
 #### Edge Functions
 
 Located in `supabase/functions/`:
-- User management (creating/updating users, account disabling)
-- Inbound email webhook processing
+- `users`, `update_password`: user management (creating/updating users, account disabling) and password reset
+- `merge_candidates`: merging duplicate candidates
+- `delete_note_attachments`: deleting files that no record uses any more
+- `apply`: public application form backend
+- `public_vacancies`: public read-only vacancies API
+- `postmark`: inbound email webhook
+- `mcp`: MCP server for AI assistants
 
 #### Data Providers
 
@@ -213,7 +221,7 @@ Import `test-data/candidates.csv` via the Candidates page → Import button.
 
 ## Important Notes
 
-- The codebase is intentionally small (~15,000 LOC in `src/components/atomic-crm`) for easy customization
+- `src/components/atomic-crm` is about 40,000 lines of TypeScript without tests and stories
 - Modify files in `src/components/admin` and `src/components/ui` directly - they are meant to be customized
 - Unit tests can be added in the `src/` directory (test files are named `*.test.ts` or `*.test.tsx`)
 - User deletion is not supported to avoid data loss; use account disabling instead

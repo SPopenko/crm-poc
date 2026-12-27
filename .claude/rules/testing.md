@@ -68,8 +68,8 @@ Reset mocks and fixtures in beforeEach, not globally.
 
     import { test, expect } from '@playwright/test'
 
-    test('ticket list loads', async ({ page }) => {
-      await page.goto('/tickets')
+    test('candidate list loads', async ({ page }) => {
+      await page.goto('/#/candidates')
       await expect(page.locator('h1')).toBeVisible()
     })
 

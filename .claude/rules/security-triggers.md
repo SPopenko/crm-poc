@@ -4,7 +4,8 @@ paths: []
 
 # Security Review Triggers
 
-Always dispatch SECURITY-REVIEWER when the diff touches any of:
+The `quality-reviewer` does the security review (there is no separate security
+agent). Always review the security aspects when the diff touches any of:
 
 - Authentication or authorization code
 - User input handling (forms, URL params, request body)
@@ -15,5 +16,5 @@ Always dispatch SECURITY-REVIEWER when the diff touches any of:
 - Payment or financial code
 - Supabase RLS policies
 
-When in doubt: dispatch SECURITY-REVIEWER. False positives are cheap,
+When in doubt: ask for the security review. False positives are cheap,
 missed vulnerabilities are not.

@@ -94,7 +94,7 @@ describe("e2e-on-feature-review", () => {
 
   test("does not launch the suite when the feature review did not approve", () => {
     writeSmoke(SMOKE.record);
-    const r = run(transcriptWithMeta("Feature-review: add deal importance"));
+    const r = run(transcriptWithMeta("Feature-review: add candidate priority"));
     expect(r.status).toBe(0);
     expect(existsSync(join(APP_DIR, "ran-with-src"))).toBe(false);
     expect(result()).toBe(null);
@@ -103,7 +103,7 @@ describe("e2e-on-feature-review", () => {
   test("launches the suite on the session worktree once the feature review approved", () => {
     writeSmoke(SMOKE.record);
     approve();
-    const r = run(transcriptWithMeta("Feature-review: add deal importance"));
+    const r = run(transcriptWithMeta("Feature-review: add candidate priority"));
     expect(r.status).toBe(0);
     const ranWith = readFileSync(join(APP_DIR, "ran-with-src"), "utf8").trim();
     expect(ranWith).toBe(canonicalPath(join(sessionDir, "_session")));
