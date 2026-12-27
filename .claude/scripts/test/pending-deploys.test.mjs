@@ -169,3 +169,42 @@ describe("pending-deploys", () => {
     rmSync(dir, { recursive: true, force: true });
   });
 });
+
+describe("pending-deploys after a migration round", () => {
+  const commit = (dir, file, content) => {
+    writeFileSync(join(dir, file), content);
+    git(dir, "add", ".");
+    git(dir, "commit", "-qm", file);
+  };
+  const migratedSession = () => {
+    const dir = setupRepo();
+    git(dir, "config", "sessionbase.ab12cd34.branch", "main");
+    git(dir, "checkout", "-q", "session/ab12cd34");
+    commit(dir, "supabase/schemas/01_tables.sql", "-- v2\n");
+    commit(dir, "supabase/migrations/1_v2.sql", "-- v2\n");
+    return dir;
+  };
+
+  test("stays pending while the migration is not on the base branch", () => {
+    const dir = migratedSession();
+    expect(run(dir, "--session", "ab12cd34")).toContain("01_tables.sql");
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  test("is empty once the migration reached the base branch", () => {
+    const dir = migratedSession();
+    git(dir, "branch", "-f", "main", "session/ab12cd34");
+    expect(run(dir, "--session", "ab12cd34")).toBe("");
+    rmSync(dir, { recursive: true, force: true });
+  });
+
+  test("reports a schema change made after the promoted migration", () => {
+    const dir = migratedSession();
+    git(dir, "branch", "-f", "main", "session/ab12cd34");
+    commit(dir, "supabase/schemas/03_views.sql", "-- v3\n");
+    expect(run(dir, "--session", "ab12cd34")).toBe(
+      "supabase/schemas/03_views.sql",
+    );
+    rmSync(dir, { recursive: true, force: true });
+  });
+});

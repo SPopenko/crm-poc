@@ -1,11 +1,12 @@
 #!/usr/bin/env node
-// PostCompact: re-inject the load-bearing harness invariants after the
+// SessionStart (source "compact"): re-inject the load-bearing harness invariants after the
 // conversation is compacted, so the coordinating thread does not lose them and
 // resume the duplicate-work / wrong-routing failures they prevent.
 //
-// Injection uses hookSpecificOutput.additionalContext, the same sanctioned path
-// session-bootstrap uses for SessionStart. Fail-open: any error exits 0 (a
-// PostCompact hook must never break the resumed session).
+// Injection uses hookSpecificOutput.additionalContext, the same path
+// session-bootstrap uses. PostCompact cannot add context, so the hook is
+// registered on SessionStart with the "compact" matcher. Fail-open: any error
+// exits 0 (it must never break the resumed session).
 
 import { readFileSync } from "node:fs";
 
@@ -31,7 +32,7 @@ try {
   process.stdout.write(
     JSON.stringify({
       hookSpecificOutput: {
-        hookEventName: "PostCompact",
+        hookEventName: "SessionStart",
         additionalContext: INVARIANTS,
       },
     }) + "\n",

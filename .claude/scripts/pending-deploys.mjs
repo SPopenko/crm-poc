@@ -128,19 +128,41 @@ function main() {
   // necessary and sufficient to decide whether to offer the migration round.
   const SCHEMA_RE = relevanceRegex(deployGlobs(cfg));
 
+  const git = (...args) =>
+    execFileSync("git", ["-C", APP, ...args], {
+      stdio: ["pipe", "pipe", "pipe"],
+    })
+      .toString()
+      .trim();
+
+  // A finished round leaves its migration on the base branch. From then on only
+  // what changed after that migration is still pending. A migration that is not
+  // on the base branch yet keeps the round open.
+  const promotedMigration = () => {
+    const commit = git(
+      "log",
+      "-1",
+      "--format=%H",
+      "--no-merges",
+      "--diff-filter=A",
+      `session-base/${SESSION}..session/${SESSION}`,
+      "--",
+      "supabase/migrations/",
+    );
+    if (!commit) return "";
+    try {
+      const base = git("config", "--get", `sessionbase.${SESSION}.branch`);
+      git("merge-base", "--is-ancestor", commit, `refs/heads/${base}`);
+      return commit;
+    } catch {
+      return "";
+    }
+  };
+
   let changed = "";
   try {
-    changed = execFileSync(
-      "git",
-      [
-        "-C",
-        APP,
-        "diff",
-        "--name-only",
-        `session-base/${SESSION}..session/${SESSION}`,
-      ],
-      { stdio: ["pipe", "pipe", "pipe"] },
-    ).toString();
+    const since = promotedMigration() || `session-base/${SESSION}`;
+    changed = git("diff", "--name-only", `${since}..session/${SESSION}`);
   } catch (e) {
     process.stderr.write(
       `pending-deploys: git diff failed for '${SESSION}': ${e.message}\n`,
