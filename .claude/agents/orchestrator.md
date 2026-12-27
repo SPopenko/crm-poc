@@ -104,7 +104,7 @@ The previous process was interrupted (crash or usage limit). **This is a fresh p
    - `git -C $CLAUDE_PROJECT_DIR log --oneline <base>..session/<SESSION_SHORT_ID>`, with `<base>` resolved as in merger.md Stage B — is the session branch ahead of the base branch?
    - `git -C $CLAUDE_PROJECT_DIR diff --diff-filter=A --name-only session-base/<SESSION_SHORT_ID>..session/<SESSION_SHORT_ID> -- supabase/migrations/` — does the session branch already hold this session's migration file?
 3. Decide from what you found (first match wins; under `PERSONA: technical` never promote or apply):
-   - **The simple branch has commits the session branch lacks** →
+   - **The simple branch has commits the session branch lacks** (if `<WORKTREE_BASE>/simple` or `_session` is gone, first dispatch the STATE S-DEV developer with `RESUME: the change is already committed; verify it and stop`, which makes `setup-worktree` check the branch out again) →
      - they add a file under `supabase/migrations/`: the migration round was interrupted before its merge → STATE PD-MIG-REVIEW. PD-MIG-MERGE still needs `<session_dir>/migration-approval.json` or `GATE=none`; without either, ask the PD-ASK question and end the turn.
      - ticket files exist and the session branch is not yet on the base branch (a feature-review fix): merge it with a SIMPLE-mode merger carrying `STAGE: a-only`, then decide again with the cases below.
      - otherwise it is an interrupted SIMPLE change: resume at the deploy-relevant check after STATE S-DEV (S-REVIEW or S-MERGE), so a change the reviewer blocked is reviewed again.

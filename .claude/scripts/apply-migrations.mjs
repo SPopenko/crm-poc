@@ -142,9 +142,13 @@ if (await isSupabaseUp()) {
     `${BOLD}Starting Supabase (initial start applies all migrations)...${NC}`,
   );
   log(`${YELLOW}First run can take up to ~2 min to pull images.${NC}`);
-  const { out } = run("npx", ["supabase", "start"]);
+  const { out, code } = run("npx", ["supabase", "start"]);
   for (const line of out.split("\n")) {
     if (/✓|✗|Error|Started|API URL/.test(line)) log(line);
+  }
+  if (code !== 0) {
+    err(`${RED}supabase start failed.${NC}`);
+    process.exit(1);
   }
 
   log(`${BOLD}Waiting for Supabase API (localhost:54321)...${NC}`);
