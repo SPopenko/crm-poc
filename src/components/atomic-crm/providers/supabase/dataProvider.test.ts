@@ -88,7 +88,6 @@ describe("list search with q", () => {
       [
         "first_name",
         "last_name",
-        "unit_name",
         "title",
         "email_fts",
         "phone_fts",

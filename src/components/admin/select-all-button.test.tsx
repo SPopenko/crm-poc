@@ -92,7 +92,7 @@ describe("SelectAllButton", () => {
         <ReferenceManyFieldBase
           record={{ id: 1 }}
           reference="candidates"
-          target="unit_id"
+          target="staff_id"
         >
           <SelectAllButton />
           <Selection />

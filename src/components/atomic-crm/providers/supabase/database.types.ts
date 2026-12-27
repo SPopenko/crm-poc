@@ -1968,8 +1968,6 @@ export type Database = {
           status: string | null;
           tags: number[] | null;
           title: string | null;
-          unit_id: number | null;
-          unit_name: string | null;
         }[];
         SetofOptions: {
           from: "*";

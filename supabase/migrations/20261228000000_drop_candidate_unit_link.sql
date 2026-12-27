@@ -59,6 +59,8 @@ from public.candidate_notes cn;
 
 -- `create or replace view` cannot remove columns
 drop view if exists public.units_summary;
+-- search_candidates() returns rows of candidates_summary, so it goes first
+drop function if exists public.search_candidates(text);
 drop view if exists public.candidates_summary;
 
 -- Postgres does not track what a plpgsql body reads: global_search() has to be
@@ -213,10 +215,45 @@ select
         where a.candidate_id = co.id and ps.kind not in ('recommended', 'declined')
     ) as active_applications,
     co.intake,
-    co.resume_text
+    co.resume_text,
+    concat_ws(' ', co.city, co.location) as location_text
 from public.candidates co
     left join public.tasks t on co.id = t.candidate_id
 group by co.id;
 
 grant all on table public.candidates_summary to authenticated;
 grant all on table public.candidates_summary to service_role;
+
+-- Dropped above with the view it returns: unchanged, see
+-- adr/ADR-0207-candidate-search-function.md
+CREATE OR REPLACE FUNCTION "public"."search_candidates"("query" "text") RETURNS SETOF "public"."candidates_summary"
+    LANGUAGE "plpgsql" STABLE
+    SET "search_path" TO ''
+    SET "plan_cache_mode" TO 'force_custom_plan'
+    AS $$
+declare
+    tsq constant tsquery := public.search_query(query);
+    -- a candidate ID or a fragment of one: no spaces, e.g. "UA-1045" or "000318"
+    code constant text := substring(btrim(query) from '^[A-Za-z0-9-]{3,}$');
+begin
+    return query
+    select s.*
+    from public.candidates_summary s
+    where s.id = any (array(
+        select c.id from public.candidates c
+        where c.fts @@ tsq
+            or c.candidate_code ilike '%' || code || '%'
+            -- the number the public form gave the applicant
+            or (code ilike 'a-%' and c.intake ->> 'reference' ilike '%' || code || '%')
+        union
+        select n.candidate_id from public.candidate_notes n where n.fts @@ tsq
+        union
+        -- a merged candidate stays findable by the ID it had before the merge
+        select a.candidate_id from public.candidate_id_aliases a
+        where public.search_document(a.alias_code) @@ tsq or a.alias_code ilike '%' || code || '%'
+    ));
+end
+$$;
+
+revoke execute on function public.search_candidates(text) from public, anon;
+grant execute on function public.search_candidates(text) to authenticated, service_role;
