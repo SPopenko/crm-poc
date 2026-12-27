@@ -3,6 +3,7 @@ import type { Identifier } from "ra-core";
 import type { CrmDataProvider } from "../providers/types";
 import type { Pipeline, PipelineStage } from "../types";
 import { type DraftStage, diffStages } from "./pipelineEditing";
+import { newSaveProgress, type SaveProgress } from "./saveProgress";
 
 export interface SavePipelineParams {
   /** Undefined for a new pipeline */
@@ -12,26 +13,9 @@ export interface SavePipelineParams {
   draftStages: DraftStage[];
   /** { [key of a removed stage]: key of the draft stage its applications move to } */
   pendingMoves: Record<string, string>;
-  /** Filled as records are created, so that a retry does not create them again */
-  created?: CreatedRecords;
+  /** Filled as records are written, so that a failed save can be retried */
+  progress?: SaveProgress;
 }
-
-export interface CreatedRecords {
-  pipeline?: Pipeline;
-  /** By draft stage key */
-  stages: Map<string, PipelineStage>;
-}
-
-/** The stored stages, plus those a failed save created and no read returned yet */
-export const withCreatedStages = (
-  stages: PipelineStage[],
-  { stages: created }: CreatedRecords,
-): PipelineStage[] => [
-  ...stages,
-  ...[...created.values()].filter(
-    ({ id }) => !stages.some((stage) => String(stage.id) === String(id)),
-  ),
-];
 
 /**
  * Writes the stage editor's draft: creates the pipeline if new, creates and
@@ -46,38 +30,33 @@ export const savePipeline = async (
     originalStages,
     draftStages,
     pendingMoves,
-    created = { stages: new Map() },
+    progress = newSaveProgress(),
   }: SavePipelineParams,
 ): Promise<Pipeline> => {
-  const existing = pipeline ?? created.pipeline;
-  const saved = existing
-    ? name.trim() !== existing.name
+  const saved = pipeline
+    ? name.trim() !== pipeline.name
       ? (
           await dataProvider.update<Pipeline>("pipelines", {
-            id: existing.id,
+            id: pipeline.id,
             data: { name: name.trim() },
-            previousData: existing,
+            previousData: pipeline,
           })
         ).data
-      : existing
+      : pipeline
     : (
         await dataProvider.create<Pipeline>("pipelines", {
           data: { name: name.trim(), is_default: false },
         })
       ).data;
-  if (!pipeline) created.pipeline = saved;
+  progress.pipeline = saved;
 
-  const stagesToSave = draftStages.map((stage) => {
-    const id = created.stages.get(stage.key)?.id;
-    return id == null ? stage : { ...stage, id };
-  });
   const { creates, updates, deletes } = diffStages(
     saved.id,
-    withCreatedStages(originalStages, created),
-    stagesToSave,
+    originalStages,
+    draftStages,
   );
   const idsByKey = new Map<string, Identifier>(
-    stagesToSave
+    draftStages
       .filter((stage) => stage.id != null)
       .map((stage) => [stage.key, stage.id as Identifier]),
   );
@@ -86,7 +65,7 @@ export const savePipeline = async (
       "pipeline_stages",
       { data },
     );
-    created.stages.set(key, stage);
+    progress.created.set(key, stage);
     idsByKey.set(key, stage.id);
   }
   for (const { stage, data } of updates) {
@@ -95,22 +74,29 @@ export const savePipeline = async (
       data,
       previousData: stage,
     });
+    progress.updated.set(String(stage.id), data);
   }
   for (const stage of deletes) {
     const targetKey = pendingMoves[String(stage.id)];
     const targetStageId =
       targetKey != null ? idsByKey.get(targetKey) : undefined;
-    if (targetStageId != null) {
-      await dataProvider.replacePipelineStage({
-        stageId: stage.id,
-        targetStageId,
-      });
-    } else {
-      await dataProvider.delete<PipelineStage>("pipeline_stages", {
-        id: stage.id,
-        previousData: stage,
-      });
+    try {
+      if (targetStageId != null) {
+        await dataProvider.replacePipelineStage({
+          stageId: stage.id,
+          targetStageId,
+        });
+      } else {
+        await dataProvider.delete<PipelineStage>("pipeline_stages", {
+          id: stage.id,
+          previousData: stage,
+        });
+      }
+    } catch (error: unknown) {
+      progress.refused = stage.id;
+      throw error;
     }
+    progress.deleted.add(String(stage.id));
   }
   return saved;
 };

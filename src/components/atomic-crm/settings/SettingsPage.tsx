@@ -1,5 +1,11 @@
 import { Save, Undo2 } from "lucide-react";
-import { Form, ResourceContextProvider, useTranslate } from "ra-core";
+import {
+  Form,
+  ResourceContextProvider,
+  useCanAccess,
+  useRequireAccess,
+  useTranslate,
+} from "ra-core";
 import {
   useCallback,
   useRef,
@@ -77,7 +83,16 @@ const RESET_KEYS = [
   "taskTypes",
 ] as const;
 
+/** Administrators only: nothing is read or mounted before that is known */
 export const SettingsPage = () => {
+  const params = { resource: "configuration", action: "edit" };
+  // redirects a user without access; the check below keeps the page unmounted
+  useRequireAccess(params);
+  const { canAccess } = useCanAccess(params);
+  return canAccess ? <SettingsRecord /> : null;
+};
+
+const SettingsRecord = () => {
   const { record, reload } = useConfigurationRecord();
   // Mount the form once the stored configuration is read
   if (!record) return null;
@@ -130,15 +145,17 @@ const SettingsFormFields = ({
   useAdoptWhenClean({ snapshot, record, adopt, isDirty, reset });
   const stageEditor = useRef<StageEditorHandle | null>(null);
   const [areStagesDirty, setAreStagesDirty] = useState(false);
+  const [isSavingStages, setIsSavingStages] = useState(false);
   const registerStageEditor = useCallback(
     (handle: StageEditorHandle | null) => {
       stageEditor.current = handle;
       setAreStagesDirty(handle?.isDirty ?? false);
+      setIsSavingStages(handle?.isSaving ?? false);
     },
     [],
   );
 
-  const onSave = (event: MouseEvent) => {
+  const onSave = (event: MouseEvent<HTMLButtonElement>) => {
     const editor = stageEditor.current;
     areStagesSaved.current = false;
     if (!editor?.isDirty) return;
@@ -149,6 +166,10 @@ const SettingsFormFields = ({
       return;
     }
     areStagesSaved.current = true;
+    // Submit first: saving the stages disables this button, and a disabled
+    // button no longer submits its form
+    event.preventDefault();
+    event.currentTarget.form?.requestSubmit();
     void editor.save();
   };
 
@@ -202,7 +223,9 @@ const SettingsFormFields = ({
             <Button
               type="button"
               variant="outline"
-              disabled={(!isDirty && !areStagesDirty) || isSubmitting}
+              disabled={
+                (!isDirty && !areStagesDirty) || isSubmitting || isSavingStages
+              }
               onClick={() => {
                 reset();
                 stageEditor.current?.reset();
@@ -211,7 +234,11 @@ const SettingsFormFields = ({
               <Undo2 className="h-4 w-4 mr-1" />
               {translate("ra.action.cancel")}
             </Button>
-            <Button type="submit" disabled={isSubmitting} onClick={onSave}>
+            <Button
+              type="submit"
+              disabled={isSubmitting || isSavingStages}
+              onClick={onSave}
+            >
               <Save className="h-4 w-4 mr-1" />
               {isSubmitting
                 ? translate("crm.settings.saving")

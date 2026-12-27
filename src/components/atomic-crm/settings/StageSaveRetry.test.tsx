@@ -17,10 +17,16 @@ const createFlakyProvider = (db: Partial<Db> = {}) => {
   const failingOnce = new Set<string>();
   const writes: string[] = [];
   let delay = 0;
+  let beforeFailing = async () => {};
 
-  const request = async (method: string, resource: string) => {
+  const request = async (method: string, resource: string, id?: unknown) => {
     const key = `${method} ${resource}`;
-    if (failingOnce.delete(key) || failing.has(key)) {
+    const isFailing =
+      failingOnce.delete(key) ||
+      failingOnce.delete(`${key} ${id}`) ||
+      failing.has(key);
+    if (isFailing) {
+      if (method !== "getList") await beforeFailing();
       throw new Error("The network is down");
     }
     if (method !== "getList") {
@@ -31,7 +37,7 @@ const createFlakyProvider = (db: Partial<Db> = {}) => {
   const wrap =
     (method: "getList" | "create" | "delete") =>
     async (resource: string, params: any) => {
-      await request(method, resource);
+      await request(method, resource, params.id);
       return (real[method] as any)(resource, params);
     };
   const provider = {
@@ -47,6 +53,10 @@ const createFlakyProvider = (db: Partial<Db> = {}) => {
     failing,
     failingOnce,
     writes,
+    /** Runs when a write is about to fail */
+    onFailure: (run: () => Promise<void>) => {
+      beforeFailing = run;
+    },
     slowDown: (ms: number) => {
       delay = ms;
     },
@@ -174,6 +184,8 @@ describe("Settings: retrying a failed stage save", { timeout: 60_000 }, () => {
 
     // Act
     await addAndDeleteWithFailingDelete(flaky, screen);
+    await expect.poll(stageNames).toContain("Tests");
+    await screen.getByRole("button", { name: "Delete Tests" }).click();
 
     // Assert
     await saveUntil(
@@ -181,6 +193,179 @@ describe("Settings: retrying a failed stage save", { timeout: 60_000 }, () => {
       async () => !(await storedStages(flaky.real)).includes("Tests"),
     );
     expect(count(await storedStages(flaky.real), "Medical check")).toBe(1);
+  });
+
+  it("does not repeat a deletion that succeeded when the reload fails", async () => {
+    // Arrange: stage 3 is deleted, then the deletion of stage 4 (Tests) fails
+    const flaky = createFlakyProvider();
+    const screen = await renderSettings(flaky);
+    flaky.failing.add("getList pipeline_stages");
+    flaky.failingOnce.add("delete pipeline_stages 4");
+    await screen
+      .getByRole("button", { name: "Delete Documents check" })
+      .click();
+    await screen.getByRole("button", { name: "Delete Tests" }).click();
+    await save(screen);
+    await expect.poll(stageNames).toContain("Tests");
+
+    // Act
+    await screen.getByRole("button", { name: "Delete Tests" }).click();
+    await saveUntil(
+      screen,
+      async () => !(await storedStages(flaky.real)).includes("Tests"),
+    );
+
+    // Assert
+    expect(
+      flaky.writes.filter((write) => write === "delete pipeline_stages"),
+    ).toHaveLength(2);
+  });
+
+  it("keeps the other unsaved edits after a failed save", async () => {
+    // Arrange
+    const flaky = createFlakyProvider();
+    const screen = await renderSettings(flaky);
+    await addStage(screen, "Medical check");
+    await userEvent.fill(nameInputs()[1], "Phone screen");
+    flaky.failingOnce.add("create pipeline_stages");
+
+    // Act
+    await save(screen);
+    await expect
+      .element(screen.getByText("The network is down").first())
+      .toBeVisible();
+    await expect
+      .element(screen.getByRole("button", { name: /^save$/i }))
+      .toBeEnabled();
+
+    // Assert
+    expect(stageNames()).toContain("Medical check");
+    expect(stageNames()[1]).toBe("Phone screen");
+    await save(screen);
+    await expect
+      .poll(async () => storedStages(flaky.real))
+      .toContain("Phone screen");
+    expect(count(await storedStages(flaky.real), "Medical check")).toBe(1);
+  });
+
+  it("reloads and warns when a failed save finds stages changed elsewhere", async () => {
+    // Arrange
+    const flaky = createFlakyProvider();
+    const screen = await renderSettings(flaky);
+    await addStage(screen, "Medical check");
+    flaky.onFailure(async () => {
+      await flaky.real.create("pipeline_stages", {
+        data: {
+          pipeline_id: 1,
+          name: "From elsewhere",
+          kind: "in_progress",
+          position: 3,
+        },
+      });
+    });
+    flaky.failingOnce.add("create pipeline_stages");
+
+    // Act
+    await save(screen);
+
+    // Assert
+    await expect
+      .element(screen.getByText(/stages were changed elsewhere/i))
+      .toBeVisible();
+    await expect.poll(stageNames).toContain("From elsewhere");
+  });
+
+  it("reloads stages changed elsewhere silently when nothing was edited", async () => {
+    // Arrange: the stored stages have no colour, as seeded
+    const flaky = createFlakyProvider();
+    const screen = await renderSettings(flaky);
+
+    // Act
+    await flaky.real.create("pipeline_stages", {
+      data: {
+        pipeline_id: 1,
+        name: "From elsewhere",
+        kind: "in_progress",
+        position: 3,
+      },
+    });
+    await screen.getByRole("button", { name: "Refresh data" }).click();
+    await expect.poll(stageNames).toContain("From elsewhere");
+
+    // Assert
+    expect(
+      screen.getByText(/stages were changed elsewhere/i).query(),
+    ).toBeNull();
+  });
+
+  it("locks the stages and Save while a save runs", async () => {
+    // Arrange
+    const flaky = createFlakyProvider();
+    const screen = await renderSettings(flaky);
+    await addStage(screen, "Medical check");
+    flaky.slowDown(1500);
+    const saveButton = screen.getByRole("button", { name: /^save$/i });
+    const addButton = screen.getByRole("button", { name: "Add stage" });
+
+    // Act
+    await save(screen);
+
+    // Assert
+    await expect.element(saveButton).toBeDisabled();
+    await expect.element(addButton).toBeDisabled();
+    expect(nameInputs()[1].matches(":disabled")).toBe(true);
+    await expect.element(saveButton).toBeEnabled();
+    await expect.element(addButton).toBeEnabled();
+  });
+
+  it("saves the settings and the stages with one click", async () => {
+    // Arrange
+    const flaky = createFlakyProvider();
+    const screen = await renderSettings(flaky);
+    await addStage(screen, "Medical check");
+    await userEvent.fill(
+      [...document.querySelectorAll("input")].find(
+        (input) => input.value === "Send letter",
+      )!,
+      "Wrap-up",
+    );
+
+    // Act
+    await save(screen);
+
+    // Assert
+    await expect
+      .poll(async () =>
+        (await flaky.real.getConfigurationRecord()).config.taskTypes?.map(
+          ({ label }) => label,
+        ),
+      )
+      .toContain("Wrap-up");
+    await expect
+      .poll(async () => storedStages(flaky.real))
+      .toContain("Medical check");
+  });
+
+  it("does not propose default stages when the stages cannot be read", async () => {
+    // Arrange
+    const flaky = createFlakyProvider();
+    flaky.failing.add("getList pipeline_stages");
+
+    // Act
+    const screen = await render(
+      <StoryWrapper dataProvider={flaky.provider}>
+        <SettingsPage />
+      </StoryWrapper>,
+    );
+    await expect
+      .element(screen.getByRole("alert").first(), { timeout: 30_000 })
+      .toBeVisible();
+
+    // Assert
+    expect(stageNames()).toEqual([]);
+    expect(
+      screen.getByRole("button", { name: "Add stage" }).query(),
+    ).toBeNull();
   });
 
   it("creates neither the pipeline nor a stage twice on a first setup", async () => {

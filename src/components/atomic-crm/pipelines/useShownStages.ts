@@ -3,23 +3,44 @@ import { useGetList, useNotify } from "ra-core";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 
 import type { Pipeline, PipelineStage } from "../types";
+import {
+  applySaveProgress,
+  newSaveProgress,
+  type SaveProgress,
+} from "./saveProgress";
 
 const ALL = { page: 1, perPage: 10000 };
+
+/** What the editor is compared on; positions order stages, ids name them */
+const toSignature = (pipeline: Pipeline | undefined, stages: PipelineStage[]) =>
+  JSON.stringify([
+    String(pipeline?.id ?? "new"),
+    stages
+      .map(({ id, name, kind, position }) => [String(id), name, kind, position])
+      .sort(([a], [b]) => String(a).localeCompare(String(b))),
+  ]);
 
 /** The recruitment pipeline and its stages, as the stage editor shows them */
 export interface ShownStages {
   pipeline?: Pipeline;
   stages: PipelineStage[];
-  signature: string;
-  /** Changes to rebuild the draft even when the stored stages did not */
-  revision: number;
+  /** Changes when the draft must be rebuilt: the stages changed elsewhere */
+  version: number;
 }
+
+/** The reads a stage save makes stale */
+const STAGE_RESOURCES = [
+  "pipelines",
+  "pipeline_stages",
+  "pipeline_stage_counts",
+];
 
 /**
  * Decides which stored stages the editor is built from, and runs its saves.
- * The stages are not replaced during a save, nor by a read that failed. After a
- * failed save the draft is rebuilt once they are read again; a change made
- * elsewhere that drops unsaved edits is announced.
+ * The editor is only built from successful reads. A save applies its writes to
+ * the shown stages, so that reading them back changes nothing and a failed save
+ * keeps the draft. A read that differs was changed elsewhere: the draft is
+ * rebuilt, and dropped edits are announced.
  */
 export const useShownStages = () => {
   const notify = useNotify();
@@ -47,64 +68,62 @@ export const useShownStages = () => {
       ),
     [stagesQuery.data, pipeline],
   );
-  const signature = JSON.stringify([
-    pipeline?.id ?? "new",
-    stages.map(({ id, name, kind, position }) => [id, name, kind, position]),
-  ]);
 
   const [shown, setShown] = useState<ShownStages>();
-  const [savesDone, setSavesDone] = useState(0);
-  const isSaving = useRef(false);
-  const isOwnWrite = useRef(false);
-  const mustRebuild = useRef(false);
+  const [isSaving, setIsSaving] = useState(false);
+  // the state disables the editor; the ref also stops a second call at once
+  const isRunning = useRef(false);
   const hasEdits = useRef(false);
 
-  const isLoaded = !pipelinesQuery.isPending && !stagesQuery.isPending;
-  const isFresh = [pipelinesQuery, stagesQuery].every(
-    (query) => query.fetchStatus === "idle" && !query.isError,
-  );
+  const queries = [pipelinesQuery, stagesQuery];
+  const isRead = queries.every((query) => query.isSuccess);
+  const isFresh =
+    isRead && queries.every((query) => query.fetchStatus === "idle");
+  const hasFailed = queries.some((query) => query.isError);
 
   useEffect(() => {
-    if (!isLoaded || isSaving.current || (shown && !isFresh)) return;
-    const hasChanged = shown?.signature !== signature;
-    if (!hasChanged && !mustRebuild.current) {
-      if (isFresh) isOwnWrite.current = false;
+    if (isSaving || !(shown ? isFresh : isRead)) return;
+    if (
+      shown &&
+      toSignature(shown.pipeline, shown.stages) ===
+        toSignature(pipeline, stages)
+    ) {
       return;
     }
-    if (shown && hasEdits.current && !isOwnWrite.current) {
+    if (shown && hasEdits.current) {
       notify("crm.pipelines.reloaded", { type: "warning" });
     }
-    const revision = (shown?.revision ?? 0) + (mustRebuild.current ? 1 : 0);
-    isOwnWrite.current = false;
-    mustRebuild.current = false;
     hasEdits.current = false;
-    setShown({ pipeline, stages, signature, revision });
-  }, [
-    isLoaded,
-    isFresh,
-    signature,
-    shown,
-    savesDone,
-    pipeline,
-    stages,
-    notify,
-  ]);
+    setShown({ pipeline, stages, version: (shown?.version ?? 0) + 1 });
+  }, [isSaving, isRead, isFresh, shown, pipeline, stages, notify]);
 
   /** Runs a save unless one is running or its result is still being read */
   const runSave = useCallback(
-    async (write: () => Promise<void>) => {
-      if (isSaving.current) return;
-      isSaving.current = true;
-      isOwnWrite.current = true;
+    async (write: (progress: SaveProgress) => Promise<void>) => {
+      if (isRunning.current) return;
+      isRunning.current = true;
+      setIsSaving(true);
+      const progress = newSaveProgress();
       try {
-        await write();
+        await write(progress);
       } catch {
         // the editor has reported it
-        mustRebuild.current = true;
       } finally {
-        await queryClient.invalidateQueries();
-        isSaving.current = false;
-        setSavesDone((done) => done + 1);
+        setShown(
+          (current) =>
+            current && {
+              ...current,
+              pipeline: progress.pipeline ?? current.pipeline,
+              stages: applySaveProgress(current.stages, progress),
+            },
+        );
+        await Promise.all(
+          STAGE_RESOURCES.map((resource) =>
+            queryClient.invalidateQueries({ queryKey: [resource] }),
+          ),
+        );
+        isRunning.current = false;
+        setIsSaving(false);
       }
     },
     [queryClient],
@@ -114,5 +133,12 @@ export const useShownStages = () => {
     hasEdits.current = value;
   }, []);
 
-  return { shown, runSave, setHasEdits };
+  return {
+    shown,
+    /** The editor cannot be built: a read failed */
+    isUnreadable: !shown && hasFailed,
+    isSaving,
+    runSave,
+    setHasEdits,
+  };
 };

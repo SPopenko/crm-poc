@@ -1,3 +1,4 @@
+import "@/index.css";
 import { render } from "vitest-browser-react";
 import { vi } from "vitest";
 import { page } from "vitest/browser";
@@ -129,6 +130,17 @@ describe("layout chosen at load", () => {
     await resize(PHONE_ROTATED);
 
     await expect.element(firstName).toHaveValue("Augusta");
+  });
+
+  it("leaves the overscroll gesture to the app whenever the layout is mobile", async () => {
+    const overscroll = () =>
+      getComputedStyle(document.documentElement).overscrollBehaviorY;
+    await renderAt(PHONE, "/candidates/1/show");
+    await expect.poll(overscroll).toBe("none");
+
+    await resize(PHONE_ROTATED);
+
+    expect(overscroll()).toBe("none");
   });
 
   it("keeps a desktop form when the window gets narrow", async () => {

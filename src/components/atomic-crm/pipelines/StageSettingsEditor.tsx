@@ -13,11 +13,7 @@ import { Input } from "@/components/ui/input";
 import type { CrmDataProvider } from "../providers/types";
 import type { Pipeline, PipelineStage, StageKind } from "../types";
 import { MoveApplicationsDialog } from "./MoveApplicationsDialog";
-import {
-  type CreatedRecords,
-  savePipeline,
-  withCreatedStages,
-} from "./pipelineActions";
+import { savePipeline } from "./pipelineActions";
 import {
   DEFAULT_STAGE_COLOR,
   type DraftStage,
@@ -25,9 +21,15 @@ import {
   hasStageChanges,
   moveItem,
   newDraftKey,
+  restoreStage,
   toEditableStages,
   validateDraftStages,
 } from "./pipelineEditing";
+import {
+  type SaveProgress,
+  withSavedIds,
+  withSavedTargets,
+} from "./saveProgress";
 import {
   isDeclinedKind,
   isRecommendedKind,
@@ -38,6 +40,7 @@ import {
 export interface StageEditorHandle {
   isDirty: boolean;
   hasErrors: boolean;
+  isSaving: boolean;
   save: () => Promise<void>;
   reset: () => void;
 }
@@ -61,7 +64,9 @@ export interface StageSettingsEditorProps {
   pipeline?: Pipeline;
   stages: PipelineStage[];
   /** Runs the writes of a save, ignoring a save made while one is running */
-  runSave: (write: () => Promise<void>) => Promise<void>;
+  runSave: (write: (progress: SaveProgress) => Promise<void>) => Promise<void>;
+  /** A save is running or its result is being read: nothing can be edited */
+  isSaving: boolean;
   /** Told whether the draft holds edits a reload would drop */
   onEdits: (hasEdits: boolean) => void;
   /** Called on every render with the current handle, and with null on unmount */
@@ -72,22 +77,20 @@ export interface StageSettingsEditorProps {
  * Stage editor of Settings › Pipeline: name, kind (In progress or Interview),
  * reorder, add and delete stages of the one recruitment pipeline. Saving is
  * driven by the settings page, so one Save covers stages and shared lists.
- * Render it with a `key` per saved pipeline so it resets after a save.
+ * A failed save keeps the draft; change its `key` to rebuild it from `stages`.
  */
 export const StageSettingsEditor = ({
   pipeline,
   stages,
   runSave,
+  isSaving,
   onEdits,
   onHandle,
 }: StageSettingsEditorProps) => {
   const translate = useTranslate();
   const notify = useNotify();
   const dataProvider = useDataProvider<CrmDataProvider>();
-  // what a failed save created, until the stages are read again
-  const created = useRef<CreatedRecords>({ stages: new Map() });
-  const initialDraft = () =>
-    toEditableStages(withCreatedStages(stages, created.current));
+  const initialDraft = () => toEditableStages(stages);
   const [untouchedDraft] = useState<DraftStage[]>(initialDraft);
   const [draft, setDraft] = useState<DraftStage[]>(untouchedDraft);
   const [pendingMoves, setPendingMoves] = useState<Record<string, string>>({});
@@ -144,7 +147,7 @@ export const StageSettingsEditor = ({
   const save = async () => {
     setShowErrors(true);
     if (errors.length > 0) return;
-    await runSave(async () => {
+    await runSave(async (progress) => {
       try {
         await savePipeline(dataProvider, {
           pipeline,
@@ -152,10 +155,14 @@ export const StageSettingsEditor = ({
           originalStages: stages,
           draftStages: draft,
           pendingMoves,
-          created: created.current,
+          progress,
         });
+        setDraft(withSavedIds(draft, progress));
+        setPendingMoves({});
+        setShowErrors(false);
         notify("crm.pipelines.saved");
       } catch (error: unknown) {
+        keepDraft(progress);
         notify(
           error instanceof Error ? error.message : "ra.notification.http_error",
           { type: "error" },
@@ -163,6 +170,24 @@ export const StageSettingsEditor = ({
         throw error;
       }
     });
+  };
+
+  /**
+   * After a failed save: the draft stays for a retry, except that a stage
+   * whose removal failed is still stored, so it is listed again.
+   */
+  const keepDraft = (progress: SaveProgress) => {
+    const saved = withSavedIds(draft, progress);
+    const moves = withSavedTargets(pendingMoves, progress);
+    const { refused } = progress;
+    if (refused == null) {
+      setDraft(saved);
+      setPendingMoves(moves);
+      return;
+    }
+    const { [String(refused)]: _, ...otherMoves } = moves;
+    setDraft(restoreStage(saved, stages, refused));
+    setPendingMoves(otherMoves);
   };
 
   const reset = () => {
@@ -179,10 +204,11 @@ export const StageSettingsEditor = ({
     () => ({
       isDirty,
       hasErrors,
+      isSaving,
       save: () => actions.current.save(),
       reset: () => actions.current.reset(),
     }),
-    [isDirty, hasErrors],
+    [isDirty, hasErrors, isSaving],
   );
   useEffect(() => {
     onHandle(handle);
@@ -194,7 +220,7 @@ export const StageSettingsEditor = ({
   );
 
   return (
-    <div className="space-y-4">
+    <fieldset disabled={isSaving} className="space-y-4">
       <ol className="space-y-2" aria-label={translate("crm.pipelines.stages")}>
         {draft.map((stage, index) => {
           const fixed = isFixedDraft(stage, index);
@@ -357,6 +383,6 @@ export const StageSettingsEditor = ({
           }}
         />
       ) : null}
-    </div>
+    </fieldset>
   );
 };

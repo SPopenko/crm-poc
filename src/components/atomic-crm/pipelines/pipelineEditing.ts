@@ -65,6 +65,30 @@ export const toEditableStages = (stages: PipelineStage[]): DraftStage[] => {
   return [...draft, ...missing];
 };
 
+/**
+ * Puts a stored stage missing from the draft back, after the stage stored
+ * before it.
+ */
+export const restoreStage = (
+  draft: DraftStage[],
+  stages: PipelineStage[],
+  id: Identifier,
+): DraftStage[] => {
+  const stored = toDraftStages(stages);
+  const index = stored.findIndex((stage) => String(stage.id) === String(id));
+  if (index === -1 || draft.some((stage) => String(stage.id) === String(id))) {
+    return draft;
+  }
+  const before = stored.slice(0, index).map((stage) => String(stage.id));
+  const at =
+    draft.reduce(
+      (last, stage, position) =>
+        before.includes(String(stage.id)) ? position : last,
+      -1,
+    ) + 1;
+  return [...draft.slice(0, at), stored[index], ...draft.slice(at)];
+};
+
 /** Rules 1-2 of pipelines.md, plus a name on every stage */
 export const validateDraftStages = (
   stages: DraftStage[],
@@ -122,8 +146,13 @@ export const diffStages = (
       position,
       color: stage.color,
     };
-    const saved =
+    const stored =
       stage.id != null ? originalById.get(String(stage.id)) : undefined;
+    // a stage stored without a colour shows the default one: not an edit
+    const saved = stored && {
+      ...stored,
+      color: stored.color ?? DEFAULT_STAGE_COLOR,
+    };
     if (!saved) {
       changes.creates.push({ key: stage.key, data });
       return;
@@ -136,7 +165,7 @@ export const diffStages = (
       ),
     );
     if (Object.keys(changed).length > 0) {
-      changes.updates.push({ stage: saved, data: changed });
+      changes.updates.push({ stage: stored, data: changed });
     }
   });
   return changes;

@@ -18,6 +18,14 @@ import { normalizeLabeledValues } from "./tabs/labeledValues";
 
 const RECORD_KEY = ["configuration-record"];
 
+/** Set through <CRM> props, without an input on the page */
+const BRANDING_KEYS = [
+  "title",
+  "lightModeLogo",
+  "darkModeLogo",
+  "currency",
+] as const;
+
 const LABELED_VALUE_KEYS = [
   "unitTypes",
   "candidateStatuses",
@@ -49,7 +57,11 @@ export const useConfigurationRecord = () => {
     if (error) notify("ra.notification.http_error", { type: "error" });
   }, [error, notify]);
 
-  const reload = useCallback(async () => (await refetch()).data, [refetch]);
+  // nothing when the read failed: the cached copy is the one that was refused
+  const reload = useCallback(async () => {
+    const result = await refetch();
+    return result.isError ? undefined : result.data;
+  }, [refetch]);
 
   return { record: data, reload };
 };
@@ -90,6 +102,10 @@ export const useConfigurationSnapshot = (
   const save = async (data: FieldValues) => {
     if (areStagesSaved.current && isEqual(data, snapshot.values)) return;
     const config = {
+      // a fresh database stores none: keep those the app was started with
+      ...Object.fromEntries(
+        BRANDING_KEYS.map((key) => [key, snapshot.values[key]]),
+      ),
       ...snapshot.config,
       ...Object.fromEntries(
         LABELED_VALUE_KEYS.map((key) => [
@@ -107,6 +123,7 @@ export const useConfigurationSnapshot = (
       // a read started before the write must not bring the old version back
       await queryClient.cancelQueries({ queryKey: RECORD_KEY });
       queryClient.setQueryData(RECORD_KEY, saved);
+      await queryClient.cancelQueries({ queryKey: ["configuration"] });
       adopt(saved);
       notify("crm.settings.saved");
     } catch (error: unknown) {
@@ -114,9 +131,14 @@ export const useConfigurationSnapshot = (
         notify("crm.settings.save_error", { type: "error" });
         return;
       }
-      notify("crm.settings.save_conflict", { type: "warning" });
       const stored = await reload();
-      if (stored) adopt(stored);
+      if (!stored) {
+        // the edits stay; useConfigurationRecord reports the failed read
+        notify("crm.settings.save_error", { type: "error" });
+        return;
+      }
+      notify("crm.settings.save_conflict", { type: "warning" });
+      adopt(stored);
     }
   };
 

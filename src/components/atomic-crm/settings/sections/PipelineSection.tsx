@@ -14,7 +14,8 @@ import { StageEditorContext } from "../stageEditorContext";
 export const PipelineSection = () => {
   const translate = useTranslate();
   const register = useContext(StageEditorContext);
-  const { shown, runSave, setHasEdits } = useShownStages();
+  const { shown, isUnreadable, isSaving, runSave, setHasEdits } =
+    useShownStages();
 
   return (
     <SettingsSection title="crm.settings.sections.pipeline">
@@ -22,13 +23,19 @@ export const PipelineSection = () => {
       <p className="text-sm text-muted-foreground">
         {translate("crm.settings.pipeline.stages_help")}
       </p>
+      {isUnreadable ? (
+        <p role="alert" className="text-sm text-destructive">
+          {translate("ra.notification.http_error")}
+        </p>
+      ) : null}
       {shown ? (
         <StageSettingsEditor
-          // reset the draft whenever the shown stages change
-          key={`${shown.signature}-${shown.revision}`}
+          // rebuild the draft when the stages changed elsewhere
+          key={shown.version}
           pipeline={shown.pipeline}
           stages={shown.stages}
           runSave={runSave}
+          isSaving={isSaving}
           onEdits={setHasEdits}
           onHandle={register as (handle: StageEditorHandle | null) => void}
         />
