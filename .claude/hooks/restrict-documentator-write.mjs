@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// PreToolUse(Write|Edit) — restrict the documentator (DOCUMENTATOR_RUN=1 or agent_type=documentator) writes to the ledger, the runtime additions tree (CONFIG_DIR/local/**), MEMORY.md, and settings.local.json; pass-through otherwise.
+// PreToolUse(Write|Edit) — restrict the documentator (DOCUMENTATOR_RUN=1 or agent_type=documentator) writes to MEMORY.md; pass-through otherwise.
 
 import { readFileSync } from "node:fs";
 import { join } from "node:path";
 import { createHookContext } from "./lib/context.mjs";
-import { REPO, CONFIG_DIR } from "./lib/paths.mjs";
+import { REPO } from "./lib/paths.mjs";
 
 // Detect the documentator EITHER by DOCUMENTATOR_RUN=1 (legacy standalone
 // run — a top-level process with no agent_type) OR by agent_type ===
@@ -36,22 +36,13 @@ if (!filePath) {
   process.exit(2);
 }
 
-const LEDGER = join(REPO, "docs/learnings/patterns.md");
-const LOCAL_PREFIX = join(CONFIG_DIR, "local") + "/";
-const SETTINGS_LOCAL = join(CONFIG_DIR, "settings.local.json");
 const MEMORY = join(REPO, "MEMORY.md");
 
-const isAllowedPath = (p) =>
-  p === LEDGER ||
-  p === SETTINGS_LOCAL ||
-  p === MEMORY ||
-  p.startsWith(LOCAL_PREFIX);
-
-if (isAllowedPath(filePath)) {
+if (filePath === MEMORY) {
   process.exit(0);
 }
 
 ctx.error(
-  `Write/Edit blocked for documentator: ${filePath} is outside the allowed set. Allowed: ${LEDGER}, ${SETTINGS_LOCAL}, ${MEMORY}, ${LOCAL_PREFIX}**.`,
+  `Write/Edit blocked for documentator: ${filePath} is outside the allowed set. Allowed: ${MEMORY}. Recommend any other change in your report.`,
 );
 process.exit(2);

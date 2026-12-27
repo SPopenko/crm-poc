@@ -18,7 +18,7 @@ export type ImportableResourceName = (typeof IMPORTABLE_RESOURCES)[number];
  * records the user would never be able to see.
  */
 export function useImportableResources(): ImportableResource[] {
-  const processCandidates = useCandidateImport();
+  const candidateImport = useCandidateImport();
   const processUnits = useUnitImport();
   const definitions = useResourceDefinitions();
 
@@ -30,12 +30,22 @@ export function useImportableResources(): ImportableResource[] {
         "phone_work",
         "phone_home",
         "phone_other",
+        "phone_mobile",
         "document_number",
+        // kept as written, so a refused row can name the value
+        "first_seen",
+        "last_seen",
+        "consent_date",
+        // "93" and "true" are names here, not a number or a boolean
+        "unit",
+        "tags",
+        "skills",
       ],
       // The candidate importer predates the shared ImportRow type and declares
       // its own all-string schema; it reads the same parsed cells.
       processBatch: (batch) =>
-        processCandidates(batch as CandidateImportSchema[]),
+        candidateImport.processBatch(batch as CandidateImportSchema[]),
+      onImportStart: candidateImport.resetCaches,
     },
     {
       name: "units",

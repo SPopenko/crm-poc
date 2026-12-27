@@ -20,7 +20,6 @@ const HARNESS_TMP_ROOT = join(TMP, "scratch");
 const SESSION_ID = "abcd1234-1111-2222-3333-444455556666";
 
 const baseEnv = { ...process.env, APP_DIR, HARNESS_TMP_ROOT };
-delete baseEnv.CHAT_SESSION_DIR;
 delete baseEnv.CLAUDE_CODE_SESSION_ID;
 
 afterAll(() => rmSync(TMP, { recursive: true, force: true }));
@@ -54,15 +53,6 @@ describe("session-bootstrap", () => {
     expect(parsed.hookSpecificOutput.additionalContext).toContain(
       "<session_dir>",
     );
-  });
-
-  test("stays out of the way when a managed launcher owns the session", () => {
-    const r = run(
-      { session_id: SESSION_ID },
-      { CHAT_SESSION_DIR: "/tmp/atomic-crm-harness/managed" },
-    );
-    expect(r.status).toBe(0);
-    expect(r.stdout).not.toContain("<session_dir>");
   });
 
   test("exits cleanly with no output when there is no payload", () => {

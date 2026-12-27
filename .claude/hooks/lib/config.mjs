@@ -15,17 +15,9 @@ export const CONFIG_FILENAME = "harness.config.json";
 // exists iff its block is present in the config.
 const DEFAULTS = {
   name: "harness",
-  layout: { src: "src", e2e: "e2e", adr: "adr" },
   validation: { steps: [], extraForbidden: [] },
   worktree: { provision: "npm-link" },
-  skills: { developerMenu: [] },
   roles: {},
-  launcher: {
-    sessionDirEnv: "CHAT_SESSION_DIR",
-    turnSentinelDir: null,
-    postCheckoutScript: null,
-    logsDir: null,
-  },
 };
 
 const isObject = (v) => v !== null && typeof v === "object" && !Array.isArray(v);
@@ -135,8 +127,6 @@ export const pipelineRoles = (cfg) =>
   roleNames(cfg).filter((r) => cfg.roles[r]?.pipeline);
 export const debounceRoles = (cfg) =>
   roleNames(cfg).filter((r) => cfg.roles[r]?.debounce);
-// Managed-launcher extension points (empty object when no launcher overlay).
-export const launcher = (cfg) => cfg.launcher ?? {};
 // The format-kind validation step (null when none), used by format-on-write.
 export const formatStep = (cfg) =>
   validationSteps(cfg).find((s) => s.kind === "format") ?? null;

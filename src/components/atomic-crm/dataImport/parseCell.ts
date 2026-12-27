@@ -70,6 +70,17 @@ export const toIsoDate = (cell: ImportCell): string | undefined => {
 };
 
 /**
+ * Cell content as an ISO 8601 timestamp, or undefined when it is empty or
+ * `new Date()` cannot read it.
+ */
+export const toTimestamp = (cell: ImportCell): string | undefined => {
+  const text = toText(cell);
+  if (text === undefined) return undefined;
+  const date = new Date(text);
+  return Number.isNaN(date.getTime()) ? undefined : date.toISOString();
+};
+
+/**
  * Cell content matched against configured options, so a CSV may carry either the
  * stored value ("proposal-sent") or the label users see ("Proposal Sent").
  * Returns undefined when the cell is empty or matches no option.

@@ -152,15 +152,18 @@ export const VacancyPipelineBoard = ({
       await savePositions([moved[destination.droppableId]]);
       return;
     }
-    const isMoved = await requestMove({
+    const outcome = await requestMove({
       application,
       toStage,
       index: destination.index,
     });
-    if (!isMoved) {
+    if (!outcome) {
       setOptimistic(null);
       return;
     }
+    // the database refuses positions on a closed vacancy; the refresh after the
+    // move brings its cards as they are now
+    if (outcome.vacancyClosed) return;
     await savePositions([
       moved[source.droppableId],
       moved[destination.droppableId],

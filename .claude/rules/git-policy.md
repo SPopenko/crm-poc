@@ -9,7 +9,7 @@ The user owns the REMOTE and the promotion of shared history. Agents never push,
 pull, or force-push. What an agent MAY do LOCALLY depends on its role and is scoped
 to its own worktree / branch.
 
-## Developer / simple-developer - commit your OWN task branch (required)
+## Developer - commit your OWN task branch (required)
 
 Building your task branch IS the mechanism the reviewer reads and the merger merges,
 so you MUST commit. Allowed, scoped to `<WORKTREE_PATH>` on `BRANCH_NAME`:

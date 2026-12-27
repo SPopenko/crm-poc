@@ -38,16 +38,35 @@ and cancelled vacancies never are. Newest first, at most 500.
 `apply_url` is the hosted form (story #78). The site may append
 `&site=<website>`, `&utm_source=<channel>` (also `utm_medium`, `utm_campaign`)
 and `&lang=uk|en|es|pt`; they are stamped on the candidate record.
-The base URL comes from the `APP_URL` function secret, set by the deploy workflow.
+The base URL comes from the `APP_URL` function secret. The deploy workflow sets
+it; in a manual setup you set it yourself (see
+[Configuring Supabase](../doc/src/content/docs/developers/supabase-configuration.mdx#edge-function-settings)),
+otherwise the links are relative.
 
 ## API keys
 
 Keys are stored hashed in `api_keys` (no policy: only the service role reads
-it). An administrator creates one in the SQL editor or with an authenticated
-RPC call; the key is returned once:
+it). Only an administrator can create one, so the first administrator account of
+the CRM must exist first. An administrator creates a key with an authenticated
+RPC call to `create_api_key`, or in the SQL editor. The editor has no signed-in
+user, so the statement below runs as the first enabled administrator, for this
+transaction only. The key is returned once; no row means that there is no
+administrator yet.
 
 ```sql
-select public.create_api_key('Unit North website');
+with administrator as materialized (
+  select set_config(
+    'request.jwt.claims',
+    json_build_object('sub', user_id)::text,
+    true
+  )
+  from public.staff
+  where administrator and not disabled
+  order by id
+  limit 1
+)
+select public.create_api_key('Unit North website') as api_key
+from administrator;
 ```
 
 Revoke by setting `revoked_at`:

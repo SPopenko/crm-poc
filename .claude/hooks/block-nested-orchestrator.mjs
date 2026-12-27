@@ -9,8 +9,8 @@
 //   off the allowlist (general-purpose, orchestrator, Explore, …) is blocked.
 //
 // Rule 2 — any OTHER subagent (a stray general-purpose, a worker, …) must NOT
-//   dispatch an `orchestrator` / `chat-orchestrator`: that re-enters the harness
-//   and causes runaway nesting. Only the main/top-level session (no agent_id)
+//   dispatch an `orchestrator`: that re-enters the harness and causes runaway
+//   nesting. Only the main/top-level session (no agent_id)
 //   may dispatch the orchestrator.
 //
 // CLAUDE.md tells the top-level session to "dispatch the orchestrator", but
@@ -50,10 +50,7 @@ if (isOrchestrator(caller)) {
 }
 
 // Rule 2 — non-main subagent must not dispatch an orchestrator.
-if (
-  ctx.agentId &&
-  (target === "orchestrator" || target === "chat-orchestrator")
-) {
+if (ctx.agentId && target === "orchestrator") {
   ctx.block({
     reason:
       `Only the main thread may dispatch the \`${target}\` agent. You are a subagent already inside the harness — do NOT dispatch an orchestrator (that causes runaway nesting). ` +

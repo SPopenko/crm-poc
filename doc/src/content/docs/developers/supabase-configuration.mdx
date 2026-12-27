@@ -13,7 +13,7 @@ The CRM comes with a CLI utility to create a backend instance on [supabase.com](
 make supabase-remote-init
 ```
 
-The script will ask you for the Supabase instance name, create the database, apply the migrations and deploy the edge functions. Finally, it will create a `.env.production.local` file with your remote Supabase configuration.
+The script will ask you for the Supabase instance name and the public address of the app (saved as the `APP_URL` function secret; the default is the GitHub Pages address of your `origin` remote), create the database, apply the migrations and deploy the edge functions. Finally, it will create a `.env.production.local` file with your remote Supabase configuration. If you deploy with [GitHub Actions](../deploy) and use your own address, set the `APP_URL` repository variable too: each deployment sets the secret again.
 
 If you are not already logged into the Supabase CLI, the script logs you in, and logs you out when it is done (even if it fails or is interrupted). The browser login creates a personal access token that never expires, and logging out only deletes the local copy of it. Revoke the token afterwards in your [account's access tokens page](https://supabase.com/dashboard/account/tokens). You can also skip the browser login: create a token with an expiration date on that page, and pass it to the script:
 
@@ -43,7 +43,10 @@ Set up secrets for the Supabase instance (follow this [guide](https://supabase.c
 
 ```sh
 npx supabase secrets set SB_PUBLISHABLE_KEY=<publishable_key>
+npx supabase secrets set APP_URL=<public address of the app, e.g. https://example.com/crm/>
 ```
+
+The other [edge function settings](#edge-function-settings) depend on the features you use.
 
 Then, apply the migrations and deploy the edge functions:
 
@@ -60,6 +63,22 @@ VITE_SB_PUBLISHABLE_KEY=<instance_publishable_key>
 ```
 
 The CRM requires that you set up an email provider on your Supabase instance. If you don't have one yet, please follow the instructions detailed in the [Email Provider Setup](#email-provider-setup) section.
+
+## Edge Function Settings
+
+The edge functions read these settings from the project secrets (`npx supabase secrets set NAME=value`):
+
+| Setting                           | Purpose                                                                                                                                | Required                                             |
+| --------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------- |
+| `SB_PUBLISHABLE_KEY`              | Publishable key of the project, used to identify the signed-in user in the user management functions                                  | Yes                                                  |
+| `APP_URL`                         | Public address of the app, for the application form links of the public vacancies API and the candidate links of the assistant tasks | Yes for the public API; otherwise links are optional |
+| `POSTMARK_WEBHOOK_USER`           | User of the inbound email webhook                                                                                                      | For [inbound email](../inbound-email-configuration)  |
+| `POSTMARK_WEBHOOK_PASSWORD`       | Password of the inbound email webhook                                                                                                  | For inbound email                                    |
+| `POSTMARK_WEBHOOK_AUTHORIZED_IPS` | Comma-separated IP addresses allowed to call the webhook                                                                               | For inbound email                                    |
+| `VITE_INBOUND_EMAIL`              | Inbound email address, to recognize forwarded emails                                                                                   | For forwarded emails                                 |
+| `APPLY_SENDER_HEADER`             | Request header holding the sender's IP address, for the rate limit of the public application form                                      | No: chosen from the project address                  |
+
+Supabase itself provides `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` and `SUPABASE_DB_URL`. `SB_JWT_ISSUER` is for local development only.
 
 ## Testing Production Mode
 

@@ -165,12 +165,11 @@ export const ukrainianCrmMessages = {
           "Буде перенесено %{smart_count} заявку |||| Буде перенесено %{smart_count} заявки |||| Буде перенесено %{smart_count} заявок",
         phones_added:
           "Буде додано %{smart_count} номер телефону |||| Буде додано %{smart_count} номери телефону |||| Буде додано %{smart_count} номерів телефону",
-        select_target: "Виберіть контакт, з яким потрібно об’єднати",
         success: "Контакти успішно об’єднано",
         target_candidate: "Запис, який залишити",
         title: "Об’єднання дублікатів",
         warning_description:
-          "Усі дані буде перенесено до запису, який ви залишаєте. Цю дію не можна скасувати.",
+          "Усі дані буде перенесено до запису %{name}. Цю дію не можна скасувати.",
         warning_title: "Це не можна скасувати",
         what_will_be_merged: "Що буде об’єднано:",
       },
@@ -547,6 +546,8 @@ export const ukrainianCrmMessages = {
       reset_password: "Скинути пароль",
     },
     auth: {
+      start_failed:
+        "Сервер не відповів. Перевірте з’єднання та перезавантажте сторінку.",
       first_name: "Ім’я",
       last_name: "Прізвище",
       confirm_password: "Підтвердіть пароль",
@@ -886,6 +887,8 @@ export const ukrainianCrmMessages = {
       secondary_email_change_forbidden:
         "Додати додаткову адресу може лише адміністратор",
       email_taken: "Адресу %{email} уже використовує інший користувач",
+      invitation_not_sent:
+        "Обліковий запис збережено, але лист із запрошенням не надіслано. Натисніть «Зберегти» ще раз, щоб надіслати його повторно.",
       no_secondary_emails: "Немає",
       secondary_email_invalid: "%{email} — недійсна адреса електронної пошти",
       secondary_email_is_primary: "%{email} уже є вашою основною адресою",

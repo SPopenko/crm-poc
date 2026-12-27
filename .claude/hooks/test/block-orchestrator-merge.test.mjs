@@ -5,7 +5,7 @@
 // Blocks are exit 2 + stderr (ctx.fail), not decision JSON.
 
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -17,10 +17,9 @@ const TMP = mkdtempSync(join(tmpdir(), "block-orch-merge-"));
 
 afterAll(() => rmSync(TMP, { recursive: true, force: true }));
 
-const run = (agentName, command, { enabled = true, repo = TMP } = {}) => {
-  const env = { ...process.env, APP_DIR: repo };
+const run = (agentName, command, { enabled = true } = {}) => {
+  const env = { ...process.env, APP_DIR: TMP };
   delete env.CLAUDE_AGENT_NAME;
-  delete env.ATOMIC_CRM_ENFORCE_MERGE_GUARD;
   delete env.HARNESS_ENFORCE_MERGE_GUARD;
   if (enabled) env.HARNESS_ENFORCE_MERGE_GUARD = "1";
   if (agentName) env.CLAUDE_AGENT_NAME = agentName;
@@ -96,27 +95,5 @@ describe("block-orchestrator-merge", () => {
     // one turn, whereas a regex clever enough to tell code from prose would eventually
     // let a real merge through. Pinned so nobody "fixes" it into a bypass.
     expect(blocked(run("", "echo 'time to git merge later'"))).toBe(true);
-  });
-
-  test("the launcher's post-checkout script is merger-only when configured", () => {
-    const repo = mkdtempSync(join(tmpdir(), "block-orch-merge-repo-"));
-    writeFileSync(
-      join(repo, "harness.config.json"),
-      JSON.stringify({
-        launcher: { postCheckoutScript: "/entrypoint/apply-app-variant.sh" },
-        roles: { merger: { model: "haiku" } },
-      }),
-    );
-    expect(
-      blocked(run("", "bash /entrypoint/apply-app-variant.sh", { repo })),
-    ).toBe(true);
-    expect(
-      run("merger", "bash /entrypoint/apply-app-variant.sh", { repo }).status,
-    ).toBe(0);
-    rmSync(repo, { recursive: true, force: true });
-  });
-
-  test("with no post-checkout script configured that clause stays inert", () => {
-    expect(run("", "bash /entrypoint/apply-app-variant.sh").status).toBe(0);
   });
 });

@@ -10,7 +10,6 @@ export interface RuntimeConfig {
   supabasePublishableKey?: string;
   isDemo?: boolean;
   inboundEmail?: string;
-  attachmentsBucket?: string;
   googleWorkplaceDomain?: string;
   disableEmailPasswordAuthentication?: boolean;
 }

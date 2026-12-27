@@ -1,13 +1,37 @@
-import { describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it, vi } from "vitest";
 
 import { ConfigurationConflictError } from "../commons/configurationRecord";
+import { getAuthProvider } from "./authProvider";
 import { getDataProvider } from "./dataProvider";
 
-const rpc = vi.fn();
-const from = vi.fn();
+const { rpc, from, invoke, upload, getSession, getUser, single } = vi.hoisted(
+  () => ({
+    from: vi.fn(),
+    rpc: vi.fn(),
+    invoke: vi.fn(),
+    upload: vi.fn(),
+    getSession: vi.fn(),
+    getUser: vi.fn(),
+    single: vi.fn(),
+  }),
+);
+
+const PUBLIC_URL =
+  "http://localhost:54321/storage/v1/object/public/attachments/0.1.png";
 
 vi.mock("./supabase", () => ({
-  getSupabaseClient: () => ({ rpc, from }),
+  getSupabaseClient: () => ({
+    rpc,
+    functions: { invoke },
+    auth: { getSession, getUser },
+    from,
+    storage: {
+      from: () => ({
+        upload,
+        getPublicUrl: () => ({ data: { publicUrl: PUBLIC_URL } }),
+      }),
+    },
+  }),
 }));
 
 // Hoisted: config is read once, when the imports above load.
@@ -82,5 +106,71 @@ describe("updateConfiguration", () => {
     expect(error).not.toBeInstanceOf(ConfigurationConflictError);
     expect(error.message).toBe("Not allowed to change the configuration");
     expect(error.status).toBeUndefined();
+  });
+});
+
+describe("staffUpdate", () => {
+  const newPicture = () => ({
+    src: "data:image/png;base64,iVBORw0KGgo=",
+    title: "me.png",
+    rawFile: new File(["x"], "me.png", { type: "image/png" }),
+  });
+  const sentBody = () => invoke.mock.calls[0][1].body;
+
+  beforeEach(() => {
+    vi.resetAllMocks();
+    from.mockReturnValue({ select: () => ({ match: () => ({ single }) }) });
+    invoke.mockResolvedValue({ data: { data: { id: 1 } }, error: null });
+    upload.mockResolvedValue({ error: null });
+  });
+
+  it("uploads a new picture and sends its stored URL, leaving the form value alone", async () => {
+    const avatar = newPicture();
+    const original = { ...avatar };
+
+    await getDataProvider().staffUpdate(1, { avatar });
+
+    expect(upload).toHaveBeenCalledTimes(1);
+    expect(sentBody().avatar.src).toBe(PUBLIC_URL);
+    expect(avatar).toEqual(original);
+  });
+
+  it("does not call the users function when the upload fails", async () => {
+    upload.mockResolvedValue({ error: new Error("refused") });
+
+    await expect(
+      getDataProvider().staffUpdate(1, { avatar: newPicture() }),
+    ).rejects.toThrow("Failed to upload attachment");
+    expect(invoke).not.toHaveBeenCalled();
+  });
+
+  it("sends null to remove the picture", async () => {
+    await getDataProvider().staffUpdate(1, { avatar: null });
+
+    expect(sentBody().avatar).toBeNull();
+  });
+
+  it("lets the next identity read see the change", async () => {
+    getUser.mockResolvedValue({ data: { user: { id: "u1" } }, error: null });
+    getSession.mockResolvedValue({
+      data: { session: { user: { id: "u1" } } },
+      error: null,
+    });
+    single.mockResolvedValue({
+      data: { id: 1, first_name: "John", last_name: "Doe" },
+      error: null,
+    });
+    const { getIdentity } = getAuthProvider();
+    await getIdentity!();
+    single.mockResolvedValue({
+      data: { id: 1, first_name: "Jane", last_name: "Doe" },
+      error: null,
+    });
+
+    await getDataProvider().staffUpdate(1, { first_name: "Jane" });
+
+    await expect(getIdentity!()).resolves.toMatchObject({
+      fullName: "Jane Doe",
+    });
   });
 });

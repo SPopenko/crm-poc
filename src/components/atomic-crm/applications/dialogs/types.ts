@@ -13,6 +13,8 @@ export interface StageDialogResult {
    * call moveApplication again.
    */
   moved?: boolean;
+  /** True when that move also closed the vacancy, which freezes its cards */
+  vacancyClosed?: boolean;
 }
 
 export interface StageDialogProps {
@@ -28,6 +30,8 @@ export interface StageDialogProps {
   toStage: PipelineStage;
   /** Whether the dialog may be skipped (offer, interview) */
   skippable: boolean;
+  /** True while the confirmed or skipped move is running */
+  isBusy: boolean;
   onConfirm: (result: StageDialogResult) => void;
   /** Move without the dialog's record (only when skippable) */
   onSkip: () => void;

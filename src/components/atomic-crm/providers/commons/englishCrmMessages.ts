@@ -159,12 +159,11 @@ export const englishCrmMessages = {
           "%{smart_count} application will be moved |||| %{smart_count} applications will be moved",
         phones_added:
           "%{smart_count} phone number will be added |||| %{smart_count} phone numbers will be added",
-        select_target: "Please select a candidate to merge with",
         success: "Candidates merged successfully",
         target_candidate: "Record to keep",
         title: "Merge duplicate",
         warning_description:
-          "All data moves to the record you keep. This action cannot be undone.",
+          "All data moves to %{name}. This action cannot be undone.",
         warning_title: "This cannot be undone",
         what_will_be_merged: "What will be merged:",
       },
@@ -537,6 +536,8 @@ export const englishCrmMessages = {
       reset_password: "Reset Password",
     },
     auth: {
+      start_failed:
+        "The server did not answer. Check your connection and reload the page.",
       first_name: "First name",
       last_name: "Last name",
       confirm_password: "Confirm password",
@@ -869,6 +870,8 @@ export const englishCrmMessages = {
       secondary_email_change_forbidden:
         "Only an administrator can add a secondary email",
       email_taken: "%{email} is already used by another user",
+      invitation_not_sent:
+        "The account was saved, but the invitation email was not sent. Press Save again to resend it.",
       no_secondary_emails: "None",
       secondary_email_invalid: "%{email} is not a valid email address",
       secondary_email_is_primary: "%{email} is already your main address",

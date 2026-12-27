@@ -17,7 +17,7 @@ async function signIn(email: string, password: string) {
   return data.session.access_token;
 }
 
-async function callTool(token: string, name: string, sql: string) {
+async function rpc(token: string, method: string, params: object) {
   const response = await fetch(`${URL_}/functions/v1/mcp`, {
     method: "POST",
     headers: {
@@ -25,20 +25,22 @@ async function callTool(token: string, name: string, sql: string) {
       "content-type": "application/json",
       accept: "application/json, text/event-stream",
     },
-    body: JSON.stringify({
-      jsonrpc: "2.0",
-      id: 1,
-      method: "tools/call",
-      params: { name, arguments: { sql } },
-    }),
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }),
   });
   const body = await response.text();
-  const message = JSON.parse(body.match(/^data: (.*)$/m)?.[1] ?? body);
-  const texts: string[] = message.result.content.map(
+  return JSON.parse(body.match(/^data: (.*)$/m)?.[1] ?? body).result;
+}
+
+async function callTool(token: string, name: string, sql: string) {
+  const result = await rpc(token, "tools/call", {
+    name,
+    arguments: { sql },
+  });
+  const texts: string[] = result.content.map(
     (item: { text: string }) => item.text,
   );
   return {
-    failed: Boolean(message.result.isError),
+    failed: Boolean(result.isError),
     text: texts.join("\n"),
     last: texts[texts.length - 1],
   };
@@ -109,6 +111,39 @@ test.describe("assistant SQL tools", () => {
       const { failed, text } = await tool(sql);
       expect(failed, `${sql} => ${text}`).toBe(true);
       expect(text).toMatch(reason);
+    }
+  });
+
+  test("describe themselves with SQL that runs", async ({
+    isMobile,
+    createStaff,
+  }) => {
+    test.skip(isMobile, "Tool descriptions do not depend on the screen size");
+    await createStaff({
+      first_name: "Jane",
+      last_name: "Roe",
+      email: "jane@roe.com",
+      password: "password",
+    });
+    const token = await signIn("jane@roe.com", "password");
+
+    const { tools } = await rpc(token, "tools/list", {});
+    const examples = (tools as { name: string; description: string }[])
+      .filter(({ name }) => name === "query" || name === "mutate")
+      .flatMap(({ name, description }) =>
+        [...description.matchAll(/^- "(.*)"$/gm)].map((match) => ({
+          name,
+          sql: match[1],
+        })),
+      );
+    expect(new Set(examples.map(({ name }) => name))).toEqual(
+      new Set(["query", "mutate"]),
+    );
+
+    // One at a time: a user may run only two statements at once
+    for (const { name, sql } of examples) {
+      const { failed, text } = await callTool(token, name, sql);
+      expect(failed, `${sql} => ${text}`).toBe(false);
     }
   });
 });

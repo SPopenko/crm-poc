@@ -6,7 +6,7 @@
 //
 //   1. hooks.log            <TMP_ROOT>/<sanitized-repo>/<id>/hooks.log
 //   2. subagent transcripts ~/.claude/projects/<slug>/<id>/subagents/*.jsonl
-//   3. tickets              <CHAT_SESSION_DIR or TICKETS_DIR>/TASK-*.json
+//   3. tickets              <TICKETS_DIR>/TASK-*.json
 //
 // Usage:
 //   .claude/scripts/harness-monitor.mjs                 # latest session, one-shot summary
@@ -18,6 +18,7 @@ import { readFileSync, readdirSync, existsSync, statSync } from "node:fs";
 import { join, basename } from "node:path";
 import { homedir } from "node:os";
 import { execSync } from "node:child_process";
+import { TMP_ROOT } from "../hooks/lib/paths.mjs";
 
 // ─── paths & session discovery ──────────────────────────────────────────────
 
@@ -32,7 +33,6 @@ const REPO = (() => {
   }
 })();
 
-const TMP_ROOT = process.env.CRM_TMP_ROOT || "/tmp";
 const sanitize = (p) => String(p).replace(/\//g, "_");
 const WORKTREE_ROOT = join(TMP_ROOT, sanitize(REPO)); // /tmp/_workspaces_atomic-crm
 const CLAUDE_PROJ = join(
@@ -70,8 +70,8 @@ function sessionPaths(id) {
   };
 }
 
-// A worktree path → a short, human label. `simple` is the simple-developer's
-// worktree; `_session` is the shared integration worktree the merger merges
+// A worktree path → a short, human label. `simple` is the single-shot
+// developer's worktree; `_session` is the shared integration worktree the merger merges
 // into before promoting to the base branch.
 function wtLabel(path) {
   if (!path) return "";

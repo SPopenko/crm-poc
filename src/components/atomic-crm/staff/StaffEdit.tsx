@@ -45,7 +45,9 @@ export function StaffEdit() {
           }),
         );
       }
-      return dataProvider.staffUpdate(record.id, data);
+      // No picture input here: sending the loaded one would undo a newer change
+      const { avatar: _avatar, ...changes } = data;
+      return dataProvider.staffUpdate(record.id, changes);
     },
     onSuccess: () => {
       redirect("/staff");
