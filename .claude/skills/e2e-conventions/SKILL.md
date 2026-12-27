@@ -27,18 +27,18 @@ Under `e2e/`, named after the feature:
 e2e/<feature-name>.spec.ts
 ```
 
-If the work is tracked under a ticket id, you may prefix the file with it (e.g. `e2e/TASK-001-deal-importance.spec.ts`) to make it easy to find — but the ticket id is not required.
+If the work is tracked under a ticket id, you may prefix the file with it (e.g. `e2e/TASK-001-candidate-priority.spec.ts`) to make it easy to find — but the ticket id is not required.
 
 ## What to verify
 
-Write the spec alongside the implementation. The reviewer checks that the spec exists and asserts the right thing. CI runs it — don't run it locally yourself.
+Write the spec alongside the implementation. The reviewer checks that the spec exists and asserts the right thing. CI runs it on the pull request, and in a harness run the `e2e-on-feature-review` hook runs the suite after an approved feature review (`.claude/rules/validation-commands.md`) — agents don't run it themselves.
 
 ## Red Flags
 
 - A UI/filter/form/interaction change with no `e2e/*.spec.ts` added.
 - Claiming the CSS/migration-only exception without saying so in the task notes.
 - A spec placed outside `e2e/`, or that asserts nothing user-visible.
-- Running the e2e suite locally instead of letting CI do it.
+- An agent running the e2e suite itself instead of leaving it to CI or the hook.
 
 ## Verification
 

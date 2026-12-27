@@ -4,6 +4,8 @@ Applies to any implementation request that starts from a GitHub issue ("implemen
 
 ## Workflow
 
+The top-level session does the publishing steps (3 to 5); harness agents never push (`git-policy.md`).
+
 1. Implement and verify the change as usual (tests green).
 2. Capture one screenshot per acceptance criterion with Playwright, against the local stack or the deployed app. Use `deviceScaleFactor: 1`, a 1400x900 viewport and descriptive file names (`01-toggle-everyone.png`). Skip criteria that have no visual effect (for example "tests per widget") and mark them as verified by tests.
 3. Publish the images: `node scripts/publish-screenshots.mjs <issue-number> <image> ...`. It pushes them to the orphan branch `pr-assets` under `issue-<N>/` (never merged, no code) and prints Markdown with raw GitHub URLs, so they render inline.

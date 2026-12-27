@@ -213,9 +213,9 @@ handling, or required tests.
 
 From `files_to_modify`, build a reuse registry:
 
-- Existing entities in `src/resources/`
+- Existing entities in `src/components/atomic-crm/<feature>/`
 - Reusable React components
-- Existing TypeScript types in `src/types/`
+- Existing TypeScript types in `src/components/atomic-crm/types.ts`
 - Established patterns
 
 **Exploration depth — stay scope-bound**: read the files listed in `files_to_modify` plus their direct imports if a specific pattern is unclear. Do not expand to the full dependency graph by default. If you hit an unknown pattern that blocks you, read one additional file to resolve it — then stop. Grep broadly only if `files_to_modify` is missing or clearly incomplete.

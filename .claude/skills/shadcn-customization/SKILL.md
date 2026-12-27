@@ -37,13 +37,14 @@ Every color follows the `name` / `name-foreground` convention. The base variable
 | `--secondary` / `--secondary-foreground` | Secondary actions |
 | `--muted` / `--muted-foreground` | Muted/disabled states |
 | `--accent` / `--accent-foreground` | Hover and accent states |
-| `--destructive` / `--destructive-foreground` | Error and destructive actions |
+| `--destructive` | Error and destructive actions |
 | `--border` | Default border color |
 | `--input` | Form input borders |
 | `--ring` | Focus ring color |
 | `--chart-1` through `--chart-5` | Chart/data visualization |
 | `--sidebar-*` | Sidebar-specific colors |
-| `--surface` / `--surface-foreground` | Secondary surface |
+| `--popover` / `--popover-foreground` | Popovers and menus |
+| `--avatar-0` through `--avatar-9` | Avatar backgrounds |
 
 Colors use OKLCH: `--primary: oklch(0.205 0 0)` where values are lightness (0–1), chroma (0 = gray), and hue (0–360).
 
@@ -54,8 +55,7 @@ Colors use OKLCH: `--primary: oklch(0.205 0 0)` where values are lightness (0–
 Class-based toggle via `.dark` on the root element. Atomic CRM wires this
 through its own `ThemeProvider` at `src/components/admin/theme-provider.tsx`,
 which is already mounted from `src/components/admin/admin.tsx`. To customize
-the palette, pass `lightTheme` / `darkTheme` props to the `<CRM>` component
-(see `src/App.tsx`).
+the palette, edit the variables in `src/index.css`; `<CRM>` has no theme props.
 
 ---
 
@@ -78,13 +78,13 @@ npx shadcn@latest init --preset nova --force --no-reinstall
 npx shadcn@latest apply --preset "https://ui.shadcn.com/init?base=base-ui&style=base-vega&theme=blue&..."
 ```
 
-Or edit CSS variables directly in `globals.css`.
+Or edit CSS variables directly in `src/index.css`.
 
 ---
 
 ## Adding Custom Colors
 
-Add variables to the file at `tailwindCssFile` from `npx shadcn@latest info` (typically `globals.css`). Never create a new CSS file for this.
+Add variables to `src/index.css` (`tailwind.css` in `components.json`). Never create a new CSS file for this.
 
 ```css
 /* 1. Define in the global CSS file. */
@@ -149,21 +149,17 @@ warning: "bg-warning text-warning-foreground hover:bg-warning/90",
 Compose shadcn/ui primitives into higher-level components:
 
 ```tsx
-export function ConfirmDialog({ title, description, onConfirm, children }) {
+export function InfoDialog({ title, description, children }) {
   return (
-    <AlertDialog>
-      <AlertDialogTrigger render={children} />
-      <AlertDialogContent>
-        <AlertDialogHeader>
-          <AlertDialogTitle>{title}</AlertDialogTitle>
-          <AlertDialogDescription>{description}</AlertDialogDescription>
-        </AlertDialogHeader>
-        <AlertDialogFooter>
-          <AlertDialogCancel>Cancel</AlertDialogCancel>
-          <AlertDialogAction onClick={onConfirm}>Confirm</AlertDialogAction>
-        </AlertDialogFooter>
-      </AlertDialogContent>
-    </AlertDialog>
+    <Dialog>
+      <DialogTrigger render={children} />
+      <DialogContent>
+        <DialogHeader>
+          <DialogTitle>{title}</DialogTitle>
+          <DialogDescription>{description}</DialogDescription>
+        </DialogHeader>
+      </DialogContent>
+    </Dialog>
   )
 }
 ```
@@ -186,7 +182,7 @@ npx shadcn@latest add button --diff button.tsx # diff for a specific file
 - A new CSS file created for custom colors instead of adding them to the global CSS file.
 - A custom color used without registering it under `@theme inline` for Tailwind v4.
 - Editing component source for a one-off when a `variant` or `className` would do.
-- Palette changes wired anywhere but the `lightTheme`/`darkTheme` props on `<CRM>`.
+- Palette changes made anywhere but the variables in `src/index.css`.
 - A token defined in `:root` but not in `.dark` (or vice versa) — one mode is left broken.
 
 ## Verification
@@ -195,4 +191,4 @@ npx shadcn@latest add button --diff button.tsx # diff for a specific file
 - [ ] Custom colors live in the global CSS file and are registered under `@theme inline`.
 - [ ] Every new token is defined in both `:root` and `.dark`.
 - [ ] Customization uses the lowest-effort approach that works (variant → `className` → new variant → wrapper).
-- [ ] Palette changes go through `lightTheme`/`darkTheme` on `<CRM>`.
+- [ ] Palette changes are made in `src/index.css`.
