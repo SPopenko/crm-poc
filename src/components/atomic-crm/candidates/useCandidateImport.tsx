@@ -1,5 +1,5 @@
 import { useDataProvider, useGetIdentity } from "ra-core";
-import { useCallback, useMemo } from "react";
+import { useCallback, useRef } from "react";
 
 import { toWebUrl } from "@/lib/urls";
 
@@ -7,7 +7,20 @@ import type { Tag } from "../types";
 import { createEachRowDetailed } from "../dataImport/createEachRow";
 import { fetchRecordsWithCache } from "../dataImport/fetchRecordsWithCache";
 import { useUnitResolver } from "../dataImport/useUnitResolver";
-import { toInteger, toIsoDate, toText } from "../dataImport/parseCell";
+import {
+  toEnum,
+  toInteger,
+  toIsoDate,
+  toText,
+  toTimestamp,
+} from "../dataImport/parseCell";
+import type { ImportCell } from "../dataImport/types";
+import {
+  CONTACT_TYPES,
+  type ContactType,
+  splitContactCell,
+} from "./candidateContacts";
+import { consentLegalBases } from "./candidateFields";
 import type { DuplicateProbe } from "./duplicates/duplicateMatching";
 import {
   createImportDuplicateChecker,
@@ -23,9 +36,11 @@ export type CandidateImportSchema = {
   email_work: string;
   email_home: string;
   email_other: string;
+  email_mobile?: string;
   phone_work: string;
   phone_home: string;
   phone_other: string;
+  phone_mobile?: string;
   background: string;
   avatar: string;
   first_seen: string;
@@ -46,6 +61,8 @@ export type CandidateImportSchema = {
   city?: string;
   document_type?: string;
   document_number?: string;
+  consent_legal_basis?: string;
+  consent_date?: string;
   consent_source?: string;
 };
 
@@ -54,17 +71,16 @@ export function useCandidateImport() {
   const user = useGetIdentity();
   const dataProvider = useDataProvider();
 
-  const getUnits = useUnitResolver();
+  const { getUnits, resetUnits } = useUnitResolver();
 
-  // Tags cache to avoid creating the same tag multiple times and costly roundtrips
-  // Cache is dependent of dataProvider, so it's safe to use it as a dependency
-  // eslint-disable-next-line react-hooks/exhaustive-deps
-  const tagsCache = useMemo(() => new Map<string, Tag>(), [dataProvider]);
+  // Tags cache to avoid creating the same tag multiple times and costly
+  // roundtrips; like the units cache, it lasts for one import
+  const tagsCache = useRef(new Map<string, Tag>());
   const getTags = useCallback(
     async (names: string[]) =>
       fetchRecordsWithCache<Tag>(
         "tags",
-        tagsCache,
+        tagsCache.current,
         names,
         (name) => ({
           name,
@@ -72,158 +88,185 @@ export function useCandidateImport() {
         }),
         dataProvider,
       ),
-    [tagsCache, dataProvider],
-  );
-
-  const isDuplicate = useMemo(
-    () => createImportDuplicateChecker(dataProvider),
     [dataProvider],
   );
+
+  const duplicateChecker = useRef<ReturnType<
+    typeof createImportDuplicateChecker
+  > | null>(null);
+
+  /** Call when an import starts: records may have been deleted since the last */
+  const resetCaches = useCallback(() => {
+    resetUnits();
+    tagsCache.current = new Map();
+    duplicateChecker.current = null;
+  }, [resetUnits]);
 
   const processBatch = useCallback(
     async (batch: CandidateImportSchema[]) => {
       // sequential, so a person listed twice in one batch is caught as well
+      // a row that will be refused is not remembered as a possible duplicate
+      const rowErrors = batch.map(getRowError);
+      const isDuplicate = (duplicateChecker.current ??=
+        createImportDuplicateChecker(dataProvider));
       const duplicateFlags: boolean[] = [];
-      for (const row of batch) {
-        duplicateFlags.push(await isDuplicate(toDuplicateProbe(row)));
+      for (const [index, row] of batch.entries()) {
+        duplicateFlags.push(
+          !rowErrors[index] && (await isDuplicate(toDuplicateProbe(row))),
+        );
       }
       const duplicates = duplicateFlags.filter(Boolean).length;
       const [units, tags] = await Promise.all([
-        getUnits(
-          batch
-            .map((candidate) => candidate.unit?.trim())
-            .filter((name) => name),
-        ),
+        getUnits(batch.flatMap((row) => toText(row.unit) ?? [])),
         getTags([
-          ...batch.flatMap((batch) => parseTags(batch.tags)),
+          ...batch.flatMap((row) => parseTags(row.tags)),
           ...(duplicates ? [POSSIBLE_DUPLICATE_TAG] : []),
         ]),
       ]);
 
       const { created, errors } = await createEachRowDetailed(
-        batch.map(
-          (
-            {
+        // async, so a row that cannot be read is refused on its own instead of
+        // failing the batch
+        batch.map(async (row, index) => {
+          const {
+            first_name,
+            last_name,
+            gender,
+            title,
+            background,
+            first_seen,
+            last_seen,
+            status,
+            unit: unitName,
+            tags: tagNames,
+            linkedin_url,
+            current_company,
+            location,
+            skills,
+            expected_salary,
+            available_from,
+            source,
+            pronouns,
+            date_of_birth,
+            citizenship,
+            civilian_job,
+            city,
+            document_type,
+            document_number,
+            consent_legal_basis,
+            consent_date,
+            consent_source,
+          } = row;
+          if (rowErrors[index]) {
+            throw new Error(rowErrors[index]);
+          }
+          const email_jsonb = toEmails(row);
+          const phone_jsonb = toPhones(row);
+          const unit = units.get(toText(unitName) ?? "");
+          const tagList = [
+            ...new Set([
+              ...parseTags(tagNames),
+              ...(duplicateFlags[index] ? [POSSIBLE_DUPLICATE_TAG] : []),
+            ]),
+          ]
+            .map((name) => tags.get(name))
+            .filter((tag): tag is Tag => !!tag);
+
+          return dataProvider.create("candidates", {
+            data: {
               first_name,
               last_name,
               gender,
               title,
-              email_work,
-              email_home,
-              email_other,
-              phone_work,
-              phone_home,
-              phone_other,
+              email_jsonb,
+              phone_jsonb,
               background,
-              first_seen,
-              last_seen,
+              first_seen: toTimestamp(first_seen) ?? today,
+              last_seen: toTimestamp(last_seen) ?? today,
               status,
-              unit: unitName,
-              tags: tagNames,
-              linkedin_url,
-              current_company,
-              location,
-              skills,
-              expected_salary,
-              available_from,
-              source,
-              pronouns,
-              date_of_birth,
-              citizenship,
-              civilian_job,
-              city,
-              document_type,
-              document_number,
-              consent_source,
+              unit_id: unit?.id,
+              tags: tagList.map((tag) => tag.id),
+              staff_id: user?.identity?.id,
+              linkedin_url: toWebUrl(linkedin_url),
+              current_company: toText(current_company),
+              location: toText(location),
+              skills: parseTags(skills),
+              expected_salary: toInteger(expected_salary),
+              available_from: toIsoDate(available_from)?.slice(0, 10),
+              source: toText(source),
+              pronouns: toText(pronouns),
+              date_of_birth: toIsoDate(date_of_birth)?.slice(0, 10),
+              citizenship: toText(citizenship),
+              civilian_job: toText(civilian_job),
+              city: toText(city),
+              document_type: toText(document_type),
+              document_number: toText(document_number),
+              consent_legal_basis: toConsentBasis(consent_legal_basis),
+              consent_date: toIsoDate(consent_date)?.slice(0, 10),
+              consent_source: toText(consent_source) ?? "CSV import",
             },
-            index,
-          ) => {
-            if (!toText(first_name) || !toText(last_name)) {
-              return Promise.reject(
-                new Error("First name and last name are required"),
-              );
-            }
-            if (date_of_birth && !toIsoDate(date_of_birth)) {
-              return Promise.reject(
-                new Error(`Invalid date of birth "${date_of_birth}"`),
-              );
-            }
-            const email_jsonb = [
-              { email: email_work, type: "Work" },
-              { email: email_home, type: "Home" },
-              { email: email_other, type: "Other" },
-            ].filter(({ email }) => email);
-            const phone_jsonb = [
-              { number: phone_work, type: "Work" },
-              { number: phone_home, type: "Home" },
-              { number: phone_other, type: "Other" },
-            ].filter(({ number }) => number);
-            const unit = unitName?.trim()
-              ? units.get(unitName.trim())
-              : undefined;
-            const tagList = [
-              ...parseTags(tagNames),
-              ...(duplicateFlags[index] ? [POSSIBLE_DUPLICATE_TAG] : []),
-            ]
-              .map((name) => tags.get(name))
-              .filter((tag): tag is Tag => !!tag);
-
-            return dataProvider.create("candidates", {
-              data: {
-                first_name,
-                last_name,
-                gender,
-                title,
-                email_jsonb,
-                phone_jsonb,
-                background,
-                first_seen: first_seen
-                  ? new Date(first_seen).toISOString()
-                  : today,
-                last_seen: last_seen
-                  ? new Date(last_seen).toISOString()
-                  : today,
-                status,
-                unit_id: unit?.id,
-                tags: tagList.map((tag) => tag.id),
-                staff_id: user?.identity?.id,
-                linkedin_url: toWebUrl(linkedin_url),
-                current_company: toText(current_company),
-                location: toText(location),
-                skills: parseTags(skills ?? ""),
-                expected_salary: toInteger(expected_salary),
-                available_from: toIsoDate(available_from)?.slice(0, 10),
-                source: toText(source),
-                pronouns: toText(pronouns),
-                date_of_birth: toIsoDate(date_of_birth)?.slice(0, 10),
-                citizenship: toText(citizenship),
-                civilian_job: toText(civilian_job),
-                city: toText(city),
-                document_type: toText(document_type),
-                document_number: toText(document_number),
-                consent_source: toText(consent_source) ?? "CSV import",
-              },
-            });
-          },
-        ),
+          });
+        }),
       );
       return { created, duplicates, errors };
     },
-    [dataProvider, getUnits, getTags, isDuplicate, user?.identity?.id, today],
+    [dataProvider, getUnits, getTags, user?.identity?.id, today],
   );
 
-  return processBatch;
+  return { processBatch, resetCaches };
 }
+
+const toPhones = (row: CandidateImportSchema) =>
+  CONTACT_TYPES.flatMap((type) =>
+    splitContactCell(
+      row[`phone_${type.toLowerCase() as Lowercase<ContactType>}`],
+    ).map((number) => ({ number, type })),
+  );
+
+const toEmails = (row: CandidateImportSchema) =>
+  CONTACT_TYPES.flatMap((type) =>
+    splitContactCell(
+      row[`email_${type.toLowerCase() as Lowercase<ContactType>}`],
+    ).map((email) => ({ email, type })),
+  );
 
 const toDuplicateProbe = (row: CandidateImportSchema): DuplicateProbe => ({
   document_number: toText(row.document_number) ?? undefined,
-  phone_jsonb: [row.phone_work, row.phone_home, row.phone_other]
-    .filter(Boolean)
-    .map((number) => ({ number: String(number), type: "Other" as const })),
+  phone_jsonb: toPhones(row),
 });
 
-const parseTags = (tags: string) =>
-  tags
+const parseTags = (cell: ImportCell) =>
+  toText(cell)
     ?.split(",")
-    ?.map((tag: string) => tag.trim())
-    ?.filter((tag: string) => tag) ?? [];
+    .map((tag) => tag.trim())
+    .filter((tag) => tag) ?? [];
+
+const toConsentBasis = (cell: ImportCell) =>
+  toEnum(
+    cell,
+    consentLegalBases.map(({ id }) => id),
+  );
+
+/** Why a row is refused, if it is */
+const getRowError = (row: CandidateImportSchema): string | undefined => {
+  if (!toText(row.first_name) || !toText(row.last_name)) {
+    return "First name and last name are required";
+  }
+  if (row.date_of_birth && !toIsoDate(row.date_of_birth)) {
+    return `Invalid date of birth "${row.date_of_birth}"`;
+  }
+  if (
+    toText(row.consent_legal_basis) &&
+    !toConsentBasis(row.consent_legal_basis)
+  ) {
+    return `Invalid consent legal basis "${row.consent_legal_basis}"`;
+  }
+  if (toText(row.consent_date) && !toIsoDate(row.consent_date)) {
+    return `Invalid consent date "${row.consent_date}"`;
+  }
+  for (const column of ["first_seen", "last_seen"] as const) {
+    if (toText(row[column]) && !toTimestamp(row[column])) {
+      return `Invalid ${column} "${row[column]}"`;
+    }
+  }
+};

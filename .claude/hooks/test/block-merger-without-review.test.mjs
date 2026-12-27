@@ -2,7 +2,7 @@
 // blocks a per-ticket merger until the quality-reviewer recorded APPROVED (flags
 // under <sessionDir>/reviews/<TASK>-<role>, written by record-review-verdict.mjs). The
 // gate exits 2 to block and 0 to allow. Skipped for promotion-only / MIGRATION /
-// ROLLBACK dispatches and when the ticket id can't be parsed (fail open).
+// dispatches and when the ticket id can't be parsed (fail open).
 
 import { mkdtempSync, mkdirSync, writeFileSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -47,11 +47,6 @@ beforeAll(() => {
   );
   mkdirSync(reviewsDir, { recursive: true });
   env = { ...process.env, APP_DIR, HARNESS_TMP_ROOT };
-  // Neutralise an ambient CHAT_SESSION_DIR: reviewsDir() prefers it over
-  // ctx.sessionDir (managed-launcher path), which would point the verdict flag
-  // away from this test's HARNESS_TMP_ROOT fixture. See reviews.test.mjs for the
-  // CHAT_SESSION_DIR-present behaviour.
-  delete env.CHAT_SESSION_DIR;
 });
 
 afterAll(() => rmSync(TMP, { recursive: true, force: true }));

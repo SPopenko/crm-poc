@@ -15,7 +15,6 @@ const DEFAULT_PIPELINE = [
   "quality-reviewer",
   "merger",
   "planner",
-  "simple-developer",
   "test-writer",
 ];
 const DEFAULT_DEBOUNCE = ["developer", "quality-reviewer", "merger"];
@@ -47,7 +46,7 @@ export const configRoleNames = () => {
 export const isQualityReviewer = (name) => /^quality-reviewer([-@]|$)/.test(name || "");
 export const isMerger = (name) => /^merger([-@]|$)/.test(name || "");
 export const isDeveloper = (name) => /^developer([-@]|$)/.test(name || "");
-// The orchestrator, including the chat- web variant and any runtime suffix
-// (orchestrator-…). Single source for every gate that keys on "is this the
-// orchestrator" (bash-guard guard-state rule, block-nested-orchestrator).
-export const isOrchestrator = (name) => /^(chat-)?orchestrator([-@]|$)/.test(name || "");
+// The orchestrator, with any runtime suffix (orchestrator-…). Single source for
+// every gate that keys on "is this the orchestrator" (bash-guard guard-state
+// rule, block-nested-orchestrator).
+export const isOrchestrator = (name) => /^orchestrator([-@]|$)/.test(name || "");

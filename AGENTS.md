@@ -17,6 +17,19 @@ The UI, API, database and code use the same names.
 | Application | `applications` | A candidate in a vacancy, at a pipeline stage |
 | Recruiter, Administrator | `staff` | The people who sign in to the CRM |
 
+## Where Decisions and Documentation Live
+
+| Question | Place | Written by |
+| --- | --- | --- |
+| Why did we decide this? | `adr/` | The session or agent that makes the decision |
+| How does it work now? | `doc/src/content/docs/` (`developers/`, `users/`) | The change that alters the behavior, in the same pull request |
+| How must agents work? | `AGENTS.md`, `.claude/rules/`, `.claude/skills/` | A person, or an agent when asked |
+| A short project fact that none of the above shows | `MEMORY.md` | The harness `documentator` agent |
+
+- Read the records in `adr/` that touch your subject before a structural change (new pattern, new dependency, departure from a convention, non-obvious schema choice). When you make such a decision, add a record: the `adr-writing` skill has the format. Most changes need none.
+- When a change makes a page in `doc/` wrong, correct the page in the same pull request. The page describes the present, so rewrite it; an accepted ADR describes a past decision, so supersede it instead.
+- Do not add documents anywhere else.
+
 ## Development Commands
 
 ### Setup

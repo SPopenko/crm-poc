@@ -1,6 +1,4 @@
-import { config } from "../../root/config";
-
-export const ATTACHMENTS_BUCKET = config.attachmentsBucket || "attachments";
+export { ATTACHMENTS_BUCKET } from "../../../../../supabase/functions/_shared/storageTypes";
 
 /**
  * Stored files have generated names. This makes a signed link save the file

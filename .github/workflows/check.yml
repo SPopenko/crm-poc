@@ -4,8 +4,11 @@ on:
         branches:
             - main
             - '1.*'
-        paths-ignore:
-            - '**.md'
+        # Later patterns win: the documentation is published with the app, so
+        # every change under doc/ counts, .md files included.
+        paths:
+            - '**'
+            - '!**.md'
             - 'doc/**'
     # No paths-ignore: branch protection requires these jobs, and a skipped
     # workflow would leave them pending on a docs-only pull request.
@@ -184,15 +187,25 @@ jobs:
               with:
                   node-version: 24
                   cache: npm
+                  cache-dependency-path: |
+                      package-lock.json
+                      doc/package-lock.json
 
             - name: 📥 Download deps
               run: npm ci
+
+            - name: 📥 Download documentation deps
+              run: npm ci --prefix doc
 
             - name: 🔨 Build (demo)
               run: npm run build:demo -- --outDir dist-demo
 
             - name: 🔨 Build
               run: npm run build
+
+            # After the app build, which empties dist/
+            - name: 📚 Build documentation
+              run: npm run build --prefix doc -- --outDir ../dist/doc
 
             # deploy.yml ships these builds once this workflow passed on main.
             - name: 📤 Upload app build

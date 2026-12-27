@@ -30,4 +30,6 @@ export type ImportableResource = {
    */
   textColumns?: string[];
   processBatch: ProcessImportBatch;
+  /** Drops what `processBatch` remembers from the previous import */
+  onImportStart?: () => void;
 };

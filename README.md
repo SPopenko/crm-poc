@@ -76,7 +76,7 @@ If you need to debug the backend, you can access the following services:
 ## Documentation
 
 - Product design and business rules (v1.1): [`docs/design/`](./docs/design/README.md), with the implementation backlog in [`docs/backlog/`](./docs/backlog/README.md).
-- User and developer documentation (using the CRM, import, search, users, deployment, customizing, migrations...): [`doc/`](./doc/), run it with `make doc`.
+- User and developer documentation (using the CRM, import, search, users, deployment, customizing, migrations...): [`doc/`](./doc/), run it with `make doc`. It is published with the app on every deployment, at <https://spopenko.github.io/crm-poc/doc/>; `base` in `doc/astro.config.mjs` must match that address in a copy deployed elsewhere.
 
 ## Testing
 
@@ -104,7 +104,7 @@ Unit test files are named `*.test.ts` or `*.test.tsx` and live next to the code 
 
 ## Deploying
 
-Pushing to `main` deploys automatically once the **Check** workflow is green: the database migrations and edge functions go to Supabase, the built app goes to GitHub Pages, and the **Smoke test** workflow then verifies the deployed app. The **Seed demo data** workflow can be run by hand to fill the hosted project with demo data. See [`deploy.yml`](./.github/workflows/deploy.yml) for the secrets and variables it needs, and the [deployment guide](./doc/src/content/docs/developers/deploy.mdx) for deploying by hand (`make supabase-deploy`, `npm run ghpages:deploy`).
+Pushing to `main` deploys automatically once the **Check** workflow is green: the database migrations and edge functions go to Supabase, the built app goes to GitHub Pages, and the **Smoke test** workflow then verifies the deployed app. The **Seed demo data** workflow can be run by hand to fill the hosted project with demo data. See [`deploy.yml`](./.github/workflows/deploy.yml) for the secrets and variables it needs, and the [deployment guide](./doc/src/content/docs/developers/deploy.mdx) for deploying by hand (`make supabase-deploy`, then `make build doc-build-dist` and `npm run ghpages:deploy`).
 
 ## Upstream Changes
 

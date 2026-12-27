@@ -14,19 +14,18 @@ the conversational language in the chat. This applies to:
 The only place where another language may appear in a committed file is a
 **runtime data value** that legitimately reflects the user's domain (e.g.
 the user's chosen `industry: "boulangerie"` or `entity name: "facture"`
-inside `project-context.json` or fake-data fixtures). Even then, prefer
+inside fake-data fixtures). Even then, prefer
 English when it doesn't change the semantics.
 
 ## Speaking another language at runtime
 
-Agents that converse with the user (orchestrator, project-manager,
-etc.) MUST reply in the user's language at runtime.
+Agents that converse with the user (orchestrator, etc.) MUST reply in the user's language at runtime.
 Achieve this with English instructions plus a directive like *"reply in
 the user's language"* — never by hard-coding non-English templates inside
 the agent prompt.
 
 English template inside the prompt:
-> *"Project scoping started…"*
+> *"Planning it out…"*
 
 Then the agent translates at runtime to French / Spanish / Japanese / etc.
 based on the user's most recent message.
@@ -37,4 +36,4 @@ based on the user's most recent message.
    words (je, tu, le, la, voici, equipo, scrivere, …).
 2. If any found, rewrite in English (keep runtime-translation directives
    if user-facing strings are involved).
-3. Commit messages: English imperative, e.g. `Add SETUP path to orchestrator`.
+3. Commit messages: English imperative, e.g. `Add RECOVERY path to orchestrator`.

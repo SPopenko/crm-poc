@@ -1,4 +1,6 @@
-import { expect, test } from "./fixtures";
+import { readFile } from "node:fs/promises";
+
+import { adminSupabase, expect, test } from "./fixtures";
 
 const CSV = [
   "first_name,last_name,title,unit,email_work",
@@ -69,6 +71,53 @@ test.describe("imports", () => {
     await page.goto("/#/candidates");
     await expect(page.getByText("Olena Importova")).toBeVisible();
     await expect(page.getByText("Marta Importova")).toBeVisible();
+  });
+
+  test("imports an exported candidate with two mobile phones", async ({
+    page,
+    createCandidate,
+  }) => {
+    const phones = [
+      { number: "+380501111111", type: "Mobile" },
+      { number: "0672222222", type: "Mobile" },
+    ];
+    const { data: staff } = await adminSupabase
+      .from("staff")
+      .select("id")
+      .single();
+    const candidate = await createCandidate({
+      first_name: "Olha",
+      last_name: "Roundtrip",
+      staff_id: staff!.id,
+    });
+    const { error } = await adminSupabase
+      .from("candidates")
+      .update({ phone_jsonb: phones })
+      .eq("id", candidate.id);
+    expect(error).toBeNull();
+
+    await page.goto("/#/candidates");
+    const download = page.waitForEvent("download");
+    await page.getByRole("button", { name: "Export" }).click();
+    const file = await (await download).path();
+
+    await page.getByRole("button", { name: "Import CSV" }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.locator('input[type="file"]').setInputFiles({
+      name: "candidates.csv",
+      mimeType: "text/csv",
+      buffer: await readFile(file),
+    });
+    await dialog.getByRole("button", { name: "Start" }).click();
+
+    await expect(
+      page.getByText(/Imported 1 records, with 0 errors/),
+    ).toBeVisible();
+    const { data } = await adminSupabase
+      .from("candidates")
+      .select("phone_jsonb")
+      .eq("last_name", "Roundtrip");
+    expect(data?.map((row) => row.phone_jsonb)).toEqual([phones, phones]);
   });
 
   test("imports units, candidates, notes and tasks from a JSON file", async ({
