@@ -209,6 +209,7 @@ grant execute on function public.global_search(text, text[], integer) to authent
 -- The candidates list search. Returns the candidates that match, so PostgREST
 -- can apply the other filters, sort, page and count all of them. A row matches
 -- through its own fields, one of its notes, or an ID it had before a merge.
+-- See adr/ADR-0207-candidate-search-function.md
 --
 -- plpgsql, so that search_query() runs once: inlined as SQL it ran once per
 -- row. "= any (array(...))" lets the ids be pushed into the grouped view.
