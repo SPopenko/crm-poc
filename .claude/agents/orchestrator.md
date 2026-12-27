@@ -159,7 +159,7 @@ One progress line, e.g. *"Working on it..."* SubagentStop hooks run validation a
 
 → If dev returned `FAILED: out of scope …`, re-enter CLASSIFICATION as COMPLEX (STATE A). Otherwise inspect the worktree directly — do NOT substring-match the dev's free-text `files=[...]`. Grep for **review paths**: the deploy-relevant ones (`config.deploy.relevantGlobs`, currently `^supabase/`) and the sign-in and permission code in `src/`:
 ```
-Bash("cd <WORKTREE_BASE>/simple && git diff --name-only session-base/<SESSION_SHORT_ID>..HEAD | grep -iE '^supabase/|^src/.*(auth|login|signup|password|consent|access|permission|candelete|isauthor|/staff/|/supabase/|root/CRM\.tsx)' || true")
+Bash("cd <WORKTREE_BASE>/simple && git diff --name-only session-base/<SESSION_SHORT_ID>..HEAD | grep -iE '^supabase/|^src/.*(auth|login|signup|password|consent|access|permission|candelete|isauthor|/staff/|/supabase/|root/CRM\.tsx|vacancyrules|rights|bulkrecruiter|ProfilePage|SettingsPageMobile|user-menu)' || true")
 ```
 - Non-empty → STATE S-REVIEW.
 - Empty → STATE S-MERGE.

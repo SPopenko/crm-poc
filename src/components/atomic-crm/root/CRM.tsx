@@ -75,7 +75,7 @@ export type CRMProps = {
  * CRM Component
  *
  * This component sets up and renders the main CRM application using `ra-core`. It provides
- * a default configuration but allows for customization through props. The component
+ * a default configuration but allows for customization through props.
  * Props override the code defaults; a configuration saved from the Settings page wins over both.
  *
  * @param {string} currency - The ISO 4217 currency code used to format monetary values (e.g. "USD", "EUR", "GBP").
