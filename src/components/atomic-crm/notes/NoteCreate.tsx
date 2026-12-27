@@ -38,7 +38,8 @@ export const NoteCreate = ({
   const defaultStatus = reference === "candidates" ? record.status : undefined;
 
   return (
-    <CreateBase resource={resource} redirect={false}>
+    // keyed: a draft, with its picked status, belongs to one candidate
+    <CreateBase key={record.id} resource={resource} redirect={false}>
       {/* without a form default, an untouched status counts as dirty. A function,
           so a refreshed record does not reset the form and drop the typed text */}
       <Form defaultValues={() => ({ status: record.status ?? "" })}>

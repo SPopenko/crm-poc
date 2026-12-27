@@ -108,4 +108,37 @@ describe("NoteCreate candidate status", () => {
 
     expect((await getCandidate()).status).toBe("open-to-offers");
   });
+
+  it("drops a picked but unsaved status when another candidate is shown", async () => {
+    const provider = createDataProvider({
+      db: createCrmDb({
+        candidates: [
+          buildCandidate({ id: 1, status: "open-to-offers" }),
+          buildCandidate({ id: 2, status: "new" }),
+        ],
+      }),
+      silent: true,
+    });
+    const view = (id: number) => (
+      <StoryWrapper silent dataProvider={provider}>
+        <ShowBase resource="candidates" id={id}>
+          <ListBase resource="candidate_notes">
+            <NoteCreate reference="candidates" showStatus />
+          </ListBase>
+        </ShowBase>
+      </StoryWrapper>
+    );
+    const screen = await render(view(1));
+    await screen.getByRole("button", { name: "Show options" }).click();
+    const statusInput = screen.getByRole("combobox", { name: /status/i });
+    await expect.element(statusInput).toMatchTextContent("Open to offers");
+    await statusInput.click();
+    await screen.getByRole("option", { name: /Not looking/ }).click();
+
+    await screen.rerender(view(2));
+
+    // the second candidate starts with a fresh, collapsed form
+    await screen.getByRole("button", { name: "Show options" }).click();
+    await expect.element(statusInput).toMatchTextContent("New");
+  });
 });
