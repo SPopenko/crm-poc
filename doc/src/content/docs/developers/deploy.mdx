@@ -13,7 +13,7 @@ After [configuring your Supabase instance](../supabase-configuration), you can d
 make supabase-deploy
 ```
 
-Make sure you access the frontend once to initialize the main admin account.
+Make sure you access the frontend once to initialize the main admin account. The functions also need their [settings](../supabase-configuration#edge-function-settings).
 
 ## Testing Production Mode
 
@@ -117,7 +117,9 @@ The deploy action skips the deployment until Supabase is configured. To enable i
 
     > **Note:** The `POSTMARK_*` and `VITE_INBOUND_EMAIL` variables are required for the inbound email features. Have a look at the [inbound email configuration](../inbound-email-configuration) to learn more about their usage and setup.
 
-3. Push to the `main` branch, or re-run the latest deploy action.
+3. Before the first deploy, create the `SMOKE_ADMIN_PASSWORD` secret and set the `SMOKE_ADMIN_EMAIL` variable to an address you can read: on an empty project the [smoke test](#smoke-testing-the-deployment) creates that user as the first administrator. Without the secret the smoke test is skipped.
+
+    Push to the `main` branch, or re-run the latest deploy action.
 
 4. If GitHub Pages isn't enabled yet, go to **Settings** > **Pages**, choose **Deploy from a branch**, then select the `gh-pages` branch and the `/ (root)` folder.
 
@@ -129,7 +131,7 @@ The CRM will be available at `https://<username>.github.io/<repository>/`.
 
 ## Smoke Testing The Deployment
 
-After each successful deploy, the smoke test GitHub action opens the deployed CRM in a headless browser, signs in as `SMOKE_ADMIN_EMAIL` (a repository variable, `smoke-admin@example.com` by default) with the `SMOKE_ADMIN_PASSWORD` secret, and creates, edits and deletes a candidate, and opens the recruiting pages. On a fresh instance it creates that user as the first administrator. The workflow uploads no screenshots, because they show live records. You can also run it locally:
+After each successful deploy, the smoke test GitHub action opens the deployed CRM in a headless browser, signs in as `SMOKE_ADMIN_EMAIL` (a repository variable, `smoke-admin@example.com` by default) with the `SMOKE_ADMIN_PASSWORD` secret, and creates, edits and deletes a candidate, and opens the recruiting pages. On a fresh instance it creates that user as the first administrator. So set the `SMOKE_ADMIN_PASSWORD` secret before the first deploy, with `SMOKE_ADMIN_EMAIL` set to an address you can read. Without the secret the smoke test is skipped, with a warning. The workflow uploads no screenshots, because they show live records. You can also run it locally:
 
 ```sh
 APP_URL=https://<username>.github.io/<repository>/ \

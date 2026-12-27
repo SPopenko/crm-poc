@@ -27,6 +27,10 @@
     "vite.config.ts",
     "vite.demo.config.ts",
     "scripts/renderRuntimeConfig.ts",
-    "scripts/renderRuntimeConfig.test.ts"
+    "scripts/renderRuntimeConfig.test.ts",
+    "scripts/appUrl.ts",
+    "scripts/appUrl.test.ts",
+    "scripts/smokeTest.test.ts",
+    "scripts/edgeFunctionSettings.test.ts"
   ]
 }
