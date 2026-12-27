@@ -42,6 +42,7 @@ export interface Steps {
     numberFormat: string;
     year: number;
   }): Promise<string>;
+  reorderApplications(positions: { id: Id; index: number }[]): Promise<unknown>;
 }
 
 export interface World {
@@ -284,6 +285,41 @@ export const SCENARIOS: {
       move: NOT_YOURS,
       replace: "Only an administrator can replace a stage",
       board: [card("applied")],
+    },
+  },
+  {
+    name: "saves card positions only for the recruiter of an active vacancy",
+    run: async (world) => {
+      const [ann] = world.candidates;
+      await world.owner.addCandidatesToVacancy({
+        vacancyId: world.vacancyId,
+        candidateIds: [ann],
+      });
+      const id = await applicationOf(world, 0);
+      const position = async () =>
+        (await world.read("applications")).find((row) => row.id === id).index;
+      await world.owner.reorderApplications([{ id, index: 3 }]);
+      const saved = await position();
+      const other = await errorOf(
+        world.other.reorderApplications([{ id, index: 1 }]),
+      );
+      await world.owner.closeVacancyAsFilled({ vacancyId: world.vacancyId });
+      const closedAt = await position();
+      const closed = await errorOf(
+        world.owner.reorderApplications([{ id, index: 7 }]),
+      );
+      return {
+        saved,
+        other,
+        closed,
+        kept: (await position()) === closedAt,
+      };
+    },
+    expected: {
+      saved: 3,
+      other: NOT_YOURS,
+      closed: NOT_YOURS,
+      kept: true,
     },
   },
   {

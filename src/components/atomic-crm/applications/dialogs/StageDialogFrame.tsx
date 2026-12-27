@@ -20,6 +20,7 @@ export const StageDialogFrame = ({
   onCancel,
   onConfirm,
   confirmDisabled = false,
+  isBusy = false,
   confirmLabel,
   skipLabel,
   cancelLabel,
@@ -32,6 +33,8 @@ export const StageDialogFrame = ({
   onCancel: () => void;
   onConfirm: () => void;
   confirmDisabled?: boolean;
+  /** A save or move is running: no button, Escape or outside click acts */
+  isBusy?: boolean;
   /** Defaults to "Confirm" */
   confirmLabel?: string;
   /** Defaults to "Skip" */
@@ -41,8 +44,14 @@ export const StageDialogFrame = ({
 }) => {
   const translate = useTranslate();
   return (
-    <Dialog open onOpenChange={(open) => (!open ? onCancel() : undefined)}>
-      <DialogContent className="max-h-[90vh] overflow-y-auto">
+    <Dialog
+      open
+      onOpenChange={(open) => (!open && !isBusy ? onCancel() : undefined)}
+    >
+      <DialogContent
+        className="max-h-[90vh] overflow-y-auto"
+        showCloseButton={!isBusy}
+      >
         <DialogHeader>
           <DialogTitle>{title}</DialogTitle>
           {description ? (
@@ -51,15 +60,29 @@ export const StageDialogFrame = ({
         </DialogHeader>
         {children}
         <DialogFooter>
-          <Button type="button" variant="ghost" onClick={onCancel}>
+          <Button
+            type="button"
+            variant="ghost"
+            onClick={onCancel}
+            disabled={isBusy}
+          >
             {cancelLabel ?? translate("ra.action.cancel")}
           </Button>
           {skippable ? (
-            <Button type="button" variant="outline" onClick={onSkip}>
+            <Button
+              type="button"
+              variant="outline"
+              onClick={onSkip}
+              disabled={isBusy}
+            >
               {skipLabel ?? translate("crm.stage_move.skip")}
             </Button>
           ) : null}
-          <Button type="button" onClick={onConfirm} disabled={confirmDisabled}>
+          <Button
+            type="button"
+            onClick={onConfirm}
+            disabled={confirmDisabled || isBusy}
+          >
             {confirmLabel ?? translate("ra.action.confirm")}
           </Button>
         </DialogFooter>

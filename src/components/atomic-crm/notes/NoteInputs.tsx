@@ -39,7 +39,7 @@ export const NoteInputs = ({
   const [displayMore, setDisplayMore] = useState(false);
   const [isFocused, setIsFocused] = useState(false);
   const containerRef = useRef<HTMLDivElement>(null);
-  const { control, formState, setValue } = useFormContext<CandidateNote>();
+  const { control, formState, resetField } = useFormContext<CandidateNote>();
   const selectedCandidateId = useWatch({ control, name: "candidate_id" });
   const selectedStatus = useWatch({ control, name: "status" });
   const textValue = useWatch({ control, name: "text" as any });
@@ -75,20 +75,17 @@ export const NoteInputs = ({
     : undefined;
 
   useEffect(() => {
-    if (!shouldHydrateStatus || !resolvedDefaultStatus) return;
-    if (
-      formState.dirtyFields.status ||
-      selectedStatus === resolvedDefaultStatus
-    ) {
-      return;
-    }
+    // undefined: the candidate is not loaded yet; null: it has no status
+    if (!shouldHydrateStatus || resolvedDefaultStatus === undefined) return;
+    if (formState.dirtyFields.status) return;
 
-    setValue("status", resolvedDefaultStatus, { shouldDirty: false });
+    // the default too, so the field is dirty only when the recruiter changes it
+    resetField("status", { defaultValue: resolvedDefaultStatus ?? "" });
   }, [
     formState.dirtyFields.status,
     resolvedDefaultStatus,
     selectedStatus,
-    setValue,
+    resetField,
     shouldHydrateStatus,
   ]);
 

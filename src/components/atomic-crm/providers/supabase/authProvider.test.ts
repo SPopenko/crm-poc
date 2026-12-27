@@ -1,18 +1,22 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
-import { getAuthProvider } from "./authProvider";
+import { getAuthProvider, getIsInitialized } from "./authProvider";
 
-const { signOut, select, getSession, getUser } = vi.hoisted(() => ({
+const { signOut, select, getSession, getUser, single } = vi.hoisted(() => ({
   signOut: vi.fn(),
   select: vi.fn(),
   getSession: vi.fn(),
   getUser: vi.fn(),
+  single: vi.fn(),
 }));
 
 vi.mock("./supabase", () => ({
   getSupabaseClient: () => ({
     auth: { signOut, getSession, getUser },
-    from: () => ({ select }),
+    from: (table: string) =>
+      table === "staff"
+        ? { select: () => ({ match: () => ({ single }) }) }
+        : { select },
   }),
 }));
 
@@ -95,5 +99,118 @@ describe("Tokens in the page address", () => {
     await expect(
       getAuthProvider().getSetPasswordAccounts("a"),
     ).resolves.toEqual({ email: "b@x.test", signedInAs: "a@x.test" });
+  });
+});
+
+describe("Refused requests", () => {
+  const session = { data: { session: { user: { id: "u1" } } }, error: null };
+  const staffRow = { data: { id: 1, administrator: false }, error: null };
+  const noRow = { data: null, error: { code: "PGRST116" } };
+
+  beforeEach(async () => {
+    vi.resetAllMocks();
+    signOut.mockResolvedValue({ error: null });
+    // empties the cache kept by the module
+    await getAuthProvider().logout({});
+    localStorage.setItem("RaStore.auth.is_initialized", "true");
+    getSession.mockResolvedValue(session);
+    single.mockResolvedValue(staffRow);
+  });
+
+  const primeCache = () =>
+    getAuthProvider().canAccess!({ resource: "tasks", action: "list" });
+
+  it("keeps the person signed in when their account can still be read", async () => {
+    await primeCache();
+
+    await expect(
+      getAuthProvider().checkError({ status: 403 }),
+    ).resolves.toBeUndefined();
+    // read again, not answered from the cache
+    expect(single).toHaveBeenCalledTimes(2);
+  });
+
+  it.each([
+    ["there is no session", () => getSession.mockResolvedValue({ data: {} })],
+    [
+      "the account is disabled although still cached",
+      () => single.mockResolvedValue(noRow),
+    ],
+    [
+      "the account cannot be read",
+      () => single.mockRejectedValue(new TypeError("Failed to fetch")),
+    ],
+  ])("signs out on 403 when %s", async (_, breakAccount) => {
+    await primeCache();
+    breakAccount();
+
+    await expect(
+      getAuthProvider().checkError({ status: 403 }),
+    ).rejects.toBeUndefined();
+  });
+
+  it.each([{ status: 401 }, { status: 400, name: "AuthSessionMissingError" }])(
+    "signs out on %o",
+    async (error) => {
+      await expect(getAuthProvider().checkError(error)).rejects.toBeUndefined();
+    },
+  );
+
+  it("ignores other errors", async () => {
+    await expect(
+      getAuthProvider().checkError({ status: 500 }),
+    ).resolves.toBeUndefined();
+  });
+});
+
+describe("Initialisation state", () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    localStorage.removeItem("RaStore.auth.is_initialized");
+  });
+
+  it("throws the error and remembers nothing when the request fails", async () => {
+    const error = new Error("Failed to fetch");
+    select.mockResolvedValue({ data: null, error });
+
+    await expect(getIsInitialized()).rejects.toBe(error);
+    expect(localStorage.getItem("RaStore.auth.is_initialized")).toBeNull();
+  });
+
+  it("reports a new installation when there is no user yet", async () => {
+    select.mockResolvedValue({ data: [{ is_initialized: 0 }], error: null });
+
+    await expect(getIsInitialized()).resolves.toBe(false);
+  });
+
+  it("denies access instead of throwing when the request fails", async () => {
+    select.mockResolvedValue({ data: null, error: new Error("offline") });
+
+    await expect(
+      getAuthProvider().canAccess!({ resource: "tasks", action: "list" }),
+    ).resolves.toBe(false);
+  });
+});
+
+describe("Failed initialisation request", () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    localStorage.removeItem("RaStore.auth.is_initialized");
+    select.mockResolvedValue({ data: null, error: new Error("unavailable") });
+  });
+
+  it("does not sign out someone who has a session", async () => {
+    getSession.mockResolvedValue({ data: { session: { user: {} } } });
+
+    await expect(getAuthProvider().checkAuth({})).resolves.toBeUndefined();
+    expect(signOut).not.toHaveBeenCalled();
+  });
+
+  it("is reported to someone without a session", async () => {
+    getSession.mockResolvedValue({ data: { session: null } });
+
+    await expect(getAuthProvider().checkAuth({})).rejects.toThrow(
+      "unavailable",
+    );
   });
 });

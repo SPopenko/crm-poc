@@ -9,6 +9,8 @@ import {
 } from "../../letters/letterTemplate";
 import type { DataProvider, Identifier, RaRecord } from "ra-core";
 
+import { VacancyOwnershipError } from "../commons/vacancyRules";
+
 import { POSITION_FILLED_REASON } from "../../root/defaultConfiguration";
 import type {
   AddCandidatesToVacancyParams,
@@ -490,6 +492,20 @@ export const createRecruitingMethods = ({
   };
 
   const reorderApplications = async (positions: ApplicationPosition[]) => {
+    // like reorder_applications: cards of a closed vacancy or of another
+    // recruiter's are refused, and then nothing is written
+    for (const { id } of positions) {
+      const { data: application } = await dataProvider.getOne<Application>(
+        "applications",
+        { id },
+      );
+      await assertCanWorkVacancy?.(application.vacancy_id);
+      const { data: vacancy } = await dataProvider.getOne<Vacancy>(
+        "vacancies",
+        { id: application.vacancy_id },
+      );
+      if (vacancy.status !== "active") throw new VacancyOwnershipError();
+    }
     for (const { id, index } of positions) {
       await dataProvider.update("applications", {
         id,

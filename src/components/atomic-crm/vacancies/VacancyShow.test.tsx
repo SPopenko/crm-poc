@@ -142,6 +142,23 @@ describe("Vacancy page", () => {
       .not.toBeInTheDocument();
   });
 
+  it("takes the card off the board when the candidate is removed from the pipeline", async () => {
+    const screen = await renderVacancy(vacancy({ staff_id: DEFAULT_USER.id }));
+    const column = screen.getByRole("region", { name: "Applied", exact: true });
+    await expect.element(column.getByText("1", { exact: true })).toBeVisible();
+
+    await column.getByRole("listitem").click();
+    await screen.getByRole("button", { name: "Remove from pipeline" }).click();
+    await screen
+      .getByRole("dialog", { name: /Remove .+/ })
+      .getByRole("button", { name: "Remove from pipeline" })
+      .click();
+
+    await expect.element(column.getByRole("listitem")).not.toBeInTheDocument();
+    await expect.element(column.getByText("0", { exact: true })).toBeVisible();
+    await expect.element(screen.getByRole("dialog")).not.toBeInTheDocument();
+  });
+
   it("lets an administrator release a vacancy another recruiter works", async () => {
     const screen = await renderVacancy(vacancy({ staff_id: 2 }));
 

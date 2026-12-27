@@ -59,7 +59,8 @@ export const RescheduleInterviewDialog = ({
       onSkip={onClose}
       onCancel={onClose}
       confirmLabel={t("reschedule")}
-      confirmDisabled={!isInterviewFormValid(values) || isSaving}
+      confirmDisabled={!isInterviewFormValid(values)}
+      isBusy={isSaving}
       onConfirm={handleConfirm}
     >
       <div className="grid grid-cols-2 gap-3">

@@ -50,7 +50,7 @@ export const CancelInterviewDialog = ({
       onCancel={onClose}
       cancelLabel={t("keep_interview")}
       confirmLabel={t("cancel_interview")}
-      confirmDisabled={isSaving}
+      isBusy={isSaving}
       onConfirm={handleConfirm}
     />
   );

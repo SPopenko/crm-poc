@@ -1963,6 +1963,10 @@ export type Database = {
           isSetofReturn: true;
         };
       };
+      submit_public_application: {
+        Args: { p_candidate: Json; p_vacancy_id: number };
+        Returns: number;
+      };
     };
     Enums: {
       [_ in never]: never;
