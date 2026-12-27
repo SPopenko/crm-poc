@@ -324,6 +324,14 @@ time"*.
 - Complex business logic → unit test required
 - New UI / filter / form / interaction → e2e test in `e2e/` required
 
+### A.7b Documentation and decisions (BLOCKING)
+
+See "Where Decisions and Documentation Live" in `AGENTS.md`. Search `doc/src/content/docs/` for the names and behavior the diff changes:
+
+- A page now states something the diff made false, and the diff does not correct it → BLOCKING. Name the page and the line. A subject that no page covers is not a finding.
+- The diff makes a structural decision (the "When to write one" list in the `adr-writing` skill) without a record in `adr/`, or contradicts an accepted record without superseding it → BLOCKING.
+- A new document outside `doc/` and `adr/` → BLOCKING.
+
 ### A.8 AI-generated code lens
 - Behavioral regressions, edge-case handling
 - Hidden coupling, accidental architecture drift

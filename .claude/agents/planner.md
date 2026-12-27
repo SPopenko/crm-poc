@@ -75,6 +75,7 @@ Rules:
   "title": "Short imperative title",
   "description": "What needs to be done and why",
   "type": "feature|fix|config",
+  "issue_number": 123,
   "risk_level": "low|medium|high",
   "acceptance_criteria": ["specific, testable", "..."],
   "non_functional_requirements": {
@@ -108,6 +109,8 @@ Rules:
 Normal feature tickets (type / component / config prop) → `parallel_safe: true`.
 
 **Derive `parallel_safe` from REAL file overlap, schema files included.** Set it `false` whenever two tickets would edit the SAME file, especially a schema file (`supabase/schemas/01_tables.sql`, `03_views.sql`, ...): two tickets each adding a column to the same table race and produce duplicate or conflicting DDL (this once shipped a duplicate `leads.form_token` column to prod). If `files_to_modify` undercounts the shared schema file, the overlap is invisible and both tickets wrongly look safe, so compute overlap from the FULL `files_to_modify` (see the checklist below), not the primary source file alone.
+
+**`issue_number`**: copy the number from the `ISSUE_NUMBER=` line of your spawn prompt into every ticket. Leave the field out when there is no such line; never guess one. The developer uses it to name an ADR.
 
 **`branch_name`**: descriptive only — a human-readable label, `<TICKET_ID>-<short-kebab>` (e.g. `TASK-002-deal-stage-filter`). It is NOT used as the git branch: the orchestrator always dispatches with the canonical `BRANCH_NAME: <SESSION_SHORT_ID>/TASK-XXX`, and `setup-worktree` derives the branch it creates solely from the ticket id (`<SESSION_SHORT_ID>/TASK-XXX`), ignoring any suffix. Keep it readable; never prefix with `feature/` or `fix/`.
 
