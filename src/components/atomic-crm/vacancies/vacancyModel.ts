@@ -2,7 +2,6 @@ import { isDeclinedKind } from "../pipelines/stageKinds";
 import type { Identifier } from "ra-core";
 
 import type {
-  Candidate,
   Vacancy,
   VacancyStatus,
   VacancySummary,
@@ -86,36 +85,3 @@ export const getMiniBarSegments = (
 
 /** Source of an application a recruiter adds by hand */
 export const MANUAL_SOURCE = "manual";
-
-/** Candidate search of the "Add candidates" dialog: name, ID, phone, tag or a skill */
-export const matchesCandidateSearch = (
-  candidate: Pick<
-    Candidate,
-    | "first_name"
-    | "last_name"
-    | "title"
-    | "skills"
-    | "candidate_code"
-    | "phone_jsonb"
-  >,
-  search: string,
-  tagNames: string[] = [],
-): boolean => {
-  const terms = search.trim().toLowerCase().split(/\s+/).filter(Boolean);
-  if (terms.length === 0) return true;
-  const haystack = [
-    candidate.first_name,
-    candidate.last_name,
-    candidate.title,
-    candidate.candidate_code,
-    ...(Array.isArray(candidate.phone_jsonb) ? candidate.phone_jsonb : []).map(
-      (phone) => phone?.number,
-    ),
-    ...tagNames,
-    ...(candidate.skills ?? []),
-  ]
-    .filter(Boolean)
-    .join(" ")
-    .toLowerCase();
-  return terms.every((term) => haystack.includes(term));
-};

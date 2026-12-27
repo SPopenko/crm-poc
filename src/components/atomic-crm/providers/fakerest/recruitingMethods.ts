@@ -537,5 +537,3 @@ export const createRecruitingMethods = ({
     replacePipelineStage,
   };
 };
-
-export type RecruitingMethods = ReturnType<typeof createRecruitingMethods>;

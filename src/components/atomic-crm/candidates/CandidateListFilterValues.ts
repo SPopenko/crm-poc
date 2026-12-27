@@ -10,11 +10,6 @@ export const SKILLS_FILTER = "skills@cs";
 /** The candidate's city and location together */
 export const LOCATION_FILTER = "location_text@ilike";
 export const AVAILABILITY_FILTER = "available_from@lte";
-/** Active applications: in a stage that is neither placed nor rejected */
-export const PIPELINE_FILTERS = {
-  in: { "active_applications@gt": 0 },
-  out: { "active_applications@eq": 0 },
-} as const;
 
 /** Ukrainian citizens, or everyone else (a missing citizenship counts as neither) */
 export const CITIZENSHIP_FILTERS = {

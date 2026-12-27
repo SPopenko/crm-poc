@@ -5,7 +5,6 @@ import type {
   Candidate,
   Interview,
   Vacancy,
-  RecommendationLetter,
 } from "../types";
 
 /** The one template for every unit (Settings > Recommendation letter) */
@@ -322,9 +321,3 @@ export const buildLetterValues = ({
     "recruiter.name": recruiterName,
   };
 };
-
-/** What the stored letter needs besides the filled body */
-export type NewLetterInput = Omit<
-  RecommendationLetter,
-  "id" | "created_at" | "issued_at"
->;

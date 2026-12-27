@@ -38,11 +38,9 @@ const recruitingMessages: Record<string, string> = {
   "crm.board.count":
     "%{smart_count} кандидат |||| %{smart_count} кандидати |||| %{smart_count} кандидатів",
   "crm.board.days_short": "%{days} д",
-  "crm.board.sla": "SLA %{days} д",
   "crm.board.empty":
     "Кандидатів ще немає. Додайте кандидатів, щоб запустити воронку.",
   "crm.board.filter_placeholder": "Фільтр карток за іменем або навичками…",
-  "crm.board.show_rejected": "Показати відхилених (%{smart_count})",
   "crm.board.submitted": "Подано підрозділу",
 
   "crm.candidates.active_applications":
@@ -60,8 +58,6 @@ const recruitingMessages: Record<string, string> = {
   "crm.candidates.add_to_vacancy.skipped":
     "%{smart_count} уже додано, пропущено |||| %{smart_count} уже додано, пропущено |||| %{smart_count} уже додано, пропущено",
   "crm.candidates.add_to_vacancy.title": "Додати кандидатів до вакансії",
-  "crm.candidates.duplicates.title":
-    "Можливий дублікат |||| Можливі дублікати |||| Можливі дублікати",
   "crm.candidates.filters.skills": "Навички",
   "crm.candidates.filters.citizenship": "Громадянство",
   "crm.candidates.filters.citizenship_ukrainian": "Українське",
@@ -174,22 +170,13 @@ const recruitingMessages: Record<string, string> = {
   "units.filters.unit_type": "Тип підрозділу",
   "units.fields.unit_type": "Тип підрозділу",
   "units.fields.region": "Регіон",
-  "resources.units.action.new_vacancy": "Нова вакансія",
-  "resources.units.empty_vacancies": "Для цього підрозділу ще немає вакансій.",
-  "resources.units.empty_submissions":
-    "Цьому підрозділу ще не подано жодного кандидата.",
-  "resources.units.fields.candidate_name": "Ім’я",
-  "resources.units.fields.days_open": "Днів відкрита",
   "resources.units.fields.email": "Електронна пошта",
   "resources.units.fields.vacancies": "Вакансії",
   "resources.units.fields.nb_open_vacancies": "Відкриті вакансії",
-  "resources.units.fields.owned_vacancies": "Вакансії",
   "resources.units.fields.phone": "Телефон",
   "resources.units.fields.pipeline": "Воронка",
   "resources.units.fields.placed_count": "Працевлаштовано",
   "resources.units.fields.recruiter": "Рекрутер",
-  "resources.units.filters.has_open_vacancies": "Є відкриті вакансії",
-  "resources.units.tabs.vacancies": "Вакансії",
 
   "resources.candidates.consent.consent": "Згода",
   "resources.candidates.consent.legitimate_interest": "Законний інтерес",
@@ -219,7 +206,6 @@ const recruitingMessages: Record<string, string> = {
   "resources.candidates.document_types.residence_permit":
     "Посвідка на проживання",
   "crm.candidates.created": "Кандидата створено: %{code}",
-  "resources.candidates.profile.active_candidates": "активних: %{count}",
   "resources.candidates.profile.activity": "Активність",
   "resources.candidates.profile.add_to_vacancy": "Додати до вакансії",
   "resources.candidates.profile.add_to_vacancy_title":
@@ -252,14 +238,9 @@ const recruitingMessages: Record<string, string> = {
   "resources.candidates.intake.language": "Мова анкети",
   "resources.candidates.intake.received": "Отримано",
   "resources.candidates.profile.days_in_stage": "На цьому етапі: %{days} д",
-  "resources.candidates.profile.expects": "Очікує %{amount}",
   "resources.candidates.profile.vacancy": "Вакансія",
-  "resources.candidates.profile.managed_vacancies":
-    "Вакансії в роботі (%{count})",
   "resources.candidates.profile.next_interview": "Наступна співбесіда: %{date}",
   "resources.candidates.profile.no_applications": "Ще не в жодній вакансії.",
-  "resources.candidates.profile.no_managed_vacancies":
-    "Ще не веде жодної вакансії.",
   "resources.candidates.profile.no_open_vacancies":
     "Інших відкритих вакансій немає.",
   "resources.candidates.profile.no_resume":
@@ -290,8 +271,6 @@ const recruitingMessages: Record<string, string> = {
   "resources.notes.you": "ви",
 
   "resources.submissions.filters.mine": "Мої",
-  "resources.submissions.filters.period": "Період",
-  "resources.submissions.filters.stage_kind": "Поточний етап",
   "resources.submissions.periods.all": "Усі",
   "resources.submissions.periods.week": "Цього тижня",
   "resources.submissions.periods.month": "Цього місяця",
@@ -305,11 +284,9 @@ const applicationPanel: Record<keyof typeof applicationPanelMessages, string> =
     in_stage_for:
       "На цьому етапі %{smart_count} день |||| На цьому етапі %{smart_count} дні |||| На цьому етапі %{smart_count} днів",
     submitted_by: "Подав(-ла) %{name}, %{date}",
-    submitted_on: "Подано %{date}",
     rejected: "Відхилено: %{reason}",
     applied_via: "Подано через %{source}, %{date}",
     added_manually: "Додано вручну, %{date}",
-    reopen: "Відновити",
     reopened: "Заявку відновлено",
     call: "Подзвонити",
     email: "Написати",
@@ -340,7 +317,6 @@ const applicationPanel: Record<keyof typeof applicationPanelMessages, string> =
     cancel_interview_body:
       "Пов’язане завдання буде закрито. Скасовану співбесіду не можна призначити повторно, але можна створити нову.",
     interview_cancelled: "Співбесіду скасовано",
-    duration: "Тривалість (хвилин)",
     minutes_short: "%{count} хв",
     format: "Формат",
     location: "Місце або посилання",
@@ -351,7 +327,6 @@ const applicationPanel: Record<keyof typeof applicationPanelMessages, string> =
     rating: "Оцінка",
     feedback: "Відгук",
     rating_label: "%{smart_count} з 5",
-    format_phone: "Телефон",
     format_video: "Відео",
     format_on_site: "В офісі",
     status_scheduled: "Заплановано",
@@ -365,11 +340,9 @@ const applicationPanel: Record<keyof typeof applicationPanelMessages, string> =
     advance_body:
       "Співбесіда пройшла добре. Перемістити кандидата на наступний етап?",
     move: "Перемістити",
-    not_now: "Не зараз",
     history: "Історія етапів",
     no_history: "Переміщень між етапами ще не було.",
     history_by: "%{date}, %{name}",
-    notes_title: "Нотатки до цієї заявки",
     note_placeholder: "Додайте нотатку до цієї заявки…",
     add_note: "Додати нотатку",
     no_notes: "Нотаток ще немає.",
@@ -389,15 +362,12 @@ const applicationPanel: Record<keyof typeof applicationPanelMessages, string> =
     vacancy: "Вакансія",
     unit: "Підрозділ",
     days_in_stage: "Днів на етапі",
-    save: "Зберегти",
     start: "Вихід",
     recruiter: "Рекрутер",
-    all_recruiters: "Усі рекрутери",
     period: "Період",
     period_all: "Весь час",
     period_30: "Останні 30 днів",
     period_90: "Останні 90 днів",
-    period_year: "Цього року",
     letter_title: "Лист-рекомендація",
     letter_open: "Відкрити лист",
     letter_tag: "Лист видано",
@@ -441,7 +411,6 @@ const applicationPanel: Record<keyof typeof applicationPanelMessages, string> =
     letter_required_note:
       "* Обов’язкове: якщо в картці немає цього значення, лист не можна видати, а діалог назве, чого бракує.",
     letter_preview: "Попередній перегляд",
-    letter_sample: "Приклад кандидата",
     letter_reset: "Скинути до типового",
     timeline_letter: "Видано лист-рекомендацію %{number}",
   };

@@ -92,13 +92,6 @@ export const INTERVIEWERS = [
   "Liam Novak, CTO",
 ];
 
-export const OFFER_NOTES = [
-  "Includes signing bonus",
-  "Hybrid, 2 days in the office",
-  "Equity package to be confirmed",
-  "Counter-offer after first proposal",
-];
-
 /** Values of the default `unitTypes` configuration list */
 export const UNIT_TYPES = [
   "regional-office",

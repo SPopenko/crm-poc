@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 import {
   CITIZENSHIP_FILTERS,
   LOCATION_FILTER,
-  PIPELINE_FILTERS,
   availabilityFilter,
   toSkillsFilterValue,
 } from "../../candidates/CandidateListFilterValues";
@@ -272,11 +271,12 @@ describe("candidates list filters", () => {
 
     const linkedin = await listCandidates(dataProvider, { source: "linkedin" });
     // a recommended application is not an active one
-    const inPipeline = await listCandidates(dataProvider, PIPELINE_FILTERS.in);
-    const notInPipeline = await listCandidates(
-      dataProvider,
-      PIPELINE_FILTERS.out,
-    );
+    const inPipeline = await listCandidates(dataProvider, {
+      "active_applications@gt": 0,
+    });
+    const notInPipeline = await listCandidates(dataProvider, {
+      "active_applications@eq": 0,
+    });
 
     expect(ids(linkedin)).toEqual([1, 3]);
     expect(ids(inPipeline)).toEqual([1]);
