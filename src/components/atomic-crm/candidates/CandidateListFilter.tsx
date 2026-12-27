@@ -37,6 +37,7 @@ import {
   AVAILABILITY_FILTER,
   AVAILABILITY_WINDOWS,
   CITIZENSHIP_FILTERS,
+  LOCATION_FILTER,
   SKILLS_FILTER,
   availabilityFilter,
   parseSkillsFilterValue,
@@ -85,7 +86,7 @@ export const CandidateListFilter = () => {
       >
         <FilterLiveForm>
           <SearchInput
-            source="location@ilike"
+            source={LOCATION_FILTER}
             placeholder={translate("crm.candidates.location_placeholder", {
               _: "City or country",
             })}
@@ -302,11 +303,11 @@ export const CandidateListFilterSummary = () => {
           <CircleX className="opacity-50" />
         </Button>
       ))}
-      {filterValues["location@ilike"] ? (
+      {filterValues[LOCATION_FILTER] ? (
         <ActiveFilterButton
           className={className}
-          label={String(filterValues["location@ilike"])}
-          value={{ "location@ilike": filterValues["location@ilike"] }}
+          label={String(filterValues[LOCATION_FILTER])}
+          value={{ [LOCATION_FILTER]: filterValues[LOCATION_FILTER] }}
         />
       ) : null}
       {filterValues[AVAILABILITY_FILTER] ? (

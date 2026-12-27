@@ -12,6 +12,7 @@ import {
 } from "./CandidateList.stories";
 import {
   MobileSuccess,
+  MobileWithLocationFilter,
   MobileWithNameSearch,
 } from "./CandidateList.mobile.stories";
 
@@ -280,6 +281,18 @@ describe("CandidateList", () => {
       const screen = await render(<MobileWithNameSearch />);
 
       await expect.element(screen.getByText("Ada Lovelace")).toBeVisible();
+      await expect.element(screen.getByText("Grace Hopper")).toBeVisible();
+    });
+
+    it("shows the location filter as a chip that clears it", async () => {
+      const screen = await render(<MobileWithLocationFilter />);
+      await expect.element(screen.getByText("Ada Lovelace")).toBeVisible();
+      await expect
+        .element(screen.getByText("Grace Hopper"))
+        .not.toBeInTheDocument();
+
+      await screen.getByRole("button", { name: "new york" }).click();
+
       await expect.element(screen.getByText("Grace Hopper")).toBeVisible();
     });
   });

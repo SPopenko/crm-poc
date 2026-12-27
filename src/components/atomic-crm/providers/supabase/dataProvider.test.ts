@@ -74,7 +74,7 @@ describe("list search with q", () => {
         "phone_fts",
         "background",
         "current_company",
-        "location",
+        "location_text",
       ],
     ],
     ["candidates_summary", ["first_name", "last_name"]],

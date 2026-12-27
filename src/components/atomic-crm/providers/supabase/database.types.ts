@@ -1392,6 +1392,7 @@ export type Database = {
           last_seen: string | null;
           linkedin_url: string | null;
           location: string | null;
+          location_text: string | null;
           nb_tasks: number | null;
           phone_fts: string | null;
           phone_jsonb: Json | null;
@@ -1915,6 +1916,59 @@ export type Database = {
       search_attachment_titles: {
         Args: { attachments: Json[] };
         Returns: string;
+      };
+      search_candidates: {
+        Args: { query: string };
+        Returns: {
+          active_applications: number | null;
+          available_from: string | null;
+          avatar: Json | null;
+          background: string | null;
+          candidate_code: string | null;
+          citizenship: string | null;
+          city: string | null;
+          civilian_job: string | null;
+          consent_date: string | null;
+          consent_legal_basis: string | null;
+          consent_source: string | null;
+          current_company: string | null;
+          date_of_birth: string | null;
+          document_number: string | null;
+          document_type: string | null;
+          email_fts: string | null;
+          email_jsonb: Json | null;
+          expected_salary: number | null;
+          first_name: string | null;
+          first_seen: string | null;
+          gender: string | null;
+          id: number;
+          intake: Json | null;
+          last_name: string | null;
+          last_seen: string | null;
+          linkedin_url: string | null;
+          location: string | null;
+          location_text: string | null;
+          nb_tasks: number | null;
+          phone_fts: string | null;
+          phone_jsonb: Json | null;
+          pronouns: string | null;
+          resume: Json | null;
+          resume_text: string | null;
+          skills: string[];
+          source: string | null;
+          staff_id: number | null;
+          status: string | null;
+          tags: number[] | null;
+          title: string | null;
+          unit_id: number | null;
+          unit_name: string | null;
+        }[];
+        SetofOptions: {
+          from: "*";
+          to: "candidates_summary";
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
       };
       search_document: { Args: { parts: string[] }; Returns: unknown };
       search_query: { Args: { query: string }; Returns: unknown };

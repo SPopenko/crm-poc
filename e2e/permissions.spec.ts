@@ -117,6 +117,7 @@ test("a recruiter cannot change what another recruiter works on", async ({
   const anonymous = client();
   for (const [name, args] of [
     ["issue_candidate_code", { citizenship: "UA" }],
+    ["search_candidates", { query: "Ada" }],
     ["get_domain_favicon", { domain_name: "example.com" }],
   ] as const) {
     const call = await anonymous.rpc(name, args);

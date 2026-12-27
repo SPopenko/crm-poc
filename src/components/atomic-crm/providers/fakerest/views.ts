@@ -368,6 +368,10 @@ const augmentRows = async (
     }
     return candidates.map((candidate) => ({
       ...candidate,
+      // always a string: FakeRest text filters match a null field
+      location_text: [candidate.city, candidate.location]
+        .filter(Boolean)
+        .join(" "),
       active_applications: activeByCandidate.get(String(candidate.id)) ?? 0,
     }));
   }

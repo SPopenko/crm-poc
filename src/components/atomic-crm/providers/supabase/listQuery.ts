@@ -12,7 +12,7 @@ const SEARCHED_COLUMNS: Record<string, readonly string[]> = {
     "phone_fts",
     "background",
     "current_company",
-    "location",
+    "location_text",
   ],
   candidates_summary: ["first_name", "last_name"],
   units: ["name", "phone_number", "website", "city"],
