@@ -41,6 +41,20 @@ export const getCandidateNames = (payload: WebhookPayload): string[] => {
   return names.slice(0, MAX_CANDIDATES_PER_CALL);
 };
 
+// The names behind one stored picture that was replaced or removed. None for an
+// embedded data: picture or a URL that does not point into the storage.
+export const getStoredFileNames = (file: unknown): string[] => {
+  const attachment = file as NoteAttachment | null | undefined;
+  const src = attachment?.src;
+  if (
+    typeof src !== "string" ||
+    !/^https?:\/\/[^?#]+\/storage\/v1\/object\/(public|sign)\//.test(src)
+  ) {
+    return [];
+  }
+  return getCandidateNames({ old_record: { attachments: [attachment!] } });
+};
+
 // Returns the file name of an attachment, read from its `path`, or from the end
 // of its `src` URL when it has no path. Returns null for anything that does not
 // look like a file uploaded by the app (e.g. `dir/0.1.pdf` or `../logo.png`),

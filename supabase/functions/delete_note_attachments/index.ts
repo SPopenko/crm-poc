@@ -3,7 +3,11 @@ import { sql } from "https://esm.sh/kysely@0.27.2";
 import { db } from "../_shared/db.ts";
 import { ATTACHMENTS_BUCKET } from "../_shared/storageTypes.ts";
 import { supabaseAdmin } from "../_shared/supabaseAdmin.ts";
-import { getCandidateNames, type WebhookPayload } from "./candidateNames.ts";
+import {
+  getCandidateNames,
+  type WebhookPayload,
+} from "../_shared/candidateNames.ts";
+import { getUnreferencedNames } from "../_shared/unreferencedFiles.ts";
 
 // The note and candidate triggers call this function when files are dropped,
 // sending the files as they were before the change. Only the database can call
@@ -71,48 +75,6 @@ const isFromDatabase = async (req: Request): Promise<boolean> => {
     ) as ok
   `.execute(db);
   return rows[0]?.ok === true;
-};
-
-// Returns the files that no row uses anymore, among the given ones.
-//
-// A file counts as used when its number (`0.8262106278726917` for
-// `0.8262106278726917.pdf`) appears anywhere in one of the columns listed in
-// `refs`. We search for the number only, because the extension may be
-// URL-encoded in a stored URL.
-//
-// This runs after the note change is saved, so the edited note is checked with
-// its new attachments: a file the note still has is kept.
-//
-// Every column that can hold uploaded files MUST be listed in `refs`. Otherwise,
-// a file used both by a note and by that column gets deleted when the note
-// drops it.
-const getUnreferencedNames = async (names: string[]): Promise<string[]> => {
-  // The search reads every referencing row: bound the time it may take
-  const rows = await db.transaction().execute(async (trx) => {
-    await sql`set local statement_timeout = '10s'`.execute(trx);
-    const result = await sql<{ name: string }>`
-    with candidates as (
-      select name, substring(name from '^0\\.[0-9]+') as stem
-      from jsonb_array_elements_text(${JSON.stringify(names)}::jsonb) as name
-    ),
-    refs as (
-      select attachments::text as text from public.candidate_notes
-      union all select resume::text from public.candidates
-      union all select logo::text from public.units
-      union all select avatar::text from public.candidates
-      union all select avatar::text from public.staff
-      union all select config::text from public.configuration
-    )
-    select c.name
-    from candidates c
-    where not exists (
-      select 1 from refs where strpos(refs.text, c.stem) > 0
-    )
-  `.execute(trx);
-    return result.rows;
-  });
-
-  return rows.map((row) => row.name);
 };
 
 const jsonResponse = (data: unknown, status = 200) =>
