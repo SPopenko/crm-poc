@@ -67,6 +67,12 @@ grant execute on function public.stamp_submission() to service_role;
 
 revoke all on function public.assign_record_id() from public, anon, authenticated;
 grant execute on function public.assign_record_id() to service_role;
+revoke all on function public.cancel_interviews_on_decline() from public, anon, authenticated;
+grant execute on function public.cancel_interviews_on_decline() to service_role;
+revoke all on function public.cancel_interviews_on_vacancy_close() from public, anon, authenticated;
+grant execute on function public.cancel_interviews_on_vacancy_close() to service_role;
+revoke all on function public.sync_interview_task() from public, anon, authenticated;
+grant execute on function public.sync_interview_task() to service_role;
 
 -- Table grants
 grant all on table public.units to authenticated;

@@ -75,6 +75,29 @@ describe("recruiting steps of the demo provider", () => {
         vacancyId: 1,
         candidates: [1, 2, 3],
         stages: { applied: 1, interview: 2, recommended: 3, declined: 4 },
+        staffIds: { owner: OWNER, other: OTHER },
+        insert: async (resource, data) => {
+          signedIn = OWNER;
+          return (await provider.create(resource, { data })).data.id as number;
+        },
+        updateInterview: async (id, data) => {
+          signedIn = OWNER;
+          const { data: previousData } = await provider.getOne("interviews", {
+            id,
+          });
+          return provider.update("interviews", { id, data, previousData });
+        },
+        unassignVacancy: async () => {
+          signedIn = ADMIN;
+          const { data: previousData } = await provider.getOne("vacancies", {
+            id: 1,
+          });
+          return provider.update("vacancies", {
+            id: 1,
+            data: { staff_id: null },
+            previousData,
+          });
+        },
         read: async (resource) =>
           (
             await provider.getList(resource, {

@@ -202,3 +202,20 @@ create or replace trigger "00_assign_record_id"
 create or replace trigger "00_assign_record_id"
     before insert or update on public.unit_contact_points
     for each row execute function public.assign_record_id();
+
+-- A declined application or a closed vacancy cancels its future interviews, and
+-- the task of an interview follows it
+create or replace trigger cancel_interviews_on_decline_trigger
+    after update of stage_id on public.applications
+    for each row when (new.stage_id is distinct from old.stage_id)
+    execute function public.cancel_interviews_on_decline();
+
+create or replace trigger cancel_interviews_on_vacancy_close_trigger
+    after update of status on public.vacancies
+    for each row when (old.status = 'active' and new.status <> 'active')
+    execute function public.cancel_interviews_on_vacancy_close();
+
+create or replace trigger sync_interview_task_trigger
+    after update of status, scheduled_at on public.interviews
+    for each row when (new.status is distinct from old.status or new.scheduled_at is distinct from old.scheduled_at)
+    execute function public.sync_interview_task();

@@ -17,6 +17,7 @@ import {
   VacancyOwnershipError,
   type Recruiter,
 } from "../commons/vacancyRules";
+import { createInterviewRules } from "./interviewRules";
 
 /**
  * The wave 0 database rules of the v1.1 foundation, for the FakeRest provider:
@@ -47,6 +48,8 @@ export const createFoundationRules = ({
   getCurrentStaffId,
   now = () => new Date(),
 }: FoundationRulesDependencies) => {
+  const interviewRules = createInterviewRules({ dataProvider, now });
+
   const getAll = async <T extends { id: Identifier }>(resource: string) =>
     (
       await dataProvider.getList<T>(resource, {
@@ -201,6 +204,16 @@ export const createFoundationRules = ({
           params.previousData as unknown as Record<string, unknown>,
           { ...params.previousData, ...params.data } as Record<string, unknown>,
         );
+        // the edit form can close a vacancy, not only the recruiting steps
+        const { status = params.previousData.status } = params.data;
+        if (params.previousData.status === "active" && status !== "active") {
+          const applications = await getAll<Application>("applications");
+          await interviewRules.cancelFutureInterviews(
+            applications
+              .filter((row) => String(row.vacancy_id) === String(params.id))
+              .map((row) => row.id),
+          );
+        }
         return params;
       },
     },
@@ -242,6 +255,14 @@ export const createFoundationRules = ({
           { id: (params.previousData as Interview).application_id },
         );
         await assertCanWorkVacancy(application.data.vacancy_id);
+        const { data: stored } = await dataProvider.getOne<Interview>(
+          "interviews",
+          { id: params.id },
+        );
+        await interviewRules.followInterview(stored, {
+          ...stored,
+          ...params.data,
+        });
         return params;
       },
     },
