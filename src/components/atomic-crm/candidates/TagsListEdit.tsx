@@ -27,9 +27,7 @@ export const TagsListEdit = () => {
   const [open, setOpen] = useState(false);
   const translate = useTranslate();
 
-  const { data: allTags, isPending: isPendingAllTags } = useTags({
-    perPage: 10,
-  });
+  const { data: allTags, isPending: isPendingAllTags } = useTags();
   const { data: tags, isPending: isPendingRecordTags } = useGetMany<Tag>(
     "tags",
     { ids: record?.tags },
@@ -84,7 +82,7 @@ export const TagsListEdit = () => {
         "candidates",
         {
           id: record.id,
-          data: { tags: [...record.tags, tag.id] },
+          data: { tags: [...(record.tags ?? []), tag.id] },
           previousData: record,
         },
         {

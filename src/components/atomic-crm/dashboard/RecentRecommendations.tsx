@@ -3,6 +3,7 @@ import { useGetList, useLocaleState, useTranslate } from "ra-core";
 import { useMemo } from "react";
 import { Link } from "react-router";
 
+import { LoadError } from "../misc/LoadError";
 import type { ApplicationSummary, RecommendationLetter } from "../types";
 
 import { applicationPath, recommendationWindowStart } from "./dashboardMetrics";
@@ -28,6 +29,8 @@ export const RecentRecommendations = () => {
     data: recommendations,
     total,
     isPending,
+    isLoadingError,
+    refetch,
   } = useScopedList<ApplicationSummary>("applications_summary", {
     filter: {
       stage_kind: "recommended",
@@ -71,7 +74,9 @@ export const RecentRecommendations = () => {
         </Link>
       }
     >
-      {isPending ? null : !recommendations?.length ? (
+      {isPending ? null : isLoadingError ? (
+        <LoadError className="p-4" onRetry={() => void refetch()} />
+      ) : !recommendations?.length ? (
         <p className="p-4 text-sm text-muted-foreground">
           {translate("crm.dashboard.recommendations.empty", {
             _: "No recommendations in the last 90 days",

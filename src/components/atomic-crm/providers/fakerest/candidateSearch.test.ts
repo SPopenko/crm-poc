@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import {
   CITIZENSHIP_FILTERS,
+  LOCATION_FILTER,
   PIPELINE_FILTERS,
   availabilityFilter,
   toSkillsFilterValue,
@@ -218,7 +219,7 @@ describe("candidates list filters", () => {
     const dataProvider = setup();
 
     const results = await listCandidates(dataProvider, {
-      "location@ilike": "uk",
+      [LOCATION_FILTER]: "uk",
     });
 
     expect(ids(results)).toEqual([1, 3, 4]);
@@ -287,7 +288,7 @@ describe("candidates list filters", () => {
 
     const results = await listCandidates(dataProvider, {
       search: "react",
-      "location@ilike": "berlin",
+      [LOCATION_FILTER]: "berlin",
     });
 
     expect(ids(results)).toEqual([2]);
@@ -385,5 +386,112 @@ describe("candidate edits", () => {
       },
       { field: "staff_id", action: "assign", old_value: 7, new_value: 8 },
     ]);
+  });
+});
+
+describe("candidates by city and civilian job", () => {
+  const withCities = () => {
+    const db = buildDb();
+    db.candidates.push(
+      candidate({
+        id: 5,
+        first_name: "Eve",
+        last_name: "East",
+        city: "New York",
+        civilian_job: "Welder",
+      }) as unknown as Candidate,
+      candidate({
+        id: 6,
+        first_name: "Finn",
+        last_name: "Frost",
+        city: "York",
+        location: "New England",
+      }) as unknown as Candidate,
+      candidate({
+        id: 7,
+        first_name: "Gail",
+        last_name: "Gray",
+        city: "Poznan",
+      }) as unknown as Candidate,
+      candidate({
+        id: 8,
+        first_name: "Hugo",
+        last_name: "Hill",
+      }) as unknown as Candidate,
+    );
+    return createDataProvider({ db, latency: 0, silent: true });
+  };
+
+  it.each([
+    ["a city alone", "poznan", [7]],
+    ["a location alone", "berlin", [2]],
+    ["a two-word city", "new york", [5, 6]],
+  ])("the Location filter matches %s", async (_, value, expected) => {
+    const results = await listCandidates(withCities(), {
+      [LOCATION_FILTER]: value,
+    });
+
+    expect(ids(results)).toEqual(expected);
+  });
+
+  it("the Location filter leaves out candidates with no city or location", async () => {
+    const results = await listCandidates(withCities(), {
+      [LOCATION_FILTER]: "london",
+    });
+
+    expect(ids(results)).toEqual([1, 3]);
+  });
+
+  it.each(["welder", "new york"])(
+    "the list search finds a candidate by %s",
+    async (search) => {
+      const results = await listCandidates(withCities(), { search });
+
+      expect(ids(results)).toContain(5);
+    },
+  );
+
+  it.each(["welder", "new york"])(
+    "the header search finds a candidate by %s",
+    async (query) => {
+      const results = await withCities().globalSearch(
+        query,
+        ["candidates"],
+        10,
+      );
+
+      expect(results.map(({ record_id }) => record_id)).toContain(5);
+    },
+  );
+});
+
+describe("search with many matches", () => {
+  const withMany = () => {
+    const db = buildDb();
+    db.candidates = Array.from(
+      { length: 250 },
+      (_, index) =>
+        candidate({
+          id: index + 1,
+          first_name: "Nurse",
+          last_name: `Number${index + 1}`,
+          // the last ones, which a capped search would drop
+          tags: index >= 220 ? [1] : [],
+        }) as unknown as Candidate,
+    );
+    return createDataProvider({ db, latency: 0, silent: true });
+  };
+
+  it.each([
+    ["every match", {}, 250],
+    ["every match with the tag", { "tags@cs": "{1}" }, 30],
+  ])("counts %s", async (_, filter, expected) => {
+    const { total } = await withMany().getList("candidates", {
+      filter: { search: "nurse", ...filter },
+      pagination: { page: 1, perPage: 10 },
+      sort: { field: "id", order: "ASC" },
+    });
+
+    expect(total).toBe(expected);
   });
 });

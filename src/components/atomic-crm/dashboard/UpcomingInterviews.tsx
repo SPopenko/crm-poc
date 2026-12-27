@@ -4,6 +4,7 @@ import { startOfDay } from "date-fns";
 import { useMemo } from "react";
 import { Link } from "react-router";
 
+import { LoadError } from "../misc/LoadError";
 import type { InterviewSummary } from "../types";
 import { applicationPath, groupByLocalDay } from "./dashboardMetrics";
 import { DashboardSection } from "./DashboardSection";
@@ -16,17 +17,21 @@ export const UpcomingInterviews = () => {
   const translate = useTranslate();
   const [locale] = useLocaleState();
   const now = useMemo(() => new Date(), []);
-  const { data: interviews, isPending } = useScopedList<InterviewSummary>(
-    "interviews_summary",
-    {
-      filter: {
-        status: "scheduled",
-        "scheduled_at@gte": startOfDay(now).toISOString(),
-      },
-      sort: { field: "scheduled_at", order: "ASC" },
-      perPage: MAX_INTERVIEWS,
+  const {
+    data: interviews,
+    isPending,
+    isLoadingError,
+    refetch,
+  } = useScopedList<InterviewSummary>("interviews_summary", {
+    filter: {
+      status: "scheduled",
+      "stage_kind@neq": "declined",
+      vacancy_status: "active",
+      "scheduled_at@gte": startOfDay(now).toISOString(),
     },
-  );
+    sort: { field: "scheduled_at", order: "ASC" },
+    perPage: MAX_INTERVIEWS,
+  });
 
   const groups = useMemo(
     () =>
@@ -75,7 +80,9 @@ export const UpcomingInterviews = () => {
         _: "Upcoming interviews",
       })}
     >
-      {isPending ? null : !sections.length ? (
+      {isPending ? null : isLoadingError ? (
+        <LoadError onRetry={() => void refetch()} />
+      ) : !sections.length ? (
         <p className="text-sm text-muted-foreground">
           {translate("crm.dashboard.interviews.empty", {
             _: "No upcoming interviews",

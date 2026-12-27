@@ -35,7 +35,9 @@ export function transformFilter(filter: Record<string, any>) {
 
     if (key.endsWith("@ilike")) {
       // PostgREST ilike as used by ra-data-postgrest: case-insensitive "contains"
-      transformedFilters[`${key.slice(0, -6)}_q`] = escapeRegExp(String(value));
+      transformedFilters[`${key.slice(0, -6)}_q`] = containsEveryWord(
+        String(value),
+      );
       continue;
     }
 
@@ -70,3 +72,11 @@ export function transformFilter(filter: Record<string, any>) {
 
 const escapeRegExp = (value: string) =>
   value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
+
+/** A pattern requiring every word of the value, in any order */
+const containsEveryWord = (value: string) => {
+  const words = value.split(/\s+/).filter(Boolean).map(escapeRegExp);
+  return words.length > 1
+    ? `^${words.map((word) => `(?=[\\s\\S]*${word})`).join("")}`
+    : escapeRegExp(value);
+};

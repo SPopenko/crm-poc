@@ -85,6 +85,53 @@ export const DesktopError = () => (
   </StoryWrapper>
 );
 
+export const DesktopManyTags = () => (
+  <StoryWrapper
+    data={{
+      candidates: successCandidates,
+      tags: Array.from({ length: 25 }, (_, index) => ({
+        id: index + 1,
+        name: `Tag ${String(index + 1).padStart(2, "0")}`,
+        color: "#eddcd2",
+      })),
+    }}
+  >
+    <ResourceContextProvider value="candidates">
+      <CandidateList />
+    </ResourceContextProvider>
+  </StoryWrapper>
+);
+
+/** A link or saved filter from before the Location filter read the city */
+export const DesktopOldLocationFilter = () => (
+  <StoryWrapper
+    data={{
+      candidates: [
+        buildCandidate({
+          first_name: "Ada",
+          id: 1,
+          last_name: "Lovelace",
+          city: "New York",
+          location: "Elsewhere",
+        }),
+        buildCandidate({
+          first_name: "Grace",
+          id: 2,
+          last_name: "Hopper",
+          location: "Berlin",
+        }),
+      ],
+    }}
+    initialEntries={[
+      `/?filter=${encodeURIComponent(JSON.stringify({ "location@ilike": "new york" }))}`,
+    ]}
+  >
+    <ResourceContextProvider value="candidates">
+      <CandidateList />
+    </ResourceContextProvider>
+  </StoryWrapper>
+);
+
 const dataForBulkAddTag = {
   candidates: [
     buildCandidate({

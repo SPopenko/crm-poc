@@ -18,6 +18,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Label } from "@/components/ui/label";
+import { allSettledInBatches } from "@/lib/allSettledInBatches";
 import {
   Select,
   SelectContent,
@@ -106,14 +107,12 @@ export const VacancyBulkEditDialog = ({ onClose }: { onClose: () => void }) => {
       ...(publicChoice !== KEEP ? { is_public: publicChoice === "yes" } : {}),
     };
     setIsSaving(true);
-    const results = await Promise.allSettled(
-      allowed.map((vacancy) =>
-        dataProvider.update<Vacancy>("vacancies", {
-          id: vacancy.id,
-          data,
-          previousData: vacancy as unknown as Vacancy,
-        }),
-      ),
+    const results = await allSettledInBatches(allowed, (vacancy) =>
+      dataProvider.update<Vacancy>("vacancies", {
+        id: vacancy.id,
+        data,
+        previousData: vacancy as unknown as Vacancy,
+      }),
     );
     const failed = results.filter((item) => item.status === "rejected").length;
     notify("resources.vacancies.bulk.updated", {

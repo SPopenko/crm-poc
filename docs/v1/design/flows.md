@@ -60,6 +60,14 @@ stage select on the candidate profile.
   rejection modal.
 - Shown on: application panel (list), board card ("Interview Dec 12"),
   dashboard "Upcoming interviews", candidate profile.
+- Scheduling creates a task linked to the interview (`tasks.interview_id`). The
+  task follows it: a new time is its new due date, a cancelled interview closes
+  it. An interview scheduled before the link existed has its task matched by
+  application and time.
+- Declining an application or closing a vacancy cancels its future scheduled
+  interviews. Past, completed and no-show interviews stay as they are.
+- These rules are database triggers (mirrored in FakeRest), so they apply to
+  every write path and to tasks of any staff member.
 
 ## 4. Offer
 
