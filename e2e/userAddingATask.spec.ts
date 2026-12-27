@@ -1,4 +1,4 @@
-import { expect, test } from "./fixtures";
+import { adminSupabase, expect, test } from "./fixtures";
 
 test.describe("user adding a task", () => {
   test.beforeEach(async ({ createStaff, createCandidate, createUnit }) => {
@@ -39,6 +39,45 @@ test.describe("user adding a task", () => {
       unit_id: unit.id,
     });
   });
+  test("user postponing a task to tomorrow", async ({ page, isMobile }) => {
+    test.skip(isMobile, "The postpone menu is covered on desktop");
+    const { data: candidate } = await adminSupabase
+      .from("candidates")
+      .select("id, staff_id")
+      .eq("first_name", "Jane")
+      .single()
+      .throwOnError();
+    const due = new Date();
+    due.setHours(23, 30, 0, 0);
+    await adminSupabase
+      .from("tasks")
+      .insert({
+        candidate_id: candidate.id,
+        staff_id: candidate.staff_id,
+        type: "call",
+        text: "Call Jane back",
+        due_date: due.toISOString(),
+      })
+      .throwOnError();
+
+    await page.goto("/");
+    await page.getByLabel("Email").fill("john@doe.com");
+    await page.getByLabel("Password").fill("password");
+    await page.getByRole("button", { name: "Sign in" }).click();
+
+    // the group's heading is the first line of its block
+    const group = (title: string) =>
+      page.getByText(title, { exact: true }).locator("..");
+    await expect(group("Today")).toContainText("Call Jane back");
+
+    await page.getByRole("button", { name: "task actions" }).click();
+    await page.getByRole("menuitem", { name: "Postpone to tomorrow" }).click();
+
+    await expect(group("Tomorrow")).toContainText("Call Jane back");
+    await expect(group("Tomorrow")).toContainText("11:30:00 PM");
+    await expect(page.getByText("Today", { exact: true })).toBeHidden();
+  });
+
   test("user adding a task", async ({ page, isMobile, menu, dismissToast }) => {
     await page.goto("/");
     await page.getByLabel("Email").fill("john@doe.com");

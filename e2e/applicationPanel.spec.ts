@@ -138,4 +138,55 @@ test.describe("application panel", () => {
     await page.goBack();
     await expect(page).not.toHaveURL(/application=/);
   });
+
+  test("reschedule and cancel an upcoming interview", async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, "The mobile app has no vacancy pages");
+    await page.goto("/");
+    await page.getByLabel("Email").fill("john@doe.com");
+    await page.getByLabel("Password").fill("password");
+    await page.getByRole("button", { name: "Sign in" }).click();
+    await expect(page.getByLabel("Email")).toBeHidden();
+    await page.goto(
+      `/#/vacancies/${vacancyId}/show?application=${applicationId}`,
+    );
+
+    await page.getByRole("button", { name: "Schedule interview" }).click();
+    await page
+      .getByRole("dialog")
+      .last()
+      .getByRole("button", { name: "Schedule" })
+      .click();
+    const task = async () =>
+      (
+        await admin
+          .from("tasks")
+          .select("due_date, done_date")
+          .eq("application_id", applicationId)
+          .single()
+      ).data!;
+
+    await page.getByRole("button", { name: "Reschedule" }).click();
+    const dialog = page.getByRole("dialog").last();
+    await dialog.getByLabel("Date").fill("2099-05-04");
+    await dialog.getByLabel("Time").fill("15:45");
+    await dialog.getByRole("button", { name: "Reschedule" }).click();
+
+    await expect(page.getByText("Interview rescheduled")).toBeVisible();
+    await expect
+      .poll(async () => new Date((await task()).due_date).getFullYear())
+      .toBe(2099);
+
+    await page.getByRole("button", { name: "Cancel", exact: true }).click();
+    await page
+      .getByRole("dialog")
+      .last()
+      .getByRole("button", { name: "Cancel interview" })
+      .click();
+
+    await expect(page.getByText("Cancelled", { exact: true })).toBeVisible();
+    await expect.poll(async () => (await task()).done_date).not.toBeNull();
+  });
 });

@@ -81,6 +81,37 @@ test.describe("recruiter dashboard", () => {
     });
   });
 
+  test("forgets the work of a vacancy closed without declining", async ({
+    page,
+    isMobile,
+  }) => {
+    test.skip(isMobile, "The mobile dashboard has a different layout");
+    const weekAgo = new Date(Date.now() - 10 * 24 * 60 * 60 * 1000);
+    await admin
+      .from("applications")
+      .update({ stage_entered_at: weekAgo.toISOString() })
+      .eq("id", interviewApplicationId)
+      .throwOnError();
+    await admin
+      .from("vacancies")
+      .update({ status: "cancelled" })
+      .eq("title", "Senior Frontend Engineer")
+      .throwOnError();
+
+    await page.goto("/");
+    await page.getByLabel("Email").fill("john@doe.com");
+    await page.getByLabel("Password").fill("password");
+    await page.getByRole("button", { name: "Sign in" }).click();
+
+    const interviews = page.getByRole("region", {
+      name: "Upcoming interviews",
+    });
+    await expect(interviews.getByText("No upcoming interviews")).toBeVisible();
+    const health = page.getByRole("region", { name: "Pipeline health" });
+    await expect(health).toContainText("0Active applications");
+    await expect(health).toContainText("0Stuck over 7 days");
+  });
+
   test("shows my open vacancies and interviews, then the whole team's", async ({
     page,
     isMobile,

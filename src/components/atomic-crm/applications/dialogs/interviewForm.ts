@@ -32,8 +32,33 @@ export const defaultInterviewValues = (
   };
 };
 
-export const isInterviewFormValid = (values: InterviewFormValues) =>
+type DateTimeValues = Pick<InterviewFormValues, "date" | "time">;
+
+export const isInterviewFormValid = (values: DateTimeValues) =>
   values.date !== "" && values.time !== "";
+
+/** The local date and time of a stored instant, as the form fields show it */
+export const toLocalDateTime = (scheduledAt: string): DateTimeValues => {
+  const date = new Date(scheduledAt);
+  return {
+    date: toLocalDate(date),
+    time: `${pad(date.getHours())}:${pad(date.getMinutes())}`,
+  };
+};
+
+/**
+ * The instant of a rescheduled interview. Unchanged fields keep the stored one:
+ * they cannot tell its seconds, nor which of the two 01:30 of a DST night.
+ */
+export const rescheduledAt = (
+  values: DateTimeValues,
+  previous: string,
+): string => {
+  const shown = toLocalDateTime(previous);
+  return shown.date === values.date && shown.time === values.time
+    ? previous
+    : new Date(`${values.date}T${values.time}`).toISOString();
+};
 
 /** The interviews row for the form values (date and time are local) */
 export const toInterviewData = (

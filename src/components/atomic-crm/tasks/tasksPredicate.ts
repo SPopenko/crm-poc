@@ -3,9 +3,10 @@ import { endOfToday } from "date-fns/endOfToday";
 import { endOfTomorrow } from "date-fns/endOfTomorrow";
 import { endOfWeek } from "date-fns/endOfWeek";
 
-import { getDay, isAfter } from "date-fns";
+import { isAfter, max } from "date-fns";
 
-export const isBeforeFriday = () => getDay(new Date()) < 5; // Friday is represented by 5
+/** Weeks start on Monday, as in the dashboard figures */
+const WEEK_OPTIONS = { weekStartsOn: 1 } as const;
 
 type Task = {
   due_date: string;
@@ -39,16 +40,37 @@ export const isDueTomorrow = (dateString: string) => {
   return dueDate >= endOfToday() && dueDate < endOfTomorrow();
 };
 
+/** "Later" starts after this week, and after tomorrow on a Sunday */
+const startOfLater = () =>
+  max([endOfTomorrow(), endOfWeek(new Date(), WEEK_OPTIONS)]);
+
 export const isDueThisWeek = (dateString: string) => {
   const dueDate = new Date(dateString);
-  return (
-    dueDate >= endOfTomorrow() &&
-    dueDate < endOfWeek(new Date(), { weekStartsOn: 0 })
-  );
+  return dueDate >= endOfTomorrow() && dueDate < startOfLater();
 };
 
 export const isDueLater = (dateString: string) => {
   if (!dateString) return true;
-  const dueDate = new Date(dateString);
-  return dueDate >= endOfWeek(new Date(), { weekStartsOn: 0 });
+  return new Date(dateString) >= startOfLater();
+};
+
+/**
+ * The due date of a postponed task: `days` after the user's local today, at the
+ * task's local time of day (the current time when it has no due date).
+ */
+export const postponedDueDate = (
+  dueDate: string | null | undefined,
+  days: number,
+): string => {
+  const now = new Date();
+  const time = dueDate ? new Date(dueDate) : now;
+  return new Date(
+    now.getFullYear(),
+    now.getMonth(),
+    now.getDate() + days,
+    time.getHours(),
+    time.getMinutes(),
+    time.getSeconds(),
+    time.getMilliseconds(),
+  ).toISOString();
 };

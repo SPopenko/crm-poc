@@ -30,6 +30,7 @@ import type {
   RecommendationLetter,
   ReplacePipelineStageParams,
 } from "../../types";
+import { createInterviewRules } from "./interviewRules";
 
 /**
  * The recruiting steps of the demo provider. In Supabase each one is a database
@@ -74,6 +75,11 @@ export const createRecruitingMethods = ({
   assertAdministrator,
   now = () => new Date(),
 }: RecruitingDependencies) => {
+  const { cancelFutureInterviews } = createInterviewRules({
+    dataProvider,
+    now,
+  });
+
   const assertActive = (vacancy: Vacancy) => {
     if (vacancy.status !== "active") throw new Error("The vacancy is closed");
   };
@@ -171,6 +177,9 @@ export const createRecruitingMethods = ({
       "applications",
       { id: application.id, data, previousData: application },
     );
+    if (isDeclinedKind(toStage.kind)) {
+      await cancelFutureInterviews([application.id]);
+    }
     await logStageChange(
       application.id,
       fromStage,
@@ -347,6 +356,12 @@ export const createRecruitingMethods = ({
         previousData: vacancy,
       },
     );
+    const applications = await getAll<Application>(
+      dataProvider,
+      "applications",
+      { vacancy_id: vacancyId },
+    );
+    await cancelFutureInterviews(applications.map(({ id }) => id));
     return { vacancy: updatedVacancy, rejectedCount };
   };
 

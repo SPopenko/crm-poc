@@ -939,6 +939,7 @@ export type Database = {
           due_date: string | null;
           fts: unknown;
           id: number;
+          interview_id: number | null;
           staff_id: number | null;
           text: string | null;
           type: string | null;
@@ -952,6 +953,7 @@ export type Database = {
           due_date?: string | null;
           fts?: never;
           id?: number;
+          interview_id?: number | null;
           staff_id?: number | null;
           text?: string | null;
           type?: string | null;
@@ -964,6 +966,7 @@ export type Database = {
           due_date?: string | null;
           fts?: never;
           id?: number;
+          interview_id?: number | null;
           staff_id?: number | null;
           text?: string | null;
           type?: string | null;
@@ -1002,6 +1005,20 @@ export type Database = {
             columns: ["candidate_id"];
             isOneToOne: false;
             referencedRelation: "candidates_summary";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "tasks_interview_id_fkey";
+            columns: ["interview_id"];
+            isOneToOne: false;
+            referencedRelation: "interviews";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "tasks_interview_id_fkey";
+            columns: ["interview_id"];
+            isOneToOne: false;
+            referencedRelation: "interviews_summary";
             referencedColumns: ["id"];
           },
         ];
@@ -1458,10 +1475,12 @@ export type Database = {
           scheduled_at: string;
           staff_id: number | null;
           stage_id: number | null;
+          stage_kind: string;
           status: string;
           unit_name: string | null;
           vacancy_id: number;
           vacancy_staff_id: number | null;
+          vacancy_status: string;
           vacancy_title: string;
         };
         ComputedFields: never;
