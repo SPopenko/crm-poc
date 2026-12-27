@@ -2,7 +2,7 @@ import { buildMailtoHref } from "@/lib/urls";
 import type { Candidate } from "../types";
 
 /**
- * Pure helpers of the candidate profile (E08): availability label, quick
+ * Pure helpers of the candidate profile: availability label, quick
  * action links and salary formatting. Kept free of React so they are easy to
  * unit test.
  */

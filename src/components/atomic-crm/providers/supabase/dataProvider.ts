@@ -331,7 +331,7 @@ const lifeCycleCallbacks: ResourceCallbacks[] = [
   {
     resource: "candidates",
     beforeSave: async (data: Candidate, _, __) => {
-      // The candidate resume is a file of the attachments bucket (E08)
+      // The candidate resume is a file of the attachments bucket
       if (data.resume?.rawFile instanceof File) {
         data.resume = await uploadToBucket(data.resume as RAFile);
       }

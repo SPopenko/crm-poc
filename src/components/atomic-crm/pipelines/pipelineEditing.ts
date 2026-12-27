@@ -89,7 +89,7 @@ export const restoreStage = (
   return [...draft.slice(0, at), stored[index], ...draft.slice(at)];
 };
 
-/** Rules 1-2 of pipelines.md, plus a name on every stage */
+/** The rules of validatePipelineStages, plus a name on every stage */
 export const validateDraftStages = (
   stages: DraftStage[],
 ): PipelineValidationError[] => {

@@ -5,7 +5,8 @@ import { extractApiKey, shapeVacancy, type VacancyRow } from "./shape.ts";
 
 /**
  * Public read-only API (story #79): open public vacancies and the URL of the
- * hosted application form. Contract: docs/public-api.md.
+ * hosted application form. Contract:
+ * doc/src/content/docs/developers/public-api.mdx.
  *
  *   GET /functions/v1/public_vacancies[?unit=<id>]   header: x-api-key
  *
