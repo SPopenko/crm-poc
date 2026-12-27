@@ -7,9 +7,10 @@ import { getCandidateNames, type WebhookPayload } from "./candidateNames.ts";
 const ATTACHMENTS_BUCKET =
   Deno.env.get("VITE_ATTACHMENTS_BUCKET") || "attachments";
 
-// The note and candidate triggers call this function when files are dropped,
-// sending the files as they were before the change. Only the database can call
-// it: each request carries a secret that the triggers read from the vault.
+// The note, candidate and staff triggers call this function when files are
+// dropped, sending the files as they were before the change. Only the database
+// can call it: each request carries a secret that the triggers read from the
+// vault.
 //
 // The payload is still not trusted: its attachments are only files we *may*
 // delete. Each of them is deleted only if no row of the database still uses it.

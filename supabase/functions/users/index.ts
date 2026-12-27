@@ -112,7 +112,7 @@ async function updateStaffMemberSecondaryEmails(
   }
 }
 
-async function updateStaffMemberAvatar(user_id: string, avatar: string) {
+async function updateStaffMemberAvatar(user_id: string, avatar: unknown) {
   const { data: staff, error: staffError } = await supabaseAdmin
     .from("staff")
     .update({ avatar })
@@ -496,7 +496,12 @@ async function patchUser(req: Request, currentUserStaffMember: any) {
         typeof disabled === "boolean" && {
           ban_duration: disabled ? BAN_DURATION : "none",
         }),
-      user_metadata: { first_name, last_name },
+      // A trigger copies both names to the staff member: a partial update must
+      // not leave one out
+      user_metadata: {
+        first_name: first_name ?? staffMember.first_name,
+        last_name: last_name ?? staffMember.last_name,
+      },
     });
 
   if (emailChanged) {
@@ -513,7 +518,8 @@ async function patchUser(req: Request, currentUserStaffMember: any) {
   }
 
   try {
-    if (avatar) {
+    // null removes the picture
+    if (avatar !== undefined) {
       await updateStaffMemberAvatar(data.user.id, avatar);
     }
 

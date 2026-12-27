@@ -109,8 +109,13 @@ const getStaffMember = async ({ skipCache = false } = {}) => {
   return dataStaffMember;
 };
 
-function clearCache() {
+/** Makes the next identity read see a staff member that was just changed */
+export function clearStaffMemberCache(): void {
   cachedStaffMember = null;
+}
+
+function clearCache() {
+  clearStaffMemberCache();
   const storage = getLocalStorage();
   storage?.removeItem(IS_INITIALIZED_CACHE_KEY);
   // Written by earlier versions

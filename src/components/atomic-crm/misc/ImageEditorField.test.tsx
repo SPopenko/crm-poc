@@ -65,6 +65,33 @@ describe("ImageEditorField", () => {
     expect(onSubmit.mock.calls[0][0].logo).toBeNull();
   });
 
+  it.each([
+    ["shrinks a large picture to 256x256", 1000, 256],
+    ["does not enlarge a small picture", 100, 100],
+  ])("%s", async (_, size, maxSize) => {
+    const { screen, onSubmit } = await renderEditor();
+    await screen.getByRole("button", { name: "Change" }).click();
+
+    await userEvent.upload(
+      document.querySelector<HTMLInputElement>('input[type="file"]')!,
+      await createPicture(size, size),
+    );
+    await expect
+      .poll(() => document.querySelector(".cropper-crop-box"))
+      .not.toBeNull();
+    await screen.getByRole("button", { name: "Update Image" }).click();
+    await screen.getByRole("button", { name: "Save" }).click();
+
+    await expect.poll(() => onSubmit).toHaveBeenCalledTimes(1);
+    const picture = new Image();
+    picture.src = onSubmit.mock.calls[0][0].logo.src;
+    await picture.decode();
+    expect(picture.width).toBeLessThanOrEqual(maxSize);
+    expect(picture.height).toBeLessThanOrEqual(maxSize);
+    // the crop keeps most of the picture
+    expect(picture.width).toBeGreaterThan(maxSize / 2);
+  });
+
   it("opens the editor from the keyboard when the change link is hidden", async () => {
     const { screen } = await renderEditor({ linkPosition: "none" });
 

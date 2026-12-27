@@ -220,6 +220,8 @@ revoke all on function public.request_attachments_cleanup(jsonb) from public, an
 grant execute on function public.request_attachments_cleanup(jsonb) to service_role;
 revoke all on function public.cleanup_candidate_files() from public, anon, authenticated;
 grant execute on function public.cleanup_candidate_files() to service_role;
+revoke all on function public.cleanup_staff_files() from public, anon, authenticated;
+grant execute on function public.cleanup_staff_files() to service_role;
 
 revoke all on function public.move_application(bigint, bigint, integer, text, text, text) from public, anon;
 grant execute on function public.move_application(bigint, bigint, integer, text, text, text) to authenticated, service_role;

@@ -53,6 +53,16 @@ begin
 end;
 $$;
 
+CREATE OR REPLACE FUNCTION "public"."cleanup_staff_files"() RETURNS "trigger"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+begin
+  perform public.request_attachments_cleanup(jsonb_build_array(old.avatar));
+  return new;
+end;
+$$;
+
 CREATE OR REPLACE FUNCTION "public"."get_domain_favicon"("domain_name" "text") RETURNS "text"
     LANGUAGE "plpgsql"
     SET "search_path" TO 'public'
