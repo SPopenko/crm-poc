@@ -230,10 +230,7 @@ export const RecommendDialog = ({
       <div className="space-y-3">
         <div className="grid grid-cols-2 gap-3">
           <div className="space-y-1">
-            <Label htmlFor="recommend-date">
-              {t("decision_date")}
-              <span aria-hidden="true"> *</span>
-            </Label>
+            <Label htmlFor="recommend-date">{t("decision_date")}</Label>
             <Input
               id="recommend-date"
               type="date"
