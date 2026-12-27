@@ -564,6 +564,7 @@ export const englishCrmMessages = {
       added: "added",
       details: "Details",
       last_activity_with_date: "last activity %{date}",
+      load_error: "Could not load this data",
       load_more: "Load more",
       misc: "Misc",
       past: "Past",

@@ -9,6 +9,7 @@ import {
 import { useIsMobile } from "@/hooks/use-mobile";
 
 import type { Task as TaskRecord } from "../types";
+import { LoadError } from "../misc/LoadError";
 import { TruncatedListNotice } from "../misc/TruncatedListNotice";
 import { TaskListFilter } from "./TasksListFilter";
 import {
@@ -116,6 +117,16 @@ export const TasksListByDueDate = ({
 
   if (isPending) {
     return null;
+  }
+
+  // without the open tasks, or with nothing to show, a failure is not "no task"
+  const failed = [open, justDone].filter((list) => list.isLoadingError);
+  if (open.isLoadingError || (failed.length && !ongoingTasks.length)) {
+    return (
+      <LoadError
+        onRetry={() => failed.forEach((list) => void list.refetch())}
+      />
+    );
   }
 
   if (!ongoingTasks.length) {

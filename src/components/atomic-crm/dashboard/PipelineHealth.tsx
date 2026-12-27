@@ -9,6 +9,7 @@ import type {
   InterviewSummary,
   RecommendationLetter,
 } from "../types";
+import { LoadError } from "../misc/LoadError";
 import {
   ACTIVE_STAGE_KINDS_FILTER,
   applicationPath,
@@ -28,7 +29,8 @@ const Kpi = ({
   isWarning,
 }: {
   label: string;
-  value: number;
+  /** Undefined when the figure could not be loaded */
+  value: number | undefined;
   onClick?: () => void;
   isPressed?: boolean;
   isWarning?: boolean;
@@ -38,10 +40,10 @@ const Kpi = ({
       <span
         className={cn(
           "text-2xl font-semibold",
-          isWarning && value > 0 && "text-orange-600",
+          isWarning && !!value && "text-orange-600",
         )}
       >
-        {value}
+        {value ?? "—"}
       </span>
       <span className="text-xs text-muted-foreground">{label}</span>
     </>
@@ -69,17 +71,30 @@ export const PipelineHealth = () => {
     return { from: start.toISOString(), to: end.toISOString() };
   }, []);
   const active = useScopedList<ApplicationSummary>("applications_summary", {
-    filter: { "stage_kind@in": ACTIVE_STAGE_KINDS_FILTER },
+    filter: {
+      "stage_kind@in": ACTIVE_STAGE_KINDS_FILTER,
+      vacancy_status: "active",
+    },
   });
   const submissions = useScopedList<ApplicationSummary>(
     "applications_summary",
     { filter: { "submitted_at@gte": week.from, "submitted_at@lte": week.to } },
   );
-  const interviews = useScopedList<InterviewSummary>("interviews_summary", {
+  // Held interviews count whatever became of the candidate; scheduled ones only
+  // while they are still to be held
+  const thisWeek = {
+    "scheduled_at@gte": week.from,
+    "scheduled_at@lte": week.to,
+  };
+  const held = useScopedList<InterviewSummary>("interviews_summary", {
+    filter: { "status@in": '("completed","no_show")', ...thisWeek },
+  });
+  const planned = useScopedList<InterviewSummary>("interviews_summary", {
     filter: {
-      "status@neq": "cancelled",
-      "scheduled_at@gte": week.from,
-      "scheduled_at@lte": week.to,
+      status: "scheduled",
+      "stage_kind@neq": "declined",
+      vacancy_status: "active",
+      ...thisWeek,
     },
   });
   const letters = useScopedList<RecommendationLetter>(
@@ -89,6 +104,7 @@ export const PipelineHealth = () => {
   const stuck = useScopedList<ApplicationSummary>("applications_summary", {
     filter: {
       "stage_kind@in": ACTIVE_STAGE_KINDS_FILTER,
+      vacancy_status: "active",
       "days_in_stage@gt": STUCK_DAYS,
     },
     sort: { field: "stage_entered_at", order: "ASC" },
@@ -96,9 +112,16 @@ export const PipelineHealth = () => {
   });
   const [isShowingStuck, setIsShowingStuck] = useState(false);
   const hiddenStuck = (stuck.total ?? 0) - (stuck.data?.length ?? 0);
-  const isPending = [active, submissions, interviews, letters, stuck].some(
-    (query) => query.isPending,
+  const queries = [active, submissions, held, planned, letters, stuck];
+  // a retry keeps the block on screen, with its other figures
+  const isPending = queries.some(
+    (query) => query.isPending && !query.errorUpdateCount,
   );
+  const failed = queries.filter((query) => query.isLoadingError);
+  const interviews =
+    held.total == null || planned.total == null
+      ? undefined
+      : held.total + planned.total;
 
   return (
     <DashboardSection
@@ -112,38 +135,44 @@ export const PipelineHealth = () => {
               label={translate("crm.dashboard.health.active", {
                 _: "Active applications",
               })}
-              value={active.total ?? 0}
+              value={active.total}
             />
             <Kpi
               label={translate("crm.dashboard.health.submissions", {
                 _: "Submissions this week",
               })}
-              value={submissions.total ?? 0}
+              value={submissions.total}
             />
             <Kpi
               label={translate("crm.dashboard.health.interviews", {
                 _: "Interviews this week",
               })}
-              value={interviews.total ?? 0}
+              value={interviews}
             />
             <Kpi
               label={translate("crm.dashboard.health.letters", {
                 _: "Letters issued this week",
               })}
-              value={letters.total ?? 0}
+              value={letters.total}
             />
             <Kpi
               label={translate("crm.dashboard.health.stuck", {
                 _: "Stuck over 7 days",
               })}
-              value={stuck.total ?? 0}
+              value={stuck.total}
               isWarning
               isPressed={isShowingStuck}
               onClick={() => setIsShowingStuck((value) => !value)}
             />
           </div>
-          {isShowingStuck ? (
-            stuck.data?.length ? (
+          {failed.length ? (
+            <LoadError
+              className="mt-2"
+              onRetry={() => failed.forEach((query) => void query.refetch())}
+            />
+          ) : null}
+          {isShowingStuck && stuck.data ? (
+            stuck.data.length ? (
               <ul
                 className="mt-2 divide-y border-t"
                 aria-label={translate("crm.dashboard.health.stuck", {

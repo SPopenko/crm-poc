@@ -15,9 +15,16 @@ export const useDashboardOnboarding = () => {
     sort: { field: "id", order: "ASC" },
   });
   const units = useGetList<Unit>("units", { pagination: FIRST });
+  const hasRecords = !!vacancies.total || !!candidates.total;
+  const failed = [candidates, vacancies].filter(
+    (query) => query.isLoadingError,
+  );
   return {
     isPending: candidates.isPending || vacancies.isPending || units.isPending,
-    isNewAccount: !vacancies.total && !candidates.total,
+    // one record is enough to tell; without any, both requests must answer
+    isUnknown: !hasRecords && failed.length > 0,
+    retry: () => failed.forEach((query) => void query.refetch()),
+    isNewAccount: vacancies.total === 0 && candidates.total === 0,
     hasUnit: !!units.total,
     firstVacancyId: vacancies.data?.[0]?.id,
   };
