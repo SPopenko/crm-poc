@@ -26,7 +26,7 @@ export const ukrainianCrmMessages = {
         title: "Імпорт підрозділів",
       },
       field_categories: {
-        candidate: "Контактні дані",
+        contact: "Контактні дані",
         additional_info: "Додаткова інформація",
         address: "Адреса",
         context: "Контекст",

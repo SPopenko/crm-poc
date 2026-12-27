@@ -31,7 +31,7 @@ export const UnitInputs = () => {
       <Separator />
       <div className={`flex gap-6 ${isMobile ? "flex-col" : "flex-row"}`}>
         <div className="flex flex-col gap-10 flex-1">
-          <UnitCandidateInputs />
+          <UnitContactInputs />
           <UnitContextInputs />
         </div>
         <Separator orientation={isMobile ? "horizontal" : "vertical"} />
@@ -70,12 +70,12 @@ const UnitDisplayInputs = () => {
   );
 };
 
-const UnitCandidateInputs = () => {
+const UnitContactInputs = () => {
   const translate = useTranslate();
   return (
     <div className="flex flex-col gap-4">
       <h6 className="text-lg font-semibold">
-        {translate("resources.units.field_categories.candidate", {
+        {translate("resources.units.field_categories.contact", {
           _: "Unit info",
         })}
       </h6>

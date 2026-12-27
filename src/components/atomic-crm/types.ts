@@ -62,7 +62,7 @@ export type Unit = {
   description: string;
   country: string;
   nb_open_vacancies?: number;
-  /** v1.1: a unit is a unit; the unit type comes from Settings */
+  /** Kind of unit: a value of the `unitTypes` list from Settings */
   unit_type?: string | null;
   region?: string | null;
   notes?: string | null;

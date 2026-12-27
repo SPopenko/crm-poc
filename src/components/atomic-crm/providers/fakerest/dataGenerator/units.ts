@@ -1,33 +1,34 @@
-import {
-  address,
-  company,
-  datatype,
-  internet,
-  lorem,
-  phone,
-  random,
-} from "faker/locale/en_US";
+import { address, datatype, lorem, phone, random } from "faker/locale/en_US";
 
-import { UNIT_REGIONS, UNIT_TYPES } from "./catalog";
+import { CITIES_BY_REGION, UNIT_KINDS } from "./catalog";
 import { randomDate } from "./utils";
 import type { Unit, RAFile } from "../../../types";
 import type { Db } from "./types";
 
+const REGIONS = Object.keys(
+  CITIES_BY_REGION,
+) as (keyof typeof CITIES_BY_REGION)[];
+
+/** Every region and kind pair gets one unit before a name needs a number */
+const NB_UNIQUE_NAMES = REGIONS.length * UNIT_KINDS.length;
+
 /** Units */
 export const generateUnits = (db: Db, size = 24): Required<Unit>[] => {
   return Array.from(Array(size).keys()).map((id) => {
-    const name = company.companyName();
+    const region = REGIONS[id % REGIONS.length];
+    const { unit_type, label } = UNIT_KINDS[id % UNIT_KINDS.length];
+    const round = Math.floor(id / NB_UNIQUE_NAMES);
+    const name = `${region} ${label}${round ? ` ${round + 1}` : ""}`;
     return {
       id,
       name: name,
-      logo: {
-        title: lorem.text(1),
-        src: `https://marmelab.com/react-admin-crm/logos/${id}.png`,
-      } as RAFile,
-      website: internet.url(),
+      // No picture: the initial is shown. Not null, so that seeding Supabase
+      // does not make the database look up a favicon.
+      logo: { title: name, src: "" } as RAFile,
+      website: `https://www.example.org/${name.toLowerCase().replace(/ /g, "-")}`,
       phone_number: phone.phoneNumber(),
       address: address.streetAddress(),
-      city: address.city(),
+      city: random.arrayElement(CITIES_BY_REGION[region]),
       nb_open_vacancies: 0,
       // at least 1/3rd of units for Jane Doe
       staff_id: datatype.number(2) === 0 ? 0 : random.arrayElement(db.staff).id,
@@ -36,9 +37,9 @@ export const generateUnits = (db: Db, size = 24): Required<Unit>[] => {
         new Date(Date.now() - 120 * 24 * 60 * 60 * 1000),
       ).toISOString(),
       description: lorem.paragraph(),
-      country: random.arrayElement(["USA", "France", "UK", "Germany"]),
-      unit_type: random.arrayElement(UNIT_TYPES),
-      region: random.arrayElement(UNIT_REGIONS),
+      country: "Ukraine",
+      unit_type,
+      region,
       notes: lorem.sentence(),
       nb_contact_points: 0,
       open_recruiter_ids: [],

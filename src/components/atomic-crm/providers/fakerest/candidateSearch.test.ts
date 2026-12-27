@@ -13,8 +13,8 @@ import type { CandidateListRecord } from "../commons/candidateSearch";
 import type { Db } from "./dataGenerator/types";
 import { createDataProvider } from "./dataProvider";
 
-const SOURCED = 1;
-const PLACED = 2;
+const APPLIED = 1;
+const RECOMMENDED = 2;
 const TODAY = new Date("2026-12-06T12:00:00Z");
 
 const candidate = (overrides: Partial<Candidate>) => ({
@@ -33,19 +33,19 @@ const buildDb = () =>
       { id: 7, first_name: "Rita", last_name: "Recruiter" },
       { id: 8, first_name: "Sam", last_name: "Sourcer" },
     ],
-    pipelines: [{ id: 1, name: "Agency", is_default: true }],
+    pipelines: [{ id: 1, name: "Recruitment pipeline", is_default: true }],
     pipeline_stages: [
       {
-        id: SOURCED,
+        id: APPLIED,
         pipeline_id: 1,
-        name: "Sourced",
+        name: "Applied",
         kind: "in_progress",
         position: 0,
       },
       {
-        id: PLACED,
+        id: RECOMMENDED,
         pipeline_id: 1,
-        name: "Placed",
+        name: "Recommended",
         kind: "recommended",
         position: 1,
       },
@@ -119,8 +119,14 @@ const buildDb = () =>
       },
     ],
     applications: [
-      { id: 1, vacancy_id: 1, candidate_id: 1, stage_id: SOURCED, index: 0 },
-      { id: 2, vacancy_id: 2, candidate_id: 3, stage_id: PLACED, index: 0 },
+      { id: 1, vacancy_id: 1, candidate_id: 1, stage_id: APPLIED, index: 0 },
+      {
+        id: 2,
+        vacancy_id: 2,
+        candidate_id: 3,
+        stage_id: RECOMMENDED,
+        index: 0,
+      },
     ],
     application_stage_changes: [],
     interviews: [],
@@ -316,7 +322,7 @@ describe("bulk add to vacancy", () => {
       data
         .filter(({ candidate_id }) => [1, 2, 4].includes(Number(candidate_id)))
         .map(({ stage_id }) => stage_id),
-    ).toEqual([SOURCED, SOURCED, SOURCED]);
+    ).toEqual([APPLIED, APPLIED, APPLIED]);
   });
 });
 

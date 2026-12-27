@@ -8,7 +8,7 @@ import { buildUnit, StoryWrapper } from "@/test/StoryWrapper";
 import { AutocompleteUnitInput } from "./AutocompleteUnitInput";
 
 describe("AutocompleteUnitInput", () => {
-  it("keeps the current company when creating a new one fails", async () => {
+  it("keeps the current unit when creating a new one fails", async () => {
     // Arrange: a record already linked to Acme, and a create that rejects.
     const screen = await render(
       <StoryWrapper

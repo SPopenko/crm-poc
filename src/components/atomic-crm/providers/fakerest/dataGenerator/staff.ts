@@ -27,7 +27,7 @@ export const generateStaff = (_: Db): StaffMember[] => {
       user_id: "0",
       first_name: "Jane",
       last_name: "Doe",
-      email: "janedoe@atomic.dev",
+      email: "jane.doe@example.com",
       secondary_emails: [],
       password: "demo",
       administrator: true,

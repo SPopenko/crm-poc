@@ -22,7 +22,7 @@ export const englishCrmMessages = {
         title: "Import units",
       },
       field_categories: {
-        candidate: "Contact details",
+        contact: "Contact details",
         additional_info: "Additional information",
         address: "Address",
         context: "Context",

@@ -8,9 +8,6 @@ export const weightedArrayElement = (values: any[], weights: any) =>
     ),
   );
 
-export const weightedBoolean = (likelyhood: number) =>
-  faker.datatype.number(99) < likelyhood;
-
 export const randomDate = (minDate?: Date, maxDate?: Date) => {
   const minTs =
     minDate instanceof Date

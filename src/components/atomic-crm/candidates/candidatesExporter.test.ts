@@ -8,7 +8,7 @@ describe("toExportedCandidate", () => {
       first_name: "Ira",
       last_name: "Koval",
       gender: "female",
-      status: "cold",
+      status: "not-looking",
       background: "",
       tags: [5],
       staff_id: 2,

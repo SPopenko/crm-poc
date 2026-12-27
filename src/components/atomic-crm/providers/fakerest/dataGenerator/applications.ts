@@ -223,7 +223,9 @@ export const generateApplications = (db: Db) => {
                 : "advance"
             : null,
           rating: completed ? datatype.number({ min: 2, max: 5 }) : null,
-          feedback: completed ? "Solid answers on system design." : null,
+          feedback: completed
+            ? "Solid answers to the practical questions."
+            : null,
           staff_id: staffId,
           created_at: new Date(enteredAt).toISOString(),
         });

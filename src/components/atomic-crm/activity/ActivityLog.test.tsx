@@ -15,7 +15,7 @@ const data = {
       candidate_id: 1,
       date: "2025-02-01T10:00:00.000Z",
       staff_id: 0,
-      status: "warm",
+      status: "open-to-offers",
       text: "Called about documents",
     },
   ],

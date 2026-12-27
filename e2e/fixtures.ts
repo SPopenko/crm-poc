@@ -7,6 +7,10 @@ export const adminSupabase = createClient(
   { auth: { autoRefreshToken: false, persistSession: false } },
 );
 
+// Values of the default `candidateStatuses` configuration list
+type CandidateStatus =
+  "new" | "actively-looking" | "open-to-offers" | "not-looking";
+
 // Tables in FK-safe deletion order (children before parents)
 const TABLES = [
   "interviews",
@@ -107,13 +111,13 @@ async function createNotes({
   notes: {
     text: string;
     date?: string;
-    status?: "cold" | "warm" | "hot";
+    status?: CandidateStatus;
   }[];
 }) {
   if (notes.length === 0) return;
 
   const { error } = await adminSupabase.from("candidate_notes").insert(
-    notes.map(({ text, date, status = "cold" }) => ({
+    notes.map(({ text, date, status = "new" }) => ({
       candidate_id: candidateId,
       staff_id: staffId,
       text,
@@ -163,7 +167,7 @@ async function createCandidate({
   notes?: {
     text: string;
     date?: string;
-    status?: "cold" | "warm" | "hot";
+    status?: CandidateStatus;
   }[];
 }) {
   const { data, error } = await adminSupabase
@@ -178,7 +182,7 @@ async function createCandidate({
       last_seen: new Date().toISOString(),
       tags: [],
       gender: "unknown",
-      status: "cold",
+      status: "new",
       background: "",
       email_jsonb: [],
       phone_jsonb: [],

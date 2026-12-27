@@ -1,118 +1,101 @@
-/** Value pools that make the generated recruiting data look like a real agency's */
+/** Value pools for the generated demo data: all invented and field-neutral */
 
 export const SKILLS = [
-  "React",
-  "TypeScript",
-  "Node.js",
-  "Python",
-  "Go",
-  "Java",
-  "Kotlin",
-  "Swift",
-  "AWS",
-  "GCP",
-  "Kubernetes",
-  "Terraform",
-  "PostgreSQL",
-  "GraphQL",
-  "Machine Learning",
-  "Data Engineering",
-  "Product Management",
-  "UX Design",
-  "Figma",
-  "Staff",
-  "Finance",
-  "Leadership",
-  "Agile",
-  "Security",
+  "Driving",
+  "First aid",
+  "Electrical work",
+  "Vehicle repair",
+  "Logistics",
+  "Networking",
+  "IT support",
+  "Teaching",
+  "Accounting",
+  "Personnel records",
+  "Welding",
+  "Cooking",
+  "Construction",
+  "Plumbing",
+  "Warehouse management",
+  "Data entry",
+  "Project planning",
+  "Translation",
+  "English",
+  "Team leadership",
 ];
 
-export const LOCATIONS = [
-  "London, UK",
-  "Manchester, UK",
-  "Berlin, Germany",
-  "Paris, France",
-  "Amsterdam, Netherlands",
-  "Lisbon, Portugal",
-  "Madrid, Spain",
-  "New York, USA",
-  "Austin, USA",
-  "Remote",
-];
+/** Keys are the unit regions; a generated unit sits in a city of its region */
+export const CITIES_BY_REGION = {
+  Central: ["Kyiv", "Vinnytsia", "Cherkasy"],
+  Northern: ["Chernihiv", "Sumy", "Zhytomyr"],
+  Southern: ["Odesa", "Mykolaiv"],
+  Eastern: ["Kharkiv", "Dnipro", "Poltava"],
+  Western: ["Lviv", "Ternopil", "Lutsk"],
+};
+
+export const CITIES = Object.values(CITIES_BY_REGION).flat();
+
+export const LOCATIONS = [...CITIES, "Remote"];
 
 export const VACANCY_TITLES: Array<{ title: string; skills: string[] }> = [
-  { title: "Senior Frontend Engineer", skills: ["React", "TypeScript"] },
-  { title: "Backend Engineer", skills: ["Node.js", "PostgreSQL"] },
-  { title: "Full-stack Developer", skills: ["React", "Node.js"] },
-  { title: "Staff Platform Engineer", skills: ["Kubernetes", "Terraform"] },
-  { title: "DevOps Engineer", skills: ["AWS", "Terraform"] },
-  { title: "Data Engineer", skills: ["Python", "Data Engineering"] },
+  { title: "Driver", skills: ["Driving"] },
+  { title: "Paramedic", skills: ["First aid", "Driving"] },
+  { title: "Electrician", skills: ["Electrical work"] },
+  { title: "IT support specialist", skills: ["IT support", "Networking"] },
+  { title: "Network technician", skills: ["Networking", "Electrical work"] },
   {
-    title: "Machine Learning Engineer",
-    skills: ["Python", "Machine Learning"],
+    title: "Logistics coordinator",
+    skills: ["Logistics", "Project planning"],
   },
-  { title: "iOS Developer", skills: ["Swift"] },
-  { title: "Android Developer", skills: ["Kotlin"] },
-  { title: "Go Engineer", skills: ["Go", "GCP"] },
-  { title: "Security Engineer", skills: ["Security", "AWS"] },
-  { title: "Product Manager", skills: ["Product Management", "Agile"] },
-  { title: "Product Designer", skills: ["UX Design", "Figma"] },
-  { title: "Engineering Manager", skills: ["Leadership", "Agile"] },
-  { title: "VP of Engineering", skills: ["Leadership"] },
-  { title: "Chief Technology Officer", skills: ["Leadership"] },
-  { title: "Finance Director", skills: ["Finance", "Leadership"] },
-  { title: "Head of Sales", skills: ["Staff", "Leadership"] },
+  { title: "Mechanic", skills: ["Vehicle repair", "Welding"] },
+  { title: "Instructor", skills: ["Teaching", "Team leadership"] },
+  { title: "Accountant", skills: ["Accounting", "Data entry"] },
+  { title: "Personnel officer", skills: ["Personnel records", "Data entry"] },
+  { title: "Warehouse manager", skills: ["Warehouse management", "Logistics"] },
+  { title: "Cook", skills: ["Cooking"] },
+  { title: "Translator", skills: ["Translation", "English"] },
 ];
 
 export const CANDIDATE_TITLES = [
-  "Software Engineer",
-  "Senior Software Engineer",
-  "Frontend Developer",
-  "Backend Developer",
-  "Full-stack Engineer",
-  "Data Scientist",
-  "Data Engineer",
-  "DevOps Engineer",
-  "Site Reliability Engineer",
-  "Mobile Developer",
-  "Engineering Manager",
-  "Product Manager",
-  "Product Designer",
-  "Tech Lead",
-  "Head of Engineering",
-  "Finance Manager",
-  "Sales Director",
+  "Driver",
+  "Paramedic",
+  "Electrician",
+  "IT specialist",
+  "Network technician",
+  "Logistics specialist",
+  "Mechanic",
+  "Teacher",
+  "Accountant",
+  "Office administrator",
+  "Warehouse supervisor",
+  "Cook",
+  "Translator",
+  "Welder",
+];
+
+export const CURRENT_COMPANIES = [
+  "Riverside Clinic",
+  "Green Valley Logistics",
+  "Blue Bridge Construction",
+  "Sunrise Auto Service",
+  "Lakeside School",
+  "Maple Software",
+  "Harbor Energy",
+  "Self-employed",
 ];
 
 export const INTERVIEWERS = [
-  "Trevor Kohler, VP Eng",
-  "Amelia Hart, Engineering Manager",
-  "Noah Patel, Staff Engineer",
-  "Grace Kim, Head of Product",
-  "Liam Novak, CTO",
+  "Olena Koval, Head of unit",
+  "Andriy Melnyk, Deputy head",
+  "Iryna Bondar, Personnel officer",
+  "Taras Shevchuk, Recruitment liaison",
 ];
 
-export const OFFER_NOTES = [
-  "Includes signing bonus",
-  "Hybrid, 2 days in the office",
-  "Equity package to be confirmed",
-  "Counter-offer after first proposal",
-];
-
-/** Values of the default `unitTypes` configuration list */
-export const UNIT_TYPES = [
-  "regional-office",
-  "field-unit",
-  "training-center",
-  "support-unit",
-];
-
-export const UNIT_REGIONS = [
-  "Central",
-  "Northern",
-  "Southern",
-  "Eastern",
-  "Western",
+/** Unit types are values of the default `unitTypes` configuration list */
+export const UNIT_KINDS = [
+  { unit_type: "field-unit", label: "Field Unit" },
+  { unit_type: "training-center", label: "Training Center" },
+  { unit_type: "regional-office", label: "Regional Office" },
+  { unit_type: "support-unit", label: "Support Unit" },
 ];
 
 export const CONTACT_POINT_ROLES = [

@@ -103,7 +103,7 @@ export const buildCandidate = (
   nb_tasks: 0,
   phone_jsonb: [],
   staff_id: 0,
-  status: "warm",
+  status: "open-to-offers",
   tags: [],
   title: "CTO",
   ...overrides,
