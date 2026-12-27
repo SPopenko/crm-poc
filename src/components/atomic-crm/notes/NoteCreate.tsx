@@ -39,7 +39,9 @@ export const NoteCreate = ({
 
   return (
     <CreateBase resource={resource} redirect={false}>
-      <Form>
+      {/* without a form default, an untouched status counts as dirty. A function,
+          so a refreshed record does not reset the form and drop the typed text */}
+      <Form defaultValues={() => ({ status: record.status ?? "" })}>
         <div className={cn("space-y-3", className)}>
           <NoteInputs
             defaultStatus={defaultStatus}
@@ -70,7 +72,11 @@ const NoteCreateButton = ({
   const notify = useNotify();
   const translate = useTranslate();
   const { identity } = useGetIdentity();
-  const { reset } = useFormContext();
+  // reading dirtyFields during render subscribes to it
+  const {
+    reset,
+    formState: { dirtyFields },
+  } = useFormContext();
   const { refetch } = useListContext();
 
   if (!record || !identity) return null;
@@ -102,7 +108,8 @@ const NoteCreateButton = ({
       data: {
         last_seen:
           reference === "candidates" ? new Date().toISOString() : undefined,
-        status: data.status,
+        // the prefilled status may be stale: only send one the recruiter picked
+        ...(dirtyFields.status && { status: data.status }),
       },
       previousData: record,
     });
