@@ -6,7 +6,9 @@ import { Button } from "@/components/ui/button";
 
 import type { ApplicationSummary, Interview, PipelineStage } from "../types";
 import { findNextStage } from "./applicationHistory";
+import { CancelInterviewDialog } from "./dialogs/CancelInterviewDialog";
 import { candidateName } from "./dialogs/candidateName";
+import { RescheduleInterviewDialog } from "./dialogs/RescheduleInterviewDialog";
 import { LogOutcomeDialog } from "./dialogs/LogOutcomeDialog";
 import { ScheduleInterviewDialog } from "./dialogs/ScheduleInterviewDialog";
 import { StageDialogFrame } from "./dialogs/StageDialogFrame";
@@ -31,7 +33,8 @@ export const RatingStars = ({ rating }: { rating: number }) => {
 
 /**
  * Interviews of the application (flows.md §3): list, "Schedule interview",
- * and "Log outcome" on past or unlogged ones. An "advance" outcome offers the
+ * "Reschedule" and "Cancel" on scheduled ones, and "Log outcome" on past or
+ * unlogged ones. An "advance" outcome offers the
  * next stage, a "reject" outcome opens the rejection modal.
  */
 export const ApplicationInterviews = ({
@@ -50,6 +53,8 @@ export const ApplicationInterviews = ({
   const { canWork } = useApplicationPermissions(application);
   const [isScheduling, setIsScheduling] = useState(false);
   const [logging, setLogging] = useState<Interview | null>(null);
+  const [rescheduling, setRescheduling] = useState<Interview | null>(null);
+  const [cancelling, setCancelling] = useState<Interview | null>(null);
   const [advanceTo, setAdvanceTo] = useState<PipelineStage | null>(null);
   const { data: interviews } = useGetList<Interview>("interviews", {
     filter: { application_id: application.id },
@@ -141,15 +146,39 @@ export const ApplicationInterviews = ({
                     {interview.feedback}
                   </p>
                 ) : null}
-                {canWork && (canLog || interview.status !== "scheduled") ? (
-                  <Button
-                    type="button"
-                    variant={canLog ? "default" : "ghost"}
-                    size="sm"
-                    onClick={() => setLogging(interview)}
-                  >
-                    {t("log_outcome")}
-                  </Button>
+                {canWork ? (
+                  <div className="flex flex-wrap gap-2">
+                    {canLog || interview.status !== "scheduled" ? (
+                      <Button
+                        type="button"
+                        variant={canLog ? "default" : "ghost"}
+                        size="sm"
+                        onClick={() => setLogging(interview)}
+                      >
+                        {t("log_outcome")}
+                      </Button>
+                    ) : null}
+                    {interview.status === "scheduled" ? (
+                      <>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => setRescheduling(interview)}
+                        >
+                          {t("reschedule")}
+                        </Button>
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setCancelling(interview)}
+                        >
+                          {t("cancel_action")}
+                        </Button>
+                      </>
+                    ) : null}
+                  </div>
                 ) : null}
               </li>
             );
@@ -160,6 +189,20 @@ export const ApplicationInterviews = ({
         <ScheduleInterviewDialog
           application={application}
           onClose={() => setIsScheduling(false)}
+        />
+      ) : null}
+      {rescheduling ? (
+        <RescheduleInterviewDialog
+          interview={rescheduling}
+          candidateName={name}
+          onClose={() => setRescheduling(null)}
+        />
+      ) : null}
+      {cancelling ? (
+        <CancelInterviewDialog
+          interview={cancelling}
+          candidateName={name}
+          onClose={() => setCancelling(null)}
         />
       ) : null}
       {logging ? (

@@ -22,6 +22,7 @@ export const StageDialogFrame = ({
   confirmDisabled = false,
   confirmLabel,
   skipLabel,
+  cancelLabel,
 }: {
   title: string;
   description?: string;
@@ -35,6 +36,8 @@ export const StageDialogFrame = ({
   confirmLabel?: string;
   /** Defaults to "Skip" */
   skipLabel?: string;
+  /** Defaults to "Cancel" */
+  cancelLabel?: string;
 }) => {
   const translate = useTranslate();
   return (
@@ -49,7 +52,7 @@ export const StageDialogFrame = ({
         {children}
         <DialogFooter>
           <Button type="button" variant="ghost" onClick={onCancel}>
-            {translate("ra.action.cancel")}
+            {cancelLabel ?? translate("ra.action.cancel")}
           </Button>
           {skippable ? (
             <Button type="button" variant="outline" onClick={onSkip}>

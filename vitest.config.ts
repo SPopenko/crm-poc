@@ -4,6 +4,9 @@ import { playwright } from "@vitest/browser-playwright";
 import react from "@vitejs/plugin-react";
 import tailwindcss from "@tailwindcss/vite";
 
+ 
+const timezoneSessions = new WeakMap<object, Promise<any>>();
+
 // Four test projects (https://vitest.dev/guide/projects.html):
 //   - "app":       React/DOM unit tests, run in a real browser (Playwright/Chromium).
 //   - "claude":    agent-harness hook tests, plain Node integration tests that spawn
@@ -60,12 +63,20 @@ export default defineConfig({
             commands: {
               // Uses Chrome DevTools Protocol to override the timezone at runtime,
               // since process.env.TZ has no effect in a real browser environment.
+              // The override lasts as long as its session: one is kept per page.
+              // An empty id restores the machine's timezone.
               async setTimezone({ context, page }, timezoneId: string) {
-                const session = await context.newCDPSession(page);
-                await session.send("Emulation.setTimezoneOverride", {
-                  timezoneId,
+                let session = timezoneSessions.get(page);
+                if (!session) {
+                  session = context.newCDPSession(page);
+                  timezoneSessions.set(page, session);
+                }
+                const cdp = await session;
+                // a second override is refused while one is in effect
+                await cdp.send("Emulation.setTimezoneOverride", {
+                  timezoneId: "",
                 });
-                await session.detach();
+                await cdp.send("Emulation.setTimezoneOverride", { timezoneId });
               },
             },
           },
