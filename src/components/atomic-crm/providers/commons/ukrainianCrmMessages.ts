@@ -547,6 +547,8 @@ export const ukrainianCrmMessages = {
       reset_password: "Скинути пароль",
     },
     auth: {
+      start_failed:
+        "Сервер не відповів. Перевірте з’єднання та перезавантажте сторінку.",
       first_name: "Ім’я",
       last_name: "Прізвище",
       confirm_password: "Підтвердіть пароль",

@@ -30,6 +30,13 @@ const readStaff = async (id: number) =>
       .single()
   ).data;
 
+// Sign-in copies the names from the auth metadata onto the staff record, so
+// they have to be there too, as they are for an invited person
+const nameAccount = async (userId: string) =>
+  adminSupabase.auth.admin.updateUserById(userId, {
+    user_metadata: { first_name: john.first_name, last_name: john.last_name },
+  });
+
 const signIn = async (page: Page) => {
   await page.goto("/");
   await page.getByLabel("Email").fill("john@doe.com");
@@ -61,8 +68,9 @@ test("profile picture and name show in the header at once", async ({
 }) => {
   test.skip(isMobile, "The mobile layout has no header menu");
   const staff = await createStaff(john);
+  await nameAccount(staff.user_id);
   await signIn(page);
-  const userMenu = page.getByRole("button", { name: "User menu" });
+  const userMenu = page.getByRole("button", { name: "Profile", exact: true });
   const headerPicture = userMenu.locator("img");
   await userMenu.click();
   await page.getByRole("menuitem", { name: "Profile" }).click();
@@ -103,6 +111,7 @@ test("a name saved on the mobile settings page keeps the picture", async ({
 }) => {
   test.skip(!isMobile, "The settings page of the mobile layout");
   const staff = await createStaff(john);
+  await nameAccount(staff.user_id);
   await signIn(page);
   await page.getByRole("link", { name: "Settings" }).click();
 

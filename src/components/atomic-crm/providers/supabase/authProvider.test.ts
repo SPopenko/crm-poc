@@ -191,3 +191,26 @@ describe("Initialisation state", () => {
     ).resolves.toBe(false);
   });
 });
+
+describe("Failed initialisation request", () => {
+  beforeEach(() => {
+    vi.resetAllMocks();
+    localStorage.removeItem("RaStore.auth.is_initialized");
+    select.mockResolvedValue({ data: null, error: new Error("unavailable") });
+  });
+
+  it("does not sign out someone who has a session", async () => {
+    getSession.mockResolvedValue({ data: { session: { user: {} } } });
+
+    await expect(getAuthProvider().checkAuth({})).resolves.toBeUndefined();
+    expect(signOut).not.toHaveBeenCalled();
+  });
+
+  it("is reported to someone without a session", async () => {
+    getSession.mockResolvedValue({ data: { session: null } });
+
+    await expect(getAuthProvider().checkAuth({})).rejects.toThrow(
+      "unavailable",
+    );
+  });
+});

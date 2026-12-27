@@ -537,6 +537,8 @@ export const englishCrmMessages = {
       reset_password: "Reset Password",
     },
     auth: {
+      start_failed:
+        "The server did not answer. Check your connection and reload the page.",
       first_name: "First name",
       last_name: "Last name",
       confirm_password: "Confirm password",

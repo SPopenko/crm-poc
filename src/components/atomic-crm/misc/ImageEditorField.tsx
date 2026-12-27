@@ -100,7 +100,9 @@ const ImageEditorDialog = (props: ImageEditorDialogProps) => {
     if (croppedImage) {
       setImageSrc(croppedImage);
 
-      const newFile = file ?? new File([], initialValue?.src);
+      // Never the old URL as a name: it would keep the old file referenced
+      const newFile =
+        file ?? new File([], "picture.png", { type: "image/png" });
       setValue(
         props.source,
         {

@@ -68,7 +68,7 @@ let cachedStaffMember: {
   expiresAt: number;
 } | null = null;
 
-const getStaffMember = async ({ skipCache = false } = {}) => {
+const getStaffMember = async () => {
   const { data: dataSession, error: errorSession } =
     await getSupabaseClient().auth.getSession();
 
@@ -76,10 +76,6 @@ const getStaffMember = async ({ skipCache = false } = {}) => {
   const userId = dataSession?.session?.user?.id;
   if (userId == null || errorSession) {
     return undefined;
-  }
-
-  if (skipCache) {
-    cachedStaffMember = null;
   }
 
   if (
@@ -144,9 +140,8 @@ export const getAuthProvider = (): AuthProvider => {
     // be read. Any doubt signs out.
     checkError: async (error) => {
       if (error?.status === 403) {
-        const staffMember = await getStaffMember({ skipCache: true }).catch(
-          () => undefined,
-        );
+        clearStaffMemberCache();
+        const staffMember = await getStaffMember().catch(() => undefined);
         if (staffMember != null) return;
       }
       return baseAuthProvider.checkError(error);
@@ -184,7 +179,15 @@ export const getAuthProvider = (): AuthProvider => {
         return;
       }
 
-      const isInitialized = await getIsInitialized();
+      let isInitialized: boolean;
+      try {
+        isInitialized = await getIsInitialized();
+      } catch (error) {
+        // A passing failure must not sign out someone who has a session
+        const { data } = await getSupabaseClient().auth.getSession();
+        if (data.session) return;
+        throw error;
+      }
 
       if (!isInitialized) {
         await getSupabaseClient().auth.signOut({ scope: "local" });
