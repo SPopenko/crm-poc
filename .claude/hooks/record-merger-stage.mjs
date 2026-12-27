@@ -30,7 +30,7 @@ const ctx = createHookContext(input, "record-merger-stage");
 
 // A dispatch is Stage-A-only (may NOT promote) when it either carries STAGE: a-only
 // or is a per-ticket wave merge (TASK_ID matches TASK-<n>). Every other merger
-// dispatch (MODE: promote, or a SIMPLE / MIGRATION / ROLLBACK single-shot, none of
+// dispatch (MODE: promote, or a SIMPLE / MIGRATION single-shot, none of
 // which set a TASK-<n> id) legitimately promotes.
 const stageAOnly = d.stage === "a-only" || /^TASK-\d+$/.test(d.taskId);
 const promote = !stageAOnly;
