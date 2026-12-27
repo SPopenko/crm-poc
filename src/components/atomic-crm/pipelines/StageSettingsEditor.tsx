@@ -1,13 +1,6 @@
 import { ArrowDown, ArrowUp, Lock, Plus, Trash2 } from "lucide-react";
+import { useDataProvider, useGetList, useNotify, useTranslate } from "ra-core";
 import {
-  useDataProvider,
-  useGetList,
-  useNotify,
-  useRefresh,
-  useTranslate,
-} from "ra-core";
-import {
-  useCallback,
   useEffect,
   useMemo,
   useRef,
@@ -28,10 +21,15 @@ import {
   hasStageChanges,
   moveItem,
   newDraftKey,
-  newPipelineStages,
-  toDraftStages,
+  restoreStage,
+  toEditableStages,
   validateDraftStages,
 } from "./pipelineEditing";
+import {
+  type SaveProgress,
+  withSavedIds,
+  withSavedTargets,
+} from "./saveProgress";
 import {
   isDeclinedKind,
   isRecommendedKind,
@@ -42,6 +40,7 @@ import {
 export interface StageEditorHandle {
   isDirty: boolean;
   hasErrors: boolean;
+  isSaving: boolean;
   save: () => Promise<void>;
   reset: () => void;
 }
@@ -64,6 +63,12 @@ export interface StageSettingsEditorProps {
   /** The one recruitment pipeline; undefined until it exists */
   pipeline?: Pipeline;
   stages: PipelineStage[];
+  /** Runs the writes of a save, ignoring a save made while one is running */
+  runSave: (write: (progress: SaveProgress) => Promise<void>) => Promise<void>;
+  /** A save is running or its result is being read: nothing can be edited */
+  isSaving: boolean;
+  /** Told whether the draft holds edits a reload would drop */
+  onEdits: (hasEdits: boolean) => void;
   /** Called on every render with the current handle, and with null on unmount */
   onHandle: (handle: StageEditorHandle | null) => void;
 }
@@ -72,22 +77,22 @@ export interface StageSettingsEditorProps {
  * Stage editor of Settings › Pipeline: name, kind (In progress or Interview),
  * reorder, add and delete stages of the one recruitment pipeline. Saving is
  * driven by the settings page, so one Save covers stages and shared lists.
- * Render it with a `key` per saved pipeline so it resets after a save.
+ * A failed save keeps the draft; change its `key` to rebuild it from `stages`.
  */
 export const StageSettingsEditor = ({
   pipeline,
   stages,
+  runSave,
+  isSaving,
+  onEdits,
   onHandle,
 }: StageSettingsEditorProps) => {
   const translate = useTranslate();
   const notify = useNotify();
-  const refresh = useRefresh();
   const dataProvider = useDataProvider<CrmDataProvider>();
-  const initialDraft = useCallback(
-    () => (pipeline ? toDraftStages(stages) : newPipelineStages()),
-    [pipeline, stages],
-  );
-  const [draft, setDraft] = useState<DraftStage[]>(initialDraft);
+  const initialDraft = () => toEditableStages(stages);
+  const [untouchedDraft] = useState<DraftStage[]>(initialDraft);
+  const [draft, setDraft] = useState<DraftStage[]>(untouchedDraft);
   const [pendingMoves, setPendingMoves] = useState<Record<string, string>>({});
   const [deleting, setDeleting] = useState<DraftStage | null>(null);
   const [showErrors, setShowErrors] = useState(false);
@@ -121,6 +126,9 @@ export const StageSettingsEditor = ({
   const isDirty =
     !pipeline || hasStageChanges(diffStages(pipeline.id, stages, draft));
 
+  const hasEdits = pipeline ? isDirty : draft !== untouchedDraft;
+  useEffect(() => onEdits(hasEdits), [hasEdits, onEdits]);
+
   const removeStage = (stage: DraftStage, targetKey?: string) => {
     setDraft(draft.filter((other) => other.key !== stage.key));
     setPendingMoves(
@@ -138,22 +146,48 @@ export const StageSettingsEditor = ({
 
   const save = async () => {
     setShowErrors(true);
-    try {
-      await savePipeline(dataProvider, {
-        pipeline,
-        name: pipeline?.name ?? DEFAULT_PIPELINE_NAME,
-        originalStages: stages,
-        draftStages: draft,
-        pendingMoves,
-      });
-      notify("crm.pipelines.saved");
-      refresh();
-    } catch (error: unknown) {
-      notify(
-        error instanceof Error ? error.message : "ra.notification.http_error",
-        { type: "error" },
-      );
+    if (errors.length > 0) return;
+    await runSave(async (progress) => {
+      try {
+        await savePipeline(dataProvider, {
+          pipeline,
+          name: pipeline?.name ?? DEFAULT_PIPELINE_NAME,
+          originalStages: stages,
+          draftStages: draft,
+          pendingMoves,
+          progress,
+        });
+        setDraft(withSavedIds(draft, progress));
+        setPendingMoves({});
+        setShowErrors(false);
+        notify("crm.pipelines.saved");
+      } catch (error: unknown) {
+        keepDraft(progress);
+        notify(
+          error instanceof Error ? error.message : "ra.notification.http_error",
+          { type: "error" },
+        );
+        throw error;
+      }
+    });
+  };
+
+  /**
+   * After a failed save: the draft stays for a retry, except that a stage
+   * whose removal failed is still stored, so it is listed again.
+   */
+  const keepDraft = (progress: SaveProgress) => {
+    const saved = withSavedIds(draft, progress);
+    const moves = withSavedTargets(pendingMoves, progress);
+    const { refused } = progress;
+    if (refused == null) {
+      setDraft(saved);
+      setPendingMoves(moves);
+      return;
     }
+    const { [String(refused)]: _, ...otherMoves } = moves;
+    setDraft(restoreStage(saved, stages, refused));
+    setPendingMoves(otherMoves);
   };
 
   const reset = () => {
@@ -170,10 +204,11 @@ export const StageSettingsEditor = ({
     () => ({
       isDirty,
       hasErrors,
+      isSaving,
       save: () => actions.current.save(),
       reset: () => actions.current.reset(),
     }),
-    [isDirty, hasErrors],
+    [isDirty, hasErrors, isSaving],
   );
   useEffect(() => {
     onHandle(handle);
@@ -185,7 +220,7 @@ export const StageSettingsEditor = ({
   );
 
   return (
-    <div className="space-y-4">
+    <fieldset disabled={isSaving} className="space-y-4">
       <ol className="space-y-2" aria-label={translate("crm.pipelines.stages")}>
         {draft.map((stage, index) => {
           const fixed = isFixedDraft(stage, index);
@@ -348,6 +383,6 @@ export const StageSettingsEditor = ({
           }}
         />
       ) : null}
-    </div>
+    </fieldset>
   );
 };

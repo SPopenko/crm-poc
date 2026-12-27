@@ -16,6 +16,7 @@ import {
 import { extractMailCandidateData } from "./extractMailCandidateData.ts";
 import { getExpectedAuthorization } from "./getExpectedAuthorization.ts";
 import { getNoteContent } from "./getNoteContent.ts";
+import { type Claim, fingerprintEmail, processOnce } from "./processOnce.ts";
 import { filterRecipients } from "./filterRecipients.ts";
 import {
   extractAndUploadAttachments,
@@ -44,7 +45,11 @@ if (!rawAuthorizedIPs) {
   throw new Error("Missing POSTMARK_WEBHOOK_AUTHORIZED_IPS env variable");
 }
 
-Deno.serve(async (req) => {
+Deno.serve((req) =>
+  processOnce(supabaseAdmin, (claim) => handleRequest(req, claim)),
+);
+
+const handleRequest = async (req: Request, claim: Claim) => {
   let response: Response | undefined;
 
   response = checkRequestTypeAndHeaders(req);
@@ -75,6 +80,22 @@ Deno.serve(async (req) => {
       status: 403,
     });
   }
+
+  // Taken from the email as received, before a forwarded one is rewritten
+  const fingerprint = await fingerprintEmail([
+    staffEmail,
+    json.Date,
+    json.Subject,
+    json.TextBody,
+    // The same text to other people, or with other files, is another email
+    (json.ToFull ?? []).map((to: { Email?: string }) => to.Email).sort(),
+    (Attachments ?? []).map(
+      (file: { Name?: string; ContentLength?: number }) => [
+        file.Name,
+        file.ContentLength,
+      ],
+    ),
+  ]);
 
   const allStaff = await supabaseAdmin
     .from("staff")
@@ -159,6 +180,9 @@ Deno.serve(async (req) => {
     );
   }
 
+  const alreadyHandled = await claim(fingerprint);
+  if (alreadyHandled) return alreadyHandled;
+
   const attachments = await extractAndUploadAttachments(Attachments);
 
   const failedCandidates: string[] = [];
@@ -216,7 +240,7 @@ Deno.serve(async (req) => {
   }
 
   return new Response("OK");
-});
+};
 
 const checkRequestTypeAndHeaders = (req: Request) => {
   // Only allow known IP addresses. A caller writes what it likes into
