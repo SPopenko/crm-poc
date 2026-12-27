@@ -210,18 +210,18 @@ describe("SettingsPage", () => {
   it("renames a tag from Settings through the Edit dialog", async () => {
     // Arrange
     const { screen } = await renderSettings({
-      tags: [{ id: 1, name: "fpv", color: "#bcd4e6" }],
+      tags: [{ id: 1, name: "networking", color: "#bcd4e6" }],
     });
     await screen.getByRole("button", { name: "Edit" }).click();
 
     // Act
     const dialog = screen.getByRole("dialog", { name: "Edit tag" });
-    await dialog.getByLabelText("Tag name").fill("drone-pilot");
+    await dialog.getByLabelText("Tag name").fill("remote-work");
     await dialog.getByRole("button", { name: "Save" }).click();
 
     // Assert
-    await expect.element(screen.getByText("drone-pilot")).toBeVisible();
-    expect(screen.getByText("fpv").query()).toBeNull();
+    await expect.element(screen.getByText("remote-work")).toBeVisible();
+    expect(screen.getByText("networking").query()).toBeNull();
   });
 
   it("offers no fee, currency or guarantee settings", async () => {

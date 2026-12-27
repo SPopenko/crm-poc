@@ -62,8 +62,10 @@ describe("matchesCandidateSearch", () => {
   it("matches on the candidate ID, a phone number and a tag name", () => {
     expect(matchesCandidateSearch(candidate, "ua-104552")).toBe(true);
     expect(matchesCandidateSearch(candidate, "123 4567")).toBe(true);
-    expect(matchesCandidateSearch(candidate, "fpv", ["FPV"])).toBe(true);
-    expect(matchesCandidateSearch(candidate, "fpv")).toBe(false);
+    expect(
+      matchesCandidateSearch(candidate, "networking", ["Networking"]),
+    ).toBe(true);
+    expect(matchesCandidateSearch(candidate, "networking")).toBe(false);
   });
 
   it("matches everyone on an empty search", () => {

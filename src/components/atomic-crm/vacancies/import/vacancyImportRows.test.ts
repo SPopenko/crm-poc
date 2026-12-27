@@ -9,7 +9,7 @@ const lookups: ImportLookups = {
     { id: 10, email: "iryna@example.com" },
     { id: 11, email: "taras@example.com" },
   ],
-  existing: [{ unit_id: 1, title: "Sapper" }],
+  existing: [{ unit_id: 1, title: "Surveyor" }],
   signedIn: { id: 10, administrator: true },
 };
 
@@ -18,10 +18,10 @@ describe("parseVacancyRows", () => {
     const { valid, rejected } = parseVacancyRows(
       [
         {
-          title: "  Drone operator ",
+          title: "  Network technician ",
           unit: " unit 101 ",
-          position_code: " 007093 ",
-          skills: "fpv; navigation",
+          position_code: " 007007 ",
+          skills: "networking; navigation",
           status: "",
           public: "no",
         },
@@ -32,11 +32,11 @@ describe("parseVacancyRows", () => {
     expect(rejected).toEqual([]);
     expect(valid).toHaveLength(1);
     expect(valid[0].record).toMatchObject({
-      title: "Drone operator",
+      title: "Network technician",
       unit_id: 1,
       status: "active",
-      position_code: "007093",
-      skills: ["fpv", "navigation"],
+      position_code: "007007",
+      skills: ["networking", "navigation"],
       staff_id: null,
       is_public: false,
     });
@@ -45,16 +45,16 @@ describe("parseVacancyRows", () => {
   it("rejects each bad row with its reason and still keeps the valid rows", () => {
     const { valid, rejected } = parseVacancyRows(
       [
-        { title: "Gunner", unit: "Unit 177" },
+        { title: "Office manager", unit: "Unit 177" },
         { title: "Cook", unit: "Unit 101", status: "Open" },
         { title: "", unit: "Unit 101" },
-        { title: "Medic", unit: "" },
+        { title: "Planner", unit: "" },
         {
           title: "Clerk",
           unit: "Unit 207",
           recruiter_email: "who@example.com",
         },
-        { title: "Sapper", unit: "Unit 101" },
+        { title: "Surveyor", unit: "Unit 101" },
         { title: "Driver", unit: "Unit 207", status: "Filled" },
       ],
       lookups,
@@ -75,8 +75,8 @@ describe("parseVacancyRows", () => {
   it("rejects a repeated row of the same file as a duplicate", () => {
     const { valid, rejected } = parseVacancyRows(
       [
-        { title: "Medic", unit: "Unit 207" },
-        { title: "medic", unit: "unit 207" },
+        { title: "Planner", unit: "Unit 207" },
+        { title: "planner", unit: "unit 207" },
       ],
       lookups,
     );

@@ -62,7 +62,7 @@ export const LETTER_FIELDS: LetterField[] = [
     key: "vacancy.position_code",
     label: "Position code",
     required: false,
-    sample: "101093",
+    sample: "100100",
   },
   { key: "unit.name", label: "Unit", required: false, sample: "Unit 101" },
   {

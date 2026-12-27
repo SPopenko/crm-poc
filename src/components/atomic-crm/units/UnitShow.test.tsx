@@ -78,7 +78,7 @@ const buildData = (): Partial<Db> =>
       vacancy({
         id: 1,
         unit_id: 1,
-        title: "Drone operator",
+        title: "Network technician",
         position_code: "P-101",
         decision_maker_id: 1,
         staff_id: 0,
@@ -141,7 +141,7 @@ describe("Unit page", () => {
     const screen = await renderUnit();
 
     await expect
-      .element(screen.getByRole("cell", { name: "Drone operator" }))
+      .element(screen.getByRole("cell", { name: "Network technician" }))
       .toBeVisible();
     await expect
       .element(screen.getByRole("cell", { name: "P-101" }))
@@ -174,7 +174,7 @@ describe("Unit page", () => {
     await expect.element(screen.getByText("Head Alpha")).toBeVisible();
     await expect.element(screen.getByText("head@alpha.test")).toBeVisible();
     await expect
-      .element(screen.getByText("Decides: Drone operator"))
+      .element(screen.getByText("Decides: Network technician"))
       .toBeVisible();
     await expect.element(screen.getByText("Head Beta")).not.toBeInTheDocument();
   });

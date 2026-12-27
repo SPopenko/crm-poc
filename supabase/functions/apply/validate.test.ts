@@ -13,7 +13,7 @@ const valid = () => ({
   country: "co",
   document_number: "AB123456",
   email: "jose@example.com",
-  preferred_role: "Drone operator",
+  preferred_role: "Network technician",
   relevant_experience: true,
   consent: true,
   language: "es",

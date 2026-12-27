@@ -78,7 +78,7 @@ describe("letterTemplate", () => {
         document_type: "ua_id",
         document_number: "123",
       },
-      vacancy: { title: "Medic" },
+      vacancy: { title: "Planner" },
       application: {},
       interviews: [],
       decisionDate: "2026-12-24",
