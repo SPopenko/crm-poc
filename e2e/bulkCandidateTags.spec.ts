@@ -1,4 +1,4 @@
-import { test, expect } from "./fixtures";
+import { test, expect, adminSupabase } from "./fixtures";
 
 test("user adds a tag to several candidates", async ({
   page,
@@ -60,4 +60,59 @@ test("user adds a tag to several candidates", async ({
   await expect(
     page.getByText("Ada Lovelace").locator("xpath=ancestor::a[1]"),
   ).toContainText("Prospect");
+});
+
+test("user filters the list by a tag that sorts after the first ten", async ({
+  page,
+  isMobile,
+  createCandidate,
+  createStaff,
+  menu,
+}) => {
+  test.skip(isMobile, "The filter rail is desktop only");
+
+  const staff = await createStaff({
+    email: "john@doe.com",
+    first_name: "John",
+    last_name: "Doe",
+    password: "password",
+  });
+  const { data: tags, error } = await adminSupabase
+    .from("tags")
+    .insert(
+      Array.from({ length: 25 }, (_, index) => ({
+        name: `Tag ${String(index + 1).padStart(2, "0")}`,
+        color: "#eddcd2",
+      })),
+    )
+    .select("id, name");
+  expect(error).toBeNull();
+  const { id } = await createCandidate({
+    first_name: "Ada",
+    last_name: "Lovelace",
+    staff_id: staff.id,
+  });
+  await createCandidate({
+    first_name: "Grace",
+    last_name: "Hopper",
+    staff_id: staff.id,
+  });
+  const lastTag = tags!.find(({ name }) => name === "Tag 25")!;
+  await adminSupabase
+    .from("candidates")
+    .update({ tags: [lastTag.id] })
+    .eq("id", id);
+
+  await page.goto("/");
+  await page.getByLabel("Email").fill("john@doe.com");
+  await page.getByLabel("Password").fill("password");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("link", { name: "Candidates" })).toBeVisible();
+  await menu.goToCandidates();
+  await expect(page.getByText("Grace Hopper")).toBeVisible();
+
+  await page.getByRole("button", { name: "Tag 25" }).click();
+
+  await expect(page.getByText("Grace Hopper")).toBeHidden();
+  await expect(page.getByText("Ada Lovelace")).toBeVisible();
 });

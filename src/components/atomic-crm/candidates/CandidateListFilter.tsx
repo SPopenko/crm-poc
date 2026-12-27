@@ -1,4 +1,5 @@
 import { tagLabel } from "../tags/tagLabel";
+import { useTags } from "../tags/useTags";
 import {
   CalendarClock,
   Flag,
@@ -53,10 +54,7 @@ export const CandidateListFilter = () => {
   const isMobile = useIsMobile();
   const { identity } = useGetIdentity();
   const translate = useTranslate();
-  const { data: tags } = useGetList<TagRecord>("tags", {
-    pagination: { page: 1, perPage: 10 },
-    sort: { field: "name", order: "ASC" },
-  });
+  const { data: tags } = useTags();
   const size = isMobile ? "lg" : undefined;
 
   return (
@@ -167,15 +165,18 @@ export const CandidateListFilter = () => {
       </FilterCategory>
 
       <FilterCategory label="resources.candidates.filters.tags" icon={<Tag />}>
-        {tags?.map((record) => (
-          <ToggleFilterButton
-            className={buttonClassName}
-            key={record.id}
-            label={<TagBadge tag={record} />}
-            value={{ "tags@cs": `{${record.id}}` }}
-            size={size}
-          />
-        ))}
+        {/* every tag is listed: scroll them rather than push down the rest */}
+        <div className="flex md:flex-col flex-wrap md:flex-nowrap items-start w-full max-h-64 overflow-y-auto">
+          {tags?.map((record) => (
+            <ToggleFilterButton
+              className={buttonClassName}
+              key={record.id}
+              label={<TagBadge tag={record} />}
+              value={{ "tags@cs": `{${record.id}}` }}
+              size={size}
+            />
+          ))}
+        </div>
       </FilterCategory>
 
       <FilterCategory
@@ -274,10 +275,7 @@ const SkillsFilter = () => {
 export const CandidateListFilterSummary = () => {
   const { candidateStatuses, candidateSources } = useConfigurationContext();
   const { identity } = useGetIdentity();
-  const { data: tags } = useGetList<TagRecord>("tags", {
-    pagination: { page: 1, perPage: 10 },
-    sort: { field: "name", order: "ASC" },
-  });
+  const { data: tags } = useTags();
   const translate = useTranslate();
   const { filterValues, setFilters } = useListContext();
   const hasFilters = !!Object.entries(filterValues || {}).filter(

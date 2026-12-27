@@ -87,6 +87,25 @@ export const MobileWithLocationFilter = () => (
   </StoryWrapper>
 );
 
+const manyTags = Array.from({ length: 25 }, (_, index) => ({
+  id: index + 1,
+  name: `Tag ${String(index + 1).padStart(2, "0")}`,
+  color: "#eddcd2",
+}));
+
+export const MobileWithLateTagFilter = () => (
+  <StoryWrapper
+    data={{ candidates: successCandidates, tags: manyTags }}
+    initialEntries={[
+      `/?filter=${encodeURIComponent(JSON.stringify({ "tags@cs": "{25}" }))}`,
+    ]}
+  >
+    <ResourceContextProvider value="candidates">
+      <CandidateListMobile />
+    </ResourceContextProvider>
+  </StoryWrapper>
+);
+
 export const MobileLoading = () => (
   <StoryWrapper
     dataProvider={{

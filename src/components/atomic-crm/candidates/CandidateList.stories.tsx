@@ -85,6 +85,23 @@ export const DesktopError = () => (
   </StoryWrapper>
 );
 
+export const DesktopManyTags = () => (
+  <StoryWrapper
+    data={{
+      candidates: successCandidates,
+      tags: Array.from({ length: 25 }, (_, index) => ({
+        id: index + 1,
+        name: `Tag ${String(index + 1).padStart(2, "0")}`,
+        color: "#eddcd2",
+      })),
+    }}
+  >
+    <ResourceContextProvider value="candidates">
+      <CandidateList />
+    </ResourceContextProvider>
+  </StoryWrapper>
+);
+
 const dataForBulkAddTag = {
   candidates: [
     buildCandidate({
