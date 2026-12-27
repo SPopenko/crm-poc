@@ -435,7 +435,8 @@ Use this tool for data modifications such as:
 
 Row Level Security (RLS) is enforced - mutations only affect data the authenticated user has permission to modify.
 
-IMPORTANT: Never specify staff_id in INSERT or UPDATE statements — it is automatically set to the authenticated user by a database trigger.
+IMPORTANT: Don't specify staff_id in INSERT or UPDATE statements, except for vacancies — a database trigger sets it to the authenticated user.
+A new vacancy stays unassigned (staff_id NULL) unless the INSERT sets staff_id = public.current_staff_id(). Set it when the user wants to work the vacancy themselves: only its recruiter or an administrator can add candidates to it.
 
 String comparisons in WHERE clauses are case-sensitive in this tool, including on citext columns (units.website, staff.email): use ILIKE or lower() for case-insensitive matching.
 
