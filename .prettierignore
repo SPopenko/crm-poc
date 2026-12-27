@@ -1,14 +1,9 @@
 *.md
-packages/create-react-admin/templates/**
-yarn-error.log
-lerna-debug.log
 node_modules
-lib
 esm
 es6
 dist
 .astro
-packages/react-admin/docs
 examples/**/static
 examples/**/dist
 cypress/videos

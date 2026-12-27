@@ -63,16 +63,6 @@ export const formatCandidateId = (
 
 const CANDIDATE_ID_PATTERN = /^(UA|FN)-(\d{6,})-([0-9A-Z])$/;
 
-/** True when the ID has a known shape and its check character matches */
-export const isValidCandidateId = (code: string): boolean => {
-  const match = CANDIDATE_ID_PATTERN.exec(code.trim().toUpperCase());
-  if (!match) return false;
-  const [, prefix, digits, check] = match;
-  return (
-    getCandidateCheckChar(prefix as CandidateIdPrefix, Number(digits)) === check
-  );
-};
-
 /** The serial of an ID, or 0 when the code is not a candidate ID */
 const getSerial = (code: string | null | undefined, prefix: string): number => {
   const match = CANDIDATE_ID_PATTERN.exec(code ?? "");

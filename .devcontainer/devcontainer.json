@@ -4,7 +4,7 @@
   "build": {
     "dockerfile": "Dockerfile"
   },
-  "workspaceFolder": "/workspaces/atomic-crm",
+  "workspaceFolder": "/workspaces/recruiting-crm",
   "workspaceMount": "source=${localWorkspaceFolder},target=${containerWorkspaceFolder},type=bind,consistency=cached",
   "postCreateCommand": "bash .devcontainer/post-create.sh",
   "remoteUser": "node",

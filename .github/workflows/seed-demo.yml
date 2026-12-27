@@ -4,7 +4,7 @@ on:
     workflow_dispatch:
         inputs:
             force:
-                description: Seed even if the project already has jobs
+                description: Seed even if the project already has vacancies
                 type: boolean
                 default: false
 

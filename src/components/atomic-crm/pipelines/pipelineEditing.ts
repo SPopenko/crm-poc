@@ -173,10 +173,3 @@ export const diffStages = (
 
 export const hasStageChanges = ({ creates, updates, deletes }: StageChanges) =>
   creates.length + updates.length + deletes.length > 0;
-
-/** Counts records per value of a field, keyed by the value as a string */
-export const countBy = <T>(records: T[] | undefined, field: keyof T) =>
-  (records ?? []).reduce<Record<string, number>>((counts, record) => {
-    const key = String(record[field]);
-    return { ...counts, [key]: (counts[key] ?? 0) + 1 };
-  }, {});

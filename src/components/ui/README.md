@@ -25,10 +25,12 @@ In Atomic CRM, these components are sometimes slightly modified to fit the look 
 
 ## Updates
 
-Shadcn/ui components are actively maintained and updated. To add or update a UI component in Atomic CRM, type the following command:
+Shadcn/ui components are actively maintained and updated, but the files here carry local changes. To add a new UI component, type the following command and do not accept overwriting existing files:
 
 ```
 npx shadcn@latest add [component-name]
 ```
 
-The admin components have a dependency on some ui components, so if you update the admin components, this will also update the ui components. Check [the admin components readme](../admin/Readme.md) for the command to update them.
+To compare an existing component with its upstream version before porting a fix by hand, add `--diff` to the command.
+
+The admin components depend on some ui components; see [the admin components readme](../admin/Readme.md).

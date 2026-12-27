@@ -26,18 +26,6 @@ export const isDeclinedKind = (kind: StageKind | undefined): boolean =>
 export const isClosedKind = (kind: StageKind | undefined): boolean =>
   isRecommendedKind(kind) || isDeclinedKind(kind);
 
-/**
- * Applied (the first stage), Recommended and Declined cannot be renamed away
- * or removed in Settings (D10); the other stages are free.
- */
-export const isFixedStage = (
-  stage: { kind: StageKind; position: number },
-  stages: Array<{ kind: StageKind; position: number }>,
-): boolean =>
-  isRecommendedKind(stage.kind) ||
-  isDeclinedKind(stage.kind) ||
-  stage.position === Math.min(...stages.map((other) => other.position));
-
 export interface StageKindDefinition {
   kind: StageKind;
   /** i18n key */

@@ -1,4 +1,4 @@
-import { isDeclinedKind, isInProgressKind } from "../pipelines/stageKinds";
+import { isDeclinedKind } from "../pipelines/stageKinds";
 import type { Identifier } from "ra-core";
 
 import type { ApplicationStageChange, PipelineStage } from "../types";
@@ -17,32 +17,6 @@ export const sortStageChanges = (
       new Date(a.changed_at).getTime() - new Date(b.changed_at).getTime() ||
       Number(a.id) - Number(b.id),
   );
-
-/**
- * Where "Reopen" sends a rejected application: the stage it was in before
- * entering its current (Declined) stage, else the pipeline's first active stage.
- */
-export const findReopenStageId = ({
-  changes,
-  currentStageId,
-  stages,
-}: {
-  changes: ApplicationStageChange[];
-  currentStageId: Identifier;
-  stages: PipelineStage[];
-}): Identifier | undefined => {
-  const lastEntry = sortStageChanges(changes)
-    .reverse()
-    .find((change) => sameId(change.to_stage_id, currentStageId));
-  const previous = stages.find(
-    (stage) =>
-      sameId(stage.id, lastEntry?.from_stage_id) && !isDeclinedKind(stage.kind),
-  );
-  if (previous) return previous.id;
-  return [...stages]
-    .filter((stage) => isInProgressKind(stage.kind))
-    .sort((a, b) => a.position - b.position)[0]?.id;
-};
 
 /**
  * The stage an "advance" interview outcome offers: the next stage by position
