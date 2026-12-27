@@ -68,7 +68,8 @@ begin
 
   update public.vacancies set
     status = p_status,
-    closed_at = coalesce(closed_at, current_date),
+    -- opened_at is the user's local date, which can be ahead of UTC
+    closed_at = coalesce(closed_at, greatest(current_date, opened_at)),
     closure_reason = coalesce(p_closure_reason, closure_reason)
   where id = vacancy.id
   returning * into vacancy;

@@ -131,6 +131,16 @@ test("closed vacancies, issued letters and deleted candidates are protected", as
   });
   expect(next.data).toBe(`${tag}-2026-0001`);
 
+  // a format without [sequence] is offered as typed only while it is free
+  const offer = async () =>
+    (await own.rpc("next_letter_number", { p_format: tag, p_year: 2026 })).data;
+  expect(await offer()).toBe(tag);
+  await insert("recommendation_letters", {
+    ...letterFields,
+    letter_number: tag,
+  });
+  expect(await offer()).toBe(`${tag}-0001`);
+
   // the number of a deleted letter is refused, whoever inserts it
   const used = `${tag}-2026-0001`;
   const spare = await insert("recommendation_letters", {

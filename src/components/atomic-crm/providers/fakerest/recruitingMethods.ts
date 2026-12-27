@@ -344,7 +344,10 @@ export const createRecruitingMethods = ({
         id: vacancyId,
         data: {
           status,
-          closed_at: vacancy.closed_at ?? toDateString(now()),
+          // opened_at is the user's local date, which can be ahead of UTC
+          closed_at:
+            vacancy.closed_at ??
+            [toDateString(now()), vacancy.opened_at ?? ""].sort()[1],
           ...(closureReason !== undefined
             ? { closure_reason: closureReason }
             : {}),

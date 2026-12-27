@@ -201,7 +201,7 @@ export interface MoveApplicationParams {
   toStageId: Identifier;
   /** Position in the target column; defaults to 0 */
   index?: number;
-  /** Required when the target stage kind is `rejected` */
+  /** Required when the target stage kind is `declined` */
   rejectionReason?: string;
   /** Optional activity note, saved as a candidate_notes row linked to the application */
   note?: { text: string; type?: string };
@@ -221,7 +221,7 @@ export interface AddCandidatesToVacancyResult {
 
 export interface CloseVacancyAsFilledParams {
   vacancyId: Identifier;
-  /** Reject every non-placed, non-rejected application; default true */
+  /** Reject every application that is neither recommended nor declined; default true */
   rejectOthers?: boolean;
   /** Defaults to "Position filled" */
   rejectionReason?: string;
