@@ -7,6 +7,8 @@ export interface SqlToken {
   kind: "word" | "quoted" | "string" | "number" | "symbol";
   // Identifier text without its quotes; raw text for other kinds.
   value: string;
+  // Offset of the token in the comment-free text.
+  at: number;
 }
 
 export type TokenizedSql =
@@ -98,15 +100,20 @@ export function tokenizeSql(sql: string): TokenizedSql {
       if (end === null) return { error: "Unterminated quoted text." };
       tokens.push(
         char === "'"
-          ? { kind: "string", value: sql.slice(index, end) }
+          ? { kind: "string", value: sql.slice(index, end), at: text.length }
           : {
+              at: text.length,
               kind: "quoted",
               value: sql.slice(index + 1, end - 1).replaceAll('""', '"'),
             },
       );
     } else if (WORD_START.test(char)) {
       end = endOfRun(sql, index, WORD_PART);
-      tokens.push({ kind: "word", value: sql.slice(index, end) });
+      tokens.push({
+        kind: "word",
+        value: sql.slice(index, end),
+        at: text.length,
+      });
     } else if (
       DIGIT.test(char) ||
       (char === "." && DIGIT.test(sql[index + 1] ?? ""))
@@ -115,9 +122,13 @@ export function tokenizeSql(sql: string): TokenizedSql {
       if (end === null) {
         return { error: "Put a space between a number and the next word." };
       }
-      tokens.push({ kind: "number", value: sql.slice(index, end) });
+      tokens.push({
+        kind: "number",
+        value: sql.slice(index, end),
+        at: text.length,
+      });
     } else if (!SPACE.test(char)) {
-      tokens.push({ kind: "symbol", value: char });
+      tokens.push({ kind: "symbol", value: char, at: text.length });
     }
     text += sql.slice(index, end);
     index = end;

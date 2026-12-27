@@ -62,3 +62,6 @@ node_modules/
 
 # ANALYZE=1 build report
 bundle-stats.html
+
+# Security scan reports: private, never committed (see .claude/skills/security-scan)
+CLAUDE-SECURITY-*/

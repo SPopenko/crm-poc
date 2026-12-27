@@ -27,6 +27,7 @@ const raSupabaseEnglishMessagesOverride = {
       unverified:
         "The application chose this name itself. Nobody has verified it.",
       sends_to: "Access is sent to",
+      app_on_device: "An app on this device (%{scheme}), not a website",
       userinfo_warning:
         "This address is written to look like another site. Deny unless you are sure.",
       account: "You are signed in as %{email}",
@@ -69,6 +70,7 @@ const raSupabaseUkrainianMessages = {
       no_request: "Запит на авторизацію не знайдено",
       unverified: "Цю назву застосунок указав сам. Її ніхто не перевіряв.",
       sends_to: "Доступ буде передано на",
+      app_on_device: "Застосунок на цьому пристрої (%{scheme}), а не сайт",
       userinfo_warning:
         "Ця адреса написана так, щоб нагадувати інший сайт. Відхиліть, якщо не впевнені.",
       account: "Ви ввійшли як %{email}",

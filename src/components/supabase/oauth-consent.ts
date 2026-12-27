@@ -31,19 +31,24 @@ export function followRedirect(url: string): boolean {
   return true;
 }
 
+// Only the authority of a web address names a site. After any other scheme the
+// text can say anything, so the scheme is what gets shown: it decides which
+// program on the device receives the access.
 export function describeRedirect(uri: string | undefined): {
   host: string;
+  appScheme: string | null;
   hasUserInfo: boolean;
 } {
   try {
     const url = new URL(uri ?? "");
+    const isWeb = url.protocol === "http:" || url.protocol === "https:";
     return {
-      // Desktop apps register their own scheme, which may have no host.
-      host: url.host || url.protocol,
+      host: isWeb ? url.host : url.protocol,
+      appScheme: isWeb ? null : url.protocol,
       hasUserInfo: url.username !== "" || url.password !== "",
     };
   } catch {
-    return { host: uri ?? "", hasUserInfo: false };
+    return { host: uri ?? "", appScheme: null, hasUserInfo: false };
   }
 }
 
