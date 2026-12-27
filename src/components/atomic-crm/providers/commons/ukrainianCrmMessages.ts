@@ -546,6 +546,8 @@ export const ukrainianCrmMessages = {
       reset_password: "Скинути пароль",
     },
     auth: {
+      start_failed:
+        "Сервер не відповів. Перевірте з’єднання та перезавантажте сторінку.",
       first_name: "Ім’я",
       last_name: "Прізвище",
       confirm_password: "Підтвердіть пароль",
@@ -881,6 +883,8 @@ export const ukrainianCrmMessages = {
       secondary_email_change_forbidden:
         "Додати додаткову адресу може лише адміністратор",
       email_taken: "Адресу %{email} уже використовує інший користувач",
+      invitation_not_sent:
+        "Обліковий запис збережено, але лист із запрошенням не надіслано. Натисніть «Зберегти» ще раз, щоб надіслати його повторно.",
       no_secondary_emails: "Немає",
       secondary_email_invalid: "%{email} — недійсна адреса електронної пошти",
       secondary_email_is_primary: "%{email} уже є вашою основною адресою",
