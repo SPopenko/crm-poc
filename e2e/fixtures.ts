@@ -21,6 +21,8 @@ const TABLES = [
   "favicons_excluded_domains",
   "configuration",
   "staff",
+  // every local submission of the public form counts against one sender
+  "apply_throttle",
 ];
 
 async function resetDb() {
