@@ -1,5 +1,12 @@
 import { useEffect, useState } from "react";
-import { Form, required, useNotify, useTranslate } from "ra-core";
+import { useQuery } from "@tanstack/react-query";
+import {
+  Form,
+  required,
+  useAuthProvider,
+  useNotify,
+  useTranslate,
+} from "ra-core";
 import { useSetPassword, useSupabaseAccessToken } from "ra-supabase-core";
 import { Button } from "@/components/ui/button";
 import { TextInput } from "@/components/admin/text-input";
@@ -38,6 +45,17 @@ export const SetPasswordPage = () => {
   const translate = useTranslate();
   const [, { mutateAsync: setPassword }] = useSetPassword();
 
+  // The account the link is for is shown, and it must be the one signed in
+  // here, if any
+  const authProvider = useAuthProvider();
+  const accounts = useQuery({
+    queryKey: ["set-password-accounts", access_token],
+    queryFn: () => authProvider!.getSetPasswordAccounts(access_token!),
+    enabled: Boolean(access_token && authProvider?.getSetPasswordAccounts),
+    retry: false,
+    gcTime: 0,
+  });
+
   const validate = (values: SetPasswordFormData) => {
     if (values.password !== values.confirmPassword) {
       return {
@@ -59,9 +77,44 @@ export const SetPasswordPage = () => {
     );
   }
 
+  if (accounts.isPending && authProvider?.getSetPasswordAccounts) return null;
+
+  if (accounts.isError) {
+    return (
+      <Layout>
+        <p>{translate("ra-supabase.auth.missing_tokens")}</p>
+      </Layout>
+    );
+  }
+
+  if (accounts.data?.signedInAs) {
+    return (
+      <Layout>
+        <p>
+          {translate("crm.auth.set_password_other_account", {
+            email: accounts.data.email,
+            current: accounts.data.signedInAs,
+            _: "This link is for %{email}, but you are signed in as %{current}. To set the password of %{email}, sign out first.",
+          })}
+        </p>
+        <Button
+          className="cursor-pointer"
+          onClick={async () => {
+            await authProvider!.signOutHere();
+            await accounts.refetch();
+          }}
+        >
+          {translate("ra.auth.logout")}
+        </Button>
+      </Layout>
+    );
+  }
+
   const submit = async (values: SetPasswordFormData) => {
     try {
       setLoading(true);
+      // Another tab may have signed in since the page opened
+      if ((await accounts.refetch()).data?.signedInAs) return;
       await setPassword({
         access_token,
         refresh_token,
@@ -99,6 +152,9 @@ export const SetPasswordPage = () => {
             _: "Choose your password",
           })}
         </h1>
+        {accounts.data?.email && (
+          <p className="text-sm text-muted-foreground">{accounts.data.email}</p>
+        )}
       </div>
       <Form
         className="space-y-8"

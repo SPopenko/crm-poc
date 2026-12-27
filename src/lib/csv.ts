@@ -4,15 +4,25 @@ import { downloadCSV, type Exporter } from "ra-core";
 /** A spreadsheet reads a cell that starts with one of these as a formula */
 const FORMULA_START = /^[=+\-@\t\r\n]/;
 
+// A spreadsheet may also split a value at these (";" is the list separator of
+// many languages), and read what follows as a new cell
+const INNER_FORMULA = /([;\t\r\n])(?=['\s"]*[=+\-@])/g;
+const ESCAPED_INNER_FORMULA = /([;\t\r\n])'(?=['\s"]*[=+\-@])/g;
+
 /** Makes a spreadsheet show a text cell as text */
-export const escapeCsvCell = (value: string) =>
-  FORMULA_START.test(value) ? `'${value}` : value;
+export const escapeCsvCell = (value: string) => {
+  const escaped = value.replace(INNER_FORMULA, "$1'");
+  return FORMULA_START.test(value) ? `'${escaped}` : escaped;
+};
 
 /** Reverses escapeCsvCell, so an exported file imports unchanged */
-export const unescapeCsvCell = (value: string) =>
-  value.startsWith("'") && FORMULA_START.test(value.slice(1))
-    ? value.slice(1)
-    : value;
+export const unescapeCsvCell = (value: string) => {
+  const rest =
+    value.startsWith("'") && FORMULA_START.test(value.slice(1))
+      ? value.slice(1)
+      : value;
+  return rest.replace(ESCAPED_INNER_FORMULA, "$1");
+};
 
 /** Escapes every text value, however deeply nested; other values are kept */
 export const escapeCsvRecord = (value: unknown): unknown => {

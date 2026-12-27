@@ -96,3 +96,16 @@ describe("withSignedFiles", () => {
     expect(data.resume.src).toBe(signed("0.5.pdf"));
   });
 });
+
+describe("very deep stored data", () => {
+  it("is returned instead of overflowing the stack", async () => {
+    let deep: unknown = "x";
+    for (let i = 0; i < 100_000; i++) deep = [deep];
+    const record = { resume: deep, avatar: { src: stored("a.png") } };
+
+    await expect(signFileUrls([record])).resolves.toMatchObject([
+      { avatar: { src: signed("a.png") } },
+    ]);
+    expect(() => toStoredFileUrls(record)).not.toThrow();
+  });
+});

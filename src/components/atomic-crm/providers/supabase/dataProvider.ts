@@ -21,6 +21,7 @@ import type {
 } from "../../types";
 import type { ConfigurationContextValue } from "../../root/ConfigurationContext";
 import { ATTACHMENTS_BUCKET } from "../commons/attachments";
+import { isSafeObjectName, safeExtension } from "./objectNames";
 import { config } from "../../root/config";
 import { getIsInitialized } from "./authProvider";
 import { withCandidateSearch } from "../commons/candidateSearch";
@@ -463,7 +464,7 @@ const applyFullTextSearch = (columns: string[]) => (params: GetListParams) => {
 const uploadToBucket = async (fi: RAFile) => {
   if (!fi.src.startsWith("blob:") && !fi.src.startsWith("data:")) {
     // Sign URL check if path exists in the bucket
-    if (fi.path) {
+    if (fi.path && isSafeObjectName(fi.path)) {
       const { error } = await getSupabaseClient()
         .storage.from(ATTACHMENTS_BUCKET)
         .createSignedUrl(fi.path, 60);
@@ -485,7 +486,8 @@ const uploadToBucket = async (fi: RAFile) => {
         .catch(() => null)
     : fi.rawFile;
 
-  if (dataContent == null) {
+  const file = fi.rawFile;
+  if (dataContent == null || !file) {
     // We weren't able to download the file from its src (e.g. user must be signed in on another website to access it)
     // or the file has no content (not probable)
     // In that case, just return it as is: when trying to download it, users should be redirected to the other website
@@ -493,10 +495,7 @@ const uploadToBucket = async (fi: RAFile) => {
     return fi;
   }
 
-  const file = fi.rawFile;
-  const fileParts = file.name.split(".");
-  const fileExt = fileParts.length > 1 ? `.${file.name.split(".").pop()}` : "";
-  const fileName = `${Math.random()}${fileExt}`;
+  const fileName = `${Math.random()}${safeExtension(file.name)}`;
   const filePath = `${fileName}`;
   const { error: uploadError } = await getSupabaseClient()
     .storage.from(ATTACHMENTS_BUCKET)

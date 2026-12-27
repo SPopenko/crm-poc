@@ -1,3 +1,4 @@
+import { useMemo } from "react";
 import { cn } from "@/lib/utils";
 import DOMPurify from "dompurify";
 import { marked, type TokenizerExtension } from "marked";
@@ -57,7 +58,11 @@ type MarkdownProps = {
   className?: string;
 };
 
+// Longer notes are shown as plain text, so that pages stay responsive
+export const MAX_MARKDOWN_LENGTH = 10_000;
+
 const parseMarkdown = (text: string): string | null => {
+  if (text.length > MAX_MARKDOWN_LENGTH) return null;
   try {
     return marked.parse(text) as string;
   } catch {
@@ -67,7 +72,7 @@ const parseMarkdown = (text: string): string | null => {
 };
 
 export function Markdown({ children, className }: MarkdownProps) {
-  const html = parseMarkdown(children);
+  const html = useMemo(() => parseMarkdown(children), [children]);
   if (html === null) {
     return (
       <div className={cn("whitespace-pre-wrap", className)}>{children}</div>

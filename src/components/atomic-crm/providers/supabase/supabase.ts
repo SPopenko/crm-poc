@@ -1,6 +1,7 @@
 import type { SupabaseClient } from "@supabase/supabase-js";
 import { createClient } from "@supabase/supabase-js";
 import { config } from "../../root/config";
+import { acceptSsoSession } from "./ssoSession";
 
 let supabaseClient: SupabaseClient | null = null;
 
@@ -14,7 +15,9 @@ export const getSupabaseClient = () => {
         // recovery links go through auth-callback.html, so tokens found in any
         // other link must not replace the current session.
         auth: {
-          detectSessionInUrl: Boolean(config.googleWorkplaceDomain),
+          detectSessionInUrl: config.googleWorkplaceDomain
+            ? acceptSsoSession
+            : false,
         },
       },
     );

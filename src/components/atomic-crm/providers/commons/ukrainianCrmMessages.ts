@@ -550,6 +550,8 @@ export const ukrainianCrmMessages = {
       first_name: "Ім’я",
       last_name: "Прізвище",
       confirm_password: "Підтвердіть пароль",
+      set_password_other_account:
+        "Це посилання для %{email}, але ви увійшли як %{current}. Щоб задати пароль для %{email}, спочатку вийдіть.",
       confirmation_required:
         "Перейдіть за посиланням, яке ми щойно надіслали на вашу пошту, щоб підтвердити акаунт.",
       recovery_email_sent:

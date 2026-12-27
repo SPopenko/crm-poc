@@ -36,15 +36,28 @@ const getFileName = (value: string) => {
   }
 };
 
+// Records nest a few levels at most: anything deeper is left as it is
+const MAX_DEPTH = 20;
+
 /** Copies arrays and plain objects, leaving files, dates, etc. untouched */
-const mapStrings = (value: any, map: (text: string) => string): any => {
+const mapStrings = (
+  value: any,
+  map: (text: string) => string,
+  depth = 0,
+): any => {
   if (typeof value === "string") return map(value);
-  if (Array.isArray(value)) return value.map((item) => mapStrings(item, map));
+  if (depth >= MAX_DEPTH) return value;
+  if (Array.isArray(value)) {
+    return value.map((item) => mapStrings(item, map, depth + 1));
+  }
   if (value == null || Object.getPrototypeOf(value) !== Object.prototype) {
     return value;
   }
   return Object.fromEntries(
-    Object.entries(value).map(([key, item]) => [key, mapStrings(item, map)]),
+    Object.entries(value).map(([key, item]) => [
+      key,
+      mapStrings(item, map, depth + 1),
+    ]),
   );
 };
 
