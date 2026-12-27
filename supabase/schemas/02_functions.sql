@@ -1266,7 +1266,7 @@ begin
 end;
 $$;
 
--- Cancelled interviews (docs/v1/design/flows.md §3). SECURITY DEFINER: row level
+-- Cancelled interviews. SECURITY DEFINER: row level
 -- security would silently skip the interviews and tasks of other staff members.
 CREATE OR REPLACE FUNCTION "public"."cancel_interviews_on_decline"() RETURNS "trigger"
     LANGUAGE "plpgsql" SECURITY DEFINER

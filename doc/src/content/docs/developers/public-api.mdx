@@ -1,4 +1,7 @@
-# Public read-only API: open vacancies
+---
+title: Public Vacancies API
+description: The read-only API that lists open vacancies and the application form links, and its API keys.
+---
 
 Lets a unit website list open vacancies and send candidates to the hosted
 application form. There is no write endpoint: the function serves `GET` only
@@ -35,15 +38,18 @@ and cancelled vacancies never are. Newest first, at most 500.
 }
 ```
 
-`apply_url` is the hosted form (story #78). The site may append
-`&site=<website>`, `&utm_source=<channel>` (also `utm_medium`, `utm_campaign`)
-and `&lang=uk|en|es|pt`; they are stamped on the candidate record.
+## Application Form
+
+`apply_url` is the hosted form. The site may append `&site=<website>`,
+`&utm_source=<channel>` (also `utm_medium`, `utm_campaign`) and
+`&lang=uk|en|es|pt`; they are stored with the candidate record.
+
 The base URL comes from the `APP_URL` function secret. The deploy workflow sets
 it; in a manual setup you set it yourself (see
-[Configuring Supabase](../doc/src/content/docs/developers/supabase-configuration.mdx#edge-function-settings)),
+[Configuring Supabase](../supabase-configuration/#edge-function-settings)),
 otherwise the links are relative.
 
-## API keys
+## API Keys
 
 Keys are stored hashed in `api_keys` (no policy: only the service role reads
 it). Only an administrator can create one, so the first administrator account of

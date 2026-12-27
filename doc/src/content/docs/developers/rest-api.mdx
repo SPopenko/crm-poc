@@ -88,7 +88,7 @@ PostgREST generates the endpoints from the database schema: each table and view 
 | Applications          | `applications`, `application_stage_changes`, `interviews`, `recommendation_letters` | `applications_summary`, `interviews_summary`, `recommendation_letters_summary`, `submissions` |
 | Users and settings    | `staff`, `configuration`                                               | `init_state`                                               |
 
-To list vacancies on a website without a user account, use the [public vacancies API](https://github.com/SPopenko/crm-poc/blob/main/docs/public-api.md) with its own API key.
+To list vacancies on a website without a user account, use the [public vacancies API](../public-api) with its own API key.
 
 :::tip
 A PostgREST `GET` returns a list by default. To get a single item, add the header `Accept: application/vnd.pgrst.object+json`.

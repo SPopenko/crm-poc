@@ -14,7 +14,7 @@ import type { ApplicationSummary, Candidate, Vacancy } from "../types";
 import { AddToVacancyButton } from "./AddToVacancyButton";
 
 /**
- * Candidate profile "Applications (N)" section (E08): one row per
+ * Candidate profile "Applications (N)" section: one row per
  * application with an inline stage select (same dialogs as the board, via
  * useStageMove), time in stage, next interview and a link that opens the
  * application panel on the vacancy board. "Add to vacancy" adds the candidate to an

@@ -11,7 +11,7 @@ import {
 } from "./interviewForm";
 import { StageDialogFrame } from "./StageDialogFrame";
 
-/** Moves a scheduled interview to another date and time (flows.md §3) */
+/** Moves a scheduled interview to another date and time */
 export const RescheduleInterviewDialog = ({
   interview,
   candidateName,

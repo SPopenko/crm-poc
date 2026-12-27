@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { VacancyBulkCloseDialog } from "./VacancyBulkCloseDialog";
 import { VacancyBulkEditDialog } from "./VacancyBulkEditDialog";
 
-/** Buttons of the vacancy list's bulk bar: Edit, Close vacancies, Export (D13) */
+/** Buttons of the vacancy list's bulk bar: Edit, Close vacancies, Export (D19) */
 export const VacancyBulkActions = () => {
   const translate = useTranslate();
   const [dialog, setDialog] = useState<"edit" | "close" | null>(null);

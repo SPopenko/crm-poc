@@ -16,7 +16,7 @@ const OUTCOMES: InterviewOutcome[] = ["advance", "hold", "reject"];
 const RATINGS = [1, 2, 3, 4, 5];
 
 /**
- * "Log outcome" of an interview (flows.md §3): status, outcome, rating 1-5 and
+ * "Log outcome" of an interview: status, outcome, rating 1-5 and
  * feedback. `onSaved` receives the updated interview so the caller can act on
  * the outcome (advance offers the next stage, reject opens the rejection modal).
  */
