@@ -8,7 +8,7 @@ test.describe("recruiter opening a vacancy", () => {
       email: "rita@recruit.com",
       password: "password",
     });
-    const unit = await createUnit({
+    await createUnit({
       name: "Acme Hiring",
       staffId: staff.id,
     });
@@ -22,10 +22,8 @@ test.describe("recruiter opening a vacancy", () => {
         last_name,
         title: "Engineer",
         staff_id: staff.id,
-        unit_id: null,
       });
     }
-    void unit;
   });
 
   test("creates a vacancy, adds candidates and sees them in the first column", async ({

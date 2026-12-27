@@ -6,6 +6,9 @@ import { createDataProvider } from "@/components/atomic-crm/providers/fakerest";
 import type { Db } from "@/components/atomic-crm/providers/fakerest/dataGenerator/types";
 import { createCrmDb, StoryWrapper } from "@/test/StoryWrapper";
 import type { DataProvider } from "ra-core";
+import testCandidates from "../../../../test-data/candidates.csv?raw";
+import candidatesSample from "../candidates/candidates_export.csv?raw";
+import unitsSample from "./units_sample.csv?raw";
 import { DataImportButton } from "./DataImportButton";
 import { AllResources, SingleResource } from "./DataImportButton.stories";
 import type { ImportRow, ProcessImportBatch } from "./types";
@@ -147,6 +150,109 @@ describe("DataImportButton", () => {
     expect(units[0].size).toBeUndefined();
   });
 
+  it("stores the type by value or label, the region and the notes", async () => {
+    const { dataProvider, screen } = await renderImport(useUnitImport, [
+      {
+        name: "Unit 101",
+        unit_type: "regional-office",
+        region: "Kyiv",
+        notes: "Reachable on weekdays",
+      },
+      { name: "Unit 207", unit_type: "Field unit" },
+      { name: "Unit 303", unit_type: "" },
+    ]);
+
+    await screen.getByRole("button", { name: "run import" }).click();
+    await expect.element(screen.getByText("imported")).toBeVisible();
+
+    const { data: units } = await listAll(dataProvider, "units");
+    expect(units.map(({ unit_type }) => unit_type)).toEqual([
+      "regional-office",
+      "field-unit",
+      undefined,
+    ]);
+    expect(units[0]).toMatchObject({
+      region: "Kyiv",
+      notes: "Reachable on weekdays",
+    });
+  });
+
+  it("refuses only the row with an unknown unit type and names it", async () => {
+    const dataProvider = createDataProvider({
+      db: createCrmDb(),
+      latency: 0,
+      silent: true,
+    });
+    const screen = await render(
+      <StoryWrapper dataProvider={dataProvider}>
+        <DataImportButton resource="units" />
+      </StoryWrapper>,
+    );
+
+    await screen.getByRole("button", { name: "Import CSV" }).click();
+    await screen
+      .getByLabelText("CSV File")
+      .upload(
+        csvFile("units.csv", [
+          "name,unit_type",
+          "Unit 101,field-unit",
+          "Unit 207,Depot",
+        ]),
+      );
+    await screen.getByRole("button", { name: "Start import" }).click();
+
+    await expect
+      .element(
+        screen.getByText("Import complete. Imported 1 records, with 1 errors"),
+      )
+      .toBeVisible();
+    await expect
+      .element(screen.getByText(/Row 3: Unknown unit type "Depot"/))
+      .toBeVisible();
+
+    const { data: units } = await listAll(dataProvider, "units");
+    expect(units.map(({ name }) => name)).toEqual(["Unit 101"]);
+  });
+
+  it.each([
+    ["units", "units_sample.csv", unitsSample, 2],
+    ["candidates", "candidates_export.csv", candidatesSample, 2],
+    ["candidates", "test-data/candidates.csv", testCandidates, 200],
+  ] as const)(
+    "imports the shipped %s file %s with no refused row",
+    async (resource, fileName, content, rowCount) => {
+      const dataProvider = createDataProvider({
+        db: createCrmDb(),
+        latency: 0,
+        silent: true,
+      });
+      const screen = await render(
+        <StoryWrapper dataProvider={dataProvider}>
+          <DataImportButton resource={resource} />
+        </StoryWrapper>,
+      );
+
+      await screen.getByRole("button", { name: "Import CSV" }).click();
+      await screen
+        .getByLabelText("CSV File")
+        .upload(new File([content], fileName, { type: "text/csv" }));
+      await screen.getByRole("button", { name: "Start import" }).click();
+
+      await expect
+        .element(
+          screen.getByText(
+            `Import complete. Imported ${rowCount} records, with 0 errors`,
+          ),
+          { timeout: 60_000 },
+        )
+        .toBeVisible();
+
+      const { data: tags } = await listAll(dataProvider, "tags");
+      expect(tags.map(({ name }) => name)).not.toContain("possible-duplicate");
+    },
+    90_000,
+  );
+
   it("keeps the leading zero of the text columns of a unit CSV", async () => {
     const dataProvider = createDataProvider({
       db: createCrmDb(),
@@ -208,7 +314,7 @@ describe("DataImportButton", () => {
     ]);
   });
 
-  it("looks tags and units up again on the next import", async () => {
+  it("looks tags up again on the next import, and creates no unit", async () => {
     const dataProvider = createDataProvider({
       db: createCrmDb(),
       latency: 0,
@@ -243,24 +349,21 @@ describe("DataImportButton", () => {
     };
 
     await importFile(rows);
-    const { data: units } = await listAll(dataProvider, "units");
     const { data: tags } = await listAll(dataProvider, "tags");
-    expect(units).toHaveLength(1);
     expect(tags).toHaveLength(1);
-    await dataProvider.delete("units", { id: units[0].id });
     await dataProvider.delete("tags", { id: tags[0].id });
 
     await importFile(rows * 2);
 
-    const { data: newUnits } = await listAll(dataProvider, "units");
+    const { data: units } = await listAll(dataProvider, "units");
     const { data: newTags } = await listAll(dataProvider, "tags");
-    expect(newUnits).toHaveLength(1);
+    expect(units).toHaveLength(0);
     expect(newTags).toHaveLength(1);
     const { data: candidates } = await listAll(dataProvider, "candidates");
     expect(candidates.slice(rows)).toEqual(
       Array.from({ length: rows }, () =>
         expect.objectContaining({
-          unit_id: newUnits[0].id,
+          current_company: "Acme",
           tags: [newTags[0].id],
         }),
       ),

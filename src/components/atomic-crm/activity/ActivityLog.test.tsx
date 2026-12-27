@@ -8,12 +8,21 @@ const data = {
     buildUnit({ id: 1, name: "Unit Alpha" }),
     buildUnit({ id: 2, name: "Unit Bravo" }),
   ],
-  candidates: [buildCandidate({ id: 1, unit_id: 1 })],
-  candidate_notes: [],
+  candidates: [buildCandidate({ id: 1 })],
+  candidate_notes: [
+    {
+      id: 1,
+      candidate_id: 1,
+      date: "2025-02-01T10:00:00.000Z",
+      staff_id: 0,
+      status: "warm",
+      text: "Called about documents",
+    },
+  ],
 };
 
 describe("activity log", () => {
-  it("lists the latest records, or those of one unit only", async () => {
+  it("lists a unit's own creation only, with no candidate or note", async () => {
     const screen = await render(
       <StoryWrapper data={data}>
         <ActivityLog unitId={1} />
@@ -21,13 +30,28 @@ describe("activity log", () => {
     );
 
     await expect
-      .element(screen.getByText("Ada Lovelace", { exact: false }).first())
-      .toBeVisible();
-    await expect
       .element(screen.getByText("Unit Alpha", { exact: false }).first())
       .toBeVisible();
     await expect
       .element(screen.getByText("Unit Bravo", { exact: false }))
       .not.toBeInTheDocument();
+    await expect
+      .element(screen.getByText("Ada Lovelace", { exact: false }))
+      .not.toBeInTheDocument();
+    await expect
+      .element(screen.getByText("Called about documents"))
+      .not.toBeInTheDocument();
+  });
+
+  it("lists a candidate creation without a unit in the general log", async () => {
+    const screen = await render(
+      <StoryWrapper data={{ ...data, candidate_notes: [] }}>
+        <ActivityLog />
+      </StoryWrapper>,
+    );
+
+    await expect
+      .element(screen.getByText("Ada Lovelace", { exact: false }).first())
+      .toBeVisible();
   });
 });

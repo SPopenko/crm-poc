@@ -15,22 +15,18 @@ export async function getActivityLog(
   staffId?: Identifier,
 ) {
   const unitFilter = {} as any;
+  const filter = {} as any;
   if (unitId) {
     unitFilter.id = unitId;
   } else if (staffId) {
     unitFilter["staff_id@in"] = `(${staffId})`;
-  }
-
-  const filter = {} as any;
-  if (unitId) {
-    filter.unit_id = unitId;
-  } else if (staffId) {
     filter["staff_id@in"] = `(${staffId})`;
   }
 
   const [newUnits, newCandidatesAndNotes] = await Promise.all([
     getNewUnits(dataProvider, unitFilter),
-    getNewCandidatesAndNotes(dataProvider, filter),
+    // candidates and notes belong to no unit, as in the activity_log view
+    unitId ? [] : getNewCandidatesAndNotes(dataProvider, filter),
   ]);
   return (
     [...newUnits, ...newCandidatesAndNotes]
@@ -84,13 +80,6 @@ async function getNewCandidatesAndNotes(
   if (filter.staff_id) {
     recentCandidateNotesFilter.staff_id = filter.staff_id;
   }
-  if (filter.unit_id) {
-    // No unit_id field in candidateNote, filtering by related candidates instead.
-    // This filter is only valid if a unit has less than 250 candidate.
-    const candidateIds = candidates.map((candidate) => candidate.id).join(",");
-    recentCandidateNotesFilter["candidate_id@in"] = `(${candidateIds})`;
-  }
-
   const { data: candidateNotes } = await dataProvider.getList<CandidateNote>(
     "candidate_notes",
     {
@@ -100,19 +89,13 @@ async function getNewCandidatesAndNotes(
     },
   );
 
-  const newCandidates = candidates
-    .filter(
-      (candidate): candidate is Candidate & { unit_id: Identifier } =>
-        candidate.unit_id != null,
-    )
-    .map((candidate) => ({
-      id: `candidate.${candidate.id}.created`,
-      type: CANDIDATE_CREATED,
-      unit_id: candidate.unit_id,
-      staff_id: candidate.staff_id,
-      candidate,
-      date: candidate.first_seen,
-    }));
+  const newCandidates = candidates.map((candidate) => ({
+    id: `candidate.${candidate.id}.created`,
+    type: CANDIDATE_CREATED,
+    staff_id: candidate.staff_id,
+    candidate,
+    date: candidate.first_seen,
+  }));
 
   const newCandidateNotes = candidateNotes.map((candidateNote) => ({
     id: `candidateNote.${candidateNote.id}.created`,

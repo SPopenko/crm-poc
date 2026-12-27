@@ -48,7 +48,7 @@
   any other change, including the auth server's own `PUT /user` and the Supabase
   dashboard. Single sign-on accounts follow their identity provider.
 - A recruiter deletes an own vacancy only while it is open and has no
-  applications. Deleting a unit keeps the candidates linked to it.
+  applications. A candidate has no link to a unit: the employer is kept as text.
 
 ## Inbound email
 

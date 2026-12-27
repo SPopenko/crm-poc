@@ -136,9 +136,30 @@ describe("candidate CSV import", () => {
     const result = await runImport();
 
     expect(result).toMatchObject({ created: 1, errors: [] });
-    expect(created[0]).toMatchObject({ skills: ["93"] });
-    expect(created[0].unit_id).toBeDefined();
+    expect(created[0]).toMatchObject({
+      current_company: "93",
+      skills: ["93"],
+    });
     expect(created[0].tags).toHaveLength(1);
+  });
+
+  it("stores the employer of older columns as current_company, which wins when filled", async () => {
+    const created = renderImport([
+      row({ unit: "North Unit", unit_name: "Ignored" }),
+      row({ unit_name: "South Unit" }),
+      row({ current_company: "Acme", unit: "Ignored" }),
+      { ...row({}), unit_id: "7" } as CandidateImportSchema,
+    ]);
+
+    await runImport();
+
+    expect(created.map(({ current_company }) => current_company)).toEqual([
+      "North Unit",
+      "South Unit",
+      "Acme",
+      undefined,
+    ]);
+    expect(created.every((data) => !("unit_id" in data))).toBe(true);
   });
 
   it("does not flag the corrected row after a refused one with the same phone", async () => {

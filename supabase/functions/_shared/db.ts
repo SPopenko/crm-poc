@@ -31,7 +31,6 @@ export interface CandidatesTable {
   last_seen: Date | null;
   status: string | null;
   tags: number[] | null;
-  unit_id: number | null;
   staff_id: number | null;
   linkedin_url: string | null;
   current_company: string | null;

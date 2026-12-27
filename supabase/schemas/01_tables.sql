@@ -49,11 +49,11 @@ create table public.candidates (
     last_seen timestamp with time zone,
     status text,
     tags bigint[],
-    unit_id bigint,
     staff_id bigint,
     linkedin_url text,
     email_jsonb jsonb,
     phone_jsonb jsonb,
+    -- The employer, as text: see adr/ADR-0252-candidate-employer-is-text.md
     current_company text,
     location text,
     skills text[] not null default '{}'::text[],
@@ -373,9 +373,6 @@ alter table public.units
     add constraint units_staff_id_fkey foreign key (staff_id) references public.staff(id);
 
 alter table public.candidates
-    add constraint candidates_unit_id_fkey foreign key (unit_id) references public.units(id) on update cascade on delete set null;
-
-alter table public.candidates
     add constraint candidates_staff_id_fkey foreign key (staff_id) references public.staff(id);
 
 alter table public.candidate_notes
@@ -477,7 +474,6 @@ alter table only public.candidate_notes
 --
 
 create index candidate_notes_candidate_id_idx on public.candidate_notes using btree (candidate_id);
-create index candidates_unit_id_idx on public.candidates using btree (unit_id);
 create index candidate_notes_application_id_idx on public.candidate_notes using btree (application_id);
 create index tasks_application_id_idx on public.tasks using btree (application_id);
 create index tasks_interview_id_idx on public.tasks using btree (interview_id);

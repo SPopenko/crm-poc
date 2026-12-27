@@ -29,7 +29,7 @@ Examples:
 - "SELECT title, unit_name, active_count FROM vacancies_summary WHERE status = 'active' ORDER BY active_count DESC"
 - "SELECT COUNT(*) as total_tasks, type FROM tasks WHERE done_date IS NULL GROUP BY type"
 - "SELECT id, text, type, due_date FROM tasks WHERE staff_id = current_staff_id() AND done_date IS NULL ORDER BY due_date"
-- "SELECT c.first_name, c.last_name, co.name as unit_name FROM candidates c JOIN units co ON c.unit_id = co.id WHERE co.city = 'Kyiv'"`;
+- "SELECT c.first_name, c.last_name, c.current_company, v.title as vacancy FROM candidates c JOIN applications a ON a.candidate_id = c.id JOIN vacancies v ON v.id = a.vacancy_id WHERE v.status = 'active'"`;
 
 export const MUTATE_DESCRIPTION = `Create, update, or delete data in the user's CRM instance using SQL.
 

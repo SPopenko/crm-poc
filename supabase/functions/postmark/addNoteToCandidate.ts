@@ -2,68 +2,20 @@ import { supabaseAdmin } from "../_shared/supabaseAdmin.ts";
 import type { Attachment } from "./extractAndUploadAttachments.ts";
 import { MAIL_PROVIDERS } from "./mailProvider.const.ts";
 
-export const getOrCreateUnitFromDomain = async ({
-  domain,
-  staffId,
-  unitName,
-  website,
-}: {
-  domain: string;
-  staffId: number;
-  unitName: string;
-  website: string;
-}) => {
-  if (MAIL_PROVIDERS.includes(domain)) {
-    // We don't want to create units for generic mail providers, as they are not really units and it would pollute the database with useless entries.
-    return null;
-  }
-
-  // Check if the unit already exists
-  const { data: existingUnit, error: fetchUnitError } = await supabaseAdmin
-    .from("units")
-    .select("*")
-    .or(`website.eq.${website},name.eq.${unitName},name.eq.${domain}`)
-    .order("id", { ascending: true })
-    .limit(1)
-    .maybeSingle();
-  if (fetchUnitError) {
-    throw new Error(
-      `Could not fetch units from database, name: ${domain}, error: ${fetchUnitError.message}`,
-    );
-  }
-
-  if (existingUnit) {
-    return existingUnit;
-  }
-
-  const { data: newUnits, error: createUnitError } = await supabaseAdmin
-    .from("units")
-    .insert({ name: unitName, staff_id: staffId, website })
-    .select();
-  if (createUnitError) {
-    throw new Error(
-      `Could not create unit in database, domain: ${domain}, error: ${createUnitError.message}`,
-    );
-  }
-  return newUnits[0];
-};
-
 export const getOrCreateCandidateFromEmailInfo = async ({
   email,
   firstName,
   lastName,
   staffId,
   domain,
-  unitName,
-  website,
+  employerName,
 }: {
   email: string;
   firstName: string;
   lastName: string;
   staffId: number;
   domain: string;
-  unitName: string;
-  website: string;
+  employerName: string;
 }) => {
   // Check if the candidate already exists
   const { data: existingCandidate, error: fetchCandidateError } =
@@ -85,13 +37,6 @@ export const getOrCreateCandidateFromEmailInfo = async ({
     return existingCandidate;
   }
 
-  const unit = await getOrCreateUnitFromDomain({
-    domain,
-    staffId,
-    unitName,
-    website,
-  });
-
   // Create the candidate
   const { data: newCandidates, error: createCandidateError } =
     await supabaseAdmin
@@ -100,7 +45,10 @@ export const getOrCreateCandidateFromEmailInfo = async ({
         first_name: firstName,
         last_name: lastName,
         email_jsonb: [{ email, type: "Work" }],
-        unit_id: unit ? unit.id : null,
+        // a public mail provider names no employer
+        current_company: MAIL_PROVIDERS.includes(domain)
+          ? null
+          : employerName || null,
         staff_id: staffId,
         first_seen: new Date(),
         last_seen: new Date(),
@@ -164,8 +112,7 @@ export const addNoteToCandidate = async ({
   lastName,
   noteContent,
   attachments,
-  unitName,
-  website,
+  employerName,
 }: {
   staff: { id: number };
   staffEmail: string;
@@ -175,8 +122,7 @@ export const addNoteToCandidate = async ({
   lastName: string;
   noteContent: string;
   attachments: Attachment[];
-  unitName: string;
-  website: string;
+  employerName: string;
 }) => {
   const { candidate, error } = await getOrCreateCandidateFromEmailInfo({
     email,
@@ -184,8 +130,7 @@ export const addNoteToCandidate = async ({
     lastName,
     staffId: staff.id,
     domain,
-    unitName,
-    website,
+    employerName,
   })
     .then((candidate) => ({
       candidate,

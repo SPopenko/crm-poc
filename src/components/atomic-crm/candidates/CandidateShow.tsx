@@ -8,7 +8,6 @@ import {
 } from "ra-core";
 import type { ShowBaseProps } from "ra-core";
 import { useIsMobile } from "@/hooks/use-mobile";
-import { ReferenceField } from "@/components/admin/reference-field";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsList, TabsTrigger, TabsContent } from "@/components/ui/tabs";
 import { Button } from "@/components/ui/button";
@@ -18,7 +17,6 @@ import { Link, useSearchParams } from "react-router";
 
 import MobileHeader from "../layout/MobileHeader";
 import { MobileContent } from "../layout/MobileContent";
-import { UnitAvatar } from "../units/UnitAvatar";
 import { NotesIteratorMobile } from "../notes";
 import { NoteCreateSheet } from "../notes/NoteCreateSheet";
 import { TagsListEdit } from "./TagsListEdit";
@@ -140,16 +138,6 @@ const CandidateShowContentMobile = () => {
               <div className="inline-flex flex-wrap gap-x-1 text-sm text-muted-foreground">
                 <PositionLine record={record} />
               </div>
-            </div>
-            <div>
-              <ReferenceField
-                source="unit_id"
-                reference="units"
-                link="show"
-                className="no-underline"
-              >
-                <UnitAvatar />
-              </ReferenceField>
             </div>
           </div>
         </div>

@@ -1,7 +1,7 @@
 import { expect, test } from "./fixtures";
 
 test.describe("admin filtering by recruiter", () => {
-  test.beforeEach(async ({ createStaff, createUnit, createCandidate }) => {
+  test.beforeEach(async ({ createStaff, createCandidate }) => {
     const admin = await createStaff({
       administrator: true,
       email: "john@doe.com",
@@ -17,13 +17,7 @@ test.describe("admin filtering by recruiter", () => {
       password: "password",
     });
 
-    const unit = await createUnit({
-      name: "Smith Corp",
-      staffId: admin.id,
-    });
-
     await createCandidate({
-      unit_id: unit.id,
       first_name: "Ada",
       last_name: "Lovelace",
       staff_id: admin.id,
@@ -31,7 +25,6 @@ test.describe("admin filtering by recruiter", () => {
     });
 
     await createCandidate({
-      unit_id: unit.id,
       first_name: "Grace",
       last_name: "Hopper",
       staff_id: teammate.id,

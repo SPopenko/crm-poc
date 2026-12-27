@@ -19,7 +19,7 @@ select
     ('candidate.' || co.id || '.created') as id,
     'candidate.created' as type,
     co.first_seen as date,
-    co.unit_id,
+    null::bigint as unit_id,
     co.staff_id,
     null::json as unit,
     (to_jsonb(co.*) - 'fts')::json as candidate,
@@ -30,13 +30,12 @@ select
     ('candidateNote.' || cn.id || '.created') as id,
     'candidateNote.created' as type,
     cn.date,
-    co.unit_id,
+    null::bigint as unit_id,
     cn.staff_id,
     null::json as unit,
     null::json as candidate,
     (to_jsonb(cn.*) - 'fts')::json as candidate_note
-from public.candidate_notes cn
-    left join public.candidates co on co.id = cn.candidate_id;
+from public.candidate_notes cn;
 
 create or replace view public.units_summary with (security_invoker = on) as
 select
@@ -54,13 +53,11 @@ select
     c.unit_type,
     c.region,
     c.notes,
-    count(distinct co.id) as nb_candidates,
     count(distinct j.id) filter (where j.status = 'active') as nb_open_vacancies,
     (select count(*) from public.unit_contact_points cp where cp.unit_id = c.id) as nb_contact_points,
     coalesce(array_remove(array_agg(distinct j.staff_id) filter (where j.status = 'active'), null), '{}'::bigint[]) as open_recruiter_ids,
     count(distinct j.id) filter (where j.status = 'active' and j.staff_id is null) as nb_unassigned_open_vacancies
 from public.units c
-    left join public.candidates co on c.id = co.unit_id
     left join public.vacancies j on c.id = j.unit_id
 group by c.id;
 
@@ -77,7 +74,6 @@ select
     co.last_seen,
     co.status,
     co.tags,
-    co.unit_id,
     co.staff_id,
     co.linkedin_url,
     co.email_jsonb,
@@ -102,7 +98,6 @@ select
     co.candidate_code,
     (jsonb_path_query_array(co.email_jsonb, '$[*]."email"'))::text as email_fts,
     (jsonb_path_query_array(co.phone_jsonb, '$[*]."number"'))::text as phone_fts,
-    c.name as unit_name,
     count(distinct t.id) filter (where t.done_date is null) as nb_tasks,
     (
         select count(*)
@@ -115,8 +110,7 @@ select
     concat_ws(' ', co.city, co.location) as location_text
 from public.candidates co
     left join public.tasks t on co.id = t.candidate_id
-    left join public.units c on co.unit_id = c.id
-group by co.id, c.name;
+group by co.id;
 
 create or replace view public.vacancies_summary with (security_invoker = on) as
 select

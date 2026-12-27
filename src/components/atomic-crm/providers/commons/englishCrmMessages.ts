@@ -8,7 +8,6 @@ export const englishCrmMessages = {
         website: "Website",
         phone_number: "Phone number",
         created_at: "Created at",
-        nb_candidates: "Number of candidates",
         address: "Address",
         city: "City",
         country: "Country",
@@ -38,7 +37,6 @@ export const englishCrmMessages = {
       followed_by: "Followed by %{name}",
       followed_by_you: "Followed by you",
       no_candidates: "No candidate",
-      nb_candidates: "%{smart_count} candidate |||| %{smart_count} candidates",
       nb_open_vacancies: "open vacancy |||| open vacancies",
       candidates: "Candidates",
       autocomplete: {
@@ -62,7 +60,6 @@ export const englishCrmMessages = {
         last_name: "Last name",
         last_seen: "Last seen",
         title: "Title",
-        unit_id: "Unit",
         email_jsonb: "Email addresses",
         email: "Email",
         phone_jsonb: "Phone numbers",
@@ -93,8 +90,7 @@ export const englishCrmMessages = {
         followed_by_you: "Followed by you",
         status_none: "None",
       },
-      position_at: "%{title} at",
-      position_at_unit: "%{title} at %{unit}",
+      position_at_employer: "%{title} at %{employer}",
       empty: {
         description: "It seems your candidate list is empty.",
         title: "No candidates found",
@@ -587,7 +583,6 @@ export const englishCrmMessages = {
       added_note: "%{name} added a note about",
       you_added_note: "You added a note about",
       at_unit: "at",
-      to: "to",
       load_more: "Load more activity",
     },
     dashboard: {
