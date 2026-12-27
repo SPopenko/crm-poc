@@ -90,8 +90,6 @@ export const buildCandidate = (
   overrides: Partial<Candidate> = {},
 ): Candidate => ({
   background: "",
-  unit_id: null,
-  unit_name: undefined,
   citizenship: "UA",
   date_of_birth: "1990-05-01",
   email_jsonb: [{ email: "ada@example.com", type: "Work" }],

@@ -295,7 +295,6 @@ const main = async () => {
     db.candidates as unknown as Row[],
     (row) => ({
       ...row,
-      unit_id: remap(unitIds, row.unit_id, "unit"),
       staff_id: staffMember(row.staff_id),
       // The database trigger issues the candidate ID, so the sequences advance.
       candidate_code: undefined,

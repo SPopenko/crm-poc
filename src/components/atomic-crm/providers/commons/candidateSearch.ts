@@ -6,7 +6,7 @@ import type { Candidate, SearchResourceName, SearchResult } from "../../types";
 /**
  * Filter key of the candidates list search box. Unlike `q` (name lookups in
  * autocompletes), it runs the full-text search: names, titles, current
- * unit, skills, locations, resume text and the candidate's notes.
+ * company, skills, locations, resume text and the candidate's notes.
  */
 export const CANDIDATE_SEARCH_FILTER = "search";
 

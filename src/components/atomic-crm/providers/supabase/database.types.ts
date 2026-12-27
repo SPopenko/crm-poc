@@ -480,7 +480,6 @@ export type Database = {
           status: string | null;
           tags: number[] | null;
           title: string | null;
-          unit_id: number | null;
         };
         ComputedFields: never;
         Insert: {
@@ -520,7 +519,6 @@ export type Database = {
           status?: string | null;
           tags?: number[] | null;
           title?: string | null;
-          unit_id?: number | null;
         };
         Update: {
           available_from?: string | null;
@@ -559,7 +557,6 @@ export type Database = {
           status?: string | null;
           tags?: number[] | null;
           title?: string | null;
-          unit_id?: number | null;
         };
         Relationships: [
           {
@@ -567,20 +564,6 @@ export type Database = {
             columns: ["staff_id"];
             isOneToOne: false;
             referencedRelation: "staff";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "candidates_unit_id_fkey";
-            columns: ["unit_id"];
-            isOneToOne: false;
-            referencedRelation: "units";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "candidates_unit_id_fkey";
-            columns: ["unit_id"];
-            isOneToOne: false;
-            referencedRelation: "units_summary";
             referencedColumns: ["id"];
           },
         ];
@@ -1404,8 +1387,6 @@ export type Database = {
           status: string | null;
           tags: number[] | null;
           title: string | null;
-          unit_id: number | null;
-          unit_name: string | null;
         };
         ComputedFields: never;
         Relationships: [
@@ -1414,20 +1395,6 @@ export type Database = {
             columns: ["staff_id"];
             isOneToOne: false;
             referencedRelation: "staff";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "candidates_unit_id_fkey";
-            columns: ["unit_id"];
-            isOneToOne: false;
-            referencedRelation: "units";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "candidates_unit_id_fkey";
-            columns: ["unit_id"];
-            isOneToOne: false;
-            referencedRelation: "units_summary";
             referencedColumns: ["id"];
           },
         ];
@@ -1682,7 +1649,6 @@ export type Database = {
           id: number;
           logo: Json | null;
           name: string;
-          nb_candidates: number | null;
           nb_contact_points: number | null;
           nb_open_vacancies: number | null;
           nb_unassigned_open_vacancies: number | null;

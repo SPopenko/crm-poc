@@ -1,10 +1,7 @@
 import {
   withLifecycleCallbacks,
-  type CreateParams,
-  type DataProvider,
   type Identifier,
   type ResourceCallbacks,
-  type UpdateParams,
 } from "ra-core";
 import fakeRestDataProvider from "ra-data-fakerest";
 
@@ -63,39 +60,6 @@ const processUnitLogo = async (params: any) => {
     },
   };
 };
-
-async function fetchAndUpdateUnitData(
-  params: UpdateParams<Candidate>,
-  dataProvider: DataProvider,
-): Promise<UpdateParams<Candidate>>;
-
-async function fetchAndUpdateUnitData(
-  params: CreateParams<Candidate>,
-  dataProvider: DataProvider,
-): Promise<CreateParams<Candidate>>;
-
-async function fetchAndUpdateUnitData(
-  params: CreateParams<Candidate> | UpdateParams<Candidate>,
-  dataProvider: DataProvider,
-): Promise<CreateParams<Candidate> | UpdateParams<Candidate>> {
-  const { data } = params;
-  const newData = { ...data };
-
-  if (!newData.unit_id) {
-    return params;
-  }
-
-  const { data: unit } = await dataProvider.getOne("units", {
-    id: newData.unit_id,
-  });
-
-  if (!unit) {
-    return params;
-  }
-
-  newData.unit_name = unit.name;
-  return { ...params, data: newData };
-}
 
 export interface CreateFakeRestDataProviderOptions {
   db?: Db;
@@ -158,8 +122,6 @@ export const createDataProvider = ({
     latency,
   );
   let taskUpdateType = TASK_DONE_NOT_CHANGED;
-  let unitsToUpdate:
-    { increment?: Identifier; decrement?: Identifier } | undefined = undefined;
   const getIdentity = async () =>
     authProvider?.getIdentity?.() ?? defaultAuthProvider.getIdentity?.();
   /** Same rule as the merge_candidates edge function */
@@ -183,23 +145,6 @@ export const createDataProvider = ({
         "Only an administrator can merge records that do not share a document number, phone or email",
       );
     }
-  };
-
-  const updateUnit = async (
-    unitId: Identifier,
-    updateFn: (unit: Unit) => Partial<Unit>,
-  ) => {
-    const { data: unit } = await dataProvider.getOne<Unit>("units", {
-      id: unitId,
-    });
-
-    return await dataProvider.update("units", {
-      id: unitId,
-      data: {
-        ...updateFn(unit),
-      },
-      previousData: unit,
-    });
   };
 
   const foundationRules = createFoundationRules({
@@ -500,67 +445,15 @@ export const createDataProvider = ({
       } satisfies ResourceCallbacks<StaffMember>,
       {
         resource: "candidates",
-        beforeCreate: async (createParams, dataProvider) => {
-          const params = {
-            ...createParams,
-            data: {
-              ...createParams.data,
-              first_seen:
-                createParams.data.first_seen ?? new Date().toISOString(),
-              last_seen:
-                createParams.data.last_seen ?? new Date().toISOString(),
-            },
-          };
-          return fetchAndUpdateUnitData(params, dataProvider);
-        },
-        afterCreate: async (result) => {
-          if (result.data.unit_id != null) {
-            await updateUnit(result.data.unit_id, (unit) => ({
-              nb_candidates: (unit.nb_candidates ?? 0) + 1,
-            }));
-          }
-
-          return result;
-        },
-        beforeUpdate: async (params) => {
-          if (params.data.unit_id != params.previousData.unit_id) {
-            unitsToUpdate = {};
-            if (params.data.unit_id != null) {
-              unitsToUpdate.increment = params.data.unit_id;
-            }
-            if (params.previousData.unit_id != null) {
-              unitsToUpdate.decrement = params.previousData.unit_id;
-            }
-          }
-
-          return fetchAndUpdateUnitData(params, dataProvider);
-        },
-        afterUpdate: async (result) => {
-          if (unitsToUpdate != null) {
-            if (unitsToUpdate.increment) {
-              await updateUnit(unitsToUpdate.increment, (unit) => ({
-                nb_candidates: (unit.nb_candidates ?? 0) + 1,
-              }));
-            }
-            if (unitsToUpdate.decrement) {
-              await updateUnit(unitsToUpdate.decrement, (unit) => ({
-                nb_candidates: (unit.nb_candidates ?? 0) - 1,
-              }));
-            }
-            unitsToUpdate = undefined;
-          }
-
-          return result;
-        },
-        afterDelete: async (result) => {
-          if (result.data.unit_id != null) {
-            await updateUnit(result.data.unit_id, (unit) => ({
-              nb_candidates: (unit.nb_candidates ?? 1) - 1,
-            }));
-          }
-
-          return result;
-        },
+        beforeCreate: async (createParams) => ({
+          ...createParams,
+          data: {
+            ...createParams.data,
+            first_seen:
+              createParams.data.first_seen ?? new Date().toISOString(),
+            last_seen: createParams.data.last_seen ?? new Date().toISOString(),
+          },
+        }),
       } satisfies ResourceCallbacks<Candidate>,
       {
         resource: "tasks",
@@ -649,25 +542,6 @@ export const createDataProvider = ({
         },
         beforeUpdate: async (params) => {
           return await processUnitLogo(params);
-        },
-        afterUpdate: async (result, dataProvider) => {
-          // get all candidates of the unit and for each candidate, update the unit_name
-          const { id, name } = result.data;
-          const { data: candidates } = await dataProvider.getList(
-            "candidates",
-            {
-              filter: { unit_id: id },
-              pagination: { page: 1, perPage: 1000 },
-              sort: { field: "id", order: "ASC" },
-            },
-          );
-
-          const candidateIds = candidates.map((candidate) => candidate.id);
-          await dataProvider.updateMany("candidates", {
-            ids: candidateIds,
-            data: { unit_name: name },
-          });
-          return result;
         },
       } satisfies ResourceCallbacks<Unit>,
       {

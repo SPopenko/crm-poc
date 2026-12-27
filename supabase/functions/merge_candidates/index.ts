@@ -62,7 +62,6 @@ function mergeCandidateData(winner: Candidate, loser: Candidate) {
     first_name: winner.first_name ?? loser.first_name,
     last_name: winner.last_name ?? loser.last_name,
     title: winner.title ?? loser.title,
-    unit_id: winner.unit_id ?? loser.unit_id,
     email_jsonb: JSON.stringify(mergedEmails) as any,
     phone_jsonb: JSON.stringify(mergedPhones) as any,
     linkedin_url: winner.linkedin_url || loser.linkedin_url,
@@ -79,7 +78,7 @@ function mergeCandidateData(winner: Candidate, loser: Candidate) {
     // Candidate profile: the survivor keeps its values, gaps are filled from
     // the merged record, and both skill sets are kept
     status: winner.status ?? loser.status,
-    current_company: winner.current_company ?? loser.current_company,
+    current_company: winner.current_company || loser.current_company,
     location: winner.location ?? loser.location,
     skills: mergeArraysUnique(winner.skills || [], loser.skills || []),
     expected_salary: winner.expected_salary ?? loser.expected_salary,

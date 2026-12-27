@@ -1,7 +1,7 @@
 import { expect, test } from "./fixtures";
 
 test.describe("user adding a task", () => {
-  test.beforeEach(async ({ createStaff, createCandidate, createUnit }) => {
+  test.beforeEach(async ({ createStaff, createCandidate }) => {
     const staff = await createStaff({
       first_name: "John",
       last_name: "Doe",
@@ -9,17 +9,11 @@ test.describe("user adding a task", () => {
       password: "password",
     });
 
-    const unit = await createUnit({
-      name: "Smith Corp",
-      staffId: staff.id,
-    });
-
     await createCandidate({
       first_name: "Jane",
       last_name: "Smith",
       title: "CEO",
       staff_id: staff.id,
-      unit_id: unit.id,
       notes: [{ text: "Met at a conference." }],
     });
 
@@ -28,7 +22,6 @@ test.describe("user adding a task", () => {
       last_name: "Johnson",
       title: "CTO",
       staff_id: staff.id,
-      unit_id: unit.id,
     });
 
     await createCandidate({
@@ -36,7 +29,6 @@ test.describe("user adding a task", () => {
       last_name: "Williams",
       title: "CFO",
       staff_id: staff.id,
-      unit_id: unit.id,
     });
   });
   test("user adding a task", async ({ page, isMobile, menu, dismissToast }) => {

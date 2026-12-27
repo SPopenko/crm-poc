@@ -153,7 +153,7 @@ begin
         limit row_limit)
         union all
         (select 'candidates', co.id, concat_ws(' ', co.first_name, co.last_name),
-            (select cc.name from public.units cc where cc.id = co.unit_id), co.id, null::bigint, co.first_seen,
+            co.current_company, co.id, null::bigint, co.first_seen,
             concat_ws(' · ', co.candidate_code,
                 (select string_agg(a.alias_code, ' ') from public.candidate_id_aliases a where a.candidate_id = co.id),
                 co.document_number, co.title, co.background,

@@ -12,19 +12,19 @@ describe("validateReadOnly", () => {
     ["simple SELECT", "SELECT * FROM candidates"],
     [
       "SELECT with WHERE",
-      "SELECT id, name FROM candidates WHERE created_at > NOW() - INTERVAL '30 days'",
+      "SELECT id, first_name FROM candidates WHERE first_seen > NOW() - INTERVAL '30 days'",
     ],
     [
       "SELECT with JOIN",
-      "SELECT c.name, co.name FROM candidates c JOIN units co ON c.unit_id = co.id",
+      "SELECT c.first_name, s.last_name FROM candidates c JOIN staff s ON c.staff_id = s.id",
     ],
     [
       "SELECT with subquery",
-      "SELECT * FROM candidates WHERE unit_id IN (SELECT id FROM units WHERE city = 'Kyiv')",
+      "SELECT * FROM candidates WHERE staff_id IN (SELECT id FROM staff WHERE administrator)",
     ],
     [
       "read-only CTE",
-      "WITH recent AS (SELECT * FROM candidates WHERE created_at > NOW() - INTERVAL '7 days') SELECT * FROM recent",
+      "WITH recent AS (SELECT * FROM candidates WHERE first_seen > NOW() - INTERVAL '7 days') SELECT * FROM recent",
     ],
     [
       "aggregate query",
@@ -32,9 +32,9 @@ describe("validateReadOnly", () => {
     ],
     [
       "window function",
-      "SELECT id, row_number() OVER (PARTITION BY unit_id ORDER BY created_at) FROM candidates",
+      "SELECT id, row_number() OVER (PARTITION BY staff_id ORDER BY first_seen) FROM candidates",
     ],
-    ["DISTINCT ON a column", "SELECT DISTINCT ON (unit_id) * FROM candidates"],
+    ["DISTINCT ON a column", "SELECT DISTINCT ON (staff_id) * FROM candidates"],
     [
       "DELETE in string literal",
       "SELECT * FROM candidates WHERE status = 'DELETE'",
@@ -45,7 +45,7 @@ describe("validateReadOnly", () => {
     ],
     [
       "UPDATE in string literal",
-      "SELECT * FROM candidates WHERE note = 'Please UPDATE your info'",
+      "SELECT * FROM candidates WHERE background = 'Please UPDATE your info'",
     ],
     [
       "DROP in block comment",
@@ -69,8 +69,8 @@ describe("validateReadOnly", () => {
   });
 
   it.each([
-    ["INSERT", "INSERT INTO candidates (name) VALUES ('test')"],
-    ["UPDATE", "UPDATE candidates SET name = 'test'"],
+    ["INSERT", "INSERT INTO candidates (first_name) VALUES ('test')"],
+    ["UPDATE", "UPDATE candidates SET first_name = 'test'"],
     ["DELETE", "DELETE FROM candidates WHERE id = 1"],
     [
       "writable CTE (DELETE)",
@@ -78,11 +78,11 @@ describe("validateReadOnly", () => {
     ],
     [
       "writable CTE (UPDATE)",
-      "WITH u AS (UPDATE candidates SET name = 'x' RETURNING *) SELECT * FROM u",
+      "WITH u AS (UPDATE candidates SET first_name = 'x' RETURNING *) SELECT * FROM u",
     ],
     [
       "writable CTE (INSERT)",
-      "WITH i AS (INSERT INTO candidates (name) VALUES ('x') RETURNING *) SELECT * FROM i",
+      "WITH i AS (INSERT INTO candidates (first_name) VALUES ('x') RETURNING *) SELECT * FROM i",
     ],
     ["DROP TABLE", "DROP TABLE candidates"],
     ["CREATE TABLE", "CREATE TABLE evil (id int)"],
@@ -183,15 +183,15 @@ describe("validateWrite", () => {
       "INSERT",
       "INSERT INTO candidates (first_name, last_name) VALUES ('John', 'Doe')",
     ],
-    ["UPDATE", "UPDATE candidates SET name = 'test' WHERE id = 1"],
+    ["UPDATE", "UPDATE candidates SET first_name = 'test' WHERE id = 1"],
     ["DELETE", "DELETE FROM candidates WHERE id = 1"],
     [
       "INSERT with RETURNING",
-      "INSERT INTO candidates (name) VALUES ('test') RETURNING id",
+      "INSERT INTO candidates (first_name) VALUES ('test') RETURNING id",
     ],
     [
       "UPDATE with subquery",
-      "UPDATE candidates SET unit_id = (SELECT id FROM units WHERE name = 'Acme') WHERE id = 1",
+      "UPDATE candidates SET staff_id = (SELECT id FROM staff WHERE last_name = 'Doe') WHERE id = 1",
     ],
     [
       "writable CTE with INSERT",

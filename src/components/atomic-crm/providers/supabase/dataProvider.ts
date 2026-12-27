@@ -363,7 +363,6 @@ const lifeCycleCallbacks: ResourceCallbacks[] = [
       return applyFullTextSearch([
         "first_name",
         "last_name",
-        "unit_name",
         "title",
         "email",
         "phone",

@@ -12,7 +12,6 @@ export const ukrainianCrmMessages = {
         website: "Вебсайт",
         phone_number: "Номер телефону",
         created_at: "Дата створення",
-        nb_candidates: "Кількість контактів",
         address: "Адреса",
         city: "Місто",
         country: "Країна",
@@ -42,8 +41,6 @@ export const ukrainianCrmMessages = {
       followed_by: "Веде %{name}",
       followed_by_you: "Ви ведете",
       no_candidates: "Немає контактів",
-      nb_candidates:
-        "%{smart_count} контакт |||| %{smart_count} контакти |||| %{smart_count} контактів",
       nb_open_vacancies:
         "відкрита вакансія |||| відкриті вакансії |||| відкритих вакансій",
       candidates: "Контакти",
@@ -68,7 +65,6 @@ export const ukrainianCrmMessages = {
         last_name: "Прізвище",
         last_seen: "Остання активність",
         title: "Посада",
-        unit_id: "Підрозділ",
         email_jsonb: "Адреси електронної пошти",
         email: "Електронна пошта",
         phone_jsonb: "Номери телефонів",
@@ -595,7 +591,6 @@ export const ukrainianCrmMessages = {
       added_note: "%{name} додає нотатку про",
       you_added_note: "Ви додали нотатку про",
       at_unit: "у",
-      to: "до",
       load_more: "Завантажити більше подій",
     },
     dashboard: {
