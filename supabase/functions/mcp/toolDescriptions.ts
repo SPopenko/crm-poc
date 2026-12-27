@@ -8,7 +8,7 @@ IMPORTANT: Before using this tool, you MUST call the get_schema tool first to un
 Use this tool when the user asks about their CRM data such as:
 - Candidates (candidates), units (units), vacancies (vacancies)
 - Applications, their pipeline stages, interviews and recommendation letters
-- Customer interactions and notes
+- Notes about candidates
 - Tasks and follow-ups
 - Custom fields and metadata
 

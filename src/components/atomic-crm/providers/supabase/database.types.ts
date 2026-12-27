@@ -34,37 +34,6 @@ export type Database = {
         };
         Relationships: [];
       };
-      applicant_source_archive: {
-        Row: {
-          candidate_id: number;
-          ip_hash: string;
-        };
-        ComputedFields: never;
-        Insert: {
-          candidate_id: number;
-          ip_hash: string;
-        };
-        Update: {
-          candidate_id?: number;
-          ip_hash?: string;
-        };
-        Relationships: [
-          {
-            foreignKeyName: "applicant_source_archive_candidate_id_fkey";
-            columns: ["candidate_id"];
-            isOneToOne: true;
-            referencedRelation: "candidates";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "applicant_source_archive_candidate_id_fkey";
-            columns: ["candidate_id"];
-            isOneToOne: true;
-            referencedRelation: "candidates_summary";
-            referencedColumns: ["id"];
-          },
-        ];
-      };
       application_stage_changes: {
         Row: {
           application_id: number;
@@ -420,21 +389,21 @@ export type Database = {
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "candidateNotes_candidate_id_fkey";
+            foreignKeyName: "candidate_notes_candidate_id_fkey";
             columns: ["candidate_id"];
             isOneToOne: false;
             referencedRelation: "candidates";
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "candidateNotes_candidate_id_fkey";
+            foreignKeyName: "candidate_notes_candidate_id_fkey";
             columns: ["candidate_id"];
             isOneToOne: false;
             referencedRelation: "candidates_summary";
             referencedColumns: ["id"];
           },
           {
-            foreignKeyName: "candidateNotes_staff_id_fkey";
+            foreignKeyName: "candidate_notes_staff_id_fkey";
             columns: ["staff_id"];
             isOneToOne: false;
             referencedRelation: "staff";
@@ -459,7 +428,6 @@ export type Database = {
           document_number: string | null;
           document_type: string | null;
           email_jsonb: Json | null;
-          expected_salary: number | null;
           first_name: string | null;
           first_seen: string | null;
           fts: unknown;
@@ -498,7 +466,6 @@ export type Database = {
           document_number?: string | null;
           document_type?: string | null;
           email_jsonb?: Json | null;
-          expected_salary?: number | null;
           first_name?: string | null;
           first_seen?: string | null;
           fts?: never;
@@ -536,7 +503,6 @@ export type Database = {
           document_number?: string | null;
           document_type?: string | null;
           email_jsonb?: Json | null;
-          expected_salary?: number | null;
           first_name?: string | null;
           first_seen?: string | null;
           fts?: never;
@@ -580,22 +546,6 @@ export type Database = {
         };
         Update: {
           config?: NonNullable<Json>;
-          id?: number;
-        };
-        Relationships: [];
-      };
-      favicons_excluded_domains: {
-        Row: {
-          domain: string;
-          id: number;
-        };
-        ComputedFields: never;
-        Insert: {
-          domain: string;
-          id?: number;
-        };
-        Update: {
-          domain?: string;
           id?: number;
         };
         Relationships: [];
@@ -748,7 +698,6 @@ export type Database = {
       };
       pipelines: {
         Row: {
-          archived_at: string | null;
           created_at: string;
           description: string | null;
           id: number;
@@ -757,7 +706,6 @@ export type Database = {
         };
         ComputedFields: never;
         Insert: {
-          archived_at?: string | null;
           created_at?: string;
           description?: string | null;
           id?: number;
@@ -765,7 +713,6 @@ export type Database = {
           name: string;
         };
         Update: {
-          archived_at?: string | null;
           created_at?: string;
           description?: string | null;
           id?: number;
@@ -1288,7 +1235,6 @@ export type Database = {
           stage_id: number;
           stage_kind: string;
           stage_name: string;
-          stage_position: number;
           submitted_at: string | null;
           submitted_by: number | null;
           title: string | null;
@@ -1401,7 +1347,6 @@ export type Database = {
           document_type: string | null;
           email_fts: string | null;
           email_jsonb: Json | null;
-          expected_salary: number | null;
           first_name: string | null;
           first_seen: string | null;
           gender: string | null;
@@ -1688,7 +1633,6 @@ export type Database = {
           id: number;
           logo: Json | null;
           name: string;
-          nb_contact_points: number | null;
           nb_open_vacancies: number | null;
           nb_unassigned_open_vacancies: number | null;
           notes: string | null;
@@ -1787,10 +1731,6 @@ export type Database = {
           p_vacancy_id: number;
         };
         Returns: Json;
-      };
-      can_work_application: {
-        Args: { application_id: number };
-        Returns: boolean;
       };
       can_work_vacancy: { Args: { vacancy_id: number }; Returns: boolean };
       candidate_check_char: {
@@ -1945,7 +1885,6 @@ export type Database = {
           document_type: string | null;
           email_fts: string | null;
           email_jsonb: Json | null;
-          expected_salary: number | null;
           first_name: string | null;
           first_seen: string | null;
           gender: string | null;

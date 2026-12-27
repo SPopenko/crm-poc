@@ -3,11 +3,7 @@ import {
   isRecommendedKind,
   isInProgressKind,
 } from "../../pipelines/stageKinds";
-import {
-  formatLetterNumber,
-  letterYear,
-  nextLetterSequence,
-} from "../../letters/letterTemplate";
+import { letterYear, nextFreeLetterNumber } from "../../letters/letterTemplate";
 import type { DataProvider, Identifier, RaRecord } from "ra-core";
 
 import { VacancyOwnershipError } from "../commons/vacancyRules";
@@ -109,7 +105,7 @@ export const createRecruitingMethods = ({
     const stages = await getPipelineStages(pipelineId);
     const rejected = stages.find((stage) => isDeclinedKind(stage.kind));
     if (!rejected) {
-      throw new Error("This pipeline has no rejected stage");
+      throw new Error("This pipeline has no Declined stage");
     }
     return rejected;
   };
@@ -348,7 +344,10 @@ export const createRecruitingMethods = ({
         id: vacancyId,
         data: {
           status,
-          closed_at: vacancy.closed_at ?? toDateString(now()),
+          // opened_at is the user's local date, which can be ahead of UTC
+          closed_at:
+            vacancy.closed_at ??
+            [toDateString(now()), vacancy.opened_at ?? ""].sort()[1],
           ...(closureReason !== undefined
             ? { closure_reason: closureReason }
             : {}),
@@ -406,14 +405,10 @@ export const createRecruitingMethods = ({
       getAll<RecommendationLetter>(dataProvider, "recommendation_letters", {}),
       deletedLetterNumbers(),
     ]);
-    return formatLetterNumber(
+    return nextFreeLetterNumber(
+      [...letters.map((letter) => letter.letter_number), ...deleted],
       numberFormat,
       year,
-      nextLetterSequence(
-        [...letters.map((letter) => letter.letter_number), ...deleted],
-        numberFormat,
-        year,
-      ),
     );
   };
 

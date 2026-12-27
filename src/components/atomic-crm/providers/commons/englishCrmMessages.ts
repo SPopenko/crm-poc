@@ -12,7 +12,7 @@ export const englishCrmMessages = {
         city: "City",
         country: "Country",
         description: "Description",
-        staff_id: "Account manager",
+        staff_id: "Recruiter",
       },
       empty: {
         description: "It seems your unit list is empty.",
@@ -58,7 +58,7 @@ export const englishCrmMessages = {
         phone_number: "Phone number",
         linkedin_url: "LinkedIn URL",
         background: "Background info (bio, how you met, etc)",
-        staff_id: "Account manager",
+        staff_id: "Recruiter",
         recruiter: "Recruiter",
       },
       action: {
@@ -202,7 +202,8 @@ export const englishCrmMessages = {
       },
       facts: {
         position_code: "Position %{code}",
-        openings_filled: "%{filled} of %{openings} openings filled",
+        openings_filled:
+          "%{filled} of %{openings} opening filled |||| %{filled} of %{openings} openings filled",
         label: "Vacancy facts",
       },
       details: {
@@ -470,7 +471,7 @@ export const englishCrmMessages = {
       rejection_reason_required: "A rejection reason is required",
       other_pipeline: "The target stage must belong to the same pipeline",
       no_entry_stage: "This pipeline has no stage to add candidates to",
-      no_rejected_stage: "This pipeline has no rejected stage",
+      no_rejected_stage: "This pipeline has no Declined stage",
       letter_stage: "A letter is issued for a move to Recommended",
       not_found: "The record was not found",
       in_use: "This record is in use, so it was not deleted",
@@ -639,7 +640,6 @@ export const englishCrmMessages = {
         closure_reasons: "Vacancy closure reasons",
       },
       units: {
-        currency: "Currency",
         unit_types: "Unit types",
       },
       reset_defaults: "Reset to Defaults",
@@ -713,10 +713,10 @@ export const englishCrmMessages = {
     },
     pipelines: {
       validation: {
-        one_placed: "A pipeline needs exactly one Placed stage.",
-        one_rejected: "A pipeline needs exactly one Rejected stage.",
-        one_active: "A pipeline needs at least one Active stage.",
-        first_active: "The first stage must be an Active stage.",
+        one_placed: "A pipeline needs exactly one Recommended stage.",
+        one_rejected: "A pipeline needs exactly one Declined stage.",
+        one_active: "A pipeline needs at least one In progress stage.",
+        first_active: "The first stage must be an In progress stage.",
         stage_name: "Every stage needs a name.",
       },
       stages: "Stages",

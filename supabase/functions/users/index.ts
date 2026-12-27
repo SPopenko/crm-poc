@@ -374,7 +374,7 @@ async function inviteUser(req: Request, currentUserStaffMember: any) {
       { administrator, disabled },
     );
   } catch (e) {
-    console.error("Error patching sale:", e);
+    console.error("Error updating staff member access:", e);
     return createErrorResponse(500, "Internal Server Error");
   }
 
@@ -554,7 +554,7 @@ async function patchUser(req: Request, currentUserStaffMember: any) {
       );
     }
   } catch (e) {
-    console.error("Error patching sale:", e);
+    console.error("Error updating staff member picture or emails:", e);
     return createErrorResponse(500, "Internal Server Error");
   }
 
@@ -604,7 +604,7 @@ async function patchUser(req: Request, currentUserStaffMember: any) {
       },
     );
   } catch (e) {
-    console.error("Error patching sale:", e);
+    console.error("Error updating staff member access:", e);
     return createErrorResponse(500, "Internal Server Error");
   }
 }

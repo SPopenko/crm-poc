@@ -40,7 +40,7 @@ When backend logic is needed:
 ## RLS enforcement pitfalls (security-critical)
 
 - A trigger/function that **counts rows to enforce a limit** (capacity, quota, balance, subscription depletion) must be `SECURITY DEFINER` with a fixed `search_path`, or delegate to one. A `SECURITY INVOKER` count runs under the caller's RLS, sees only the rows that caller may read, under-counts, and the limit silently never fires (e.g. `claim_apply_slot` is DEFINER: it counts rows of `apply_throttle`, which has no policies).
-- A `WITH CHECK` clause must constrain **every column a non-admin may set**, not just ownership. `with check (public.can_work_application(application_id))` alone lets the caller forge any other column (`status`, `type`, amounts, flags) via PostgREST — privilege escalation / payment bypass. Whitelist allowed values in the policy, a trigger, or a `CHECK` constraint; never trust a client-chosen `status`/`type`.
+- A `WITH CHECK` clause must constrain **every column a non-admin may set**, not just ownership. `with check (public.can_work_vacancy(vacancy_id))` alone lets the caller forge any other column (`status`, `type`, amounts, flags) via PostgREST — privilege escalation / payment bypass. Whitelist allowed values in the policy, a trigger, or a `CHECK` constraint; never trust a client-chosen `status`/`type`.
 
 ## Red Flags
 

@@ -10,8 +10,6 @@ import lightModeLogo from "./logos/logo_light.svg";
 export const defaultDarkModeLogo = darkModeLogo;
 export const defaultLightModeLogo = lightModeLogo;
 
-export const defaultCurrency = "USD";
-
 export const defaultTitle = "Recruiting CRM";
 
 export const defaultCandidateStatuses = [
@@ -84,7 +82,6 @@ export const defaultUnitTypes = [
 
 export const defaultConfiguration: ConfigurationContextValue = {
   unitTypes: defaultUnitTypes,
-  currency: defaultCurrency,
   candidateStatuses: defaultCandidateStatuses,
   candidateSources: defaultCandidateSources,
   rejectionReasons: defaultRejectionReasons,

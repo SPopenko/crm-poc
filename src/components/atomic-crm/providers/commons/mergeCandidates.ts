@@ -256,8 +256,6 @@ export const mergeCandidates = async (
         winnerCandidate.skills || [],
         loserCandidate.skills || [],
       ),
-      expected_salary:
-        winnerCandidate.expected_salary ?? loserCandidate.expected_salary,
       available_from:
         winnerCandidate.available_from ?? loserCandidate.available_from,
       source: winnerCandidate.source ?? loserCandidate.source,

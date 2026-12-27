@@ -7,7 +7,7 @@ import { CRM } from "@/components/atomic-crm/root/CRM";
  *  - title / darkModeLogo / lightModeLogo
  *  - candidateStatuses / candidateSources / rejectionReasons / closureReasons
  *  - unitTypes / noteTypes / taskTypes
- *  - letterTemplate / currency
+ *  - letterTemplate
  *  - dataProvider / authProvider / i18nProvider / store / dashboard / layout
  *
  * Logos must be an imported asset, an absolute URL, or a data URI — never a

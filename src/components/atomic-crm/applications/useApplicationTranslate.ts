@@ -56,8 +56,6 @@ export const applicationPanelMessages = {
   rating: "Rating",
   feedback: "Feedback",
   rating_label: "%{smart_count} out of 5",
-  format_video: "Video",
-  format_on_site: "On site",
   status_scheduled: "Scheduled",
   status_completed: "Completed",
   status_no_show: "No-show",
@@ -122,7 +120,7 @@ export const applicationPanelMessages = {
     "The letter cannot be issued: %{fields} missing on the record.",
   mark_filled: "Mark vacancy as filled",
   mark_filled_help:
-    "%{filled} of %{openings} openings filled with this recommendation",
+    "%{filled} of %{openings} opening filled with this recommendation |||| %{filled} of %{openings} openings filled with this recommendation",
   decline_rest:
     "Decline the %{smart_count} other active candidate |||| Decline the %{smart_count} other active candidates",
   decline_rest_help: "They move to Declined with the reason %{reason}",

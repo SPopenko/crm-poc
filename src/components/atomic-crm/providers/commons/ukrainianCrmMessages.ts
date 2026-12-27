@@ -16,7 +16,7 @@ export const ukrainianCrmMessages = {
         city: "Місто",
         country: "Країна",
         description: "Опис",
-        staff_id: "Менеджер акаунта",
+        staff_id: "Рекрутер",
       },
       empty: {
         description: "Схоже, список підрозділів порожній.",
@@ -62,15 +62,15 @@ export const ukrainianCrmMessages = {
         phone_number: "Номер телефону",
         linkedin_url: "Посилання на LinkedIn",
         background: "Додаткова інформація (біографія, де познайомились тощо)",
-        staff_id: "Менеджер акаунта",
+        staff_id: "Рекрутер",
         recruiter: "Рекрутер",
       },
       action: {
         create: "Створити кандидата",
         edit: "Редагувати кандидата",
         export_candidate: "Експортувати кандидата",
-        new: "Новий контакт",
-        show: "Переглянути контакт",
+        new: "Новий кандидат",
+        show: "Переглянути кандидата",
       },
       background: {
         last_activity_on: "Остання активність: %{date}",
@@ -81,8 +81,8 @@ export const ukrainianCrmMessages = {
       },
       position_at_employer: "%{title} у %{employer}",
       empty: {
-        description: "Схоже, список контактів порожній.",
-        title: "Контактів не знайдено",
+        description: "Схоже, список кандидатів порожній.",
+        title: "Кандидатів не знайдено",
       },
       placeholders: {
         skills: "Електроніка, домедична допомога...",
@@ -104,25 +104,26 @@ export const ukrainianCrmMessages = {
         },
       },
       list: {
-        error_loading: "Не вдалося завантажити контакти",
+        error_loading: "Не вдалося завантажити кандидатів",
       },
       show: {
-        error_loading: "Не вдалося завантажити контакт",
+        error_loading: "Не вдалося завантажити кандидата",
       },
       bulk_tag: {
         action: "Позначити тегом",
         back: "Назад до тегів",
         create_description:
-          "Створіть новий тег і застосуйте його до вибраних контактів.",
+          "Створіть новий тег і застосуйте його до вибраних кандидатів.",
         description:
-          "Виберіть наявний тег або створіть новий для вибраних контактів.",
-        empty: "Тегів ще немає. Створіть тег, щоб позначити вибрані контакти.",
-        error: "Не вдалося додати тег до контактів",
+          "Виберіть наявний тег або створіть новий для вибраних кандидатів.",
+        empty:
+          "Тегів ще немає. Створіть тег, щоб позначити вибраних кандидатів.",
+        error: "Не вдалося додати тег до кандидатів",
         removed:
-          "Тег вилучено з %{smart_count} контакту |||| Тег вилучено з %{smart_count} контактів |||| Тег вилучено з %{smart_count} контактів",
+          "Тег вилучено з %{smart_count} кандидата |||| Тег вилучено з %{smart_count} кандидатів |||| Тег вилучено з %{smart_count} кандидатів",
         success:
-          "Тег додано до %{smart_count} контакту |||| Тег додано до %{smart_count} контактів |||| Тег додано до %{smart_count} контактів",
-        title: "Додати тег до контактів",
+          "Тег додано до %{smart_count} кандидата |||| Тег додано до %{smart_count} кандидатів |||| Тег додано до %{smart_count} кандидатів",
+        title: "Додати тег до кандидатів",
       },
       merge: {
         action: "Об’єднати з дублікатом",
@@ -131,7 +132,7 @@ export const ukrainianCrmMessages = {
           "• ID %{code} залишається як псевдонім: пошук за ним відкриє збережений запис",
         current_candidate: "Цей запис (буде видалено)",
         description: "Об’єднайте цей запис із дублікатом тієї самої особи.",
-        error: "Не вдалося об’єднати контакти",
+        error: "Не вдалося об’єднати кандидатів",
         merging: "Об’єднання…",
         no_additional_data: "Немає додаткових даних для об’єднання",
         no_match:
@@ -144,7 +145,7 @@ export const ukrainianCrmMessages = {
           "Буде перенесено %{smart_count} заявку |||| Буде перенесено %{smart_count} заявки |||| Буде перенесено %{smart_count} заявок",
         phones_added:
           "Буде додано %{smart_count} номер телефону |||| Буде додано %{smart_count} номери телефону |||| Буде додано %{smart_count} номерів телефону",
-        success: "Контакти успішно об’єднано",
+        success: "Кандидатів успішно об’єднано",
         target_candidate: "Запис, який залишити",
         title: "Об’єднання дублікатів",
         warning_description:
@@ -158,7 +159,7 @@ export const ukrainianCrmMessages = {
       },
     },
     vacancies: {
-      name: "Вакансія |||| Вакансії",
+      name: "Вакансія |||| Вакансії |||| Вакансій",
       forcedCaseName: "Вакансія",
       fields: {
         title: "Назва",
@@ -206,7 +207,8 @@ export const ukrainianCrmMessages = {
       },
       facts: {
         position_code: "Позиція %{code}",
-        openings_filled: "Заповнено %{filled} з %{openings} позицій",
+        openings_filled:
+          "Заповнено %{filled} з %{openings} позиції |||| Заповнено %{filled} з %{openings} позицій |||| Заповнено %{filled} з %{openings} позицій",
         label: "Коротко про вакансію",
       },
       details: {
@@ -309,7 +311,7 @@ export const ukrainianCrmMessages = {
         "%{smart_count} день на етапі |||| %{smart_count} дні на етапі |||| %{smart_count} днів на етапі",
     },
     submissions: {
-      name: "Подання |||| Подання",
+      name: "Подання |||| Подання |||| Подань",
       fields: {
         candidate: "Кандидат",
         vacancy_title: "Вакансія",
@@ -320,13 +322,13 @@ export const ukrainianCrmMessages = {
       },
     },
     interviews: {
-      name: "Співбесіда |||| Співбесіди",
+      name: "Співбесіда |||| Співбесіди |||| Співбесід",
     },
     pipelines: {
-      name: "Воронка |||| Воронки",
+      name: "Воронка |||| Воронки |||| Воронок",
     },
     pipeline_stages: {
-      name: "Етап |||| Етапи",
+      name: "Етап |||| Етапи |||| Етапів",
     },
     notes: {
       name: "Нотатка |||| Нотатки |||| Нотаток",
@@ -335,7 +337,7 @@ export const ukrainianCrmMessages = {
         status: "Статус",
         date: "Дата",
         attachments: "Вкладення",
-        candidate_id: "Контакт",
+        candidate_id: "Кандидат",
       },
       action: {
         add: "Додати нотатку",
@@ -373,7 +375,7 @@ export const ukrainianCrmMessages = {
       },
     },
     staff: {
-      name: "Користувач |||| Користувачі",
+      name: "Користувач |||| Користувачі |||| Користувачів",
       fields: {
         first_name: "Ім’я",
         last_name: "Прізвище",
@@ -406,7 +408,7 @@ export const ukrainianCrmMessages = {
         text: "Опис",
         due_date: "Термін виконання",
         type: "Тип",
-        candidate_id: "Контакт",
+        candidate_id: "Кандидат",
         due_short: "термін",
       },
       action: {
@@ -431,7 +433,7 @@ export const ukrainianCrmMessages = {
       },
       empty: "Завдань ще немає",
       empty_list_hint:
-        "Тут з’являтимуться завдання, додані до ваших контактів.",
+        "Тут з’являтимуться завдання, додані до ваших кандидатів.",
       filters: {
         later: "Пізніше",
         overdue: "Прострочені",
@@ -443,7 +445,7 @@ export const ukrainianCrmMessages = {
       updated: "Завдання оновлено",
     },
     tags: {
-      name: "Тег |||| Теги",
+      name: "Тег |||| Теги |||| Тегів",
       action: {
         add: "Додати тег",
         create: "Створити новий тег",
@@ -476,8 +478,8 @@ export const ukrainianCrmMessages = {
       rejection_reason_required: "Вкажіть причину відмови",
       other_pipeline: "Цільовий етап має належати до тієї самої воронки",
       no_entry_stage: "У воронці немає етапу, куди можна додати кандидатів",
-      no_rejected_stage: "У воронці немає етапу відмови",
-      letter_stage: "Лист видають під час переходу до етапу «Рекомендований»",
+      no_rejected_stage: "У воронці немає етапу «Відхилено»",
+      letter_stage: "Лист видають під час переходу до етапу «Рекомендовано»",
       not_found: "Запис не знайдено",
       in_use: "Цей запис використовується, тому його не видалено",
       forbidden: "У вас немає прав на цю дію",
@@ -648,7 +650,6 @@ export const ukrainianCrmMessages = {
         closure_reasons: "Причини закриття вакансій",
       },
       units: {
-        currency: "Валюта",
         unit_types: "Типи підрозділів",
       },
       reset_defaults: "Скинути до типових",
@@ -723,10 +724,10 @@ export const ukrainianCrmMessages = {
     },
     pipelines: {
       validation: {
-        one_placed: "У воронці має бути рівно один етап «Працевлаштовано».",
+        one_placed: "У воронці має бути рівно один етап «Рекомендовано».",
         one_rejected: "У воронці має бути рівно один етап «Відхилено».",
-        one_active: "У воронці має бути щонайменше один активний етап.",
-        first_active: "Перший етап має бути активним.",
+        one_active: "У воронці має бути щонайменше один етап «У роботі».",
+        first_active: "Першим має бути етап «У роботі».",
         stage_name: "Кожен етап повинен мати назву.",
       },
       stages: "Етапи",
@@ -789,7 +790,7 @@ export const ukrainianCrmMessages = {
         "Інші адреси, з яких ви надсилаєте листи. Залиште поле порожнім, щоб видалити адресу.",
       inbound: {
         description:
-          "Ви можете надсилати листи на вхідну адресу вашого сервера, наприклад, додавши її в поле %{field}. Recruiting CRM обробить листи й додасть нотатки до відповідних контактів.",
+          "Ви можете надсилати листи на вхідну адресу вашого сервера, наприклад, додавши її в поле %{field}. Recruiting CRM обробить листи й додасть нотатки до відповідних кандидатів.",
         title: "Вхідна пошта",
       },
       mcp: {

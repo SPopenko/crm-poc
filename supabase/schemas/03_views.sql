@@ -54,7 +54,6 @@ select
     c.region,
     c.notes,
     count(distinct j.id) filter (where j.status = 'active') as nb_open_vacancies,
-    (select count(*) from public.unit_contact_points cp where cp.unit_id = c.id) as nb_contact_points,
     coalesce(array_remove(array_agg(distinct j.staff_id) filter (where j.status = 'active'), null), '{}'::bigint[]) as open_recruiter_ids,
     count(distinct j.id) filter (where j.status = 'active' and j.staff_id is null) as nb_unassigned_open_vacancies
 from public.units c
@@ -81,7 +80,6 @@ select
     co.current_company,
     co.location,
     co.skills,
-    co.expected_salary,
     co.available_from,
     co.source,
     co.consent_legal_basis,
@@ -158,7 +156,8 @@ select
             join public.pipeline_stages ps on ps.id = a.stage_id
         where a.vacancy_id = j.id and ps.kind = 'recommended'
     ) as placed_count,
-    (coalesce(j.closed_at, current_date) - j.opened_at) as days_open,
+    -- the opening date is the user's local one, which can be ahead of the server
+    greatest(coalesce(j.closed_at, current_date) - j.opened_at, 0) as days_open,
     array_to_string(j.skills, ' ') as skills_text
 from public.vacancies j
     left join public.units c on c.id = j.unit_id
@@ -180,7 +179,6 @@ select
     c.name as unit_name,
     ps.name as stage_name,
     ps.kind as stage_kind,
-    ps.position as stage_position,
     extract(day from now() - a.stage_entered_at)::integer as days_in_stage,
     (
         select min(i.scheduled_at)

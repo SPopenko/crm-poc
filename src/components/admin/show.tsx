@@ -98,12 +98,12 @@ export interface ShowViewProps {
  * custom data fetching logic with ShowBase.
  *
  * @example
- * import { ShowBase, ShowView, SimpleShowLayout } from '@/components/admin';
+ * import { ShowBase, ShowView } from '@/components/admin';
  *
  * export const PostShow = () => (
  *     <ShowBase>
  *         <ShowView>
- *             <SimpleShowLayout>...</SimpleShowLayout>
+ *             <div>...</div>
  *         </ShowView>
  *     </ShowBase>
  * );

@@ -21,7 +21,7 @@ import {
 
 /**
  * Profile header: avatar, name, pronouns, "Title at Employer", location and,
- * for candidates, the expected salary, availability, skills and status chips.
+ * for candidates, availability, skills and status chips.
  */
 export const CandidateHeader = () => {
   const record = useRecordContext<Candidate>();
