@@ -154,6 +154,9 @@ export type InterviewSummary = Interview & {
   last_name: string;
   vacancy_title: string;
   unit_name?: string | null;
+  /** Kind of the application's current stage */
+  stage_kind: StageKind;
+  vacancy_status: Vacancy["status"];
 };
 
 export type Interview = {

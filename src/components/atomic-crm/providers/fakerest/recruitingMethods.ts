@@ -5,6 +5,7 @@ import {
 } from "../../pipelines/stageKinds";
 import {
   formatLetterNumber,
+  letterYear,
   nextLetterSequence,
 } from "../../letters/letterTemplate";
 import type { DataProvider, Identifier, RaRecord } from "ra-core";
@@ -19,6 +20,7 @@ import type {
   CloseVacancyAsFilledParams,
   CloseVacancyAsFilledResult,
   ApplicationPosition,
+  AuditLogEntry,
   Candidate,
   IssueRecommendationLetterParams,
   Vacancy,
@@ -28,6 +30,7 @@ import type {
   RecommendationLetter,
   ReplacePipelineStageParams,
 } from "../../types";
+import { createInterviewRules } from "./interviewRules";
 
 /**
  * The recruiting steps of the demo provider. In Supabase each one is a database
@@ -72,6 +75,11 @@ export const createRecruitingMethods = ({
   assertAdministrator,
   now = () => new Date(),
 }: RecruitingDependencies) => {
+  const { cancelFutureInterviews } = createInterviewRules({
+    dataProvider,
+    now,
+  });
+
   const assertActive = (vacancy: Vacancy) => {
     if (vacancy.status !== "active") throw new Error("The vacancy is closed");
   };
@@ -169,6 +177,9 @@ export const createRecruitingMethods = ({
       "applications",
       { id: application.id, data, previousData: application },
     );
+    if (isDeclinedKind(toStage.kind)) {
+      await cancelFutureInterviews([application.id]);
+    }
     await logStageChange(
       application.id,
       fromStage,
@@ -345,6 +356,12 @@ export const createRecruitingMethods = ({
         previousData: vacancy,
       },
     );
+    const applications = await getAll<Application>(
+      dataProvider,
+      "applications",
+      { vacancy_id: vacancyId },
+    );
+    await cancelFutureInterviews(applications.map(({ id }) => id));
     return { vacancy: updatedVacancy, rejectedCount };
   };
 
@@ -385,21 +402,31 @@ export const createRecruitingMethods = ({
     numberFormat,
     year,
   }: NextLetterNumberParams): Promise<string> => {
-    const letters = await getAll<RecommendationLetter>(
-      dataProvider,
-      "recommendation_letters",
-      {},
-    );
+    const [letters, deleted] = await Promise.all([
+      getAll<RecommendationLetter>(dataProvider, "recommendation_letters", {}),
+      deletedLetterNumbers(),
+    ]);
     return formatLetterNumber(
       numberFormat,
       year,
       nextLetterSequence(
-        letters.map((letter) => letter.letter_number),
+        [...letters.map((letter) => letter.letter_number), ...deleted],
         numberFormat,
         year,
       ),
     );
   };
+
+  /** Like deleted_letter_numbers: from the audit log, never used again */
+  const deletedLetterNumbers = async (): Promise<string[]> =>
+    (
+      await getAll<AuditLogEntry>(dataProvider, "audit_log", {
+        entity: "letter",
+        action: "delete",
+      })
+    ).map(
+      (entry) => (entry.old_value as { letter_number: string }).letter_number,
+    );
 
   const issueRecommendationLetter = async ({
     applicationId,
@@ -427,14 +454,14 @@ export const createRecruitingMethods = ({
       letterNumber?.trim() ||
       (await nextLetterNumber({
         numberFormat,
-        year: new Date(decisionDate).getFullYear(),
+        year: letterYear(decisionDate),
       }));
     const { total } = await dataProvider.getList("recommendation_letters", {
       filter: { letter_number: number },
       pagination: { page: 1, perPage: 1 },
       sort: { field: "id", order: "ASC" },
     });
-    if (total) {
+    if (total || (await deletedLetterNumbers()).includes(number)) {
       // the message of the database constraint, which the dialog recognizes
       throw new Error("recommendation_letters_letter_number_key");
     }

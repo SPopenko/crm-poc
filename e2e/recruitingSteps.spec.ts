@@ -11,13 +11,18 @@ const client = () =>
     auth: { autoRefreshToken: false, persistSession: false },
   });
 
-const signedIn = async (email: string): Promise<Steps> => {
+const signedInClient = async (email: string) => {
   const supabase = client();
   await supabase.auth.signInWithPassword({ email, password: "password" });
-  return createRpcRecruitingMethods((fn, args) =>
+  return supabase;
+};
+
+const stepsOf = (supabase: ReturnType<typeof client>): Steps =>
+  createRpcRecruitingMethods((fn, args) =>
     supabase.rpc(fn, args),
   ) as unknown as Steps;
-};
+
+const signedIn = async (email: string) => stepsOf(await signedInClient(email));
 
 const insert = async <T = { id: number }>(
   table: string,
@@ -89,9 +94,10 @@ for (const scenario of SCENARIOS) {
       },
     ]);
 
+    const ownerClient = await signedInClient(owner.email);
     const observed = await scenario
       .run({
-        owner: await signedIn(owner.email),
+        owner: stepsOf(ownerClient),
         other: await signedIn(other.email),
         admin: await signedIn(admin.email),
         vacancyId: vacancy.id,
@@ -102,8 +108,30 @@ for (const scenario of SCENARIOS) {
           recommended: stages[2].id,
           declined: stages[3].id,
         },
+        staffIds: { owner: owner.id, other: other.id },
+        insert: async (resource, data) =>
+          (await insert(resource, [data]))[0].id,
+        updateInterview: async (id, data) => {
+          const { error } = await ownerClient
+            .from("interviews")
+            .update(data)
+            .eq("id", id);
+          if (error) throw new Error(error.message);
+        },
+        unassignVacancy: async () =>
+          adminSupabase
+            .from("vacancies")
+            .update({ staff_id: null })
+            .eq("id", vacancy.id)
+            .throwOnError(),
         read: async (resource) =>
           (await adminSupabase.from(resource).select().order("id")).data!,
+        deleteLetter: async (id) => {
+          await adminSupabase
+            .from("recommendation_letters")
+            .delete()
+            .eq("id", id);
+        },
       })
       .finally(async () => {
         await adminSupabase.from("vacancies").delete().eq("id", vacancy.id);

@@ -38,6 +38,16 @@ export const applicationPanelMessages = {
   outcome_saved: "Interview outcome saved",
   date: "Date",
   time: "Time",
+  reschedule: "Reschedule",
+  reschedule_title: "Reschedule the interview with %{name}",
+  interview_rescheduled: "Interview rescheduled",
+  cancel_action: "Cancel",
+  cancel_interview: "Cancel interview",
+  keep_interview: "Keep interview",
+  cancel_interview_title: "Cancel the interview with %{name}?",
+  cancel_interview_body:
+    "Its task is closed. A cancelled interview cannot be scheduled again; you can create a new one.",
+  interview_cancelled: "Interview cancelled",
   duration: "Duration (minutes)",
   minutes_short: "%{count} min",
   format: "Format",
@@ -113,6 +123,8 @@ export const applicationPanelMessages = {
   decision_comment: "Comment",
   letter_attached_note:
     "Letter %{number} will be attached to the candidate record. Missing data blocks issuing.",
+  letter_interview_without_result:
+    "An interview has no result yet, so the letter does not mention it. Log its outcome first if it took place.",
   letter_number_taken:
     "This letter number is already used. Check the new number and confirm again.",
   letter_missing:

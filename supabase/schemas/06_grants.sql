@@ -67,6 +67,12 @@ grant execute on function public.stamp_submission() to service_role;
 
 revoke all on function public.assign_record_id() from public, anon, authenticated;
 grant execute on function public.assign_record_id() to service_role;
+revoke all on function public.cancel_interviews_on_decline() from public, anon, authenticated;
+grant execute on function public.cancel_interviews_on_decline() to service_role;
+revoke all on function public.cancel_interviews_on_vacancy_close() from public, anon, authenticated;
+grant execute on function public.cancel_interviews_on_vacancy_close() to service_role;
+revoke all on function public.sync_interview_task() from public, anon, authenticated;
+grant execute on function public.sync_interview_task() to service_role;
 
 -- Table grants
 grant all on table public.units to authenticated;
@@ -157,6 +163,8 @@ revoke all on table public.apply_throttle from anon, authenticated;
 grant all on table public.apply_throttle to service_role;
 revoke all on function public.claim_apply_slot(text, text, bigint, integer, integer, integer, integer) from public, anon, authenticated;
 grant execute on function public.claim_apply_slot(text, text, bigint, integer, integer, integer, integer) to service_role;
+revoke all on function public.submit_public_application(bigint, jsonb) from public, anon, authenticated;
+grant execute on function public.submit_public_application(bigint, jsonb) to service_role;
 
 grant all on table public.candidates_summary to authenticated;
 grant all on table public.candidates_summary to service_role;
@@ -229,6 +237,10 @@ revoke all on function public.close_vacancy(bigint, text, text, boolean, text) f
 grant execute on function public.close_vacancy(bigint, text, text, boolean, text) to authenticated, service_role;
 revoke all on function public.replace_pipeline_stage(bigint, bigint) from public, anon;
 grant execute on function public.replace_pipeline_stage(bigint, bigint) to authenticated, service_role;
+revoke all on function public.check_letter_number_unused() from public, anon, authenticated;
+grant execute on function public.check_letter_number_unused() to service_role;
+revoke all on function public.deleted_letter_numbers() from public, anon;
+grant execute on function public.deleted_letter_numbers() to authenticated, service_role;
 revoke all on function public.next_letter_number(text, integer) from public, anon;
 grant execute on function public.next_letter_number(text, integer) to authenticated, service_role;
 revoke all on function public.issue_recommendation_letter(bigint, bigint, date, text, text, text, text, text, text, boolean, boolean, text, text) from public, anon;

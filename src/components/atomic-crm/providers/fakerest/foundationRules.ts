@@ -7,6 +7,7 @@ import type {
   CandidateIdAlias,
   Candidate,
   Interview,
+  RecommendationLetter,
   Vacancy,
   StaffMember,
 } from "../../types";
@@ -17,6 +18,7 @@ import {
   VacancyOwnershipError,
   type Recruiter,
 } from "../commons/vacancyRules";
+import { createInterviewRules } from "./interviewRules";
 
 /**
  * The wave 0 database rules of the v1.1 foundation, for the FakeRest provider:
@@ -47,6 +49,8 @@ export const createFoundationRules = ({
   getCurrentStaffId,
   now = () => new Date(),
 }: FoundationRulesDependencies) => {
+  const interviewRules = createInterviewRules({ dataProvider, now });
+
   const getAll = async <T extends { id: Identifier }>(resource: string) =>
     (
       await dataProvider.getList<T>(resource, {
@@ -114,6 +118,32 @@ export const createFoundationRules = ({
     }
   };
 
+  /** A deleted letter leaves its number behind, so it is never used again */
+  const logDeletedLetter = async (id: Identifier) => {
+    const { data } = await dataProvider.getOne<RecommendationLetter>(
+      "recommendation_letters",
+      { id },
+    );
+    // the references only: the demo purge does not clear audit rows
+    const { application_id, candidate_id, vacancy_id, letter_number } = data;
+    await dataProvider.create<AuditLogEntry>("audit_log", {
+      data: {
+        entity: "letter",
+        entity_id: id,
+        action: "delete",
+        old_value: {
+          id,
+          application_id,
+          candidate_id,
+          vacancy_id,
+          letter_number,
+        },
+        staff_id: (await getCurrentStaffId()) ?? null,
+        created_at: now().toISOString(),
+      },
+    });
+  };
+
   /** Candidate IDs already issued, merged-away ones included: never reused */
   const issueCandidateCode = async (citizenship: string | null | undefined) => {
     const [candidates, aliases] = await Promise.all([
@@ -168,6 +198,17 @@ export const createFoundationRules = ({
   ];
   callbacks.push(
     {
+      resource: "recommendation_letters",
+      beforeDelete: async (params) => {
+        await logDeletedLetter(params.id);
+        return params;
+      },
+      beforeDeleteMany: async (params) => {
+        for (const id of params.ids) await logDeletedLetter(id);
+        return params;
+      },
+    },
+    {
       resource: "units",
       beforeDelete: async (params) => {
         const recruiter = await getRecruiter();
@@ -201,6 +242,16 @@ export const createFoundationRules = ({
           params.previousData as unknown as Record<string, unknown>,
           { ...params.previousData, ...params.data } as Record<string, unknown>,
         );
+        // the edit form can close a vacancy, not only the recruiting steps
+        const { status = params.previousData.status } = params.data;
+        if (params.previousData.status === "active" && status !== "active") {
+          const applications = await getAll<Application>("applications");
+          await interviewRules.cancelFutureInterviews(
+            applications
+              .filter((row) => String(row.vacancy_id) === String(params.id))
+              .map((row) => row.id),
+          );
+        }
         return params;
       },
     },
@@ -242,6 +293,14 @@ export const createFoundationRules = ({
           { id: (params.previousData as Interview).application_id },
         );
         await assertCanWorkVacancy(application.data.vacancy_id);
+        const { data: stored } = await dataProvider.getOne<Interview>(
+          "interviews",
+          { id: params.id },
+        );
+        await interviewRules.followInterview(stored, {
+          ...stored,
+          ...params.data,
+        });
         return params;
       },
     },

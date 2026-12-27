@@ -150,6 +150,11 @@ create or replace trigger stamp_letter_trigger
     before insert or update on public.recommendation_letters
     for each row execute function public.stamp_letter();
 
+-- The number of a deleted letter is never used again, whoever inserts
+create or replace trigger check_letter_number_trigger
+    after insert on public.recommendation_letters
+    for each row execute function public.check_letter_number_unused();
+
 -- A Filled or Cancelled vacancy stays closed
 create or replace trigger protect_closed_vacancy_trigger
     before update on public.vacancies
@@ -198,3 +203,20 @@ create or replace trigger "00_assign_record_id"
 create or replace trigger "00_assign_record_id"
     before insert or update on public.unit_contact_points
     for each row execute function public.assign_record_id();
+
+-- A declined application or a closed vacancy cancels its future interviews, and
+-- the task of an interview follows it
+create or replace trigger cancel_interviews_on_decline_trigger
+    after update of stage_id on public.applications
+    for each row when (new.stage_id is distinct from old.stage_id)
+    execute function public.cancel_interviews_on_decline();
+
+create or replace trigger cancel_interviews_on_vacancy_close_trigger
+    after update of status on public.vacancies
+    for each row when (old.status = 'active' and new.status <> 'active')
+    execute function public.cancel_interviews_on_vacancy_close();
+
+create or replace trigger sync_interview_task_trigger
+    after update of status, scheduled_at on public.interviews
+    for each row when (new.status is distinct from old.status or new.scheduled_at is distinct from old.scheduled_at)
+    execute function public.sync_interview_task();

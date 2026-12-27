@@ -25,6 +25,7 @@ import { useIsAuthorOrAdmin } from "../misc/useIsAuthorOrAdmin";
 import { TaskEdit } from "./TaskEdit";
 import { TaskEditSheet } from "./TaskEditSheet";
 import { useIsMobile } from "@/hooks/use-mobile";
+import { postponedDueDate } from "./tasksPredicate";
 
 export const Task = ({
   task,
@@ -172,9 +173,7 @@ export const Task = ({
                   update("tasks", {
                     id: task.id,
                     data: {
-                      due_date: new Date(Date.now() + 24 * 60 * 60 * 1000)
-                        .toISOString()
-                        .slice(0, 10),
+                      due_date: postponedDueDate(task.due_date, 1),
                     },
                     previousData: task,
                   });
@@ -188,9 +187,7 @@ export const Task = ({
                   update("tasks", {
                     id: task.id,
                     data: {
-                      due_date: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000)
-                        .toISOString()
-                        .slice(0, 10),
+                      due_date: postponedDueDate(task.due_date, 7),
                     },
                     previousData: task,
                   });

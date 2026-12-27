@@ -508,6 +508,65 @@ begin
 end;
 $$;
 
+-- A submission of the public application form, in one transaction: the
+-- candidate, the application and its first history row. The vacancy stays
+-- locked until commit, so it cannot close while the rows are written. Returns
+-- null, and writes nothing, when the vacancy is not open to the public.
+create or replace function public.submit_public_application(
+    p_vacancy_id bigint,
+    p_candidate jsonb
+) returns bigint
+    language plpgsql
+    set search_path to ''
+    as $$
+declare
+  vacancy public.vacancies;
+  entry public.pipeline_stages;
+  entered public.candidates;
+  new_candidate_id bigint;
+  new_application_id bigint;
+begin
+  select * into vacancy from public.vacancies v
+    where v.id = p_vacancy_id and v.status = 'active' and v.is_public
+    for share;
+  if not found then
+    return null;
+  end if;
+  -- the same entry stage as add_candidates_to_vacancy
+  select * into entry from public.pipeline_stages s
+    where s.pipeline_id = vacancy.pipeline_id
+    order by (s.kind <> 'in_progress'), s.position
+    limit 1;
+  if not found then
+    raise exception 'This pipeline has no stage to add candidates to';
+  end if;
+
+  entered := jsonb_populate_record(null::public.candidates, p_candidate);
+  insert into public.candidates (
+    first_name, last_name, title, date_of_birth, citizenship, document_type,
+    document_number, phone_jsonb, email_jsonb, source, consent_source,
+    consent_legal_basis, consent_date, first_seen, last_seen, intake
+  )
+  values (
+    entered.first_name, entered.last_name, entered.title, entered.date_of_birth,
+    entered.citizenship, entered.document_type, entered.document_number,
+    entered.phone_jsonb, entered.email_jsonb, entered.source, entered.consent_source,
+    entered.consent_legal_basis, entered.consent_date, entered.first_seen,
+    entered.last_seen, entered.intake
+  )
+  returning id into new_candidate_id;
+
+  insert into public.applications (vacancy_id, candidate_id, stage_id, source, staff_id)
+  values (vacancy.id, new_candidate_id, entry.id, entered.source, vacancy.staff_id)
+  returning id into new_application_id;
+
+  insert into public.application_stage_changes (application_id, to_stage_id, to_stage_name)
+  values (new_application_id, entry.id, entry.name);
+
+  return new_application_id;
+end;
+$$;
+
 -- The triggers below run with the caller's own role (no SECURITY DEFINER), so
 -- current_user tells a request of a signed-in user from the server's own writes
 -- (public form, merge, seed, foreign key actions), which are left as they are.
@@ -872,6 +931,41 @@ begin
 end;
 $$;
 
+-- The numbers of deleted letters, read from the audit log (administrators only):
+-- this gives out the numbers and nothing else. A request without a user is the
+-- server's own (anon cannot execute it).
+create or replace function public.deleted_letter_numbers() returns setof text
+    language sql stable security definer
+    set search_path to ''
+    as $$
+  select a.old_value ->> 'letter_number'
+  from public.audit_log a
+  where a.entity = 'letter' and a.action = 'delete'
+    and a.old_value ->> 'letter_number' is not null
+    and (auth.uid() is null or public.is_active_user());
+$$;
+
+-- A letter number is never used again, not even after its letter is deleted.
+-- Checked after the insert: a delete committed while the insert waited on the
+-- unique index is then visible.
+create or replace function public.check_letter_number_unused() returns trigger
+    language plpgsql security definer
+    set search_path to ''
+    as $$
+begin
+  if exists (
+    select 1 from public.audit_log a
+    where a.entity = 'letter' and a.action = 'delete'
+      and a.old_value ->> 'letter_number' = new.letter_number
+  ) then
+    -- the text of the unique constraint, which the app recognizes
+    raise exception 'duplicate key value violates unique constraint "recommendation_letters_letter_number_key"'
+      using errcode = '23505';
+  end if;
+  return new;
+end;
+$$;
+
 -- One more than the highest sequence the year has used in the given format
 create or replace function public.next_letter_number(
     p_format text,
@@ -889,14 +983,21 @@ declare
   serial numeric := 0;
   number text;
   restarted boolean := false;
+  deleted text[];
 begin
   if position('[sequence]' in filled) = 0 then
     return filled;
   end if;
+  -- read once: the audit log holds every change in the CRM
+  deleted := array(select public.deleted_letter_numbers());
   select coalesce(max(found.value), 0) into serial
   from (
-    select (regexp_match(l.letter_number, pattern))[1]::numeric as value
-    from public.recommendation_letters l
+    select (regexp_match(used.letter_number, pattern))[1]::numeric as value
+    from (
+      select l.letter_number from public.recommendation_letters l
+      union all
+      select unnest(deleted)
+    ) used
   ) found
   -- a number typed far out of range does not move the sequence
   where found.value <= 999999999;
@@ -910,7 +1011,8 @@ begin
       serial := 0;
       continue;
     end if;
-    exit when not exists (select 1 from public.recommendation_letters l where l.letter_number = number);
+    exit when not (number = any (deleted))
+      and not exists (select 1 from public.recommendation_letters l where l.letter_number = number);
   end loop;
   return number;
 end;
@@ -1152,5 +1254,53 @@ begin
       disabled = coalesce(p_disabled, s.disabled)
     where s.user_id = p_user_id
     returning s.*;
+end;
+$$;
+
+-- Cancelled interviews. SECURITY DEFINER: row level
+-- security would silently skip the interviews and tasks of other staff members.
+CREATE OR REPLACE FUNCTION "public"."cancel_interviews_on_decline"() RETURNS "trigger"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+begin
+  if exists (select 1 from public.pipeline_stages s where s.id = new.stage_id and s.kind = 'declined') then
+    update public.interviews set status = 'cancelled'
+      where application_id = new.id and status = 'scheduled' and scheduled_at > now();
+  end if;
+  return null;
+end;
+$$;
+
+CREATE OR REPLACE FUNCTION "public"."cancel_interviews_on_vacancy_close"() RETURNS "trigger"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+begin
+  update public.interviews i set status = 'cancelled'
+    from public.applications a
+    where a.id = i.application_id and a.vacancy_id = new.id
+      and i.status = 'scheduled' and i.scheduled_at > now();
+  return null;
+end;
+$$;
+
+-- The task of an interview follows it. An interview scheduled before tasks were
+-- linked has its task matched by application and time.
+CREATE OR REPLACE FUNCTION "public"."sync_interview_task"() RETURNS "trigger"
+    LANGUAGE "plpgsql" SECURITY DEFINER
+    SET "search_path" TO ''
+    AS $$
+begin
+  update public.tasks t set
+    due_date = case when new.scheduled_at <> old.scheduled_at then new.scheduled_at else t.due_date end,
+    done_date = case when new.status = 'cancelled' and old.status <> 'cancelled' then now() else t.done_date end
+  where t.done_date is null and (
+    t.interview_id = old.id
+    or (t.interview_id is null and t.application_id = old.application_id
+      and t.type = 'interview' and t.due_date = old.scheduled_at
+      and not exists (select 1 from public.tasks linked where linked.interview_id = old.id))
+  );
+  return null;
 end;
 $$;

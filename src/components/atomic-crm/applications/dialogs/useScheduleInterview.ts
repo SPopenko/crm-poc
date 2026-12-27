@@ -40,6 +40,7 @@ export const useScheduleInterview = () => {
         data: {
           candidate_id: application.candidate_id,
           application_id: application.id,
+          interview_id: data.id,
           type: "interview",
           text: values.contactPoint.trim()
             ? translate("crm.application_panel.interview_task_with", {

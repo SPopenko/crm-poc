@@ -6,7 +6,9 @@ import { Button } from "@/components/ui/button";
 
 import type { ApplicationSummary, Interview, PipelineStage } from "../types";
 import { findNextStage } from "./applicationHistory";
+import { CancelInterviewDialog } from "./dialogs/CancelInterviewDialog";
 import { candidateName } from "./dialogs/candidateName";
+import { RescheduleInterviewDialog } from "./dialogs/RescheduleInterviewDialog";
 import { LogOutcomeDialog } from "./dialogs/LogOutcomeDialog";
 import { ScheduleInterviewDialog } from "./dialogs/ScheduleInterviewDialog";
 import { StageDialogFrame } from "./dialogs/StageDialogFrame";
@@ -31,7 +33,8 @@ export const RatingStars = ({ rating }: { rating: number }) => {
 
 /**
  * Interviews of the application: list, "Schedule interview",
- * and "Log outcome" on past or unlogged ones. An "advance" outcome offers the
+ * "Reschedule" and "Cancel" on scheduled ones, and "Log outcome" on past or
+ * unlogged ones. An "advance" outcome offers the
  * next stage, a "reject" outcome opens the rejection modal.
  */
 export const ApplicationInterviews = ({
@@ -50,6 +53,8 @@ export const ApplicationInterviews = ({
   const { canWork } = useApplicationPermissions(application);
   const [isScheduling, setIsScheduling] = useState(false);
   const [logging, setLogging] = useState<Interview | null>(null);
+  const [rescheduling, setRescheduling] = useState<Interview | null>(null);
+  const [cancelling, setCancelling] = useState<Interview | null>(null);
   const [advanceTo, setAdvanceTo] = useState<PipelineStage | null>(null);
   const { data: interviews } = useGetList<Interview>("interviews", {
     filter: { application_id: application.id },
@@ -57,6 +62,8 @@ export const ApplicationInterviews = ({
     sort: { field: "scheduled_at", order: "ASC" },
   });
   const name = candidateName(application);
+  // a declined application has no interview ahead of it
+  const isDeclined = isDeclinedKind(application.stage_kind);
 
   const handleOutcome = (interview: Interview) => {
     setLogging(null);
@@ -82,7 +89,7 @@ export const ApplicationInterviews = ({
         <h3 id="application-interviews-title" className="font-medium">
           {t("interviews")}
         </h3>
-        {canWork ? (
+        {canWork && !isDeclined ? (
           <Button
             type="button"
             variant="outline"
@@ -102,6 +109,11 @@ export const ApplicationInterviews = ({
             const scheduledAt = new Date(interview.scheduled_at);
             const canLog =
               interview.status === "scheduled" ? scheduledAt <= now : false;
+            // an outcome can be corrected, but nothing happened yet at an
+            // interview cancelled ahead of its time
+            const canEditOutcome =
+              interview.status !== "scheduled" &&
+              !(interview.status === "cancelled" && scheduledAt > now);
             return (
               <li
                 key={interview.id}
@@ -141,15 +153,41 @@ export const ApplicationInterviews = ({
                     {interview.feedback}
                   </p>
                 ) : null}
-                {canWork && (canLog || interview.status !== "scheduled") ? (
-                  <Button
-                    type="button"
-                    variant={canLog ? "default" : "ghost"}
-                    size="sm"
-                    onClick={() => setLogging(interview)}
-                  >
-                    {t("log_outcome")}
-                  </Button>
+                {canWork ? (
+                  <div className="flex flex-wrap gap-2">
+                    {canLog || canEditOutcome ? (
+                      <Button
+                        type="button"
+                        variant={canLog ? "default" : "ghost"}
+                        size="sm"
+                        onClick={() => setLogging(interview)}
+                      >
+                        {t("log_outcome")}
+                      </Button>
+                    ) : null}
+                    {interview.status === "scheduled" ? (
+                      <>
+                        {isDeclined ? null : (
+                          <Button
+                            type="button"
+                            variant="outline"
+                            size="sm"
+                            onClick={() => setRescheduling(interview)}
+                          >
+                            {t("reschedule")}
+                          </Button>
+                        )}
+                        <Button
+                          type="button"
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => setCancelling(interview)}
+                        >
+                          {t("cancel_action")}
+                        </Button>
+                      </>
+                    ) : null}
+                  </div>
                 ) : null}
               </li>
             );
@@ -160,6 +198,20 @@ export const ApplicationInterviews = ({
         <ScheduleInterviewDialog
           application={application}
           onClose={() => setIsScheduling(false)}
+        />
+      ) : null}
+      {rescheduling ? (
+        <RescheduleInterviewDialog
+          interview={rescheduling}
+          candidateName={name}
+          onClose={() => setRescheduling(null)}
+        />
+      ) : null}
+      {cancelling ? (
+        <CancelInterviewDialog
+          interview={cancelling}
+          candidateName={name}
+          onClose={() => setCancelling(null)}
         />
       ) : null}
       {logging ? (

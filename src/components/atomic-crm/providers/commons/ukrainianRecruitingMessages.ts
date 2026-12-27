@@ -330,6 +330,16 @@ const applicationPanel: Record<keyof typeof applicationPanelMessages, string> =
     outcome_saved: "Результат співбесіди збережено",
     date: "Дата",
     time: "Час",
+    reschedule: "Перенести",
+    reschedule_title: "Перенести співбесіду: %{name}",
+    interview_rescheduled: "Співбесіду перенесено",
+    cancel_action: "Скасувати",
+    cancel_interview: "Скасувати співбесіду",
+    keep_interview: "Залишити співбесіду",
+    cancel_interview_title: "Скасувати співбесіду: %{name}?",
+    cancel_interview_body:
+      "Пов’язане завдання буде закрито. Скасовану співбесіду не можна призначити повторно, але можна створити нову.",
+    interview_cancelled: "Співбесіду скасовано",
     duration: "Тривалість (хвилин)",
     minutes_short: "%{count} хв",
     format: "Формат",
@@ -405,6 +415,8 @@ const applicationPanel: Record<keyof typeof applicationPanelMessages, string> =
     decision_comment: "Коментар",
     letter_attached_note:
       "Лист %{number} буде додано до картки кандидата. Брак даних блокує видачу.",
+    letter_interview_without_result:
+      "Співбесіда ще не має результату, тому в листі її не згадано. Якщо вона відбулася, спочатку внесіть результат.",
     letter_number_taken:
       "Цей номер листа вже використано. Перевірте новий номер і підтвердьте ще раз.",
     letter_missing: "Лист неможливо видати: у картці бракує %{fields}.",

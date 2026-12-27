@@ -939,6 +939,7 @@ export type Database = {
           due_date: string | null;
           fts: unknown;
           id: number;
+          interview_id: number | null;
           staff_id: number | null;
           text: string | null;
           type: string | null;
@@ -952,6 +953,7 @@ export type Database = {
           due_date?: string | null;
           fts?: never;
           id?: number;
+          interview_id?: number | null;
           staff_id?: number | null;
           text?: string | null;
           type?: string | null;
@@ -964,6 +966,7 @@ export type Database = {
           due_date?: string | null;
           fts?: never;
           id?: number;
+          interview_id?: number | null;
           staff_id?: number | null;
           text?: string | null;
           type?: string | null;
@@ -1002,6 +1005,20 @@ export type Database = {
             columns: ["candidate_id"];
             isOneToOne: false;
             referencedRelation: "candidates_summary";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "tasks_interview_id_fkey";
+            columns: ["interview_id"];
+            isOneToOne: false;
+            referencedRelation: "interviews";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "tasks_interview_id_fkey";
+            columns: ["interview_id"];
+            isOneToOne: false;
+            referencedRelation: "interviews_summary";
             referencedColumns: ["id"];
           },
         ];
@@ -1457,10 +1474,12 @@ export type Database = {
           scheduled_at: string;
           staff_id: number | null;
           stage_id: number | null;
+          stage_kind: string;
           status: string;
           unit_name: string | null;
           vacancy_id: number;
           vacancy_staff_id: number | null;
+          vacancy_status: string;
           vacancy_title: string;
         };
         ComputedFields: never;
@@ -1816,6 +1835,10 @@ export type Database = {
       };
       create_api_key: { Args: { key_name: string }; Returns: string };
       current_staff_id: { Args: Record<PropertyKey, never>; Returns: number };
+      deleted_letter_numbers: {
+        Args: Record<PropertyKey, never>;
+        Returns: string[];
+      };
       get_domain_favicon: { Args: { domain_name: string }; Returns: string };
       get_note_attachments_function_url: {
         Args: Record<PropertyKey, never>;
@@ -1943,6 +1966,10 @@ export type Database = {
           isOneToOne: false;
           isSetofReturn: true;
         };
+      };
+      submit_public_application: {
+        Args: { p_candidate: Json; p_vacancy_id: number };
+        Returns: number;
       };
     };
     Enums: {

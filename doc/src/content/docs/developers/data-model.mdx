@@ -29,7 +29,7 @@ Notes and tasks belong to a candidate and can also be tied to an application.
 | `candidates` | People who apply: identity (`date_of_birth`, `citizenship`, `document_type`, `document_number`), contact details, profile, consent, `intake` (answers of the public form), `candidate_code` |
 | `candidate_id_aliases` | A merged-away `candidate_code` and the record it now resolves to |
 | `candidate_notes` | Notes with a `type` and attachments |
-| `tasks` | Tasks with a due date and a done date |
+| `tasks` | Tasks with a due date and a done date; `interview_id` links the task of an interview |
 | `tags` | Tags of candidates |
 | `vacancies` | Open positions: title, `position_code`, unit, recruiter (`staff_id`, empty while unassigned), `decision_maker_id`, `who_can_apply`, `is_public`, `openings`, status `active` / `filled` / `cancelled`, `closure_reason` |
 | `pipelines`, `pipeline_stages` | The recruitment pipeline. Stage kinds: `in_progress`, `interview`, `recommended`, `declined` |
@@ -63,6 +63,7 @@ All views use `security_invoker`, except `init_state`. The FakeRest provider emu
 - A trigger issues the permanent candidate ID, `UA-######-c` for Ukrainian citizens and `FN-######-L` for others, from two sequences. The ID never changes.
 - Only the recruiter of an active vacancy, or an administrator, moves its candidates, schedules interviews and issues letters. A closed vacancy is not reopened.
 - Only an administrator deletes a candidate or a unit. The stage history cannot be updated or deleted by users.
+- The task of an interview follows it: a new time moves the due date, a cancelled interview closes the task. Declining an application or closing a vacancy cancels its future scheduled interviews.
 - Triggers write the audit log, which is append-only. See [data handling](../data-handling).
 
 Multi-step actions (moving an application, adding candidates to a vacancy, closing a vacancy, issuing a letter, replacing a pipeline stage) are database functions, so they are saved as a whole. They are in `supabase/schemas/02_functions.sql`.
