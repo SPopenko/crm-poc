@@ -4,7 +4,7 @@ import { page, userEvent } from "vitest/browser";
 import { StoryWrapper, buildUnit, buildStaffMember } from "@/test/StoryWrapper";
 import type { Vacancy } from "../types";
 
-const unit = buildUnit({ id: 1, name: "Brigade 101" });
+const unit = buildUnit({ id: 1, name: "Unit 101" });
 const other = buildStaffMember({
   id: 2,
   first_name: "Taras",
@@ -31,13 +31,13 @@ const data = {
   staff: [buildStaffMember(), other],
   vacancies: [
     vacancy(1, {
-      title: "Drone operator",
-      position_code: "101093",
-      skills: ["fpv"],
+      title: "Network technician",
+      position_code: "100100",
+      skills: ["networking"],
       staff_id: 2,
     }),
-    vacancy(2, { title: "Signals specialist", position_code: "106" }),
-    vacancy(3, { title: "Artillery gunner", status: "filled", staff_id: 2 }),
+    vacancy(2, { title: "Web developer", position_code: "106" }),
+    vacancy(3, { title: "Accounting clerk", status: "filled", staff_id: 2 }),
   ],
 };
 
@@ -56,10 +56,10 @@ describe("Vacancies list", () => {
   it("lists the active vacancies and flags the ones nobody took as Unassigned", async () => {
     const screen = await renderList();
 
-    await expect.element(screen.getByText("Drone operator")).toBeVisible();
-    await expect.element(screen.getByText("Signals specialist")).toBeVisible();
+    await expect.element(screen.getByText("Network technician")).toBeVisible();
+    await expect.element(screen.getByText("Web developer")).toBeVisible();
     await expect
-      .element(screen.getByText("Artillery gunner"))
+      .element(screen.getByText("Accounting clerk"))
       .not.toBeInTheDocument();
     await expect.element(screen.getByText("Unassigned")).toBeVisible();
     await expect.element(screen.getByText("Taras Melnyk")).toBeVisible();
@@ -67,33 +67,33 @@ describe("Vacancies list", () => {
 
   it("switches between the status tabs", async () => {
     const screen = await renderList();
-    await expect.element(screen.getByText("Drone operator")).toBeVisible();
+    await expect.element(screen.getByText("Network technician")).toBeVisible();
 
     await screen.getByRole("tab", { name: "Filled" }).click();
 
-    await expect.element(screen.getByText("Artillery gunner")).toBeVisible();
+    await expect.element(screen.getByText("Accounting clerk")).toBeVisible();
     await expect
-      .element(screen.getByText("Drone operator"))
+      .element(screen.getByText("Network technician"))
       .not.toBeInTheDocument();
     await screen.getByRole("tab", { name: "All" }).click();
-    await expect.element(screen.getByText("Drone operator")).toBeVisible();
-    await expect.element(screen.getByText("Artillery gunner")).toBeVisible();
+    await expect.element(screen.getByText("Network technician")).toBeVisible();
+    await expect.element(screen.getByText("Accounting clerk")).toBeVisible();
   });
 
   it("finds a vacancy by its position code", async () => {
     const screen = await renderList();
-    await expect.element(screen.getByText("Signals specialist")).toBeVisible();
+    await expect.element(screen.getByText("Web developer")).toBeVisible();
 
     await userEvent.fill(
       screen.getByRole("textbox", {
         name: "Search title, position code, skills",
       }),
-      "101093",
+      "100100",
     );
 
-    await expect.element(screen.getByText("Drone operator")).toBeVisible();
+    await expect.element(screen.getByText("Network technician")).toBeVisible();
     await expect
-      .element(screen.getByText("Signals specialist"))
+      .element(screen.getByText("Web developer"))
       .not.toBeInTheDocument();
   });
 
@@ -101,14 +101,14 @@ describe("Vacancies list", () => {
     const screen = await renderList();
     await screen.getByRole("button", { name: "New vacancy" }).click();
 
-    await userEvent.fill(page.getByLabelText(/^Title/), "Combat medic");
-    await userEvent.fill(page.getByLabelText(/^Position code/), "802070");
+    await userEvent.fill(page.getByLabelText(/^Title/), "Customer advisor");
+    await userEvent.fill(page.getByLabelText(/^Position code/), "200200");
     await page.getByRole("combobox", { name: /unit/i }).click();
-    await page.getByRole("option", { name: "Brigade 101" }).click();
+    await page.getByRole("option", { name: "Unit 101" }).click();
     await page.getByRole("button", { name: "Save" }).click();
 
     await expect
-      .element(screen.getByRole("heading", { name: "Combat medic" }))
+      .element(screen.getByRole("heading", { name: "Customer advisor" }))
       .toBeVisible();
   });
 });

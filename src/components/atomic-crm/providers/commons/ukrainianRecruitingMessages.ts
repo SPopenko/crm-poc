@@ -441,7 +441,7 @@ export const ukrainianRecruitingMessages = unflatten({
   "crm.letter_samples.candidate_citizenship": "Україна",
   "crm.letter_samples.candidate_id_document": "паспорт FE 482913",
   "crm.letter_samples.vacancy_title": "Системний технік",
-  "crm.letter_samples.vacancy_position_code": "101093",
+  "crm.letter_samples.vacancy_position_code": "100100",
   "crm.letter_samples.unit_name": "Підрозділ 101",
   "crm.letter_samples.application_date": "2 грудня 2026 р.",
   "crm.letter_samples.interview_date": "16 грудня 2026 р.",

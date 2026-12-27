@@ -10,14 +10,14 @@ const SOURCED = 1;
 
 const vacancy = (overrides: Partial<Vacancy> = {}): Vacancy => ({
   id: 1,
-  title: "Drone operator",
+  title: "Network technician",
   unit_id: 1,
   pipeline_id: 1,
   status: "active",
   openings: 8,
-  skills: ["FPV", "Electronics"],
-  description: "Operate drones as part of a crew",
-  position_code: "101093",
+  skills: ["Networking", "Electronics"],
+  description: "Maintains the network as part of a team",
+  position_code: "100100",
   who_can_apply: "Ukrainian and foreign citizens",
   staff_id: null,
   is_public: true,
@@ -47,7 +47,7 @@ const renderVacancy = (
   render(
     <StoryWrapper
       data={{
-        units: [buildUnit({ id: 1, name: "Brigade 101" })],
+        units: [buildUnit({ id: 1, name: "Unit 101" })],
         candidates: [buildCandidate({ id: 1 })],
         staff: [buildStaffMember(), other],
         vacancies: [vacancy],
@@ -207,7 +207,7 @@ describe("Vacancy page", () => {
     await screen.getByRole("button", { name: "Duplicate as new" }).click();
 
     await expect
-      .element(screen.getByRole("heading", { name: "Drone operator (2)" }))
+      .element(screen.getByRole("heading", { name: "Network technician (2)" }))
       .toBeVisible();
     await expect
       .element(screen.getByRole("button", { name: "Take this vacancy" }))
@@ -221,7 +221,7 @@ describe("Vacancy page", () => {
 
     await expect.element(screen.getByText("Electronics")).toBeVisible();
     await expect
-      .element(screen.getByText("Operate drones as part of a crew"))
+      .element(screen.getByText("Maintains the network as part of a team"))
       .toBeVisible();
   });
 });
