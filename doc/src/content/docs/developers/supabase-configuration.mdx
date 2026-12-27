@@ -13,7 +13,7 @@ The CRM comes with a CLI utility to create a backend instance on [supabase.com](
 make supabase-remote-init
 ```
 
-The script will ask you for the Supabase instance name and the public address of the app (saved as the `APP_URL` function secret; the default is the GitHub Pages address of your `origin` remote), create the database, apply the migrations and deploy the edge functions. Finally, it will create a `.env.production.local` file with your remote Supabase configuration.
+The script will ask you for the Supabase instance name and the public address of the app (saved as the `APP_URL` function secret; the default is the GitHub Pages address of your `origin` remote), create the database, apply the migrations and deploy the edge functions. Finally, it will create a `.env.production.local` file with your remote Supabase configuration. If you deploy with [GitHub Actions](../deploy) and use your own address, set the `APP_URL` repository variable too: each deployment sets the secret again.
 
 If you are not already logged into the Supabase CLI, the script logs you in, and logs you out when it is done (even if it fails or is interrupted). The browser login creates a personal access token that never expires, and logging out only deletes the local copy of it. Revoke the token afterwards in your [account's access tokens page](https://supabase.com/dashboard/account/tokens). You can also skip the browser login: create a token with an expiration date on that page, and pass it to the script:
 

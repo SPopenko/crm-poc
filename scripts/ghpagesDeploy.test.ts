@@ -79,6 +79,7 @@ describe("ghpages-deploy", () => {
 
     expect(result.status, result.stderr).toBe(0);
     expect(published()).toEqual([
+      ".nojekyll",
       ".well-known/security.txt",
       "doc/index.html",
       "index.html",

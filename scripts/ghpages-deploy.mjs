@@ -18,7 +18,10 @@ const removeStaleFiles = async (git) => {
   const { output } = await git.exec("ls-files", "-z");
   const stale = output
     .split("\0")
-    .filter((file) => file && !existsSync(path.join("dist", file)));
+    .filter(
+      (file) =>
+        file && file !== ".nojekyll" && !existsSync(path.join("dist", file)),
+    );
   if (stale.length) await git.rm(stale);
 };
 
@@ -29,12 +32,17 @@ const publish = () =>
       branch: process.env.DEPLOY_BRANCH || "gh-pages",
       repo: process.env.DEPLOY_REPO_URL || undefined,
       dotfiles: true,
+      // Pages would otherwise hide files whose names start with "_"
+      nojekyll: true,
       beforeAdd: removeStaleFiles,
     },
     (error) => {
       if (!error) return;
       // Git messages may quote a remote URL that carries a token
-      const message = String(error.message).replace(/\/\/[^@\s/]+@/g, "//");
+      // or a cache folder named after it
+      const message = String(error.message)
+        .replace(/\/\/[^@\s/]+@/g, "//")
+        .replace(/![^!@\s/]+@/g, "!");
       fail(`Failed to deploy to GitHub Pages: ${message}`);
     },
   );
