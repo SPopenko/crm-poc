@@ -60,7 +60,7 @@ To fill the local stack with demo data (vacancies, candidates, units, applicatio
 make seed-demo
 ```
 
-The script targets the local stack unless `SUPABASE_URL` is set (see the header of [`scripts/seedDemoData.ts`](./scripts/seedDemoData.ts)). It refuses to run on a project that already has jobs; pass `ARGS=--force` to override.
+The script targets the local stack unless `SUPABASE_URL` is set (see the header of [`scripts/seedDemoData.ts`](./scripts/seedDemoData.ts)). It refuses to run on a project that already has vacancies; pass `ARGS=--force` to override.
 
 If you only want to look around without Docker or Supabase, `make start-demo` runs the app against an in-browser FakeRest data provider with generated data. The data resets on every page reload.
 
@@ -78,7 +78,7 @@ If you need to debug the backend, you can access the following services:
 
 ## Testing
 
-The project has four layers of automated tests, all part of the CI (`.github/workflows/check.yml`) except the smoke test, which runs after each deploy.
+The project has five layers of automated tests, all part of the CI (`.github/workflows/check.yml`) except the smoke test, which runs after each deploy.
 
 | Layer | What it covers | Command |
 |---|---|---|

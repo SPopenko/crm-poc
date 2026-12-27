@@ -88,7 +88,9 @@ export function createHookContext(input, name = "hook") {
     rmSync(target, { recursive: true, force: true });
     if (exec("cp", ["-a", source, target]).status !== 0) {
       rmSync(target, { recursive: true, force: true });
-      throw new Error(`node_modules provisioning failed for ${wt} - cp -al and cp -a both failed`);
+      throw new Error(
+        `node_modules provisioning failed for ${wt} - cp -al and cp -a both failed`,
+      );
     }
   };
 

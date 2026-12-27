@@ -32,9 +32,9 @@ In Atomic CRM, these components are sometimes slightly modified to fit the look 
 
 ## Updates
 
-Shadcn Admin Kit components are actively maintained and updated. To update the components in Atomic CRM, type the following command:
+Shadcn Admin Kit components are actively maintained and updated, but the files here carry local changes and some unused components have been removed. Do not overwrite the directory with the registry: it would discard those changes. To compare one component with its upstream version before porting a fix by hand, run:
 
 ```
-npx shadcn@latest add -o https://marmelab.com/shadcn-admin-kit/r/admin.json
+npx shadcn@latest add https://marmelab.com/shadcn-admin-kit/r/admin.json --diff
 ```
 

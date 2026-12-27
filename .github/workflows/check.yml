@@ -3,7 +3,6 @@ on:
     push:
         branches:
             - main
-            - '1.*'
         # Later patterns win: the documentation is published with the app, so
         # every change under doc/ counts, .md files included.
         paths:
