@@ -600,6 +600,25 @@ export type Database = {
         };
         Relationships: [];
       };
+      inbound_email_receipts: {
+        Row: {
+          fingerprint: string;
+          processed_at: string | null;
+          received_at: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          fingerprint: string;
+          processed_at?: string | null;
+          received_at?: string;
+        };
+        Update: {
+          fingerprint?: string;
+          processed_at?: string | null;
+          received_at?: string;
+        };
+        Relationships: [];
+      };
       interviews: {
         Row: {
           application_id: number;

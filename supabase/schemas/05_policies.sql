@@ -13,6 +13,8 @@ alter table public.tasks enable row level security;
 alter table public.configuration enable row level security;
 alter table public.favicons_excluded_domains enable row level security;
 alter table public.user_invitations enable row level security;
+-- Only the service role (postmark function) uses it
+alter table public.inbound_email_receipts enable row level security;
 -- No policies: only the service role (users function) and triggers use it
 alter table public.auth_email_change_approvals enable row level security;
 alter table public.pipelines enable row level security;
@@ -212,6 +214,8 @@ create policy "Active account required" on public.configuration as restrictive f
 create policy "Active account required" on public.favicons_excluded_domains as restrictive for all to authenticated
     using ((select public.is_active_user())) with check ((select public.is_active_user()));
 create policy "Active account required" on public.user_invitations as restrictive for all to authenticated
+    using ((select public.is_active_user())) with check ((select public.is_active_user()));
+create policy "Active account required" on public.inbound_email_receipts as restrictive for all to authenticated
     using ((select public.is_active_user())) with check ((select public.is_active_user()));
 create policy "Active account required" on public.pipelines as restrictive for all to authenticated
     using ((select public.is_active_user())) with check ((select public.is_active_user()));

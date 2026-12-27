@@ -1,5 +1,6 @@
 import "jsr:@supabase/functions-js/edge-runtime.d.ts";
 import { corsHeaders, OptionsMiddleware } from "../_shared/cors.ts";
+import { getSecretKey } from "../_shared/secretKey.ts";
 import { supabaseAdmin } from "../_shared/supabaseAdmin.ts";
 import { createErrorResponse } from "../_shared/utils.ts";
 import { newReference } from "./reference.ts";
@@ -45,7 +46,7 @@ const hashAddress = async (address: string) => {
   const encoder = new TextEncoder();
   const key = await crypto.subtle.importKey(
     "raw",
-    encoder.encode(Deno.env.get("SUPABASE_SERVICE_ROLE_KEY") ?? "apply"),
+    encoder.encode(getSecretKey() || "apply"),
     { name: "HMAC", hash: "SHA-256" },
     false,
     ["sign"],

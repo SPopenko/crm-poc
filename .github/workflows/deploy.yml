@@ -166,6 +166,16 @@ jobs:
                       echo "::error::Could not tell whether the project has users"
                       exit 1
                   fi
+                  # File cleanup calls the functions at this address after a change
+                  # made with a service key
+                  url="'https://${SUPABASE_PROJECT_ID}.supabase.co'"
+                  query="select case when exists (select 1 from vault.secrets where name = 'project_url')
+                      then vault.update_secret((select id from vault.secrets where name = 'project_url'), ${url})::text
+                      else vault.create_secret(${url}, 'project_url')::text end"
+                  curl --fail-with-body -sS -X POST "${api}/database/query" \
+                      -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" \
+                      -H "Content-Type: application/json" \
+                      -d "$(jq -n --arg query "$query" '{query: $query}')" > /dev/null
                   payload=$(jq -n --arg site "${app_url}auth-callback.html" --arg allow "${app_url}**" \
                       --argjson has_users "$has_users" \
                       --argjson sso "$([ -n "$VITE_GOOGLE_WORKPLACE_DOMAIN" ] && echo true || echo false)" \
