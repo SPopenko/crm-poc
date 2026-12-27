@@ -1,6 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 
 import { test, expect, adminSupabase } from "./fixtures";
+import { uniqueTag } from "./recruitingScenarios";
 
 const client = () =>
   createClient(
@@ -220,7 +221,8 @@ test("the database applies the recruiter rules to authorship, closed vacancies a
       application_id: application.data!.id,
       candidate_id: duplicate.id,
       vacancy_id: vacancy!.id,
-      letter_number: "RL-2026-0001",
+      // a deleted number stays taken in the audit log, across runs
+      letter_number: uniqueTag(),
       decision_date: "2026-01-01",
       body: "Letter",
       issued_by: other.id,

@@ -7,6 +7,7 @@ import type {
   CandidateIdAlias,
   Candidate,
   Interview,
+  RecommendationLetter,
   Vacancy,
   StaffMember,
 } from "../../types";
@@ -114,6 +115,32 @@ export const createFoundationRules = ({
     }
   };
 
+  /** A deleted letter leaves its number behind, so it is never used again */
+  const logDeletedLetter = async (id: Identifier) => {
+    const { data } = await dataProvider.getOne<RecommendationLetter>(
+      "recommendation_letters",
+      { id },
+    );
+    // the references only: the demo purge does not clear audit rows
+    const { application_id, candidate_id, vacancy_id, letter_number } = data;
+    await dataProvider.create<AuditLogEntry>("audit_log", {
+      data: {
+        entity: "letter",
+        entity_id: id,
+        action: "delete",
+        old_value: {
+          id,
+          application_id,
+          candidate_id,
+          vacancy_id,
+          letter_number,
+        },
+        staff_id: (await getCurrentStaffId()) ?? null,
+        created_at: now().toISOString(),
+      },
+    });
+  };
+
   /** Candidate IDs already issued, merged-away ones included: never reused */
   const issueCandidateCode = async (citizenship: string | null | undefined) => {
     const [candidates, aliases] = await Promise.all([
@@ -167,6 +194,17 @@ export const createFoundationRules = ({
     },
   ];
   callbacks.push(
+    {
+      resource: "recommendation_letters",
+      beforeDelete: async (params) => {
+        await logDeletedLetter(params.id);
+        return params;
+      },
+      beforeDeleteMany: async (params) => {
+        for (const id of params.ids) await logDeletedLetter(id);
+        return params;
+      },
+    },
     {
       resource: "units",
       beforeDelete: async (params) => {

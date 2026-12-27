@@ -4,7 +4,11 @@
 //  Supabase instance.
 //
 //  Usage:
-//    node apply-migrations.mjs
+//    node apply-migrations.mjs [--session <short>] [--approval <record.json>]
+//
+//    After a successful apply, --session records what was applied (git config
+//    sessionbase.<short>.appliedmigration, read by pending-deploys) and
+//    --approval retires the approval record, which covered that round only.
 //
 //  Behaviour:
 //    Migrations are already committed to supabase/migrations/ on
@@ -27,7 +31,7 @@
 //    same script works wherever the CLI is available (e.g. `make`).
 // ─────────────────────────────────────────────────────────────
 import { spawnSync } from "node:child_process";
-import { mkdirSync } from "node:fs";
+import { existsSync, mkdirSync, renameSync } from "node:fs";
 import { setTimeout as sleep } from "node:timers/promises";
 
 // Resolve the repo root robustly. Prefer an explicit override / the env var, then
@@ -92,6 +96,37 @@ function reloadSchemaCache() {
   }
 }
 
+const argument = (flag) => {
+  const i = process.argv.indexOf(flag);
+  return i >= 0 ? process.argv[i + 1] : "";
+};
+const session = argument("--session");
+
+// The checkout must hold the session's latest migration: applying from another
+// branch would do nothing and still report success.
+if (session) {
+  const latest = run("git", [
+    "log",
+    "-1",
+    "--format=%H",
+    "--no-merges",
+    "--diff-filter=AM",
+    `session-base/${session}..session/${session}`,
+    "--",
+    "supabase/migrations/",
+  ]);
+  const commit = latest.code === 0 ? latest.out.trim() : "";
+  if (
+    commit &&
+    run("git", ["merge-base", "--is-ancestor", commit, "HEAD"]).code !== 0
+  ) {
+    err(
+      `${RED}The checked out branch does not contain the migration of ${session}. Nothing was applied.${NC}`,
+    );
+    process.exit(1);
+  }
+}
+
 if (await isSupabaseUp()) {
   // ── Apply migrations to running Supabase ──
   log(`${BOLD}Applying pending migrations to running Supabase...${NC}`);
@@ -142,9 +177,13 @@ if (await isSupabaseUp()) {
     `${BOLD}Starting Supabase (initial start applies all migrations)...${NC}`,
   );
   log(`${YELLOW}First run can take up to ~2 min to pull images.${NC}`);
-  const { out } = run("npx", ["supabase", "start"]);
+  const { out, code } = run("npx", ["supabase", "start"]);
   for (const line of out.split("\n")) {
     if (/✓|✗|Error|Started|API URL/.test(line)) log(line);
+  }
+  if (code !== 0) {
+    err(`${RED}supabase start failed.${NC}`);
+    process.exit(1);
   }
 
   log(`${BOLD}Waiting for Supabase API (localhost:54321)...${NC}`);
@@ -159,4 +198,28 @@ if (await isSupabaseUp()) {
   }
   log(`${GREEN}Supabase ready and all migrations applied.${NC}`);
   reloadSchemaCache();
+}
+
+// Only reached after a successful apply; every failure above exits non-zero.
+if (session) {
+  // The merge base with what is checked out: session work that never reached
+  // this checkout was not applied.
+  const applied = run("git", ["merge-base", `session/${session}`, "HEAD"]);
+  const record =
+    applied.code === 0 &&
+    run("git", [
+      "config",
+      "--local",
+      `sessionbase.${session}.appliedmigration`,
+      applied.out.trim(),
+    ]).code === 0;
+  if (!record) {
+    err(`${RED}Migrations applied, but not recorded for ${session}.${NC}`);
+    process.exit(1);
+  }
+}
+
+const approval = argument("--approval");
+if (approval && existsSync(approval)) {
+  renameSync(approval, approval.replace(/\.json$/, ".applied.json"));
 }

@@ -12,6 +12,7 @@ import {
   readdirSync,
   rmSync,
   utimesSync,
+  writeFileSync,
 } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
@@ -181,5 +182,41 @@ describe("block-duplicate-dispatch — force-foreground retry (regression 8468cc
     expect(run(p, "planner", FF, "absent").blocked).toBe(false); // denied form -> skipped, no marker
     expect(run(p, "planner", FF, false).blocked).toBe(false); // the retry proceeds
     expect(run(p, "planner", FF, false).blocked).toBe(true); // a genuine 2nd planner is still blocked
+  });
+});
+
+describe("block-duplicate-dispatch — retries with an unchanged prompt", () => {
+  test("allows a re-review once the worktree head has moved", () => {
+    const wt = join(TMP, "wt");
+    mkdirSync(wt, { recursive: true });
+    const git = (...a) =>
+      spawnSync("git", [
+        "-C",
+        wt,
+        "-c",
+        "user.name=t",
+        "-c",
+        "user.email=t@t.t",
+        ...a,
+      ]);
+    git("init", "-q");
+    git("commit", "-q", "--allow-empty", "-m", "first");
+    const p = `ROLE: quality-reviewer\nTASK_ID: TASK-300\nWORKTREE_PATH: ${wt}`;
+    expect(run(p, "quality-reviewer").blocked).toBe(false);
+    expect(run(p, "quality-reviewer").blocked).toBe(true);
+
+    git("commit", "-q", "--allow-empty", "-m", "fix after review");
+
+    expect(run(p, "quality-reviewer").blocked).toBe(false);
+  });
+
+  test("allows the merger again once the ticket has its review flag", () => {
+    const p = "ROLE: merger\nTASK_ID: TASK-301";
+    expect(run(p, "merger").blocked).toBe(false);
+    const reviews = join(dirname(breakerDir), "reviews");
+    mkdirSync(reviews, { recursive: true });
+    writeFileSync(join(reviews, "TASK-301-quality-reviewer"), "");
+
+    expect(run(p, "merger").blocked).toBe(false);
   });
 });
