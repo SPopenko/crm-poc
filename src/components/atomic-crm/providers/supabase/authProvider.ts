@@ -43,9 +43,13 @@ export async function getIsInitialized() {
     return cachedValue === "true";
   }
 
-  const { data } = await getSupabaseClient()
+  const { data, error } = await getSupabaseClient()
     .from("init_state")
     .select("is_initialized");
+  // A failed request must not look like a new installation
+  if (error) {
+    throw error;
+  }
   const isInitialized = data?.at(0)?.is_initialized > 0;
 
   if (isInitialized) {
@@ -64,7 +68,7 @@ let cachedStaffMember: {
   expiresAt: number;
 } | null = null;
 
-const getStaffMember = async () => {
+const getStaffMember = async ({ skipCache = false } = {}) => {
   const { data: dataSession, error: errorSession } =
     await getSupabaseClient().auth.getSession();
 
@@ -72,6 +76,10 @@ const getStaffMember = async () => {
   const userId = dataSession?.session?.user?.id;
   if (userId == null || errorSession) {
     return undefined;
+  }
+
+  if (skipCache) {
+    cachedStaffMember = null;
   }
 
   if (
@@ -125,6 +133,18 @@ export const getAuthProvider = (): AuthProvider => {
         return;
       }
       return baseAuthProvider.login(params);
+    },
+    // PostgREST also answers 403 to a refused write (a closed vacancy, a row
+    // that belongs to someone else): sign out only if the account can no longer
+    // be read. Any doubt signs out.
+    checkError: async (error) => {
+      if (error?.status === 403) {
+        const staffMember = await getStaffMember({ skipCache: true }).catch(
+          () => undefined,
+        );
+        if (staffMember != null) return;
+      }
+      return baseAuthProvider.checkError(error);
     },
     logout: async () => {
       clearCache();
@@ -197,7 +217,8 @@ export const getAuthProvider = (): AuthProvider => {
       await getSupabaseClient().auth.signOut({ scope: "local" });
     },
     canAccess: async (params) => {
-      const isInitialized = await getIsInitialized();
+      // Throwing here would send the person to a blank error page
+      const isInitialized = await getIsInitialized().catch(() => false);
       if (!isInitialized) return false;
 
       // Get the current user
