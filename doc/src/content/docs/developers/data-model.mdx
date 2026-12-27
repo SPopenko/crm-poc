@@ -7,53 +7,54 @@ The declarative schema in `supabase/schemas/` is the source of truth; [migration
 
 ## Relationships
 
-| One | Has many | Meaning |
-| --- | --- | --- |
-| `units` | `vacancies`, `unit_contact_points`, `candidates` | A unit owns its vacancies and contact points. A candidate may be linked to a unit |
-| `unit_contact_points` | `vacancies` | The decision maker of a vacancy |
-| `pipelines` | `pipeline_stages`, `vacancies` | The recruitment pipeline |
-| `vacancies` | `applications` | The vacancy board |
-| `candidates` | `applications`, `candidate_notes`, `tasks`, `candidate_id_aliases` | Everything about one person |
-| `pipeline_stages` | `applications` | The current stage of each application |
-| `applications` | `application_stage_changes`, `interviews`, `recommendation_letters` | History of one candidate in one vacancy |
-| `staff` | `vacancies`, `candidates`, `units` | The recruiter who works or follows the record |
+| One                   | Has many                                                            | Meaning                                                                           |
+| --------------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `units`               | `vacancies`, `unit_contact_points`, `candidates`                    | A unit owns its vacancies and contact points. A candidate may be linked to a unit |
+| `unit_contact_points` | `vacancies`                                                         | The decision maker of a vacancy                                                   |
+| `pipelines`           | `pipeline_stages`, `vacancies`                                      | The recruitment pipeline                                                          |
+| `vacancies`           | `applications`                                                      | The vacancy board                                                                 |
+| `candidates`          | `applications`, `candidate_notes`, `tasks`, `candidate_id_aliases`  | Everything about one person                                                       |
+| `pipeline_stages`     | `applications`                                                      | The current stage of each application                                             |
+| `applications`        | `application_stage_changes`, `interviews`, `recommendation_letters` | History of one candidate in one vacancy                                           |
+| `staff`               | `vacancies`, `candidates`, `units`                                  | The recruiter who works or follows the record                                     |
 
 Notes and tasks belong to a candidate and can also be tied to an application.
 
 ## Tables
 
-| Table | Purpose |
-| --- | --- |
-| `units` | Organisations that open vacancies: name, `unit_type`, `region`, address, website, notes, logo |
-| `unit_contact_points` | People to reach at a unit: name, role, phone, email |
-| `candidates` | People who apply: identity (`date_of_birth`, `citizenship`, `document_type`, `document_number`), contact details, profile, consent, `intake` (answers of the public form), `candidate_code` |
-| `candidate_id_aliases` | A merged-away `candidate_code` and the record it now resolves to |
-| `candidate_notes` | Notes with a `type` and attachments |
-| `tasks` | Tasks with a due date and a done date; `interview_id` links the task of an interview |
-| `tags` | Tags of candidates |
-| `vacancies` | Open positions: title, `position_code`, unit, recruiter (`staff_id`, empty while unassigned), `decision_maker_id`, `who_can_apply`, `is_public`, `openings`, status `active` / `filled` / `cancelled`, `closure_reason` |
-| `pipelines`, `pipeline_stages` | The recruitment pipeline. Stage kinds: `in_progress`, `interview`, `recommended`, `declined` |
-| `applications` | One candidate in one vacancy (the board card): stage, position, `submitted_at`, `submitted_by`, `rejection_reason`, source |
-| `application_stage_changes` | Stage history |
-| `interviews` | Scheduled interviews: time, format, location, interviewers, status, outcome, rating, feedback |
-| `recommendation_letters` | Issued letters: number, decision date, body, signer, issuer |
-| `staff`, `user_invitations`, `auth_email_change_approvals` | Users, their role (`administrator`, `disabled`), invitations and approved email changes |
-| `configuration` | Settings lists: decline reasons, sources, unit types, task types, letter template |
-| `audit_log` | Append-only change history |
-| `api_keys` | Hashed keys of the [public vacancies API](../public-api) |
-| `apply_throttle` | Rate limit of the public application form |
-| `applicant_source_archive`, `favicons_excluded_domains` | Internal data that users cannot read, and domains without a favicon |
+| Table                                                      | Purpose                                                                                                                                                                                                                 |
+| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `units`                                                    | Organisations that open vacancies: name, `unit_type`, `region`, address, website, notes, logo                                                                                                                           |
+| `unit_contact_points`                                      | People to reach at a unit: name, role, phone, email                                                                                                                                                                     |
+| `candidates`                                               | People who apply: identity (`date_of_birth`, `citizenship`, `document_type`, `document_number`), contact details, profile, consent, `intake` (answers of the public form), `candidate_code`                             |
+| `candidate_id_aliases`                                     | A merged-away `candidate_code` and the record it now resolves to                                                                                                                                                        |
+| `candidate_notes`                                          | Notes with a `type` and attachments                                                                                                                                                                                     |
+| `tasks`                                                    | Tasks with a due date and a done date; `interview_id` links the task of an interview                                                                                                                                    |
+| `tags`                                                     | Tags of candidates                                                                                                                                                                                                      |
+| `vacancies`                                                | Open positions: title, `position_code`, unit, recruiter (`staff_id`, empty while unassigned), `decision_maker_id`, `who_can_apply`, `is_public`, `openings`, status `active` / `filled` / `cancelled`, `closure_reason` |
+| `pipelines`, `pipeline_stages`                             | The recruitment pipeline. Stage kinds: `in_progress`, `interview`, `recommended`, `declined`                                                                                                                            |
+| `applications`                                             | One candidate in one vacancy (the board card): stage, position, `submitted_at`, `submitted_by`, `rejection_reason`, source                                                                                              |
+| `application_stage_changes`                                | Stage history                                                                                                                                                                                                           |
+| `interviews`                                               | Scheduled interviews: time, format, location, interviewers, status, outcome, rating, feedback                                                                                                                           |
+| `recommendation_letters`                                   | Issued letters: number, decision date, body, signer, issuer                                                                                                                                                             |
+| `staff`, `user_invitations`, `auth_email_change_approvals` | Users, their role (`administrator`, `disabled`), invitations and approved email changes                                                                                                                                 |
+| `configuration`                                            | Settings lists: decline reasons, sources, unit types, task types, letter template                                                                                                                                       |
+| `audit_log`                                                | Append-only change history                                                                                                                                                                                              |
+| `api_keys`                                                 | Hashed keys of the [public vacancies API](../public-api)                                                                                                                                                                |
+| `apply_throttle`                                           | Rate limit of the public application form                                                                                                                                                                               |
+| `inbound_email_receipts`                                   | Processed inbound emails, so that a repeated delivery is not filed twice                                                                                                                                                |
+| `applicant_source_archive`, `favicons_excluded_domains`    | Internal data that users cannot read, and domains without a favicon                                                                                                                                                     |
 
 ## Views
 
-| View | Content |
-| --- | --- |
+| View                                                                               | Content                                                             |
+| ---------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
 | `units_summary`, `candidates_summary`, `vacancies_summary`, `applications_summary` | A record with its related names and counts, used by lists and pages |
-| `submissions` | Every application that reached an interview stage |
-| `interviews_summary`, `recommendation_letters_summary` | Interviews and letters with their vacancy |
-| `pipeline_stage_counts`, `candidate_skills` | Counts per stage and per skill |
-| `activity_log` | New units, candidates and notes |
-| `init_state` | Whether the first administrator exists |
+| `submissions`                                                                      | Every application that reached an interview stage                   |
+| `interviews_summary`, `recommendation_letters_summary`                             | Interviews and letters with their vacancy                           |
+| `pipeline_stage_counts`, `candidate_skills`                                        | Counts per stage and per skill                                      |
+| `activity_log`                                                                     | New units, candidates and notes                                     |
+| `init_state`                                                                       | Whether the first administrator exists                              |
 
 All views use `security_invoker`, except `init_state`. The FakeRest provider emulates the views in the browser (`src/components/atomic-crm/providers/fakerest/`).
 
@@ -66,16 +67,18 @@ All views use `security_invoker`, except `init_state`. The FakeRest provider emu
 - The task of an interview follows it: a new time moves the due date, a cancelled interview closes the task. Declining an application or closing a vacancy cancels its future scheduled interviews.
 - Triggers write the audit log, which is append-only. See [data handling](../data-handling).
 
+The candidate search is the `search_candidates` database function.
+
 Multi-step actions (moving an application, adding candidates to a vacancy, closing a vacancy, issuing a letter, replacing a pipeline stage) are database functions, so they are saved as a whole. They are in `supabase/schemas/02_functions.sql`.
 
 ## Edge Functions
 
-| Function | Purpose |
-| --- | --- |
-| `apply` | [Public application form](../public-api/#application-form) |
-| `public_vacancies` | [Read-only API](../public-api) with an API key |
-| `merge_candidates` | Moves applications, letters, notes, tasks and contact details to the kept candidate and stores the old ID as an alias |
-| `users`, `update_password` | User management |
-| `postmark` | [Inbound email](../inbound-email-configuration) |
-| `delete_note_attachments` | Removes files that no record uses |
-| `mcp` | [Server for AI assistants](../../users/mcp-server) |
+| Function                   | Purpose                                                                                                               |
+| -------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| `apply`                    | [Public application form](../public-api/#application-form)                                                            |
+| `public_vacancies`         | [Read-only API](../public-api) with an API key                                                                        |
+| `merge_candidates`         | Moves applications, letters, notes, tasks and contact details to the kept candidate and stores the old ID as an alias |
+| `users`, `update_password` | User management                                                                                                       |
+| `postmark`                 | [Inbound email](../inbound-email-configuration)                                                                       |
+| `delete_note_attachments`  | Removes files that no record uses                                                                                     |
+| `mcp`                      | [Server for AI assistants](../../users/mcp-server)                                                                    |
