@@ -3,11 +3,12 @@ import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getAuthProvider } from "./authProvider";
 import { getDataProvider } from "./dataProvider";
 
-const { rpc, invoke, upload, getSession, single } = vi.hoisted(() => ({
+const { rpc, invoke, upload, getSession, getUser, single } = vi.hoisted(() => ({
   rpc: vi.fn(),
   invoke: vi.fn(),
   upload: vi.fn(),
   getSession: vi.fn(),
+  getUser: vi.fn(),
   single: vi.fn(),
 }));
 
@@ -18,7 +19,7 @@ vi.mock("./supabase", () => ({
   getSupabaseClient: () => ({
     rpc,
     functions: { invoke },
-    auth: { getSession },
+    auth: { getSession, getUser },
     from: () => ({ select: () => ({ match: () => ({ single }) }) }),
     storage: {
       from: () => ({
@@ -92,6 +93,7 @@ describe("staffUpdate", () => {
   });
 
   it("lets the next identity read see the change", async () => {
+    getUser.mockResolvedValue({ data: { user: { id: "u1" } }, error: null });
     getSession.mockResolvedValue({
       data: { session: { user: { id: "u1" } } },
       error: null,
