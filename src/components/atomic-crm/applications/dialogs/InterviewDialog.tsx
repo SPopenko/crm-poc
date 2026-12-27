@@ -18,6 +18,7 @@ export const InterviewDialog = ({
   application,
   toStage,
   skippable,
+  isBusy,
   onConfirm,
   onSkip,
   onCancel,
@@ -52,11 +53,12 @@ export const InterviewDialog = ({
       title={t("schedule_title", { name: candidateName(application) })}
       description={t("schedule_body")}
       skippable={skippable}
+      isBusy={isSaving || isBusy}
       onSkip={onSkip}
       onCancel={onCancel}
       confirmLabel={t("schedule")}
       skipLabel={t("skip")}
-      confirmDisabled={!isInterviewFormValid(values) || isSaving}
+      confirmDisabled={!isInterviewFormValid(values)}
       onConfirm={handleConfirm}
     >
       <InterviewFields

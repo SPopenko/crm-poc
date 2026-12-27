@@ -1,7 +1,18 @@
 import { render } from "vitest-browser-react";
 import { page, userEvent } from "vitest/browser";
 
+import {
+  buildCandidate,
+  buildUnit,
+  createCrmDb,
+  StoryWrapper,
+} from "@/test/StoryWrapper";
+import { createDataProvider } from "../../providers/fakerest";
+import { DEFAULT_USER } from "../../providers/fakerest/authProvider";
+import type { Db } from "../../providers/fakerest/dataGenerator/types";
 import { Desktop, Empty } from "./VacancyPipelineBoard.stories";
+
+const INTERVIEW = 5;
 
 const column = (screen: Awaited<ReturnType<typeof render>>, name: string) =>
   screen.getByRole("region", { name, exact: true });
@@ -167,6 +178,171 @@ describe("VacancyPipelineBoard", () => {
     const screen = await render(<Empty />);
 
     await expect.element(screen.getByText(/No candidates yet/)).toBeVisible();
+  });
+});
+
+describe("VacancyPipelineBoard with a slow move", () => {
+  beforeAll(() => {
+    page.viewport(1600, 900);
+  });
+
+  it("moves a second card while the first move is still running", async () => {
+    const moveApplication = vi.fn(() => new Promise<never>(() => {}));
+    const screen = await render(
+      <StoryWrapper
+        data={
+          {
+            units: [buildUnit({ id: 1 })],
+            candidates: ["Ada", "Alan"].map((first_name, index) =>
+              buildCandidate({ id: index + 1, first_name }),
+            ),
+            vacancies: [
+              {
+                id: 1,
+                title: "Systems technician",
+                unit_id: 1,
+                pipeline_id: 1,
+                status: "active",
+                openings: 1,
+                skills: [],
+                opened_at: "2026-11-01",
+                staff_id: DEFAULT_USER.id,
+              },
+            ],
+            applications: [1, 2].map((id) => ({
+              id,
+              vacancy_id: 1,
+              candidate_id: id,
+              stage_id: 1,
+              stage_entered_at: new Date().toISOString(),
+              index: id - 1,
+            })),
+          } as Partial<Db>
+        }
+        dataProvider={{ moveApplication }}
+        initialEntries={["/vacancies/1/show"]}
+      >
+        <></>
+      </StoryWrapper>,
+    );
+    await expect
+      .element(column(screen, "Applied").getByText("Ada Lovelace"))
+      .toBeVisible();
+
+    await dragWithKeyboard(screen, "Ada Lovelace", "{ArrowRight}");
+    await expect
+      .poll(() => moveApplication.mock.calls.length, { timeout: 10_000 })
+      .toBe(1);
+    await dragWithKeyboard(screen, "Alan Lovelace", "{ArrowRight}");
+
+    await expect
+      .poll(() => moveApplication.mock.calls.length, { timeout: 10_000 })
+      .toBe(2);
+  });
+});
+
+describe("VacancyPipelineBoard recommending a candidate", () => {
+  beforeAll(() => {
+    page.viewport(1600, 900);
+  });
+
+  /** One opening, two candidates in Interview */
+  const renderInterviewBoard = async () => {
+    const data = {
+      units: [buildUnit({ id: 1 })],
+      candidates: ["Ada", "Alan"].map((first_name, index) =>
+        buildCandidate({
+          id: index + 1,
+          first_name,
+          last_name: "Candidate",
+          document_type: "passport",
+          document_number: "FE 482913",
+        }),
+      ),
+      vacancies: [
+        {
+          id: 1,
+          title: "Systems technician",
+          unit_id: 1,
+          pipeline_id: 1,
+          status: "active",
+          openings: 1,
+          skills: [],
+          opened_at: "2026-11-01",
+          staff_id: DEFAULT_USER.id,
+        },
+      ],
+      applications: [1, 2].map((id) => ({
+        id,
+        vacancy_id: 1,
+        candidate_id: id,
+        stage_id: INTERVIEW,
+        stage_entered_at: new Date().toISOString(),
+        index: id - 1,
+      })),
+    } as Partial<Db>;
+    const provider = createDataProvider({
+      db: createCrmDb(data),
+      silent: true,
+    });
+    const reorderApplications = vi.fn(provider.reorderApplications);
+    const screen = await render(
+      <StoryWrapper
+        dataProvider={{ ...provider, reorderApplications }}
+        initialEntries={["/vacancies/1/show"]}
+      >
+        <></>
+      </StoryWrapper>,
+    );
+    await expect
+      .element(column(screen, "Interview").getByText("Ada Candidate"))
+      .toBeVisible();
+    await dragWithKeyboard(screen, "Ada Candidate", "{ArrowRight}");
+    await expect
+      .element(screen.getByRole("dialog", { name: "Recommend Ada Candidate" }))
+      .toBeVisible();
+    return { screen, reorderApplications };
+  };
+
+  const confirm = (screen: Awaited<ReturnType<typeof render>>) =>
+    screen.getByRole("button", { name: "Confirm recommendation" }).click();
+
+  it("saves no card positions once the drag closed the vacancy", async () => {
+    const { screen, reorderApplications } = await renderInterviewBoard();
+    await expect
+      .element(screen.getByRole("checkbox", { name: /Mark vacancy as filled/ }))
+      .toBeChecked();
+
+    await confirm(screen);
+
+    await expect
+      .element(screen.getByText(/Ada Candidate recommended/))
+      .toBeVisible();
+    await expect
+      .element(screen.getByRole("button", { name: "Duplicate as new" }))
+      .toBeVisible();
+    await expect
+      .element(screen.getByRole("button", { name: "Show Declined (1)" }))
+      .toBeVisible();
+    expect(reorderApplications).not.toHaveBeenCalled();
+  });
+
+  it("still saves the card positions when the vacancy stays open", async () => {
+    const { screen, reorderApplications } = await renderInterviewBoard();
+    const markFilled = screen.getByRole("checkbox", {
+      name: /Mark vacancy as filled/,
+    });
+    // ticked by default only once the records have loaded: an earlier click
+    // would tick it instead of clearing it
+    await expect.element(markFilled).toBeChecked();
+    await markFilled.click();
+    await expect.element(markFilled).not.toBeChecked();
+
+    await confirm(screen);
+
+    await expect
+      .poll(() => reorderApplications.mock.calls, { timeout: 5_000 })
+      .toEqual([[[{ id: 2, index: 0 }]]]);
   });
 });
 

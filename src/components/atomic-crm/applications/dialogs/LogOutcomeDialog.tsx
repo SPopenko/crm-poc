@@ -76,7 +76,7 @@ export const LogOutcomeDialog = ({
       onSkip={onClose}
       onCancel={onClose}
       confirmLabel={t("log_outcome")}
-      confirmDisabled={isSaving}
+      isBusy={isSaving}
       onConfirm={handleConfirm}
     >
       <div className="space-y-3">

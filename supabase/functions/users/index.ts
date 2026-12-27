@@ -10,6 +10,10 @@ import {
   normalizeSecondaryEmails,
 } from "./secondaryEmails.ts";
 import { findForbiddenChange } from "./profileRules.ts";
+import { canInviteAgain } from "./invitationRules.ts";
+import { getStoredFileNames } from "../_shared/candidateNames.ts";
+import { ATTACHMENTS_BUCKET } from "../_shared/storageTypes.ts";
+import { getUnreferencedNames } from "../_shared/unreferencedFiles.ts";
 
 const BAN_DURATION = "87600h";
 
@@ -111,7 +115,7 @@ async function updateStaffMemberSecondaryEmails(
   }
 }
 
-async function updateStaffMemberAvatar(user_id: string, avatar: string) {
+async function updateStaffMemberAvatar(user_id: string, avatar: unknown) {
   const { data: staff, error: staffError } = await supabaseAdmin
     .from("staff")
     .update({ avatar })
@@ -123,6 +127,111 @@ async function updateStaffMemberAvatar(user_id: string, avatar: string) {
     throw staffError ?? new Error("Failed to update staff member");
   }
   return staff.at(0);
+}
+
+// Done here rather than by a database trigger: the request the trigger would
+// send takes the function address from a signed-in user's token, which this
+// function does not write with. A failure leaves an unused file behind, but must
+// not fail the save.
+async function removeReplacedPicture(previous: unknown) {
+  try {
+    const names = getStoredFileNames(previous);
+    if (names.length === 0) return;
+    // Checked after the save: a file that any row still uses is kept
+    const unused = await getUnreferencedNames(names);
+    if (unused.length === 0) return;
+    const { error } = await supabaseAdmin.storage
+      .from(ATTACHMENTS_BUCKET)
+      .remove(unused);
+    if (error) throw error;
+  } catch (error) {
+    console.error("Error removing the previous picture:", error);
+  }
+}
+
+function createStaffMemberResponse(staffMember: unknown) {
+  return new Response(JSON.stringify({ data: staffMember }), {
+    headers: { "Content-Type": "application/json", ...corsHeaders },
+  });
+}
+
+async function sendInvitation(email: string) {
+  const { error } = await supabaseAdmin.auth.admin.inviteUserByEmail(email);
+  if (!error) return undefined;
+
+  console.error("Error sending the invitation email:", error);
+  // The account is kept: saving the same email again sends the invitation again
+  return createErrorResponse(500, "Failed to send invitation mail", {
+    code: "invitation_not_sent",
+  });
+}
+
+/** The staff member waiting for an invitation at this address, if any */
+async function findStaffMemberToInviteAgain(
+  email: string,
+  disabledRequested: boolean,
+) {
+  const { data: matches, error: staffError } = await supabaseAdmin
+    .from("staff")
+    .select("*")
+    .eq("email", email)
+    .limit(2);
+  if (staffError) {
+    console.error("Error fetching staff:", staffError);
+    throw staffError;
+  }
+  if (matches?.length !== 1) return undefined;
+  const staffMember = matches[0];
+
+  const { data, error: userError } = await supabaseAdmin.auth.admin.getUserById(
+    staffMember.user_id,
+  );
+  if (userError || !data.user) {
+    console.error("Error fetching user:", userError);
+    throw userError ?? new Error("Failed to fetch user");
+  }
+
+  const allowed = canInviteAgain({
+    email,
+    disabledRequested,
+    staffMember,
+    authUser: data.user,
+  });
+  return allowed ? staffMember : undefined;
+}
+
+async function inviteAgain({
+  actorUserId,
+  user_id,
+  email,
+  first_name,
+  last_name,
+  administrator,
+}: {
+  actorUserId: string;
+  user_id: string;
+  email: string;
+  first_name: string;
+  last_name: string;
+  administrator?: boolean;
+}) {
+  // A trigger copies the name to the staff member
+  const { error: userError } = await supabaseAdmin.auth.admin.updateUserById(
+    user_id,
+    { user_metadata: { first_name, last_name } },
+  );
+  if (userError) {
+    console.error("Error updating user:", userError);
+    return createErrorResponse(500, "Internal Server Error");
+  }
+
+  const staffMember = await updateStaffMemberAccess(actorUserId, user_id, {
+    administrator,
+  });
+
+  return (
+    (await sendInvitation(email)) ?? createStaffMemberResponse(staffMember)
+  );
 }
 
 async function inviteUser(req: Request, currentUserStaffMember: any) {
@@ -138,6 +247,20 @@ async function inviteUser(req: Request, currentUserStaffMember: any) {
     email ? [email.trim().toLowerCase()] : [],
   );
   if (takenEmail) {
+    const pending = await findStaffMemberToInviteAgain(
+      takenEmail,
+      Boolean(disabled),
+    );
+    if (pending) {
+      return inviteAgain({
+        actorUserId: currentUserStaffMember.user_id,
+        user_id: pending.user_id,
+        email: takenEmail,
+        first_name,
+        last_name,
+        administrator,
+      });
+    }
     return createErrorResponse(
       409,
       `Email already used by another user: ${takenEmail}`,
@@ -240,38 +363,25 @@ async function inviteUser(req: Request, currentUserStaffMember: any) {
       console.error("Error inviting user: undefined user");
       return createErrorResponse(500, "Internal Server Error");
     }
-    // No invitation for an account created disabled: once enabled, its owner
-    // sets a password with "Forgot password"
-    if (!disabled) {
-      const { error: emailError } =
-        await supabaseAdmin.auth.admin.inviteUserByEmail(email);
-
-      if (emailError) {
-        console.error(`Error inviting user, email_error=${emailError}`);
-        return createErrorResponse(500, "Failed to send invitation mail");
-      }
-    }
   }
 
+  // The flags come first, so that a failed email leaves the account complete
+  let staffMember;
   try {
-    const staffMember = await updateStaffMemberAccess(
+    staffMember = await updateStaffMemberAccess(
       currentUserStaffMember.user_id,
       user.id,
       { administrator, disabled },
-    );
-
-    return new Response(
-      JSON.stringify({
-        data: staffMember,
-      }),
-      {
-        headers: { "Content-Type": "application/json", ...corsHeaders },
-      },
     );
   } catch (e) {
     console.error("Error patching sale:", e);
     return createErrorResponse(500, "Internal Server Error");
   }
+
+  // No invitation for an account created disabled: once enabled, its owner
+  // sets a password with "Forgot password"
+  const failedInvitation = disabled ? undefined : await sendInvitation(email);
+  return failedInvitation ?? createStaffMemberResponse(staffMember);
 }
 
 async function patchUser(req: Request, currentUserStaffMember: any) {
@@ -409,7 +519,12 @@ async function patchUser(req: Request, currentUserStaffMember: any) {
         typeof disabled === "boolean" && {
           ban_duration: disabled ? BAN_DURATION : "none",
         }),
-      user_metadata: { first_name, last_name },
+      // A trigger copies both names to the staff member: a partial update must
+      // not leave one out
+      user_metadata: {
+        first_name: first_name ?? staffMember.first_name,
+        last_name: last_name ?? staffMember.last_name,
+      },
     });
 
   if (emailChanged) {
@@ -426,8 +541,10 @@ async function patchUser(req: Request, currentUserStaffMember: any) {
   }
 
   try {
-    if (avatar) {
+    // null removes the picture
+    if (avatar !== undefined) {
       await updateStaffMemberAvatar(data.user.id, avatar);
+      await removeReplacedPicture(staffMember.avatar);
     }
 
     if (normalizedSecondaryEmails) {

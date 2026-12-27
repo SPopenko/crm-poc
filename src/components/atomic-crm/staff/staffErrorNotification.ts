@@ -5,6 +5,7 @@ export type StaffErrorNotification = {
 
 const MESSAGE_BY_CODE: Record<string, string> = {
   email_taken: "crm.profile.email_taken",
+  invitation_not_sent: "crm.profile.invitation_not_sent",
   secondary_email_taken: "crm.profile.secondary_email_taken",
   secondary_email_is_primary: "crm.profile.secondary_email_is_primary",
   invalid_secondary_email: "crm.profile.secondary_email_invalid",

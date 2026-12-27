@@ -15,6 +15,7 @@ import type { StageDialogProps } from "./types";
 export const RejectDialog = ({
   application,
   skippable,
+  isBusy,
   onConfirm,
   onSkip,
   onCancel,
@@ -30,6 +31,7 @@ export const RejectDialog = ({
         vacancy: application.vacancy_title ?? "",
       })}
       skippable={skippable}
+      isBusy={isBusy}
       onSkip={onSkip}
       onCancel={onCancel}
       confirmLabel={t("reject")}

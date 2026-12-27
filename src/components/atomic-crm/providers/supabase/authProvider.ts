@@ -43,9 +43,13 @@ export async function getIsInitialized() {
     return cachedValue === "true";
   }
 
-  const { data } = await getSupabaseClient()
+  const { data, error } = await getSupabaseClient()
     .from("init_state")
     .select("is_initialized");
+  // A failed request must not look like a new installation
+  if (error) {
+    throw error;
+  }
   const isInitialized = data?.at(0)?.is_initialized > 0;
 
   if (isInitialized) {
@@ -101,8 +105,13 @@ const getStaffMember = async () => {
   return dataStaffMember;
 };
 
-function clearCache() {
+/** Makes the next identity read see a staff member that was just changed */
+export function clearStaffMemberCache(): void {
   cachedStaffMember = null;
+}
+
+function clearCache() {
+  clearStaffMemberCache();
   const storage = getLocalStorage();
   storage?.removeItem(IS_INITIALIZED_CACHE_KEY);
   // Written by earlier versions
@@ -125,6 +134,17 @@ export const getAuthProvider = (): AuthProvider => {
         return;
       }
       return baseAuthProvider.login(params);
+    },
+    // PostgREST also answers 403 to a refused write (a closed vacancy, a row
+    // that belongs to someone else): sign out only if the account can no longer
+    // be read. Any doubt signs out.
+    checkError: async (error) => {
+      if (error?.status === 403) {
+        clearStaffMemberCache();
+        const staffMember = await getStaffMember().catch(() => undefined);
+        if (staffMember != null) return;
+      }
+      return baseAuthProvider.checkError(error);
     },
     logout: async () => {
       clearCache();
@@ -159,7 +179,15 @@ export const getAuthProvider = (): AuthProvider => {
         return;
       }
 
-      const isInitialized = await getIsInitialized();
+      let isInitialized: boolean;
+      try {
+        isInitialized = await getIsInitialized();
+      } catch (error) {
+        // A passing failure must not sign out someone who has a session
+        const { data } = await getSupabaseClient().auth.getSession();
+        if (data.session) return;
+        throw error;
+      }
 
       if (!isInitialized) {
         await getSupabaseClient().auth.signOut({ scope: "local" });
@@ -197,7 +225,8 @@ export const getAuthProvider = (): AuthProvider => {
       await getSupabaseClient().auth.signOut({ scope: "local" });
     },
     canAccess: async (params) => {
-      const isInitialized = await getIsInitialized();
+      // Throwing here would send the person to a blank error page
+      const isInitialized = await getIsInitialized().catch(() => false);
       if (!isInitialized) return false;
 
       // Get the current user

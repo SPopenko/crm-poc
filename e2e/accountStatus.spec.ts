@@ -55,6 +55,79 @@ test("a disabled user loses access with a session that is still open", async ({
   expect(error).not.toBeNull();
 });
 
+// An account left without its invitation: a recruiter who never confirmed
+const createPendingRecruiter = async (email: string) => {
+  const id = crypto.randomUUID();
+  await adminSupabase.from("user_invitations").insert({ user_id: id });
+  const { error } = await adminSupabase.auth.admin.createUser({
+    id,
+    email,
+    user_metadata: { first_name: "Pat", last_name: "Pending" },
+  });
+  expect(error).toBeNull();
+};
+
+const staffByEmail = async (email: string) =>
+  (await adminSupabase.from("staff").select("*").eq("email", email).single())
+    .data;
+
+test("an invitation can be sent again only to an account nobody has used", async ({
+  isMobile,
+  createStaff,
+}) => {
+  test.skip(isMobile, "No user interface involved");
+  for (const [email, administrator] of [
+    ["rita@agency.test", false],
+    ["ada@agency.test", true],
+  ] as const) {
+    await createStaff({
+      first_name: "Some",
+      last_name: "User",
+      email,
+      password: "password",
+      administrator,
+    });
+  }
+  await createPendingRecruiter("pat@agency.test");
+  await createPendingRecruiter("dee@agency.test");
+  await adminSupabase
+    .from("staff")
+    .update({ disabled: true })
+    .eq("email", "dee@agency.test");
+
+  const invite = async (as: string, email: string) => {
+    const session = client();
+    await session.auth.signInWithPassword({ email: as, password: "password" });
+    const { error } = await session.functions.invoke("users", {
+      method: "POST",
+      body: {
+        email,
+        first_name: "Pat",
+        last_name: "Invited",
+        administrator: true,
+        disabled: false,
+      },
+    });
+    return error ? await error.context.json() : null;
+  };
+
+  expect(await invite("rita@agency.test", "pat@agency.test")).not.toBeNull();
+  expect((await staffByEmail("pat@agency.test")).administrator).toBe(false);
+
+  expect(await invite("ada@agency.test", "pat@agency.test")).toBeNull();
+  expect(await staffByEmail("pat@agency.test")).toMatchObject({
+    administrator: true,
+    last_name: "Invited",
+  });
+
+  for (const email of ["rita@agency.test", "dee@agency.test"]) {
+    expect(await invite("ada@agency.test", email)).toMatchObject({
+      code: "email_taken",
+    });
+  }
+  expect((await staffByEmail("dee@agency.test")).disabled).toBe(true);
+});
+
 test("the users function applies the account rules", async ({
   isMobile,
   createStaff,
