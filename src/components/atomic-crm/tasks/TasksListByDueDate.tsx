@@ -12,7 +12,6 @@ import type { Task as TaskRecord } from "../types";
 import { TruncatedListNotice } from "../misc/TruncatedListNotice";
 import { TaskListFilter } from "./TasksListFilter";
 import {
-  isBeforeFriday,
   isDone,
   isDueLater,
   isDueThisWeek,
@@ -150,14 +149,13 @@ export const TasksListByDueDate = ({
         showCandidate={showCandidate}
         isMobile={isMobile}
       />
-      {(!filterByCandidate || (filterByCandidate && isBeforeFriday())) && (
-        <TaskListFilter
-          tasks={dueThisWeekTasks}
-          title={translate("resources.tasks.filters.this_week")}
-          showCandidate={showCandidate}
-          isMobile={isMobile}
-        />
-      )}
+      <TaskListFilter
+        tasks={dueThisWeekTasks}
+        title={translate("resources.tasks.filters.this_week")}
+        showCandidate={showCandidate}
+        isMobile={isMobile}
+      />
+
       <TaskListFilter
         tasks={dueLaterTasks}
         title={translate("resources.tasks.filters.later")}
