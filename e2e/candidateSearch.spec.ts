@@ -186,3 +186,41 @@ test("the candidates search finds notes, former IDs and applicant references", a
     expect(await search(` ${query}`), query).toEqual([]);
   }
 });
+
+test("Select all covers more records than one request returns", async ({
+  page,
+  isMobile,
+  createStaff,
+  menu,
+}) => {
+  test.skip(isMobile, "Bulk actions are only available on desktop");
+
+  const staff = await createStaff({
+    email: "rita@doe.com",
+    first_name: "Rita",
+    last_name: "Recruiter",
+    password: "password",
+  });
+  // the API returns at most 1000 rows per request
+  const { error } = await adminSupabase.from("candidates").insert(
+    Array.from({ length: 1005 }, (_, index) => ({
+      first_name: "Nurse",
+      last_name: `Number ${index + 1}`,
+      staff_id: staff.id,
+    })),
+  );
+  expect(error).toBeNull();
+
+  await page.goto("/");
+  await page.getByLabel("Email").fill("rita@doe.com");
+  await page.getByLabel("Password").fill("password");
+  await page.getByRole("button", { name: "Sign in" }).click();
+  await expect(page.getByRole("link", { name: "Candidates" })).toBeVisible();
+  await menu.goToCandidates();
+
+  await page.getByPlaceholder(/Search name, ID/).fill("nurse");
+  await page.getByRole("checkbox").nth(1).click();
+  await page.getByRole("button", { name: /select all/i }).click();
+
+  await expect(page.getByText("1005 items selected")).toBeVisible();
+});

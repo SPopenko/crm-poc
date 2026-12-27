@@ -24,6 +24,7 @@ import { ATTACHMENTS_BUCKET } from "../commons/attachments";
 import { isSafeObjectName, safeExtension } from "./objectNames";
 import { config } from "../../root/config";
 import { getIsInitialized } from "./authProvider";
+import { batchedIdMethods } from "./idBatches";
 import { toSearchFilter, withUniqueOrder } from "./listQuery";
 import { getCandidatesList } from "./candidateSearch";
 import { createRpcRecruitingMethods } from "./recruitingRpc";
@@ -81,6 +82,7 @@ const getDataProviderWithCustomMethods = () => {
   return {
     ...baseDataProvider,
     ...recruitingMethods,
+    ...batchedIdMethods(baseDataProvider),
     async getList(resource: string, listParams: GetListParams) {
       const params = {
         ...listParams,

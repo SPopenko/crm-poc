@@ -1,15 +1,16 @@
 import type { MouseEvent } from "react";
 import { useState } from "react";
 import type { RaRecord, UseGetListOptions } from "ra-core";
-import { Translate, useListContext } from "ra-core";
+import { Translate, useDataProvider, useListContext, useNotify } from "ra-core";
 import { Button } from "@/components/ui/button";
+import { getAllRecords, sortRecords } from "@/lib/getAllRecords";
 import { cn } from "@/lib/utils";
 
 /**
  * A button that selects all records (up to a limit) for the current list.
  *
- * Uses ListContext.getData when available to select across all pages,
- * falling back to onSelectAll otherwise.
+ * In a full list (one whose context has getData) it reads every matching record,
+ * page by page, falling back to onSelectAll otherwise.
  *
  * To be used inside the <DataTable bulkActionsButtons> prop or in BulkActionsToolbar.
  *
@@ -34,15 +35,38 @@ export const SelectAllButton = <RecordType extends RaRecord = RaRecord>({
   ...props
 }: SelectAllButtonProps<RecordType>) => {
   const [isSelected, setIsSelected] = useState(false);
-  const { getData, onSelect, onSelectAll } = useListContext<RecordType>();
+  const {
+    getData,
+    onSelect,
+    onSelectAll,
+    resource,
+    filter,
+    filterValues,
+    sort,
+  } = useListContext<RecordType>();
+  const dataProvider = useDataProvider();
+  const notify = useNotify();
 
   const handleClick = async (event: MouseEvent<HTMLButtonElement>) => {
     if (getData) {
-      const records = await getData({
-        maxResults: limit,
-        meta: queryOptions?.meta,
-      });
-      onSelect(records?.map((record) => record.id) ?? []);
+      // getData stops at one request, which the API caps
+      try {
+        const records = await getAllRecords<RecordType>(
+          dataProvider,
+          resource,
+          { ...filterValues, ...filter },
+          queryOptions?.meta,
+        );
+        onSelect(
+          sortRecords(records, sort)
+            .slice(0, limit)
+            .map((record) => record.id),
+        );
+      } catch (error) {
+        console.error(error);
+        notify("ra.notification.http_error", { type: "error" });
+        return;
+      }
     } else {
       onSelectAll({ limit, queryOptions });
     }

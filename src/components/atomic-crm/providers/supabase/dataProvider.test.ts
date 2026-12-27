@@ -152,6 +152,42 @@ describe("list order", () => {
   });
 });
 
+describe("many ids", () => {
+  const ids = Array.from({ length: 1300 }, (_, index) => index + 1);
+  const requestedIds = () =>
+    requests.map((url) =>
+      url.searchParams.get("id")!.slice("in.(".length, -1).split(","),
+    );
+
+  beforeEach(() => {
+    // answers with the rows it was asked for, or deleted
+    vi.mocked(window.fetch).mockImplementation(async (input) => {
+      const url = new URL(String(input));
+      requests.push(url);
+      const rows = url.searchParams
+        .get("id")!
+        .slice("in.(".length, -1)
+        .split(",")
+        .map((id) => ({ id: Number(id) }));
+      return new Response(JSON.stringify(rows), {
+        headers: { "Content-Type": "application/json" },
+      });
+    });
+  });
+
+  it.each(["getMany", "deleteMany"] as const)(
+    "%s processes them all, 500 at a time",
+    async (method) => {
+      const { data } = await getDataProvider()[method]("tags", { ids });
+
+      expect(requestedIds().map((batch) => batch.length)).toEqual([
+        500, 500, 300,
+      ]);
+      expect(data).toHaveLength(1300);
+    },
+  );
+});
+
 describe("candidates list search", () => {
   const searchCandidates = (search: string) =>
     getDataProvider().getList(
