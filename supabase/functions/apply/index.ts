@@ -58,23 +58,25 @@ const hashAddress = async (address: string) => {
     .slice(0, 32);
 };
 
+/** A failed lookup is reported apart from a vacancy that is not open */
 const findOpenVacancy = async (id: number) => {
-  const { data } = await supabaseAdmin
+  const { data, error } = await supabaseAdmin
     .from("vacancies")
-    .select(
-      "id, title, status, is_public, staff_id, pipeline_id, who_can_apply, units(name)",
-    )
+    .select("id, title, status, is_public, who_can_apply, units(name)")
     .eq("id", id)
     .maybeSingle();
-  return data && data.status === "active" && data.is_public ? data : null;
+  if (error) console.error("apply: vacancy lookup failed", error);
+  const isOpen = data?.status === "active" && data.is_public;
+  return { vacancy: isOpen ? data : null, hasFailed: Boolean(error) };
 };
 
 const handleGet = async (req: Request) => {
   const id = Number(new URL(req.url).searchParams.get("vacancy"));
-  if (!Number.isInteger(id) || id <= 0) {
+  if (!Number.isSafeInteger(id) || id <= 0) {
     return createErrorResponse(400, "Invalid vacancy");
   }
-  const vacancy = await findOpenVacancy(id);
+  const { vacancy, hasFailed } = await findOpenVacancy(id);
+  if (hasFailed) return createErrorResponse(500, "Could not load the vacancy");
   if (!vacancy) return createErrorResponse(404, "Vacancy not found");
   const unit = Array.isArray(vacancy.units) ? vacancy.units[0] : vacancy.units;
   return json({
@@ -100,7 +102,10 @@ const handlePost = async (req: Request) => {
   }
   const input = result.value;
 
-  const vacancy = await findOpenVacancy(input.vacancyId);
+  const { vacancy, hasFailed } = await findOpenVacancy(input.vacancyId);
+  if (hasFailed) {
+    return createErrorResponse(500, "Could not save the application");
+  }
   if (!vacancy) return createErrorResponse(404, "Vacancy not found");
 
   const address = senderAddress(req.headers, SENDER_HEADER);
@@ -121,79 +126,61 @@ const handlePost = async (req: Request) => {
     return createErrorResponse(429, "Too many applications, try again later");
   }
   // A submission that could not be saved does not count against the limits
-  const fail = async (message: string) => {
-    await supabaseAdmin.from("apply_throttle").delete().eq("id", slot);
-    return createErrorResponse(500, message);
-  };
-
-  const { data: stage } = await supabaseAdmin
-    .from("pipeline_stages")
-    .select("id")
-    .eq("pipeline_id", vacancy.pipeline_id)
-    .order("position", { ascending: true })
-    .limit(1)
-    .maybeSingle();
-  if (!stage) return fail("Vacancy has no pipeline");
+  const releaseSlot = () =>
+    supabaseAdmin.from("apply_throttle").delete().eq("id", slot);
 
   const isUkrainian = input.citizenship === "UA";
   const receivedAt = new Date().toISOString();
   const { firstName, lastName } = splitFullName(input.fullName);
   const reference = newReference();
 
-  const { data: candidate, error: candidateError } = await supabaseAdmin
-    .from("candidates")
-    .insert({
-      first_name: firstName,
-      last_name: lastName,
-      title: input.preferredRole,
-      date_of_birth: input.dateOfBirth,
-      citizenship: input.citizenship,
-      document_type: isUkrainian ? "ua_id" : "Passport",
-      document_number: input.documentNumber,
-      phone_jsonb: [{ number: input.phone, type: "Mobile" }],
-      email_jsonb: input.email ? [{ email: input.email, type: "Home" }] : [],
-      source: SOURCE,
-      consent_source: "public_form",
-      consent_legal_basis: "consent",
-      consent_date: receivedAt.slice(0, 10),
-      first_seen: receivedAt,
-      last_seen: receivedAt,
-      intake: {
+  // One transaction: it checks the vacancy again while holding it open
+  const { data: applicationId, error: saveError } = await supabaseAdmin.rpc(
+    "submit_public_application",
+    {
+      p_vacancy_id: vacancy.id,
+      p_candidate: {
+        first_name: firstName,
+        last_name: lastName,
+        title: input.preferredRole,
+        date_of_birth: input.dateOfBirth,
+        citizenship: input.citizenship,
+        document_type: isUkrainian ? "ua_id" : "Passport",
+        document_number: input.documentNumber,
+        phone_jsonb: [{ number: input.phone, type: "Mobile" }],
+        email_jsonb: input.email ? [{ email: input.email, type: "Home" }] : [],
         source: SOURCE,
-        website: input.website,
-        utm_source: input.utmSource,
-        utm_medium: input.utmMedium,
-        utm_campaign: input.utmCampaign,
-        form_language: input.language,
-        received_at: receivedAt,
-        reference,
-        answers: {
-          citizenship: isUkrainian ? "UA" : `foreign:${input.citizenship}`,
-          preferred_role: input.preferredRole,
-          relevant_experience: input.hasRelevantExperience,
+        consent_source: "public_form",
+        consent_legal_basis: "consent",
+        consent_date: receivedAt.slice(0, 10),
+        first_seen: receivedAt,
+        last_seen: receivedAt,
+        intake: {
+          source: SOURCE,
+          website: input.website,
+          utm_source: input.utmSource,
+          utm_medium: input.utmMedium,
+          utm_campaign: input.utmCampaign,
+          form_language: input.language,
+          received_at: receivedAt,
+          reference,
+          answers: {
+            citizenship: isUkrainian ? "UA" : `foreign:${input.citizenship}`,
+            preferred_role: input.preferredRole,
+            relevant_experience: input.hasRelevantExperience,
+          },
         },
       },
-    })
-    .select("id")
-    .single();
-  if (candidateError || !candidate) {
-    console.error("apply: candidate insert failed", candidateError);
-    return fail("Could not save the application");
+    },
+  );
+  if (saveError) {
+    console.error("apply: saving the application failed", saveError);
+    await releaseSlot();
+    return createErrorResponse(500, "Could not save the application");
   }
-
-  const { error: applicationError } = await supabaseAdmin
-    .from("applications")
-    .insert({
-      vacancy_id: vacancy.id,
-      candidate_id: candidate.id,
-      stage_id: stage.id,
-      source: SOURCE,
-      staff_id: vacancy.staff_id,
-    });
-  if (applicationError) {
-    console.error("apply: application insert failed", applicationError);
-    await supabaseAdmin.from("candidates").delete().eq("id", candidate.id);
-    return fail("Could not save the application");
+  if (applicationId == null) {
+    await releaseSlot();
+    return createErrorResponse(404, "Vacancy not found");
   }
 
   return json({ reference }, 201);

@@ -159,6 +159,8 @@ revoke all on table public.apply_throttle from anon, authenticated;
 grant all on table public.apply_throttle to service_role;
 revoke all on function public.claim_apply_slot(text, text, bigint, integer, integer, integer, integer) from public, anon, authenticated;
 grant execute on function public.claim_apply_slot(text, text, bigint, integer, integer, integer, integer) to service_role;
+revoke all on function public.submit_public_application(bigint, jsonb) from public, anon, authenticated;
+grant execute on function public.submit_public_application(bigint, jsonb) to service_role;
 
 grant all on table public.candidates_summary to authenticated;
 grant all on table public.candidates_summary to service_role;
