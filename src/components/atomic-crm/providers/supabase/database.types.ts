@@ -973,20 +973,6 @@ export type Database = {
         };
         Relationships: [
           {
-            foreignKeyName: "tasks_interview_id_fkey";
-            columns: ["interview_id"];
-            isOneToOne: false;
-            referencedRelation: "interviews";
-            referencedColumns: ["id"];
-          },
-          {
-            foreignKeyName: "tasks_interview_id_fkey";
-            columns: ["interview_id"];
-            isOneToOne: false;
-            referencedRelation: "interviews_summary";
-            referencedColumns: ["id"];
-          },
-          {
             foreignKeyName: "tasks_application_id_fkey";
             columns: ["application_id"];
             isOneToOne: false;
@@ -1019,6 +1005,20 @@ export type Database = {
             columns: ["candidate_id"];
             isOneToOne: false;
             referencedRelation: "candidates_summary";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "tasks_interview_id_fkey";
+            columns: ["interview_id"];
+            isOneToOne: false;
+            referencedRelation: "interviews";
+            referencedColumns: ["id"];
+          },
+          {
+            foreignKeyName: "tasks_interview_id_fkey";
+            columns: ["interview_id"];
+            isOneToOne: false;
+            referencedRelation: "interviews_summary";
             referencedColumns: ["id"];
           },
         ];
