@@ -4,6 +4,7 @@ import { supabaseAuthProvider } from "ra-supabase-core";
 
 import { canAccess } from "../commons/canAccess";
 import { signFileUrls } from "./signedFiles";
+import { markSsoStarted } from "./ssoSession";
 import { getSupabaseClient } from "./supabase";
 
 const getBaseAuthProvider = () =>
@@ -114,6 +115,7 @@ export const getAuthProvider = (): AuthProvider => {
     ...baseAuthProvider,
     login: async (params) => {
       if (params.ssoDomain) {
+        markSsoStarted();
         const { error } = await getSupabaseClient().auth.signInWithSSO({
           domain: params.ssoDomain,
         });
@@ -134,7 +136,7 @@ export const getAuthProvider = (): AuthProvider => {
         throw error;
       }
     },
-    checkAuth: async (params) => {
+    checkAuth: async () => {
       // Users are on the set-password page, nothing to do
       if (
         window.location.pathname === "/set-password" ||
@@ -167,7 +169,32 @@ export const getAuthProvider = (): AuthProvider => {
         };
       }
 
-      return baseAuthProvider.checkAuth(params);
+      // Invitation and recovery links are handled by handleCallback alone, so
+      // only the stored session counts here
+      const { data } = await getSupabaseClient().auth.getSession();
+      if (data.session == null) {
+        return Promise.reject();
+      }
+    },
+    /** Whose password the page sets, and who else is signed in here */
+    getSetPasswordAccounts: async (accessToken: string) => {
+      const { auth } = getSupabaseClient();
+      const { data, error } = await auth.getUser(accessToken);
+      if (error) {
+        throw error;
+      }
+      const { data: current } = await auth.getSession();
+      return {
+        email: data.user.email,
+        signedInAs:
+          current.session && current.session.user.id !== data.user.id
+            ? current.session.user.email
+            : undefined,
+      };
+    },
+    signOutHere: async () => {
+      clearCache();
+      await getSupabaseClient().auth.signOut({ scope: "local" });
     },
     canAccess: async (params) => {
       const isInitialized = await getIsInitialized();

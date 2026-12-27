@@ -55,6 +55,10 @@ import { UnitShow } from "../units/UnitShow.tsx";
 import { NoteShowPage } from "../notes/NoteShowPage.tsx";
 
 import { isQueryPersisted, OFFLINE_CACHE_KEY } from "./offlineCache";
+import { blockFormPrefill } from "./blockFormPrefill";
+
+// Runs when the module loads, which is before the router is created
+blockFormPrefill();
 const defaultStore = localStorageStore(undefined, "CRM");
 
 export type CRMProps = {
@@ -154,6 +158,14 @@ export const CRM = ({
           );
         }
         const result = await authProvider.handleCallback(params);
+        // Read by now, so the address can be tidied
+        if (window.location.hash.startsWith("#/auth-callback?")) {
+          window.history.replaceState(
+            window.history.state,
+            "",
+            "#/auth-callback",
+          );
+        }
         try {
           const config = await dataProvider.getConfiguration();
           if (Object.keys(config).length > 0) {

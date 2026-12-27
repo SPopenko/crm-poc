@@ -540,6 +540,8 @@ export const englishCrmMessages = {
       first_name: "First name",
       last_name: "Last name",
       confirm_password: "Confirm password",
+      set_password_other_account:
+        "This link is for %{email}, but you are signed in as %{current}. To set the password of %{email}, sign out first.",
       confirmation_required:
         "Please follow the link we just sent you by email to confirm your account.",
       recovery_email_sent:
