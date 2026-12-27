@@ -711,6 +711,8 @@ export const englishCrmMessages = {
       dark_mode_logo: "Dark Mode Logo",
       light_mode_logo: "Light Mode Logo",
       reset_defaults: "Reset to Defaults",
+      save_conflict:
+        "The settings were changed elsewhere, so your edits were not saved. The stored values are shown now.",
       save_error: "Failed to save configuration",
       saved: "Configuration saved successfully",
       saving: "Saving...",
@@ -808,6 +810,8 @@ export const englishCrmMessages = {
       applications_count:
         "%{smart_count} application |||| %{smart_count} applications",
       saved: "Pipeline saved",
+      reloaded:
+        "The stages were changed elsewhere and have been reloaded. Your unsaved stage edits were dropped.",
       duplicated: "Pipeline duplicated",
       default_set: "Default pipeline changed",
       archived_done: "Pipeline archived",

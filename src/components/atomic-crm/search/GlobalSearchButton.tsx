@@ -35,8 +35,7 @@ import { cn } from "@/lib/utils";
 import type { CrmDataProvider } from "../providers/types";
 import type { SearchResourceName, SearchResult } from "../types";
 import {
-  DESKTOP_SEARCH_RESOURCES,
-  MOBILE_SEARCH_RESOURCES,
+  SEARCH_RESOURCE_NAMES,
   SEARCH_RESOURCES,
   getSearchResultUrl,
   getSearchTerms,
@@ -157,23 +156,19 @@ const GROUP_PREVIEW_SIZE = 3;
  * Run the global search for an already debounced search term.
  *
  * Stays idle until the term reaches MIN_SEARCH_LENGTH, so opening the dialog
- * does not fire a request. `resources` restricts the query server-side to the
- * resources the current layout can actually link to. The row cap applies to
- * each resource, so every group shows its own newest matches.
+ * does not fire a request. The row cap applies to each resource, so every group
+ * shows its own newest matches.
  */
-const useGlobalSearch = (
-  debouncedQuery: string,
-  resources: readonly SearchResourceName[],
-) => {
+const useGlobalSearch = (debouncedQuery: string) => {
   const dataProvider = useDataProvider<CrmDataProvider>();
   const isEnabled = debouncedQuery.length >= MIN_SEARCH_LENGTH;
 
   const { data, isPending, error } = useQuery({
-    queryKey: ["globalSearch", debouncedQuery, resources],
+    queryKey: ["globalSearch", debouncedQuery],
     queryFn: () =>
       dataProvider.globalSearch(
         debouncedQuery,
-        resources,
+        SEARCH_RESOURCE_NAMES,
         MAX_RESULTS_PER_RESOURCE,
       ),
     enabled: isEnabled,
@@ -231,13 +226,9 @@ export const GlobalSearchDialog = ({
     setDebouncedQuery,
     DEBOUNCE_MS,
   );
-  const { results, isPending, error } = useGlobalSearch(
-    debouncedQuery,
-    isMobile ? MOBILE_SEARCH_RESOURCES : DESKTOP_SEARCH_RESOURCES,
-  );
+  const { results, isPending, error } = useGlobalSearch(debouncedQuery);
 
-  // Resources are already scoped to this layout server-side; this only drops
-  // the rare row whose parent record is missing.
+  // drops the rare row whose parent record is missing
   const linkedResults = useMemo(
     () =>
       results.reduce<LinkedResult[]>((acc, result) => {

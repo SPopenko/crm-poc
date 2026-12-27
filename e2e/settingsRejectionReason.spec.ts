@@ -1,8 +1,7 @@
 import { createClient } from "@supabase/supabase-js";
 
-import type { Page } from "@playwright/test";
-
 import { expect, test } from "./fixtures";
+import { inputWithValue } from "./inputWithValue";
 
 const adminSupabase = createClient(
   process.env.VITE_SUPABASE_URL ?? "http://127.0.0.1:54341",
@@ -83,29 +82,6 @@ const createVacancyWithApplication = async (staffId: number) => {
     staff_id: staffId,
   });
   return vacancy.id as number;
-};
-
-/** Waits for the visible text input showing this value (inputs expose it as a property, not an attribute) */
-const inputWithValue = async (page: Page, value: string) => {
-  await expect
-    .poll(() =>
-      page.evaluate(
-        (expected) =>
-          [...document.querySelectorAll("input")].some(
-            (input) => input.value === expected && input.checkVisibility(),
-          ),
-        value,
-      ),
-    )
-    .toBe(true);
-  const handle = await page.evaluateHandle(
-    (expected) =>
-      [...document.querySelectorAll("input")].find(
-        (input) => input.value === expected && input.checkVisibility(),
-      )!,
-    value,
-  );
-  return handle.asElement()!;
 };
 
 test.describe("settings: rejection reasons", () => {

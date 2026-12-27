@@ -1,4 +1,6 @@
+import { Pencil } from "lucide-react";
 import { ReferenceManyField } from "@/components/admin/reference-many-field";
+import { buttonVariants } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import {
@@ -50,6 +52,13 @@ const UnitShowContentMobile = () => {
             </h1>
           </Link>
         </div>
+        <Link
+          to={`/units/${record.id}/edit`}
+          aria-label={translate("ra.action.edit")}
+          className={buttonVariants({ variant: "ghost", size: "icon" })}
+        >
+          <Pencil className="size-5" />
+        </Link>
       </MobileHeader>
 
       <MobileContent>

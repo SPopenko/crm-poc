@@ -1,4 +1,4 @@
-import { useDataProvider, type DataProvider } from "ra-core";
+import { useDataProvider, useRefresh, type DataProvider } from "ra-core";
 import { describe, expect, it } from "vitest";
 import { userEvent } from "vitest/browser";
 import { render } from "vitest-browser-react";
@@ -17,6 +17,7 @@ const renderSettings = async (data: Record<string, unknown> = {}) => {
   };
   const screen = await render(
     <StoryWrapper data={{ ...generatePipelines({} as Db), ...data }}>
+      <RefreshData />
       <SettingsPage />
       <DataProviderListener />
     </StoryWrapper>,
@@ -28,6 +29,29 @@ const renderSettings = async (data: Record<string, unknown> = {}) => {
     return data.config as ConfigurationContextValue;
   };
   return { screen, getStoredConfig, getProvider: () => dataProvider! };
+};
+
+/** Stands in for a background refetch or the header's refresh button */
+const RefreshData = () => {
+  const refresh = useRefresh();
+  return (
+    <button type="button" onClick={() => refresh()}>
+      Refresh data
+    </button>
+  );
+};
+
+/** Changes the stored configuration behind the form's back */
+const changeElsewhere = async (
+  dataProvider: DataProvider,
+  patch: Partial<ConfigurationContextValue>,
+) => {
+  const { data } = await dataProvider.getOne("configuration", { id: 1 });
+  await dataProvider.update("configuration", {
+    id: 1,
+    data: { config: { ...data.config, ...patch } },
+    previousData: data,
+  });
 };
 
 type Screen = Awaited<ReturnType<typeof renderSettings>>["screen"];
@@ -264,6 +288,79 @@ describe("SettingsPage", () => {
     await getInput("Check documents");
   });
 
+  describe("changes made elsewhere", () => {
+    const sources = [{ value: "fair", label: "Job fair" }];
+
+    it("refuses to save over them, shows the stored values and saves a new edit", async () => {
+      // Arrange
+      const { screen, getStoredConfig, getProvider } = await renderSettings();
+      await userEvent.fill(await getInput("Send letter"), "Wrap-up");
+      await changeElsewhere(getProvider(), { candidateSources: sources });
+
+      // Act
+      await save(screen);
+
+      // Assert
+      await expect
+        .element(screen.getByText(/settings were changed elsewhere/i))
+        .toBeVisible();
+      await getInput("Job fair");
+      await getInput("Send letter");
+      expect(await getStoredConfig()).toEqual({ candidateSources: sources });
+
+      // Act: the edit made again on the stored values
+      await userEvent.fill(await getInput("Send letter"), "Wrap-up");
+      await save(screen);
+
+      // Assert
+      await expect
+        .poll(async () =>
+          (await getStoredConfig()).taskTypes?.map(({ label }) => label),
+        )
+        .toContain("Wrap-up");
+      expect((await getStoredConfig()).candidateSources).toEqual(sources);
+    });
+
+    it("keeps unsaved edits on a refresh and shows the newer values once clean", async () => {
+      // Arrange
+      const { screen, getProvider } = await renderSettings();
+      await userEvent.fill(await getInput("Send letter"), "Wrap-up");
+      await changeElsewhere(getProvider(), { candidateSources: sources });
+
+      // Act
+      await screen.getByRole("button", { name: "Refresh data" }).click();
+      await new Promise((resolve) => setTimeout(resolve, 500));
+
+      // Assert
+      await getInput("Wrap-up");
+      expect(findInput("Job fair")).toBeUndefined();
+
+      // Act: dropping the edits lets the newer values in
+      await screen.getByRole("button", { name: "Cancel" }).click();
+
+      // Assert
+      await getInput("Job fair");
+    });
+
+    it("saves twice in a row without a warning", async () => {
+      // Arrange
+      const { screen, getStoredConfig } = await renderSettings();
+      const taskLabels = async () =>
+        (await getStoredConfig()).taskTypes?.map(({ label }) => label);
+
+      // Act
+      await userEvent.fill(await getInput("Send letter"), "Wrap-up");
+      await save(screen);
+      await expect.poll(taskLabels).toContain("Wrap-up");
+      await userEvent.fill(await getInput("Wrap-up"), "Debrief");
+      await save(screen);
+
+      // Assert
+      await expect.poll(taskLabels).toContain("Debrief");
+      expect(screen.getByText(/changed elsewhere/i).query()).toBeNull();
+    });
+  });
+
   describe("pipeline stages", () => {
     const stageNames = (screen: Screen) =>
       [
@@ -290,7 +387,7 @@ describe("SettingsPage", () => {
 
     it("adds a stage before Recommended and saves it with the page Save", async () => {
       // Arrange
-      const { screen, getProvider } = await renderSettings();
+      const { screen, getStoredConfig, getProvider } = await renderSettings();
       await screen.getByRole("button", { name: "Add stage" }).click();
       const nameInputs = () =>
         document.querySelectorAll<HTMLInputElement>(
@@ -305,7 +402,7 @@ describe("SettingsPage", () => {
       // Act
       await save(screen);
 
-      // Assert
+      // Assert: stage changes alone leave the configuration untouched
       await expect
         .poll(async () => {
           const { data } = await getProvider().getList("pipeline_stages", {
@@ -318,6 +415,7 @@ describe("SettingsPage", () => {
             .map((stage) => stage.name);
         })
         .toContain("Medical check");
+      expect(await getStoredConfig()).toEqual({});
     });
 
     it("refuses to save a stage without a name", async () => {

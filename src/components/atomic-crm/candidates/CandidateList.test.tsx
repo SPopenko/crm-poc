@@ -196,8 +196,8 @@ describe("CandidateList", () => {
   });
 
   describe("candidate rows and citizenship filter", () => {
-    beforeAll(() => {
-      page.viewport(1600, 900);
+    beforeAll(async () => {
+      await page.viewport(1600, 900);
     });
 
     it("shows the ID, civilian job and city of each candidate with their availability", async () => {
@@ -229,8 +229,8 @@ describe("CandidateList", () => {
   });
 
   describe("account manager filter", () => {
-    beforeAll(() => {
-      page.viewport(1600, 900);
+    beforeAll(async () => {
+      await page.viewport(1600, 900);
     });
 
     it("restricts the list to the candidates of the account manager an admin picks", async () => {
@@ -285,8 +285,8 @@ describe("CandidateList", () => {
   });
 
   describe("header on mobile", () => {
-    beforeAll(() => {
-      page.viewport(375, 667);
+    beforeAll(async () => {
+      await page.viewport(375, 667);
     });
 
     it("leaves name search to the global search, keeping filters", async () => {
