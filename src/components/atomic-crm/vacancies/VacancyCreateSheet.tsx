@@ -1,6 +1,7 @@
 import { RecordContextProvider, useDataProvider, useTranslate } from "ra-core";
 import type { Identifier } from "ra-core";
 
+import { toLocalIsoDate } from "../candidates/candidateProfile";
 import { CreateSheet } from "../misc/CreateSheet";
 import type { Vacancy, Pipeline } from "../types";
 import { VacancyInputs } from "./VacancyInputs";
@@ -12,8 +13,6 @@ export interface VacancyCreateSheetProps {
   /** Preselected unit, e.g. when opened from a unit page */
   unitId?: Identifier;
 }
-
-const today = () => new Date().toISOString().slice(0, 10);
 
 /** "New vacancy" sheet; opens the vacancy page once saved */
 export const VacancyCreateSheet = ({
@@ -56,7 +55,7 @@ export const VacancyCreateSheet = ({
         defaultValues={getNewVacancyDefaults(unitId)}
         transform={async (data: Partial<Vacancy>) => ({
           ...(await withPipeline(data)),
-          opened_at: data.opened_at ?? today(),
+          opened_at: data.opened_at ?? toLocalIsoDate(new Date()),
           created_at: new Date().toISOString(),
         })}
       >

@@ -68,7 +68,7 @@ export type MiniBarSegment = {
 };
 
 /**
- * Pipeline mini-bar of a vacancies list row: one segment per non-rejected stage of
+ * Pipeline mini-bar of a vacancies list row: one segment per stage (but Declined) of
  * the vacancy's pipeline, in stage order, with the count of vacancies_summary.stage_counts.
  */
 export const getMiniBarSegments = (

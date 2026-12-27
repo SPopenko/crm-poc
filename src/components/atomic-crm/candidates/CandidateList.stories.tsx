@@ -158,7 +158,7 @@ export const BulkTagButton = () => (
   </StoryWrapper>
 );
 
-const dataForAccountManagerFilter = {
+const dataForRecruiterFilter = {
   candidates: [
     buildCandidate({
       first_name: "Ada",
@@ -186,20 +186,20 @@ const dataForAccountManagerFilter = {
   ],
 };
 
-export const AdminAccountManagerFilter = () => (
-  <StoryWrapper data={dataForAccountManagerFilter}>
+export const AdminRecruiterFilter = () => (
+  <StoryWrapper data={dataForRecruiterFilter}>
     <ResourceContextProvider value="candidates">
       <CandidateList />
     </ResourceContextProvider>
   </StoryWrapper>
 );
 
-export const NonAdminAccountManagerFilter = () => (
+export const NonAdminRecruiterFilter = () => (
   <StoryWrapper
     authProvider={{
       canAccess: async ({ resource }) => resource !== "staff",
     }}
-    data={dataForAccountManagerFilter}
+    data={dataForRecruiterFilter}
   >
     <ResourceContextProvider value="candidates">
       <CandidateList />

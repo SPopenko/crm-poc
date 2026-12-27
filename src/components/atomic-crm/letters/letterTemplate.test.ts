@@ -6,6 +6,7 @@ import {
   findMissingRequiredFields,
   formatLetterNumber,
   hasInterviewWithoutResult,
+  nextFreeLetterNumber,
   nextLetterSequence,
   renderLetterBody,
   sampleLetterValues,
@@ -219,6 +220,17 @@ describe("dates of the letter", () => {
     },
   );
 });
+
+it.each([
+  [[], "REC-2026"],
+  [["REC-2026"], "REC-2026-0001"],
+  [["REC-2026", "REC-2026-0001"], "REC-2026-0002"],
+])(
+  "offers a number a format without [sequence] has not used (%j)",
+  (used, offered) => {
+    expect(nextFreeLetterNumber(used, "REC-[year]", 2026)).toBe(offered);
+  },
+);
 
 it("ignores a number typed far out of range", () => {
   const format = "RL-[year]-[sequence]";
