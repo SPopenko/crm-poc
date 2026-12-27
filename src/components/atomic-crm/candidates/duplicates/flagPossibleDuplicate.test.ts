@@ -1,5 +1,5 @@
 import type { DataProvider } from "ra-core";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 
 import type { Candidate } from "../../types";
 import {
@@ -56,5 +56,47 @@ describe("flagPossibleDuplicate", () => {
     );
 
     expect(saved).toBe(edited);
+  });
+});
+
+describe("flagPossibleDuplicate on edit", () => {
+  const previous = candidate({
+    id: 1,
+    document_number: "AB123456",
+    phone_jsonb: [{ number: "+44 20 7946 0958", type: "Work" }],
+  });
+  const other = candidate({ id: 2, document_number: "ZZ999999" });
+
+  it("skips the lookup when the identifiers are only reformatted", async () => {
+    const dataProvider = buildProvider([previous, other]);
+    const getList = vi.spyOn(dataProvider, "getList");
+    const edited = candidate({
+      ...previous,
+      document_number: "ab 123-456",
+      phone_jsonb: [{ number: "020 7946 0958", type: "Home" }],
+    });
+
+    const saved = await flagPossibleDuplicate(dataProvider, edited, previous);
+
+    expect(saved).toBe(edited);
+    expect(getList).not.toHaveBeenCalled();
+  });
+
+  it("asks only for the identifier columns when one changed", async () => {
+    const dataProvider = buildProvider([previous, other]);
+    const getList = vi.spyOn(dataProvider, "getList");
+    const edited = candidate({ ...previous, document_number: "ZZ999999" });
+
+    const saved = await flagPossibleDuplicate(dataProvider, edited, previous);
+
+    expect(saved.tags).toEqual([40]);
+    expect(getList).toHaveBeenCalledWith(
+      "candidates",
+      expect.objectContaining({
+        meta: {
+          columns: ["id", "document_number", "phone_jsonb", "email_jsonb"],
+        },
+      }),
+    );
   });
 });
