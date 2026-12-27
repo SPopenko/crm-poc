@@ -6,16 +6,13 @@ export const englishCrmMessages = {
       fields: {
         name: "Name",
         website: "Website",
-        linkedin_url: "LinkedIn URL",
         phone_number: "Phone number",
         created_at: "Created at",
         nb_candidates: "Number of candidates",
-        sector: "Sector",
         address: "Address",
         city: "City",
         country: "Country",
         description: "Description",
-        context_links: "Context links",
         staff_id: "Account manager",
       },
       empty: {
@@ -72,7 +69,6 @@ export const englishCrmMessages = {
         phone_number: "Phone number",
         linkedin_url: "LinkedIn URL",
         background: "Background info (bio, how you met, etc)",
-        has_newsletter: "Has newsletter",
         staff_id: "Account manager",
         recruiter: "Recruiter",
       },
@@ -200,11 +196,6 @@ export const englishCrmMessages = {
         status: "Status",
         openings: "Openings",
         location: "Location",
-        workplace: "Workplace",
-        employment_type: "Employment type",
-        salary: "Salary range",
-        salary_min: "Minimum salary",
-        salary_max: "Maximum salary",
         recruiter: "Recruiter",
         staff_id: "Recruiter",
         skills: "Skills",
@@ -562,7 +553,7 @@ export const englishCrmMessages = {
         creating: "Creating...",
         initial_user_created: "Initial user successfully created",
       },
-      welcome_title: "Welcome to Atomic CRM",
+      welcome_title: "Welcome to Recruiting CRM",
     },
     common: {
       list_truncated: "Only the first %{shown} of %{total} are shown",
@@ -583,9 +574,6 @@ export const englishCrmMessages = {
       me: "Me",
       task_count: "%{smart_count} task |||| %{smart_count} tasks",
     },
-    changelog: {
-      title: "Changelog",
-    },
     activity: {
       added_unit: "%{name} added unit",
       you_added_unit: "You added unit",
@@ -601,7 +589,7 @@ export const englishCrmMessages = {
       latest_activity: "Latest Activity",
       latest_activity_error: "Error loading latest activity",
       stepper: {
-        install: "Install Atomic CRM",
+        install: "Install Recruiting CRM",
         progress: "%{step}/3 done",
         whats_next: "What's next?",
       },
@@ -701,7 +689,6 @@ export const englishCrmMessages = {
       title: "Import from JSON",
     },
     settings: {
-      about: "About",
       candidates: {
         statuses: "Candidate statuses",
         sources: "Candidate sources",
@@ -712,10 +699,8 @@ export const englishCrmMessages = {
         task_types: "Task types",
       },
       units: {
-        sectors: "Sectors",
         currency: "Currency",
         rejection_reasons: "Rejection reasons",
-        industries: "Industries",
         unit_types: "Unit types",
         whole_days: "Enter a whole number of days",
       },
@@ -830,8 +815,6 @@ export const englishCrmMessages = {
         stage_name: "Name of stage %{position}",
         kind: "Kind of %{name}",
         color: "Colour of %{name}",
-        sla_days: "SLA days",
-        sla_days_of: "SLA days of %{name}",
       },
       action: {
         new: "New pipeline",
@@ -890,7 +873,7 @@ export const englishCrmMessages = {
         "Other addresses you send emails from. Leave one empty to remove it.",
       inbound: {
         description:
-          "You can start sending emails to your server's inbound email address, e.g. by adding it to the %{field} field. Atomic CRM will process the emails and add notes to the corresponding candidates.",
+          "You can start sending emails to your server's inbound email address, e.g. by adding it to the %{field} field. Recruiting CRM will process the emails and add notes to the corresponding candidates.",
         title: "Inbound email",
       },
       mcp: {

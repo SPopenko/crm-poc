@@ -1,5 +1,5 @@
 /* eslint-disable no-console */
-// Post-deploy smoke test: drives a deployed Atomic CRM in a headless browser.
+// Post-deploy smoke test: drives a deployed Recruiting CRM in a headless browser.
 //
 //   APP_URL=https://<owner>.github.io/<repo>/ \
 //   SMOKE_ADMIN_EMAIL=admin@example.com SMOKE_ADMIN_PASSWORD=... \

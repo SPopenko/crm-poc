@@ -13,20 +13,6 @@ export const defaultCurrency = "USD";
 
 export const defaultTitle = "Recruiting CRM";
 
-export const defaultUnitSectors = [
-  { value: "communication-services", label: "Communication Services" },
-  { value: "consumer-discretionary", label: "Consumer Discretionary" },
-  { value: "consumer-staples", label: "Consumer Staples" },
-  { value: "energy", label: "Energy" },
-  { value: "financials", label: "Financials" },
-  { value: "health-care", label: "Health Care" },
-  { value: "industrials", label: "Industrials" },
-  { value: "information-technology", label: "Information Technology" },
-  { value: "materials", label: "Materials" },
-  { value: "real-estate", label: "Real Estate" },
-  { value: "utilities", label: "Utilities" },
-];
-
 export const defaultCandidateStatuses = [
   { value: "new", label: "New", color: "#7dbde8" },
   { value: "actively-looking", label: "Actively looking", color: "#a4e87d" },
@@ -88,18 +74,6 @@ export const defaultTaskTypes = [
   { value: "send-letter", label: "Send letter" },
 ];
 
-export const defaultWorkplaces = [
-  { value: "on_site", label: "On-site" },
-  { value: "hybrid", label: "Hybrid" },
-  { value: "remote", label: "Remote" },
-];
-
-export const defaultEmploymentTypes = [
-  { value: "permanent", label: "Permanent" },
-  { value: "contract", label: "Contract" },
-  { value: "temporary", label: "Temporary" },
-];
-
 export const defaultUnitTypes = [
   { value: "regional-office", label: "Regional office" },
   { value: "field-unit", label: "Field unit" },
@@ -108,7 +82,6 @@ export const defaultUnitTypes = [
 ];
 
 export const defaultConfiguration: ConfigurationContextValue = {
-  unitSectors: defaultUnitSectors,
   unitTypes: defaultUnitTypes,
   currency: defaultCurrency,
   candidateStatuses: defaultCandidateStatuses,
@@ -118,8 +91,6 @@ export const defaultConfiguration: ConfigurationContextValue = {
   noteTypes: defaultNoteTypes,
   taskTypes: defaultTaskTypes,
   letterTemplate: DEFAULT_LETTER_TEMPLATE,
-  workplaces: defaultWorkplaces,
-  employmentTypes: defaultEmploymentTypes,
   title: defaultTitle,
   darkModeLogo: defaultDarkModeLogo,
   lightModeLogo: defaultLightModeLogo,

@@ -70,8 +70,6 @@ test.describe("vacancy pipeline board", () => {
           unit_id: unit.id,
           pipeline_id: pipeline.id,
           status: "active",
-          workplace: "hybrid",
-          employment_type: "permanent",
           openings: 1,
           skills: [],
           staff_id: staff.id,

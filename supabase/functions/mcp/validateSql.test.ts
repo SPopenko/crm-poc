@@ -15,7 +15,7 @@ describe("validateReadOnly", () => {
     ],
     [
       "SELECT with subquery",
-      "SELECT * FROM candidates WHERE unit_id IN (SELECT id FROM units WHERE sector = 'Tech')",
+      "SELECT * FROM candidates WHERE unit_id IN (SELECT id FROM units WHERE city = 'Kyiv')",
     ],
     [
       "read-only CTE",

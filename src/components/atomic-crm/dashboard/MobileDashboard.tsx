@@ -10,11 +10,9 @@ import { RecentRecommendations } from "./RecentRecommendations";
 import { TasksList } from "./TasksList";
 import { UpcomingInterviews } from "./UpcomingInterviews";
 import { useDashboardOnboarding } from "./useDashboardOnboarding";
-import { Welcome } from "./Welcome";
 import MobileHeader from "../layout/MobileHeader";
 import { MobileContent } from "../layout/MobileContent";
 import { useConfigurationContext } from "../root/ConfigurationContext";
-import { config } from "../root/config";
 
 const Wrapper = ({ children }: { children: React.ReactNode }) => {
   const { darkModeLogo, lightModeLogo, title } = useConfigurationContext();
@@ -77,7 +75,6 @@ export const MobileDashboard = () => {
         <PipelineHealth />
         <OpenVacancies />
         <RecentRecommendations />
-        {config.isDemo ? <Welcome /> : null}
         <DashboardActivityLog />
       </div>
     </Wrapper>

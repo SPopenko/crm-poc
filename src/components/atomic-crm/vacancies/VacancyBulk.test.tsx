@@ -10,8 +10,6 @@ const vacancy = (id: number, overrides: Partial<Vacancy>): Vacancy => ({
   unit_id: 1,
   pipeline_id: 1,
   status: "active",
-  workplace: "hybrid",
-  employment_type: "permanent",
   openings: 1,
   skills: [],
   opened_at: "2026-11-01",

@@ -12,7 +12,6 @@ import mime from "mime/lite";
 import type { CrmDataProvider } from "../providers/types";
 import type { RAFile, Tag } from "../types";
 import { colors } from "../tags/colors";
-import { useConfigurationContext } from "../root/ConfigurationContext";
 import { candidateGender } from "../candidates/candidateModel";
 import {
   createImportDuplicateChecker,
@@ -116,7 +115,6 @@ export const useImportFromJson = (): [
   const { data: currentStaffMember } = useGetIdentity();
   const dataProvider = useDataProvider<CrmDataProvider>();
   const refresh = useRefresh();
-  const { unitSectors } = useConfigurationContext();
   const [state, setState] = useState<ImportFromJsonState>({
     status: "idle",
     error: null,
@@ -259,27 +257,6 @@ export const useImportFromJson = (): [
         return;
       }
       try {
-        // Validate sector against configuration
-        const sector = dataToImport.sector?.trim();
-        if (sector && !unitSectors.some((s) => s.value === sector)) {
-          setState((old) => ({
-            ...old,
-            status: "importing",
-            error: null,
-            failedImports: {
-              ...old.failedImports,
-              units: [
-                ...old.failedImports.units,
-                {
-                  ...(dataToImport as any),
-                  error: `Invalid sector "${sector}". Must be one of: ${unitSectors.map((s) => s.value).join(", ")}`,
-                },
-              ],
-            },
-          }));
-          return;
-        }
-
         const { data } = await dataProvider.create("units", {
           data: {
             name: dataToImport.name.trim(),
@@ -287,16 +264,11 @@ export const useImportFromJson = (): [
             city: dataToImport.city?.trim(),
             country: dataToImport.country?.trim(),
             address: dataToImport.address?.trim(),
-            sector: sector || undefined,
-            linkedin_url: toWebUrl(dataToImport.linkedin_url),
             website: toWebUrl(dataToImport.website),
             phone_number: dataToImport.phone_number?.trim(),
             unit_type: dataToImport.unit_type?.trim(),
             region: dataToImport.region?.trim(),
             notes: dataToImport.notes?.trim(),
-            context_links: Array.isArray(dataToImport.context_links)
-              ? dataToImport.context_links.filter(toWebUrl)
-              : undefined,
             staff_id: dataToImport.staff_id
               ? idsMaps.staff[dataToImport.staff_id]
               : currentStaffMember.id,
@@ -461,7 +433,6 @@ export const useImportFromJson = (): [
             background: dataToImport.background?.trim(),
             linkedin_url: toWebUrl(dataToImport.linkedin_url),
             gender: gender || undefined,
-            has_newsletter: !!dataToImport.has_newsletter,
             unit_id: dataToImport.unit_id
               ? idsMaps.units[dataToImport.unit_id]
               : undefined,

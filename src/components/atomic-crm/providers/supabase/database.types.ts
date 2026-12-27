@@ -442,7 +442,6 @@ export type Database = {
           first_seen: string | null;
           fts: unknown;
           gender: string | null;
-          has_newsletter: boolean | null;
           id: number;
           intake: Json | null;
           last_name: string | null;
@@ -483,7 +482,6 @@ export type Database = {
           first_seen?: string | null;
           fts?: never;
           gender?: string | null;
-          has_newsletter?: boolean | null;
           id?: number;
           intake?: Json | null;
           last_name?: string | null;
@@ -523,7 +521,6 @@ export type Database = {
           first_seen?: string | null;
           fts?: never;
           gender?: string | null;
-          has_newsletter?: boolean | null;
           id?: number;
           intake?: Json | null;
           last_name?: string | null;
@@ -695,7 +692,6 @@ export type Database = {
           name: string;
           pipeline_id: number;
           position: number;
-          sla_days: number | null;
         };
         ComputedFields: never;
         Insert: {
@@ -706,7 +702,6 @@ export type Database = {
           name: string;
           pipeline_id: number;
           position: number;
-          sla_days?: number | null;
         };
         Update: {
           color?: string | null;
@@ -716,7 +711,6 @@ export type Database = {
           name?: string;
           pipeline_id?: number;
           position?: number;
-          sla_days?: number | null;
         };
         Relationships: [
           {
@@ -1040,72 +1034,54 @@ export type Database = {
         Row: {
           address: string | null;
           city: string | null;
-          context_links: Json | null;
           country: string | null;
           created_at: string;
           description: string | null;
           fts: unknown;
           id: number;
-          linkedin_url: string | null;
           logo: Json | null;
           name: string;
           notes: string | null;
           phone_number: string | null;
           region: string | null;
-          sector: string | null;
-          size: number | null;
           staff_id: number | null;
-          state_abbr: string | null;
           unit_type: string | null;
           website: string | null;
-          zipcode: string | null;
         };
         ComputedFields: never;
         Insert: {
           address?: string | null;
           city?: string | null;
-          context_links?: Json | null;
           country?: string | null;
           created_at?: string;
           description?: string | null;
           fts?: never;
           id?: number;
-          linkedin_url?: string | null;
           logo?: Json | null;
           name: string;
           notes?: string | null;
           phone_number?: string | null;
           region?: string | null;
-          sector?: string | null;
-          size?: number | null;
           staff_id?: number | null;
-          state_abbr?: string | null;
           unit_type?: string | null;
           website?: string | null;
-          zipcode?: string | null;
         };
         Update: {
           address?: string | null;
           city?: string | null;
-          context_links?: Json | null;
           country?: string | null;
           created_at?: string;
           description?: string | null;
           fts?: never;
           id?: number;
-          linkedin_url?: string | null;
           logo?: Json | null;
           name?: string;
           notes?: string | null;
           phone_number?: string | null;
           region?: string | null;
-          sector?: string | null;
-          size?: number | null;
           staff_id?: number | null;
-          state_abbr?: string | null;
           unit_type?: string | null;
           website?: string | null;
-          zipcode?: string | null;
         };
         Relationships: [
           {
@@ -1137,7 +1113,6 @@ export type Database = {
           created_at: string;
           decision_maker_id: number | null;
           description: string | null;
-          employment_type: string;
           fts: unknown;
           id: number;
           is_public: boolean;
@@ -1146,15 +1121,12 @@ export type Database = {
           openings: number;
           pipeline_id: number;
           position_code: string | null;
-          salary_max: number | null;
-          salary_min: number | null;
           skills: string[];
           staff_id: number | null;
           status: string;
           title: string;
           unit_id: number;
           who_can_apply: string | null;
-          workplace: string;
         };
         ComputedFields: never;
         Insert: {
@@ -1163,7 +1135,6 @@ export type Database = {
           created_at?: string;
           decision_maker_id?: number | null;
           description?: string | null;
-          employment_type?: string;
           fts?: never;
           id?: number;
           is_public?: boolean;
@@ -1172,15 +1143,12 @@ export type Database = {
           openings?: number;
           pipeline_id: number;
           position_code?: string | null;
-          salary_max?: number | null;
-          salary_min?: number | null;
           skills?: string[];
           staff_id?: number | null;
           status?: string;
           title: string;
           unit_id: number;
           who_can_apply?: string | null;
-          workplace?: string;
         };
         Update: {
           closed_at?: string | null;
@@ -1188,7 +1156,6 @@ export type Database = {
           created_at?: string;
           decision_maker_id?: number | null;
           description?: string | null;
-          employment_type?: string;
           fts?: never;
           id?: number;
           is_public?: boolean;
@@ -1197,15 +1164,12 @@ export type Database = {
           openings?: number;
           pipeline_id?: number;
           position_code?: string | null;
-          salary_max?: number | null;
-          salary_min?: number | null;
           skills?: string[];
           staff_id?: number | null;
           status?: string;
           title?: string;
           unit_id?: number;
           who_can_apply?: string | null;
-          workplace?: string;
         };
         Relationships: [
           {
@@ -1400,7 +1364,6 @@ export type Database = {
           first_name: string | null;
           first_seen: string | null;
           gender: string | null;
-          has_newsletter: boolean | null;
           id: number;
           intake: Json | null;
           last_name: string | null;
@@ -1691,12 +1654,10 @@ export type Database = {
         Row: {
           address: string | null;
           city: string | null;
-          context_links: Json | null;
           country: string | null;
           created_at: string;
           description: string | null;
           id: number;
-          linkedin_url: string | null;
           logo: Json | null;
           name: string;
           nb_candidates: number | null;
@@ -1707,13 +1668,9 @@ export type Database = {
           open_recruiter_ids: number[] | null;
           phone_number: string | null;
           region: string | null;
-          sector: string | null;
-          size: number | null;
           staff_id: number | null;
-          state_abbr: string | null;
           unit_type: string | null;
           website: string | null;
-          zipcode: string | null;
         };
         ComputedFields: never;
         Relationships: [
@@ -1736,7 +1693,6 @@ export type Database = {
           decision_maker_id: number | null;
           decision_maker_name: string | null;
           description: string | null;
-          employment_type: string;
           id: number;
           is_public: boolean;
           location: string | null;
@@ -1746,8 +1702,6 @@ export type Database = {
           placed_count: number | null;
           position_code: string | null;
           recruiter_name: string | null;
-          salary_max: number | null;
-          salary_min: number | null;
           skills: string[];
           skills_text: string | null;
           staff_id: number | null;
@@ -1757,7 +1711,6 @@ export type Database = {
           unit_id: number;
           unit_name: string | null;
           who_can_apply: string | null;
-          workplace: string;
         };
         ComputedFields: never;
         Relationships: [

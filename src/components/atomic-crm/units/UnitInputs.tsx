@@ -2,13 +2,10 @@ import { required, useRecordContext, useTranslate } from "ra-core";
 import { ReferenceInput } from "@/components/admin/reference-input";
 import { TextInput } from "@/components/admin/text-input";
 import { SelectInput } from "@/components/admin/select-input";
-import { ArrayInput } from "@/components/admin/array-input";
-import { SimpleFormIterator } from "@/components/admin/simple-form-iterator";
 import { Separator } from "@/components/ui/separator";
 import { useIsMobile } from "@/hooks/use-mobile";
 
 import ImageEditorField from "../misc/ImageEditorField";
-import { isLinkedinUrl } from "../misc/isLinkedInUrl";
 import { useConfigurationContext } from "../root/ConfigurationContext";
 import type { Unit, StaffMember } from "../types";
 
@@ -83,11 +80,6 @@ const UnitCandidateInputs = () => {
         })}
       </h6>
       <TextInput source="website" helperText={false} validate={isUrl} />
-      <TextInput
-        source="linkedin_url"
-        helperText={false}
-        validate={isLinkedinUrl}
-      />
       <TextInput source="phone_number" helperText={false} />
     </div>
   );
@@ -95,7 +87,7 @@ const UnitCandidateInputs = () => {
 
 const UnitContextInputs = () => {
   const translate = useTranslate();
-  const { unitSectors, unitTypes } = useConfigurationContext();
+  const { unitTypes } = useConfigurationContext();
   return (
     <div className="flex flex-col gap-4">
       <h6 className="text-lg font-semibold">
@@ -114,16 +106,6 @@ const UnitContextInputs = () => {
       <TextInput
         source="region"
         label={translate("units.fields.region", { _: "Region" })}
-        helperText={false}
-      />
-      <SelectInput
-        source="sector"
-        label={translate("resources.units.fields.industry", {
-          _: "Industry",
-        })}
-        choices={unitSectors}
-        optionText="label"
-        optionValue="value"
         helperText={false}
       />
     </div>
@@ -156,16 +138,6 @@ const UnitAdditionalInformationInputs = () => {
         })}
       </h6>
       <TextInput source="description" multiline helperText={false} />
-      <ArrayInput source="context_links" helperText={false}>
-        <SimpleFormIterator disableReordering fullWidth getItemLabel={false}>
-          <TextInput
-            source=""
-            label={false}
-            helperText={false}
-            validate={isUrl}
-          />
-        </SimpleFormIterator>
-      </ArrayInput>
       <ReferenceInput
         source="staff_id"
         reference="staff"

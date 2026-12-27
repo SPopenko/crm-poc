@@ -49,7 +49,7 @@ function logout() {
 async function initRemoteProject() {
   const projectName = await input({
     message: "Enter the name of the project:",
-    default: "Atomic CRM",
+    default: "Recruiting CRM",
   });
   const databasePassword = await input({
     message: "Enter a database password:",

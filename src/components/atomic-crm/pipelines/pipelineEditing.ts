@@ -15,7 +15,6 @@ export interface DraftStage {
   name: string;
   kind: StageKind;
   color: string;
-  sla_days: number | null;
 }
 
 export const DEFAULT_STAGE_COLOR = "#64748b";
@@ -32,7 +31,6 @@ export const toDraftStages = (stages: PipelineStage[]): DraftStage[] =>
       name: stage.name,
       kind: stage.kind,
       color: stage.color ?? DEFAULT_STAGE_COLOR,
-      sla_days: stage.sla_days ?? null,
     }));
 
 /** Stages the recruitment pipeline starts with: a valid pipeline the admin then edits */
@@ -50,7 +48,6 @@ export const newPipelineStages = (): DraftStage[] =>
     name,
     kind,
     color,
-    sla_days: null,
   }));
 
 /** Rules 1-2 of pipelines.md, plus a name on every stage */
@@ -109,7 +106,6 @@ export const diffStages = (
       kind: stage.kind,
       position,
       color: stage.color,
-      sla_days: stage.sla_days,
     };
     const saved =
       stage.id != null ? originalById.get(String(stage.id)) : undefined;

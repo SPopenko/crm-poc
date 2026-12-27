@@ -233,8 +233,6 @@ export const mergeCandidates = async (
       phone_jsonb: mergedPhones,
       linkedin_url: winnerCandidate.linkedin_url || loserCandidate.linkedin_url,
       background: winnerCandidate.background ?? loserCandidate.background,
-      has_newsletter:
-        winnerCandidate.has_newsletter ?? loserCandidate.has_newsletter,
       first_seen: winnerCandidate.first_seen ?? loserCandidate.first_seen,
       last_seen:
         winnerCandidate.last_seen > loserCandidate.last_seen

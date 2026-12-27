@@ -10,16 +10,13 @@ export const ukrainianCrmMessages = {
       fields: {
         name: "Назва",
         website: "Вебсайт",
-        linkedin_url: "Посилання на LinkedIn",
         phone_number: "Номер телефону",
         created_at: "Дата створення",
         nb_candidates: "Кількість контактів",
-        sector: "Сектор",
         address: "Адреса",
         city: "Місто",
         country: "Країна",
         description: "Опис",
-        context_links: "Контекстні посилання",
         staff_id: "Менеджер акаунта",
       },
       empty: {
@@ -78,7 +75,6 @@ export const ukrainianCrmMessages = {
         phone_number: "Номер телефону",
         linkedin_url: "Посилання на LinkedIn",
         background: "Додаткова інформація (біографія, де познайомились тощо)",
-        has_newsletter: "Підписаний на розсилку",
         staff_id: "Менеджер акаунта",
         recruiter: "Рекрутер",
       },
@@ -206,11 +202,6 @@ export const ukrainianCrmMessages = {
         status: "Статус",
         openings: "Кількість позицій",
         location: "Локація",
-        workplace: "Формат роботи",
-        employment_type: "Тип зайнятості",
-        salary: "Діапазон зарплати",
-        salary_min: "Мінімальна зарплата",
-        salary_max: "Максимальна зарплата",
         recruiter: "Рекрутер",
         staff_id: "Рекрутер",
         skills: "Навички",
@@ -572,7 +563,7 @@ export const ukrainianCrmMessages = {
         creating: "Створення…",
         initial_user_created: "Першого користувача успішно створено",
       },
-      welcome_title: "Ласкаво просимо до Atomic CRM",
+      welcome_title: "Ласкаво просимо до Recruiting CRM",
     },
     common: {
       list_truncated: "Показано лише перші %{shown} з %{total}",
@@ -594,9 +585,6 @@ export const ukrainianCrmMessages = {
       task_count:
         "%{smart_count} завдання |||| %{smart_count} завдання |||| %{smart_count} завдань",
     },
-    changelog: {
-      title: "Журнал змін",
-    },
     activity: {
       added_unit: "%{name} додає підрозділ",
       you_added_unit: "Ви додали підрозділ",
@@ -612,7 +600,7 @@ export const ukrainianCrmMessages = {
       latest_activity: "Остання активність",
       latest_activity_error: "Не вдалося завантажити останню активність",
       stepper: {
-        install: "Встановіть Atomic CRM",
+        install: "Встановіть Recruiting CRM",
         progress: "Виконано %{step}/3",
         whats_next: "Що далі?",
       },
@@ -713,7 +701,6 @@ export const ukrainianCrmMessages = {
       title: "Імпорт із JSON",
     },
     settings: {
-      about: "Про застосунок",
       candidates: {
         statuses: "Статуси кандидатів",
         sources: "Джерела кандидатів",
@@ -724,10 +711,8 @@ export const ukrainianCrmMessages = {
         task_types: "Типи завдань",
       },
       units: {
-        sectors: "Сектори",
         currency: "Валюта",
         rejection_reasons: "Причини відмови",
-        industries: "Галузі",
         unit_types: "Типи підрозділів",
         whole_days: "Введіть ціле число днів",
       },
@@ -846,8 +831,6 @@ export const ukrainianCrmMessages = {
         stage_name: "Назва етапу %{position}",
         kind: "Тип етапу «%{name}»",
         color: "Колір етапу «%{name}»",
-        sla_days: "SLA, днів",
-        sla_days_of: "SLA етапу «%{name}», днів",
       },
       action: {
         new: "Нова воронка",
@@ -908,7 +891,7 @@ export const ukrainianCrmMessages = {
         "Інші адреси, з яких ви надсилаєте листи. Залиште поле порожнім, щоб видалити адресу.",
       inbound: {
         description:
-          "Ви можете надсилати листи на вхідну адресу вашого сервера, наприклад, додавши її в поле %{field}. Atomic CRM обробить листи й додасть нотатки до відповідних контактів.",
+          "Ви можете надсилати листи на вхідну адресу вашого сервера, наприклад, додавши її в поле %{field}. Recruiting CRM обробить листи й додасть нотатки до відповідних контактів.",
         title: "Вхідна пошта",
       },
       mcp: {

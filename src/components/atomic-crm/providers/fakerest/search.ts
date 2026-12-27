@@ -110,7 +110,6 @@ export async function getSearchResults(
     units: () =>
       units.map((unit) => {
         const content = joinFields(
-          unit.sector,
           unit.description,
           unit.website,
           unit.phone_number,
@@ -123,7 +122,7 @@ export async function getSearchResults(
             resource: "units",
             record_id: unit.id,
             title: unit.name,
-            subtitle: unit.sector ?? null,
+            subtitle: unit.city ?? null,
             candidate_id: null,
             vacancy_id: null,
             date: unit.created_at ?? null,

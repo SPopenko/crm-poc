@@ -319,7 +319,7 @@ export const TASK_LIST_HTML = /*html*/ `
   // ResizeObserver so the host is not spammed with size reports before handshake.
   rpc('ui/initialize', {
     protocolVersion: '2025-06-18',
-    appInfo: { name: 'atomic-crm-task-list', version: '1.0.0' },
+    appInfo: { name: 'recruiting-crm-task-list', version: '1.0.0' },
     appCapabilities: {
       tools: { listChanged: false },
       availableDisplayModes: ['inline'],

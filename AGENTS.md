@@ -54,13 +54,6 @@ npm run gen:types                       # Regenerate the database types (CI chec
 npm run check:schema-drift              # Schema files vs migrations (resets the local database)
 ```
 
-### Registry (Shadcn Components)
-
-```bash
-make registry-gen     # Generate registry.json (runs automatically on pre-commit)
-make registry-build   # Build Shadcn registry
-```
-
 ## Architecture
 
 ### Technology Stack
@@ -131,8 +124,6 @@ The codebase includes mutable dependencies that should be modified directly if n
 
 The `src/App.tsx` file renders the `<CRM>` component, which accepts props for domain-specific configuration:
 - `candidateGender`: Gender options
-- `unitSectors`: Unit sectors
-- `noteStatuses`: Note status options with colors
 - `taskTypes`: Task type options
 - `logo`, `title`: Branding
 - `lightTheme`, `darkTheme`: Theme customization
@@ -197,7 +188,7 @@ Import `test-data/candidates.csv` via the Candidates page → Import button.
 
 ### Git Hooks
 
-- Pre-commit: Automatically runs `make registry-gen` to update `registry.json`, then lints and formats the staged files (`eslint --fix`, `prettier --write`). The commit is rejected if ESLint reports errors or warnings.
+- Pre-commit: Lints and formats the staged files (`eslint --fix`, `prettier --write`). The commit is rejected if ESLint reports errors or warnings.
 
 ### Accessing Local Services During Development
 

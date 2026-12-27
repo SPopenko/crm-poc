@@ -8,7 +8,6 @@ import { defaultConfiguration } from "./defaultConfiguration";
 export const CONFIGURATION_STORE_KEY = "app.configuration";
 
 export interface ConfigurationContextValue {
-  unitSectors: LabeledValue[];
   /** Unit types (units.unit_type), edited in Settings */
   unitTypes: LabeledValue[];
   currency: string;
@@ -23,8 +22,6 @@ export interface ConfigurationContextValue {
   taskTypes: LabeledValue[];
   /** The one recommendation letter template (Settings > Recommendation letter) */
   letterTemplate: LetterTemplate;
-  workplaces: LabeledValue[];
-  employmentTypes: LabeledValue[];
   title: string;
   darkModeLogo: string;
   lightModeLogo: string;

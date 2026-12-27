@@ -1,7 +1,7 @@
 import type { Pipeline, PipelineStage, StageKind } from "../../../types";
 import type { Db } from "./types";
 
-type StageSeed = [name: string, kind: StageKind, slaDays?: number];
+type StageSeed = [name: string, kind: StageKind];
 
 /**
  * The single v1.1 pipeline, identical to the one the v11_foundation migration
@@ -49,7 +49,7 @@ export const generatePipelines = (
       archived_at: null,
       created_at: CREATED_AT,
     });
-    seed.stages.forEach(([name, kind, slaDays], position) => {
+    seed.stages.forEach(([name, kind], position) => {
       pipeline_stages.push({
         id: pipeline_stages.length + 1,
         pipeline_id: pipelineId,
@@ -57,7 +57,6 @@ export const generatePipelines = (
         kind,
         position,
         color: null,
-        sla_days: slaDays ?? null,
         created_at: CREATED_AT,
       });
     });

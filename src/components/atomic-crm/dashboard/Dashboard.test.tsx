@@ -38,8 +38,6 @@ const vacancy = (
   unit_id: 1,
   pipeline_id: 1,
   status,
-  workplace: "remote",
-  employment_type: "permanent",
   openings: 1,
   skills: [],
   staff_id: staffId,

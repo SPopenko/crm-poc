@@ -260,7 +260,7 @@ const ProfileForm = ({
               </h2>
               <p className="text-sm text-muted-foreground">
                 {translate("crm.profile.inbound.description", {
-                  _: "You can start sending emails to your server's inbound email address, e.g. by adding it to the Cc: field. Atomic CRM will process the emails and add notes to the corresponding candidates.",
+                  _: "You can start sending emails to your server's inbound email address, e.g. by adding it to the Cc: field. The CRM will process the emails and add notes to the corresponding candidates.",
                   field: "Cc:",
                 })}
               </p>

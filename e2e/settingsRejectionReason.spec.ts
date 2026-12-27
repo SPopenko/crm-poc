@@ -38,7 +38,6 @@ const createVacancyWithApplication = async (staffId: number) => {
         staff_id: staffId,
         first_seen: new Date().toISOString(),
         last_seen: new Date().toISOString(),
-        has_newsletter: false,
         tags: [],
         gender: "unknown",
         status: "new",

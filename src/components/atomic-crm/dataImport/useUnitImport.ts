@@ -2,9 +2,8 @@ import { toWebUrl } from "@/lib/urls";
 import { useCallback } from "react";
 import { useDataProvider, useGetIdentity } from "ra-core";
 
-import { useConfigurationContext } from "../root/ConfigurationContext";
 import { createEachRow } from "./createEachRow";
-import { toConfiguredValue, toText } from "./parseCell";
+import { toText } from "./parseCell";
 import type { ProcessImportBatch } from "./types";
 
 /**
@@ -12,7 +11,6 @@ import type { ProcessImportBatch } from "./types";
  * left empty — except `name`, which the database requires.
  */
 export function useUnitImport(): ProcessImportBatch {
-  const { unitSectors } = useConfigurationContext();
   const { identity } = useGetIdentity();
   const dataProvider = useDataProvider();
 
@@ -23,8 +21,6 @@ export function useUnitImport(): ProcessImportBatch {
           dataProvider.create("units", {
             data: {
               name: toText(row.name),
-              sector: toConfiguredValue(row.sector, unitSectors),
-              linkedin_url: toWebUrl(row.linkedin_url),
               website: toWebUrl(row.website),
               phone_number: toText(row.phone_number),
               address: toText(row.address),
@@ -37,6 +33,6 @@ export function useUnitImport(): ProcessImportBatch {
           }),
         ),
       ),
-    [unitSectors, dataProvider, identity?.id],
+    [dataProvider, identity?.id],
   );
 }

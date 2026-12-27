@@ -77,7 +77,6 @@ const RESET_KEYS = [
 ] as const;
 
 const LABELED_VALUE_KEYS = [
-  "unitSectors",
   "unitTypes",
   "candidateStatuses",
   "candidateSources",
@@ -85,8 +84,6 @@ const LABELED_VALUE_KEYS = [
   "closureReasons",
   "noteTypes",
   "taskTypes",
-  "workplaces",
-  "employmentTypes",
 ] as const;
 
 const transformFormValues = (data: Record<string, any>) => ({

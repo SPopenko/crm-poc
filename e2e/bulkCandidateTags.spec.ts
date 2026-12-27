@@ -36,7 +36,7 @@ test("user adds a tag to several candidates", async ({
   await page.getByLabel("Password").fill("password");
   await page.getByRole("button", { name: "Sign in" }).click();
 
-  await expect(page).toHaveTitle(/Atomic CRM/);
+  await expect(page).toHaveTitle(/Recruiting CRM/);
   await expect(page.getByRole("link", { name: "Candidates" })).toBeVisible();
 
   await menu.goToCandidates();
