@@ -119,9 +119,9 @@ test.describe("assistant permissions", () => {
       expect(await changed(recruiter, sql), sql).toBe(0);
     }
     const admins = await callTool(recruiter, "query", {
-      sql: "SELECT first_name FROM staff WHERE administrator",
+      sql: "SELECT email FROM staff WHERE administrator",
     });
-    expect(JSON.parse(admins.last)).toEqual([{ first_name: "Ada" }]);
+    expect(JSON.parse(admins.last)).toEqual([{ email: "ada@crm.test" }]);
     const tasks = await callTool(recruiter, "query", {
       sql: "SELECT id FROM tasks",
     });
