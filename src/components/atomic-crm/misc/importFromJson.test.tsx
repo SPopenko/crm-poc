@@ -3,7 +3,9 @@ import { page } from "vitest/browser";
 import { describe, expect, it } from "vitest";
 import { useGetList } from "ra-core";
 
-import { StoryWrapper } from "@/test/StoryWrapper";
+import { createCrmDb, StoryWrapper } from "@/test/StoryWrapper";
+import { createDataProvider } from "../providers/fakerest";
+import type { Candidate, Tag } from "../types";
 import sample from "./import-sample.json";
 import { validateImportFile } from "./importFileValidation";
 import { useImportFromJson } from "./useImportFromJson";
@@ -72,6 +74,90 @@ describe("import from JSON", () => {
     );
     expect(page.getByTestId("stats").element().textContent).toContain(
       '"candidates":0',
+    );
+  });
+});
+
+const importCandidates = async (
+  candidates: { tags: string[]; document_number?: string }[],
+  existingTags: Tag[] = [],
+) => {
+  const dataProvider = createDataProvider({
+    db: createCrmDb({ tags: existingTags }),
+    latency: 0,
+    silent: true,
+  });
+  render(
+    <StoryWrapper dataProvider={dataProvider}>
+      <Harness
+        json={JSON.stringify({
+          candidates: candidates.map((candidate, index) => ({
+            id: index + 1,
+            first_name: "Jane",
+            last_name: `Doe${index}`,
+            ...candidate,
+          })),
+        })}
+      />
+    </StoryWrapper>,
+  );
+  await page.getByRole("button", { name: "run import" }).click();
+  await expect
+    .poll(() => page.getByTestId("state").element().textContent)
+    .toBe("success");
+
+  const listParams = {
+    filter: {},
+    pagination: { page: 1, perPage: 100 },
+    sort: { field: "id", order: "ASC" as const },
+  };
+  const { data: tags } = await dataProvider.getList<Tag>("tags", listParams);
+  const { data: imported } = await dataProvider.getList<Candidate>(
+    "candidates",
+    listParams,
+  );
+  return { tags, imported };
+};
+
+describe("import from JSON: tags", () => {
+  it("reuses an existing tag", async () => {
+    const existing = { id: 7, name: "React", color: "#f9f9f9" };
+
+    const { tags, imported } = await importCandidates(
+      [{ tags: ["React"] }, { tags: [" React "] }, { tags: ["React"] }],
+      [existing],
+    );
+
+    expect(tags).toHaveLength(1);
+    expect(imported.map((candidate) => candidate.tags)).toEqual([
+      [7],
+      [7],
+      [7],
+    ]);
+  });
+
+  it("creates a new tag once and stores it once per candidate", async () => {
+    const { tags, imported } = await importCandidates([
+      { tags: ["React", " React "] },
+      { tags: ["React "] },
+      { tags: ["React"] },
+    ]);
+
+    expect(tags.map(({ name }) => name)).toEqual(["React"]);
+    expect(imported.map((candidate) => candidate.tags)).toEqual(
+      Array(3).fill([tags[0].id]),
+    );
+  });
+
+  it("creates the possible-duplicate tag once when the file also names it", async () => {
+    const { tags, imported } = await importCandidates([
+      { tags: ["possible-duplicate"], document_number: "AB1" },
+      { tags: [], document_number: "AB1" },
+    ]);
+
+    expect(tags.map(({ name }) => name)).toEqual(["possible-duplicate"]);
+    expect(imported.map((candidate) => candidate.tags)).toEqual(
+      Array(2).fill([tags[0].id]),
     );
   });
 });
