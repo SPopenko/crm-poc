@@ -2,6 +2,8 @@
 import { describe, it, expect } from "vitest";
 import {
   createRlsPostgres,
+  LOCK_TIMEOUT,
+  MAX_ROWS,
   SEARCH_PATH,
   STATEMENT_TIMEOUT,
   type SqlClient,
@@ -20,6 +22,8 @@ interface StubOptions {
   failUserStatement?: Error;
   failRollback?: boolean;
   failDiscard?: boolean;
+  // What the catalog check finds.
+  catalog?: Record<string, string | null>;
 }
 
 const PRELUDE = new Set([
@@ -59,6 +63,9 @@ function stubPool(options: StubOptions = {}) {
       if (text === "discard all" && options.failDiscard) {
         throw new Error("connection lost");
       }
+      if (text.includes("pg_catalog.pg_namespace") && options.catalog) {
+        return { rows: [options.catalog] };
+      }
       if (!isPrelude(text) && options.failUserStatement) {
         throw options.failUserStatement;
       }
@@ -91,6 +98,7 @@ describe("createRlsPostgres", () => {
       `set local search_path = ${SEARCH_PATH}`,
       "set local standard_conforming_strings = on",
       `set local statement_timeout = '${STATEMENT_TIMEOUT}'`,
+      `set local lock_timeout = '${LOCK_TIMEOUT}'`,
       "select * from candidates",
       "commit",
       "discard all",
@@ -252,5 +260,44 @@ describe("createRlsPostgres", () => {
       /Unsupported role/,
     );
     expect(queries).toHaveLength(0);
+  });
+});
+
+describe("checks made inside the database before a statement runs", () => {
+  it("does not run a statement whose names the catalog refuses", async () => {
+    // Arrange
+    const { pool, queries } = stubPool({
+      catalog: { schema: null, function: "pg_sleep", target: null },
+    });
+    const postgres = createRlsPostgres(pool, claims);
+
+    // Act
+    const run = postgres.query("select q.pg_sleep from q", undefined, {
+      references: { qualifiers: ["q"], members: ["pg_sleep"], targets: [] },
+    });
+
+    // Assert
+    await expect(run).rejects.toThrow(/after a dot would call/);
+    expect(queries.map((q) => q.text)).not.toContain(
+      "select q.pg_sleep from q",
+    );
+  });
+
+  it("bounds the rows of a write inside the database", async () => {
+    // Arrange
+    const { pool, queries } = stubPool();
+    const postgres = createRlsPostgres(pool, claims);
+    const sql = "with a as (select 1) delete from tasks returning id";
+
+    // Act
+    await postgres.query(sql, undefined, {
+      limitResult: true,
+      returningFrom: sql.indexOf("delete"),
+    });
+
+    // Assert
+    const statement = queries.find((q) => q.text.includes("mcp_write"))!.text;
+    expect(statement).toMatch(/^with a as \(select 1\), mcp_write as \(delete/);
+    expect(statement).toContain(`limit ${MAX_ROWS + 1}`);
   });
 });
