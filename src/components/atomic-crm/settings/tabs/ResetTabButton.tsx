@@ -10,14 +10,6 @@ import { defaultConfiguration } from "../../root/defaultConfiguration";
 
 type ConfigKey = keyof ConfigurationContextValue;
 
-const LOGO_KEYS: ConfigKey[] = ["lightModeLogo", "darkModeLogo"];
-
-/** The form value of a configuration default (logos are edited as { src }) */
-const toFormValue = (key: ConfigKey) => {
-  const value = defaultConfiguration[key];
-  return LOGO_KEYS.includes(key) ? { src: value } : structuredClone(value);
-};
-
 /**
  * Puts the defaults back into this tab's fields, after confirmation. Like any
  * edit, nothing is stored until the settings are saved.
@@ -51,7 +43,7 @@ export const ResetTabButton = ({
         content="crm.settings.reset_tab_content"
         onConfirm={() => {
           keys.forEach((key) =>
-            setValue(key, toFormValue(key), {
+            setValue(key, structuredClone(defaultConfiguration[key]), {
               shouldDirty: true,
               shouldValidate: true,
             }),
