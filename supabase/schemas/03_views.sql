@@ -111,7 +111,8 @@ select
         where a.candidate_id = co.id and ps.kind not in ('recommended', 'declined')
     ) as active_applications,
     co.intake,
-    co.resume_text
+    co.resume_text,
+    concat_ws(' ', co.city, co.location) as location_text
 from public.candidates co
     left join public.tasks t on co.id = t.candidate_id
     left join public.units c on co.unit_id = c.id

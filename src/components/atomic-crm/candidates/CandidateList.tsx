@@ -34,6 +34,7 @@ import { MobileContent } from "../layout/MobileContent";
 import { CANDIDATE_SEARCH_FILTER } from "../providers/commons/candidateSearch";
 import { CandidateListAddToVacancyButton } from "./CandidateListAddToVacancyButton";
 import { useCanDeleteCandidate } from "./useCanDeleteCandidate";
+import { useUpgradeLocationFilter } from "./useUpgradeLocationFilter";
 
 export const CandidateList = () => {
   const { identity } = useGetIdentity();
@@ -55,6 +56,7 @@ export const CandidateList = () => {
 
 const CandidateListLayoutDesktop = () => {
   const { data, isPending, filterValues } = useListContext();
+  useUpgradeLocationFilter();
 
   const hasFilters = filterValues && Object.keys(filterValues).length > 0;
 
@@ -123,6 +125,7 @@ const CandidateListLayoutMobile = () => {
   const translate = useTranslate();
   const { isPending, data, error, filterValues, displayedFilters, setFilters } =
     useListContext();
+  useUpgradeLocationFilter();
 
   // No search box here to show or clear a search set on desktop or in a URL
   const {
