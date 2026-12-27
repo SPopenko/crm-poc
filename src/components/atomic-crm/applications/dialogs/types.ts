@@ -13,6 +13,8 @@ export interface StageDialogResult {
    * call moveApplication again.
    */
   moved?: boolean;
+  /** True when that move also closed the vacancy, which freezes its cards */
+  vacancyClosed?: boolean;
 }
 
 export interface StageDialogProps {

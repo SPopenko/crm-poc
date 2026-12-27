@@ -15,16 +15,20 @@ export interface StageMoveRequest {
   index?: number;
 }
 
+/** False when the move was cancelled or failed */
+export type StageMoveOutcome = false | { vacancyClosed: boolean };
+
 interface PendingMove extends StageMoveRequest {
-  resolve: (moved: boolean) => void;
+  resolve: (outcome: StageMoveOutcome) => void;
 }
 
 /**
  * Moves an application to a stage the way every screen must (flows.md §2):
  * opens the dialog that onEnterStage(kind) asks for, then calls
  * moveApplication. Render `dialog` somewhere in the component;
- * `requestMove` resolves true once moved, false when the user cancelled
- * (the caller then reverts its optimistic update, e.g. the dragged card).
+ * `requestMove` resolves once moved, saying whether the dialog closed the
+ * vacancy, or false when the user cancelled (the caller then reverts its
+ * optimistic update, e.g. the dragged card).
  *
  * @example
  * const { requestMove, dialog } = useStageMove();
@@ -32,7 +36,7 @@ interface PendingMove extends StageMoveRequest {
  * return <>{board}{dialog}</>;
  */
 export const useStageMove = (): {
-  requestMove: (request: StageMoveRequest) => Promise<boolean>;
+  requestMove: (request: StageMoveRequest) => Promise<StageMoveOutcome>;
   dialog: ReactNode;
   isMoving: boolean;
 } => {
@@ -43,10 +47,13 @@ export const useStageMove = (): {
   const [isMoving, setIsMoving] = useState(false);
 
   const performMove = useCallback(
-    async (request: StageMoveRequest, result: StageDialogResult) => {
+    async (
+      request: StageMoveRequest,
+      result: StageDialogResult,
+    ): Promise<StageMoveOutcome> => {
       if (result.moved) {
         refresh();
-        return true;
+        return { vacancyClosed: result.vacancyClosed ?? false };
       }
       setIsMoving(true);
       try {
@@ -58,7 +65,7 @@ export const useStageMove = (): {
           note: result.note,
         });
         refresh();
-        return true;
+        return { vacancyClosed: false };
       } catch (error: unknown) {
         notify(
           error instanceof Error ? error.message : "ra.notification.http_error",
@@ -78,7 +85,7 @@ export const useStageMove = (): {
       if (!dialog) {
         return performMove(request, {});
       }
-      return new Promise<boolean>((resolve) =>
+      return new Promise<StageMoveOutcome>((resolve) =>
         setPending({ ...request, resolve }),
       );
     },
@@ -88,9 +95,9 @@ export const useStageMove = (): {
   let dialog: ReactNode = null;
   if (pending) {
     const behaviour = onEnterStage(pending.toStage.kind);
-    const close = (moved: boolean) => {
+    const close = (outcome: StageMoveOutcome) => {
       setPending(null);
-      pending.resolve(moved);
+      pending.resolve(outcome);
     };
     if (behaviour.dialog) {
       dialog = createElement(stageDialogRegistry[behaviour.dialog], {

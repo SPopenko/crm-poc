@@ -209,7 +209,7 @@ export const RecommendDialog = ({
       }),
       { type: "success" },
     );
-    onConfirm({ moved: true });
+    onConfirm({ moved: true, vacancyClosed: markFilled });
   };
 
   return (
