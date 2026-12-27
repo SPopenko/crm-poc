@@ -12,7 +12,7 @@ import {
   defaultCandidateStatuses,
 } from "../../../root/defaultConfiguration";
 import { candidateGender } from "../../../candidates/candidateModel";
-import type { Unit, Candidate } from "../../../types";
+import type { Candidate } from "../../../types";
 import { issueNextCandidateId } from "../../commons/candidateId";
 import {
   CANDIDATE_TITLES,
@@ -42,10 +42,7 @@ export const generateCandidates = (
 ): Required<Candidate>[] => {
   let nbPictures = 0;
 
-  const buildCandidate = (
-    id: number,
-    unit: Unit | undefined,
-  ): Required<Candidate> => {
+  const buildCandidate = (id: number): Required<Candidate> => {
     const hasAvatar = weightedBoolean(35) && nbPictures < NB_AVAILABLE_PICTURES;
     const gender = random.arrayElement(candidateGender).value;
     const first_name = name.firstName(gender === "male" ? 0 : 1);
@@ -56,9 +53,7 @@ export const generateCandidates = (
         : undefined,
     };
     if (hasAvatar) nbPictures++;
-    const first_seen = randomDate(
-      unit ? new Date(unit.created_at) : undefined,
-    ).toISOString();
+    const first_seen = randomDate().toISOString();
     const skills = random.arrayElements(
       SKILLS,
       datatype.number({ min: 2, max: 5 }),
@@ -72,8 +67,6 @@ export const generateCandidates = (
       gender,
       pronouns: random.arrayElement(["she/her", "he/him", "they/them", null]),
       title: random.arrayElement(CANDIDATE_TITLES),
-      unit_id: unit?.id ?? null,
-      unit_name: unit?.name ?? "",
       email_jsonb: [
         {
           email: internet.email(first_name, last_name),
@@ -91,7 +84,7 @@ export const generateCandidates = (
       tags: random
         .arrayElements(db.tags, random.arrayElement([0, 0, 0, 1, 1, 2]))
         .map((tag) => tag.id),
-      staff_id: unit?.staff_id ?? random.arrayElement(db.staff).id,
+      staff_id: random.arrayElement(db.staff).id,
       nb_tasks: 0,
       linkedin_url:
         `https://www.linkedin.com/in/${first_name}-${last_name}`.toLowerCase(),
@@ -107,7 +100,6 @@ export const generateCandidates = (
       ]),
       location: random.arrayElement(LOCATIONS),
       skills,
-      expected_salary: datatype.number({ min: 45, max: 180 }) * 1000,
       available_from:
         availableInDays != null
           ? toDateString(new Date(Date.now() + availableInDays * DAY_MS))
@@ -144,9 +136,7 @@ export const generateCandidates = (
     };
   };
 
-  const candidates = Array.from(Array(nbCandidates).keys()).map((offset) =>
-    buildCandidate(offset, undefined),
-  );
+  const candidates = Array.from(Array(nbCandidates).keys()).map(buildCandidate);
   // permanent IDs, issued in creation order from two sequences (UA- and FN-)
   const issued: string[] = [];
   candidates.forEach((candidate) => {

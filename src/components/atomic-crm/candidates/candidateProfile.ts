@@ -2,9 +2,8 @@ import { buildMailtoHref } from "@/lib/urls";
 import type { Candidate } from "../types";
 
 /**
- * Pure helpers of the candidate profile (E08): availability label, quick
- * action links and salary formatting. Kept free of React so they are easy to
- * unit test.
+ * Pure helpers of the candidate profile: availability label and quick action
+ * links. Kept free of React so they are easy to unit test.
  */
 
 export type Availability =
@@ -97,20 +96,4 @@ export const getQuickActionUrls = (
     email: buildMailtoUrl(getPrimaryEmail(candidate)),
     linkedin: candidate.linkedin_url?.trim() || null,
   };
-};
-
-export const formatMoney = (
-  amount: number,
-  currency: string,
-  locale = "en",
-): string => {
-  try {
-    return new Intl.NumberFormat(locale, {
-      style: "currency",
-      currency,
-      maximumFractionDigits: 0,
-    }).format(amount);
-  } catch {
-    return `${amount} ${currency}`;
-  }
 };

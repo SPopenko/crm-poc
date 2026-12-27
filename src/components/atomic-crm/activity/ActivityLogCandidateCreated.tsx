@@ -1,11 +1,9 @@
 import { useGetIdentity, useTranslate } from "ra-core";
 import { Link } from "react-router";
 
-import { ReferenceField } from "@/components/admin/reference-field";
 import { Avatar } from "../candidates/Avatar";
 import { RelativeDate } from "../misc/RelativeDate";
 import type { ActivityCandidateCreated } from "../types";
-import { useActivityLogContext } from "./ActivityLogContext";
 import { useGetStaffName } from "../staff/useGetStaffName";
 
 type ActivityLogCandidateCreatedProps = {
@@ -15,7 +13,6 @@ type ActivityLogCandidateCreatedProps = {
 export function ActivityLogCandidateCreated({
   activity,
 }: ActivityLogCandidateCreatedProps) {
-  const context = useActivityLogContext();
   const translate = useTranslate();
   const { candidate } = activity;
   const { identity, isPending } = useGetIdentity();
@@ -36,30 +33,9 @@ export function ActivityLogCandidateCreated({
           )}{" "}
           <Link to={`/candidates/${candidate.id}/show`}>
             {candidate.first_name} {candidate.last_name}
-          </Link>
-          {context !== "unit" && (
-            <>
-              {activity.unit_id != null && (
-                <>
-                  {" "}
-                  {translate("crm.activity.to")}{" "}
-                  <ReferenceField
-                    source="unit_id"
-                    reference="units"
-                    record={activity}
-                    link="show"
-                  />
-                </>
-              )}{" "}
-              <RelativeDate date={activity.date} />
-            </>
-          )}
+          </Link>{" "}
+          <RelativeDate date={activity.date} />
         </span>
-        {context === "unit" && (
-          <span className="text-muted-foreground text-sm">
-            <RelativeDate date={activity.date} />
-          </span>
-        )}
       </div>
     </div>
   );

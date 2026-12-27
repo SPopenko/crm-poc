@@ -36,7 +36,6 @@ const card = (
     unit_id: 1,
     stage_name: `Stage ${stageId}`,
     stage_kind: "active",
-    stage_position: 0,
     days_in_stage: 0,
     ...overrides,
   }) as ApplicationSummary;

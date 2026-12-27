@@ -1,7 +1,7 @@
 import { expect, test } from "./fixtures";
 
-test.describe("admin filtering by account manager", () => {
-  test.beforeEach(async ({ createStaff, createUnit, createCandidate }) => {
+test.describe("admin filtering by recruiter", () => {
+  test.beforeEach(async ({ createStaff, createCandidate }) => {
     const admin = await createStaff({
       administrator: true,
       email: "john@doe.com",
@@ -17,13 +17,7 @@ test.describe("admin filtering by account manager", () => {
       password: "password",
     });
 
-    const unit = await createUnit({
-      name: "Smith Corp",
-      staffId: admin.id,
-    });
-
     await createCandidate({
-      unit_id: unit.id,
       first_name: "Ada",
       last_name: "Lovelace",
       staff_id: admin.id,
@@ -31,7 +25,6 @@ test.describe("admin filtering by account manager", () => {
     });
 
     await createCandidate({
-      unit_id: unit.id,
       first_name: "Grace",
       last_name: "Hopper",
       staff_id: teammate.id,
@@ -76,7 +69,7 @@ test.describe("admin filtering by account manager", () => {
     await expect(page.getByText("Grace Hopper")).toBeVisible();
   });
 
-  test("a non-admin user gets no account manager list", async ({
+  test("a non-admin user gets no recruiter list", async ({
     page,
     isMobile,
     menu,

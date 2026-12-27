@@ -7,7 +7,6 @@ import { Avatar } from "../candidates/Avatar";
 import { RelativeDate } from "../misc/RelativeDate";
 import { useGetStaffName } from "../staff/useGetStaffName";
 import type { ActivityCandidateNoteCreated, Candidate } from "../types";
-import { useActivityLogContext } from "./ActivityLogContext";
 import { ActivityLogNote } from "./ActivityLogNote";
 
 type ActivityLogCandidateNoteCreatedProps = {
@@ -22,7 +21,6 @@ function CandidateAvatar() {
 export function ActivityLogCandidateNoteCreated({
   activity,
 }: ActivityLogCandidateNoteCreatedProps) {
-  const context = useActivityLogContext();
   const isMobile = useIsMobile();
   const translate = useTranslate();
   const { identity } = useGetIdentity();
@@ -59,20 +57,9 @@ export function ActivityLogCandidateNoteCreated({
               record={activity.candidateNote}
             >
               <TextField source="first_name" /> <TextField source="last_name" />
-            </ReferenceField>
-            {context !== "unit" && (
-              <>
-                {" "}
-                <RelativeDate date={activity.date} />
-              </>
-            )}
+            </ReferenceField>{" "}
+            <RelativeDate date={activity.date} />
           </span>
-
-          {context === "unit" && (
-            <span className="text-muted-foreground text-sm">
-              <RelativeDate date={activity.date} />
-            </span>
-          )}
         </div>
       }
       text={candidateNote.text}

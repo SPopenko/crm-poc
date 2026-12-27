@@ -28,7 +28,6 @@ export const generateUnits = (db: Db, size = 24): Required<Unit>[] => {
       phone_number: phone.phoneNumber(),
       address: address.streetAddress(),
       city: address.city(),
-      nb_candidates: 0,
       nb_open_vacancies: 0,
       // at least 1/3rd of units for Jane Doe
       staff_id: datatype.number(2) === 0 ? 0 : random.arrayElement(db.staff).id,
@@ -41,7 +40,6 @@ export const generateUnits = (db: Db, size = 24): Required<Unit>[] => {
       unit_type: random.arrayElement(UNIT_TYPES),
       region: random.arrayElement(UNIT_REGIONS),
       notes: lorem.sentence(),
-      nb_contact_points: 0,
       open_recruiter_ids: [],
       nb_unassigned_open_vacancies: 0,
     };

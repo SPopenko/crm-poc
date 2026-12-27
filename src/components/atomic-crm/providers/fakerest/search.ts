@@ -156,7 +156,7 @@ export async function getSearchResults(
             resource: "candidates",
             record_id: candidate.id,
             title: candidateName(candidate),
-            subtitle: unitName(candidate.unit_id),
+            subtitle: candidate.current_company ?? null,
             candidate_id: candidate.id,
             vacancy_id: null,
             date: candidate.first_seen ?? null,

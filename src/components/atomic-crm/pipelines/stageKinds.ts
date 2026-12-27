@@ -4,10 +4,9 @@ import { Ban, CalendarClock, CircleDot, Trophy } from "lucide-react";
 import type { StageKind } from "../types";
 
 /**
- * Stage kinds are the only thing the code knows about pipeline stages
- * (docs/v1/design/pipelines.md). The board (E05), the application panel (E06)
- * and the recommendation flow all read this file, so a new kind behaviour is
- * added in one place.
+ * Stage kinds are the only thing the code knows about pipeline stages. The
+ * board, the application panel and the recommendation flow all read this file,
+ * so a new kind behaviour is added in one place.
  */
 
 export const STAGE_KINDS: StageKind[] = [
@@ -103,7 +102,7 @@ export const onEnterStage = (kind: StageKind): StageEntryBehaviour => {
   }
 };
 
-/** Board order: by position, with the rejected stage always last */
+/** Board order: by position, with the Declined stage always last */
 export const sortStagesForBoard = <
   T extends { kind: StageKind; position: number },
 >(
@@ -129,8 +128,8 @@ export interface PipelineValidationError {
 }
 
 /**
- * Pipeline rules 1-2 (pipelines.md): exactly one recommended and one declined
- * stage, at least one active stage, and the first stage is active.
+ * Pipeline rules: exactly one recommended and one declined
+ * stage, at least one in progress stage, and the first stage is in progress.
  */
 export const validatePipelineStages = (
   stages: Array<{ kind: StageKind; position: number }>,

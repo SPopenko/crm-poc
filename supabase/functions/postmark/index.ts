@@ -164,7 +164,10 @@ const handleRequest = async (req: Request, claim: Claim) => {
     await findActiveStaffMemberByEmail(staffEmail);
 
   if (fetchStaffError) {
-    console.error("Could not fetch the sender's sale:", fetchStaffError);
+    console.error(
+      "Could not fetch the sender's staff member:",
+      fetchStaffError,
+    );
     return new Response(
       `Could not fetch staff from database, email: ${staffEmail}`,
       { status: 500 },
@@ -192,8 +195,7 @@ const handleRequest = async (req: Request, claim: Claim) => {
     lastName,
     email,
     domain,
-    unitName,
-    website,
+    employerName,
   } of candidates) {
     if (!email) {
       // Return a 403 to let Postmark know that it's no use to retry this request
@@ -212,8 +214,7 @@ const handleRequest = async (req: Request, claim: Claim) => {
       lastName,
       noteContent,
       attachments,
-      unitName,
-      website,
+      employerName,
     });
 
     if (errorResponse) {

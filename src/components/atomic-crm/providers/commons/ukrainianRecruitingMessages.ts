@@ -252,7 +252,6 @@ const recruitingMessages: Record<string, string> = {
   "resources.candidates.intake.language": "Мова анкети",
   "resources.candidates.intake.received": "Отримано",
   "resources.candidates.profile.days_in_stage": "На цьому етапі: %{days} д",
-  "resources.candidates.profile.expects": "Очікує %{amount}",
   "resources.candidates.profile.vacancy": "Вакансія",
   "resources.candidates.profile.managed_vacancies":
     "Вакансії в роботі (%{count})",
@@ -422,7 +421,7 @@ const applicationPanel: Record<keyof typeof applicationPanelMessages, string> =
     letter_missing: "Лист неможливо видати: у картці бракує %{fields}.",
     mark_filled: "Позначити вакансію заповненою",
     mark_filled_help:
-      "Заповнено %{filled} з %{openings} місць з цією рекомендацією",
+      "Заповнено %{filled} з %{openings} місця з цією рекомендацією |||| Заповнено %{filled} з %{openings} місць з цією рекомендацією |||| Заповнено %{filled} з %{openings} місць з цією рекомендацією",
     decline_rest:
       "Відхилити %{smart_count} іншого активного кандидата |||| Відхилити %{smart_count} інших активних кандидатів |||| Відхилити %{smart_count} інших активних кандидатів",
     decline_rest_help: "Вони переходять до «Відхилено» з причиною «%{reason}»",

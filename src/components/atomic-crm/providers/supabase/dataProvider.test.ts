@@ -92,7 +92,6 @@ describe("list search with q", () => {
       [
         "first_name",
         "last_name",
-        "unit_name",
         "title",
         "email_fts",
         "phone_fts",
@@ -323,7 +322,7 @@ const query = (result: object) => {
 };
 
 describe("updateConfiguration", () => {
-  const config = { currency: "UAH" } as never;
+  const config = { title: "Stored" } as never;
 
   it("checks the version in the update itself and returns the new one", async () => {
     const update = query({ data: { config, xmin: "8" }, error: null });

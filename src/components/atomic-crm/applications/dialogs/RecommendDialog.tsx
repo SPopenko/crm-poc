@@ -44,7 +44,7 @@ import type { StageDialogProps } from "./types";
 const today = () => toLocalIsoDate(new Date());
 
 /**
- * Recommend (D12, D21): decision date, comment and the letter generated from
+ * Recommend (D20, D21): decision date, comment and the letter generated from
  * the Settings template. Confirming issues the letter, moves the candidate to
  * Recommended and, when asked, closes the vacancy as Filled through the shared
  * closeVacancy (declining the other active candidates). No Skip.
@@ -224,7 +224,7 @@ export const RecommendDialog = ({
       onCancel={onCancel}
       confirmLabel={t("confirm_recommend")}
       isBusy={isSaving || isBusy}
-      confirmDisabled={!isReady || !letterNumber.trim()}
+      confirmDisabled={!isReady || !decisionDate || !letterNumber.trim()}
       onConfirm={handleConfirm}
     >
       <div className="space-y-3">
@@ -235,9 +235,15 @@ export const RecommendDialog = ({
               id="recommend-date"
               type="date"
               required
+              aria-invalid={!decisionDate}
               value={decisionDate}
               onChange={(event) => setDecisionDate(event.target.value)}
             />
+            {decisionDate ? null : (
+              <p role="alert" className="text-sm text-destructive">
+                {translate("ra.validation.required")}
+              </p>
+            )}
           </div>
           <div className="space-y-1">
             <Label htmlFor="recommend-number">{t("letter_number")}</Label>
@@ -293,7 +299,11 @@ export const RecommendDialog = ({
             <label htmlFor="recommend-mark-filled" className="flex-1 text-sm">
               <span className="block">{t("mark_filled")}</span>
               <span className="block text-xs text-muted-foreground">
-                {t("mark_filled_help", { filled, openings })}
+                {t("mark_filled_help", {
+                  filled,
+                  openings,
+                  smart_count: openings,
+                })}
               </span>
             </label>
           </div>

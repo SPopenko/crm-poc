@@ -108,7 +108,7 @@ const renderAt = async ([width, height]: [number, number], path: string) => {
       dataProvider={createDataProvider({
         db: createCrmDb({
           units: [buildUnit({ id: 1, name: "Acme" })],
-          candidates: [buildCandidate({ id: 1, unit_id: 1 })],
+          candidates: [buildCandidate({ id: 1 })],
         }),
         silent: true,
       })}

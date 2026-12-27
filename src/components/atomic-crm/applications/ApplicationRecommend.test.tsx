@@ -112,6 +112,30 @@ describe("Recommending a candidate from the panel", () => {
       .toBeVisible();
   });
 
+  it("blocks the recommendation and says the decision date is required", async () => {
+    const screen = await renderPanel({
+      document_type: "passport",
+      document_number: "FE 482913",
+    });
+    await screen
+      .getByRole("combobox", { name: "Move Ada Lovelace to", exact: false })
+      .selectOptions(String(RECOMMENDED));
+    const dialog = screen.getByRole("dialog", {
+      name: "Recommend Ada Lovelace",
+    });
+    const confirm = dialog.getByRole("button", {
+      name: "Confirm recommendation",
+    });
+    await expect.element(confirm).toBeEnabled();
+
+    await dialog.getByLabelText("Decision date").fill("");
+
+    await expect
+      .element(dialog.getByText("Required", { exact: true }))
+      .toBeVisible();
+    await expect.element(confirm).toBeDisabled();
+  });
+
   it("says that an interview without a result is left out of the letter", async () => {
     const screen = await renderPanel(
       { document_type: "passport", document_number: "FE 482913" },

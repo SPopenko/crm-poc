@@ -144,7 +144,7 @@ export const setDefaultPipeline = async (
   }
   await dataProvider.update<Pipeline>("pipelines", {
     id: pipeline.id,
-    data: { is_default: true, archived_at: null },
+    data: { is_default: true },
     previousData: pipeline,
   });
 };

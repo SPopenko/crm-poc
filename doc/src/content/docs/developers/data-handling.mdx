@@ -1,6 +1,11 @@
-# Files, personal data and the audit log
+---
+title: Data Handling
+description: Rules for files, personal data, the audit log, login emails, inbound email and retention.
+---
 
-## Files (`attachments` bucket)
+The reasons behind these rules are recorded in [`adr/`](https://github.com/SPopenko/crm-poc/tree/main/adr).
+
+## Files (`attachments` Bucket)
 
 - Private. A file is read through a signed URL that expires.
 - Signed-in users upload and read. They do not delete: only the
@@ -16,7 +21,7 @@
 - The cleanup function accepts calls from database triggers only, authenticated
   by the `note_attachments_secret` vault secret.
 
-## Personal data
+## Personal Data
 
 - The mobile layout saves only settings (configuration, pipelines, stages, tags)
   in the browser for offline use.
@@ -24,9 +29,9 @@
 - The smoke test uploads no screenshots of the deployed app.
 - Identity document numbers and birth dates are not copied into the audit log.
 
-## Audit log and deletes
+## Audit Log and Deletes
 
-- Append-only (one exception under Retention). No foreign key to `sales`.
+- Append-only (one exception under Retention). No foreign key to `staff`.
 - Logs creations, changes and deletions of candidates, vacancies, applications,
   interviews, letters, notes and units; deletions of stage history; changes of a
   recruiter's role, status and email, each with the person who made it.
@@ -41,16 +46,16 @@
   application: the audit log keeps it, also after the retention purge.
 - A recruiter changes applications, interviews, stage history and letters only
   while the vacancy is open.
-
-## Login email
-
-- Only an administrator changes a login email, in the CRM. The database refuses
-  any other change, including the auth server's own `PUT /user` and the Supabase
-  dashboard. Single sign-on accounts follow their identity provider.
 - A recruiter deletes an own vacancy only while it is open and has no
-  applications. Deleting a unit keeps the candidates linked to it.
+  applications. A candidate has no link to a unit: the employer is kept as text.
 
-## Inbound email
+## Login Email
+
+Only an administrator changes a login email, in the CRM. The database refuses
+any other change, including the auth server's own `PUT /user` and the Supabase
+dashboard. Single sign-on accounts follow their identity provider.
+
+## Inbound Email
 
 - A message is accepted only with a valid DKIM signature of the sender's own
   domain (`DKIM_VALID_AU` in `X-Spam-Tests`). A sender domain without DKIM is
@@ -68,7 +73,7 @@
 
 No record is erased automatically. 12 months after a candidate's last closed
 application (recommended, declined, or its vacancy closed), an administrator can
-erase, in Settings, Data retention:
+erase, in **Settings > Data retention**:
 
 - the identity document number and birth date on the candidate, and in the audit
   log;

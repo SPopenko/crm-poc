@@ -217,15 +217,15 @@ describe("fakerest dataProvider", () => {
     });
     const { version } = await dataProvider.getConfigurationRecord();
     await dataProvider.updateConfiguration(
-      { currency: "UAH" } as never,
+      { title: "Stored" } as never,
       version,
     );
 
     await expect(
-      dataProvider.updateConfiguration({ currency: "EUR" } as never, version),
+      dataProvider.updateConfiguration({ title: "Other" } as never, version),
     ).rejects.toBeInstanceOf(ConfigurationConflictError);
     expect((await dataProvider.getConfigurationRecord()).config).toEqual({
-      currency: "UAH",
+      title: "Stored",
     });
   });
 });

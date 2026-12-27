@@ -233,7 +233,6 @@ export const mergeCandidates = async (
       first_name: winnerCandidate.first_name ?? loserCandidate.first_name,
       last_name: winnerCandidate.last_name ?? loserCandidate.last_name,
       title: winnerCandidate.title ?? loserCandidate.title,
-      unit_id: winnerCandidate.unit_id ?? loserCandidate.unit_id,
       email_jsonb: mergedEmails,
       phone_jsonb: mergedPhones,
       linkedin_url: winnerCandidate.linkedin_url || loserCandidate.linkedin_url,
@@ -251,14 +250,12 @@ export const mergeCandidates = async (
       // Candidate profile: same rules as the merge_candidates edge function
       status: winnerCandidate.status ?? loserCandidate.status,
       current_company:
-        winnerCandidate.current_company ?? loserCandidate.current_company,
+        winnerCandidate.current_company || loserCandidate.current_company,
       location: winnerCandidate.location ?? loserCandidate.location,
       skills: mergeArraysUnique(
         winnerCandidate.skills || [],
         loserCandidate.skills || [],
       ),
-      expected_salary:
-        winnerCandidate.expected_salary ?? loserCandidate.expected_salary,
       available_from:
         winnerCandidate.available_from ?? loserCandidate.available_from,
       source: winnerCandidate.source ?? loserCandidate.source,

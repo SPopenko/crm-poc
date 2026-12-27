@@ -60,10 +60,6 @@ CREATE OR REPLACE FUNCTION "public"."get_domain_favicon"("domain_name" "text") R
 declare domain_host text;
 
 begin
-    if exists (select from favicons_excluded_domains as fav where fav.domain = domain_name) then
-        return null;
-    end if;
-
     -- The database never requests the site itself: it only builds the address the
     -- browser loads, and only for a public host name (not an IP or a local name)
     domain_host = lower((regexp_match(domain_name, '^(?:https?://)?(?:[^@/\n]+@)?(?:www\.)?([^:/?#\n]+)', 'i'))[1]);
@@ -157,7 +153,7 @@ begin
         return new;
     end if;
 
-    new.logo = concat('{"src":"', unit_logo, '","title":"Company favicon"}');
+    new.logo = concat('{"src":"', unit_logo, '","title":"Unit favicon"}');
     return new;
 end;
 $$;
@@ -478,16 +474,6 @@ CREATE OR REPLACE FUNCTION "public"."can_work_vacancy"("vacancy_id" bigint) RETU
   select public.is_admin() or exists (
     select 1 from public.vacancies j
     where j.id = vacancy_id and j.staff_id = public.current_staff_id()
-  );
-$$;
-
-CREATE OR REPLACE FUNCTION "public"."can_work_application"("application_id" bigint) RETURNS boolean
-    LANGUAGE "sql" STABLE SECURITY DEFINER
-    SET "search_path" TO ''
-    AS $$
-  select exists (
-    select 1 from public.applications a
-    where a.id = application_id and public.can_work_vacancy(a.vacancy_id)
   );
 $$;
 
@@ -870,7 +856,7 @@ begin
         raise exception 'Only the working recruiter or an administrator can do this' using errcode = '42501';
       end if;
       if rejected.id is null then
-        raise exception 'This pipeline has no rejected stage';
+        raise exception 'This pipeline has no Declined stage';
       end if;
       update public.applications set
         stage_id = rejected.id,
@@ -887,7 +873,8 @@ begin
 
   update public.vacancies set
     status = p_status,
-    closed_at = coalesce(closed_at, current_date),
+    -- opened_at is the user's local date, which can be ahead of UTC
+    closed_at = coalesce(closed_at, greatest(current_date, opened_at)),
     closure_reason = coalesce(p_closure_reason, closure_reason)
   where id = vacancy.id
   returning * into vacancy;
@@ -984,21 +971,27 @@ create or replace function public.next_letter_number(
     set search_path to ''
     as $$
 declare
-  filled constant text := replace(p_format, '[year]', p_year::text);
-  pattern constant text := '^' || replace(
-    regexp_replace(filled, '([.*+?^${}()|\[\]\\])', '\\\1', 'g'),
-    '\[sequence\]', '([0-9]+)'
-  ) || '$';
+  filled text := replace(p_format, '[year]', p_year::text);
+  pattern text;
   serial numeric := 0;
   number text;
   restarted boolean := false;
   deleted text[];
 begin
-  if position('[sequence]' in filled) = 0 then
-    return filled;
-  end if;
   -- read once: the audit log holds every change in the CRM
   deleted := array(select public.deleted_letter_numbers());
+  if position('[sequence]' in filled) = 0 then
+    -- a format without a sequence gets one only once its number is used up
+    if not (filled = any (deleted))
+      and not exists (select 1 from public.recommendation_letters l where l.letter_number = filled) then
+      return filled;
+    end if;
+    filled := filled || '-[sequence]';
+  end if;
+  pattern := '^' || replace(
+    regexp_replace(filled, '([.*+?^${}()|\[\]\\])', '\\\1', 'g'),
+    '\[sequence\]', '([0-9]+)'
+  ) || '$';
   select coalesce(max(found.value), 0) into serial
   from (
     select (regexp_match(used.letter_number, pattern))[1]::numeric as value
@@ -1266,7 +1259,7 @@ begin
 end;
 $$;
 
--- Cancelled interviews (docs/v1/design/flows.md §3). SECURITY DEFINER: row level
+-- Cancelled interviews. SECURITY DEFINER: row level
 -- security would silently skip the interviews and tasks of other staff members.
 CREATE OR REPLACE FUNCTION "public"."cancel_interviews_on_decline"() RETURNS "trigger"
     LANGUAGE "plpgsql" SECURITY DEFINER

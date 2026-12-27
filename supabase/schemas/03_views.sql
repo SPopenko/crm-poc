@@ -19,7 +19,7 @@ select
     ('candidate.' || co.id || '.created') as id,
     'candidate.created' as type,
     co.first_seen as date,
-    co.unit_id,
+    null::bigint as unit_id,
     co.staff_id,
     null::json as unit,
     (to_jsonb(co.*) - 'fts')::json as candidate,
@@ -30,13 +30,12 @@ select
     ('candidateNote.' || cn.id || '.created') as id,
     'candidateNote.created' as type,
     cn.date,
-    co.unit_id,
+    null::bigint as unit_id,
     cn.staff_id,
     null::json as unit,
     null::json as candidate,
     (to_jsonb(cn.*) - 'fts')::json as candidate_note
-from public.candidate_notes cn
-    left join public.candidates co on co.id = cn.candidate_id;
+from public.candidate_notes cn;
 
 create or replace view public.units_summary with (security_invoker = on) as
 select
@@ -54,13 +53,10 @@ select
     c.unit_type,
     c.region,
     c.notes,
-    count(distinct co.id) as nb_candidates,
     count(distinct j.id) filter (where j.status = 'active') as nb_open_vacancies,
-    (select count(*) from public.unit_contact_points cp where cp.unit_id = c.id) as nb_contact_points,
     coalesce(array_remove(array_agg(distinct j.staff_id) filter (where j.status = 'active'), null), '{}'::bigint[]) as open_recruiter_ids,
     count(distinct j.id) filter (where j.status = 'active' and j.staff_id is null) as nb_unassigned_open_vacancies
 from public.units c
-    left join public.candidates co on c.id = co.unit_id
     left join public.vacancies j on c.id = j.unit_id
 group by c.id;
 
@@ -77,7 +73,6 @@ select
     co.last_seen,
     co.status,
     co.tags,
-    co.unit_id,
     co.staff_id,
     co.linkedin_url,
     co.email_jsonb,
@@ -85,7 +80,6 @@ select
     co.current_company,
     co.location,
     co.skills,
-    co.expected_salary,
     co.available_from,
     co.source,
     co.consent_legal_basis,
@@ -102,7 +96,6 @@ select
     co.candidate_code,
     (jsonb_path_query_array(co.email_jsonb, '$[*]."email"'))::text as email_fts,
     (jsonb_path_query_array(co.phone_jsonb, '$[*]."number"'))::text as phone_fts,
-    c.name as unit_name,
     count(distinct t.id) filter (where t.done_date is null) as nb_tasks,
     (
         select count(*)
@@ -115,8 +108,7 @@ select
     concat_ws(' ', co.city, co.location) as location_text
 from public.candidates co
     left join public.tasks t on co.id = t.candidate_id
-    left join public.units c on co.unit_id = c.id
-group by co.id, c.name;
+group by co.id;
 
 create or replace view public.vacancies_summary with (security_invoker = on) as
 select
@@ -164,7 +156,8 @@ select
             join public.pipeline_stages ps on ps.id = a.stage_id
         where a.vacancy_id = j.id and ps.kind = 'recommended'
     ) as placed_count,
-    (coalesce(j.closed_at, current_date) - j.opened_at) as days_open,
+    -- the opening date is the user's local one, which can be ahead of the server
+    greatest(coalesce(j.closed_at, current_date) - j.opened_at, 0) as days_open,
     array_to_string(j.skills, ' ') as skills_text
 from public.vacancies j
     left join public.units c on c.id = j.unit_id
@@ -186,7 +179,6 @@ select
     c.name as unit_name,
     ps.name as stage_name,
     ps.kind as stage_kind,
-    ps.position as stage_position,
     extract(day from now() - a.stage_entered_at)::integer as days_in_stage,
     (
         select min(i.scheduled_at)

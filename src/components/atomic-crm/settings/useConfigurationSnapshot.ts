@@ -19,12 +19,7 @@ import { normalizeLabeledValues } from "./tabs/labeledValues";
 const RECORD_KEY = ["configuration-record"];
 
 /** Set through <CRM> props, without an input on the page */
-const BRANDING_KEYS = [
-  "title",
-  "lightModeLogo",
-  "darkModeLogo",
-  "currency",
-] as const;
+const BRANDING_KEYS = ["title", "lightModeLogo", "darkModeLogo"] as const;
 
 const LABELED_VALUE_KEYS = [
   "unitTypes",

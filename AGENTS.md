@@ -140,7 +140,7 @@ The codebase includes mutable dependencies that should be modified directly if n
 The `src/App.tsx` file renders the `<CRM>` component, which accepts props for domain-specific configuration:
 - `title`, `lightModeLogo`, `darkModeLogo`: Branding
 - `candidateStatuses`, `candidateSources`, `rejectionReasons`, `closureReasons`, `unitTypes`, `noteTypes`, `taskTypes`: Business lists
-- `letterTemplate`, `currency`
+- `letterTemplate`
 
 Props override the code defaults; a configuration saved from the Settings page wins over both. See `doc/src/content/docs/developers/customizing.mdx`.
 

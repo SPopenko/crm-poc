@@ -10,7 +10,6 @@ export const CONFIGURATION_STORE_KEY = "app.configuration";
 export interface ConfigurationContextValue {
   /** Unit types (units.unit_type), edited in Settings */
   unitTypes: LabeledValue[];
-  currency: string;
   /** Candidate statuses (candidates.status), with a colour */
   candidateStatuses: CandidateStatus[];
   candidateSources: LabeledValue[];

@@ -61,14 +61,12 @@ export type Unit = {
   created_at: string;
   description: string;
   country: string;
-  nb_candidates?: number;
   nb_open_vacancies?: number;
   /** v1.1: a unit is a unit; the unit type comes from Settings */
   unit_type?: string | null;
   region?: string | null;
   notes?: string | null;
   /** From units_summary */
-  nb_contact_points?: number;
   open_recruiter_ids?: Identifier[];
   nb_unassigned_open_vacancies?: number;
 } & Pick<RaRecord, "id">;
@@ -87,7 +85,6 @@ export type Candidate = {
   first_name: string;
   last_name: string;
   title: string;
-  unit_id?: Identifier | null;
   email_jsonb: EmailAndType[];
   avatar?: Partial<RAFile>;
   linkedin_url?: string | null;
@@ -100,11 +97,9 @@ export type Candidate = {
   background: string;
   phone_jsonb: PhoneNumberAndType[];
   nb_tasks?: number;
-  unit_name?: string;
   current_company?: string | null;
   location?: string | null;
   skills?: string[];
-  expected_salary?: number | null;
   available_from?: string | null;
   source?: string | null;
   consent_legal_basis?: ConsentLegalBasis | null;
@@ -171,7 +166,6 @@ export type ActivityUnitCreated = {
 
 export type ActivityCandidateCreated = {
   type: typeof CANDIDATE_CREATED;
-  unit_id: Identifier;
   staff_id?: Identifier;
   candidate: Candidate;
   date: string;

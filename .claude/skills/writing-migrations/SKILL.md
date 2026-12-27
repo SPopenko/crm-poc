@@ -133,7 +133,7 @@ When a migration adds a column on a table referenced by a view in
 `supabase/schemas/03_views.sql`, recreate the view with **`CREATE OR REPLACE
 VIEW`** and place the new column as the **very last item** in the SELECT
 list — after every existing column AND after every existing computed `AS`
-alias (e.g. `count(...) as nb_candidates`).
+alias (e.g. `count(...) as nb_open_vacancies`).
 
 PostgreSQL forbids any ordinal shift in an existing view's SELECT list
 (error 42P16). "Between the raw columns and the computed aggregates" is

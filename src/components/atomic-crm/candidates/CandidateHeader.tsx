@@ -7,11 +7,8 @@ import {
 } from "ra-core";
 import { CalendarCheck, CalendarClock, MapPin } from "lucide-react";
 import type { ReactNode } from "react";
-import { ReferenceField } from "@/components/admin/reference-field";
-import { TextField } from "@/components/admin/text-field";
 import { Badge } from "@/components/ui/badge";
 
-import { UnitAvatar } from "../units/UnitAvatar";
 import { formatLocalizedDate } from "../misc/RelativeDate";
 import { useConfigurationContext } from "../root/ConfigurationContext";
 import type { Candidate } from "../types";
@@ -23,8 +20,8 @@ import {
 } from "./candidateModel";
 
 /**
- * Profile header: avatar, name, pronouns, "Title at Unit", location and,
- * for candidates, the expected salary, availability, skills and status chips.
+ * Profile header: avatar, name, pronouns, "Title at Employer", location and,
+ * for candidates, availability, skills and status chips.
  */
 export const CandidateHeader = () => {
   const record = useRecordContext<Candidate>();
@@ -53,6 +50,11 @@ export const CandidateHeader = () => {
             </span>
           )}
         </div>
+        {(record.title || record.current_company) && (
+          <div className="text-sm">
+            <PositionLine record={record} />
+          </div>
+        )}
         <CandidateSummaryLine record={record} />
         {record.city && (
           <div className="flex items-center gap-1 text-sm text-muted-foreground">
@@ -62,18 +64,6 @@ export const CandidateHeader = () => {
         )}
         <CandidateChips record={record} />
       </div>
-      {record.unit_id != null && (
-        <div>
-          <ReferenceField
-            source="unit_id"
-            reference="units"
-            link="show"
-            className="no-underline"
-          >
-            <UnitAvatar />
-          </ReferenceField>
-        </div>
-      )}
     </div>
   );
 };
@@ -104,28 +94,15 @@ const CandidateSummaryLine = ({ record }: { record: Candidate }) => {
   );
 };
 
-/** "Title at Unit": the unit, else current_company */
+/** "Title at Employer", or whichever of the two is known */
 export const PositionLine = ({ record }: { record: Candidate }) => {
   const translate = useTranslate();
-  if (record.unit_id != null) {
-    return (
-      <>
-        {record.title &&
-          translate("resources.candidates.position_at", {
-            title: record.title,
-          })}
-        <ReferenceField source="unit_id" reference="units" link="show">
-          <TextField source="name" />
-        </ReferenceField>
-      </>
-    );
-  }
   if (record.title && record.current_company) {
     return (
       <>
-        {translate("resources.candidates.position_at_unit", {
+        {translate("resources.candidates.position_at_employer", {
           title: record.title,
-          unit: record.current_company,
+          employer: record.current_company,
         })}
       </>
     );

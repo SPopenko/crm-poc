@@ -31,13 +31,11 @@ export interface CandidatesTable {
   last_seen: Date | null;
   status: string | null;
   tags: number[] | null;
-  unit_id: number | null;
   staff_id: number | null;
   linkedin_url: string | null;
   current_company: string | null;
   location: string | null;
   skills: string[];
-  expected_salary: number | null;
   available_from: string | null;
   source: string | null;
   consent_legal_basis: string | null;

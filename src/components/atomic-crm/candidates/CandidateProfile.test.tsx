@@ -56,7 +56,6 @@ const candidate = (overrides: Partial<Candidate> = {}) =>
     document_type: "Passport",
     document_number: "AB123456",
     skills: ["React", "TypeScript"],
-    expected_salary: 85000,
     available_from: "2020-01-01",
     phone_jsonb: [{ number: "+44 7700 900123", type: "Work" }],
     ...overrides,
@@ -101,10 +100,25 @@ describe("Candidate profile", () => {
       .toBeVisible();
     await expect.element(screen.getByText("Available now")).toBeVisible();
     await expect.element(screen.getByText("TypeScript")).toBeVisible();
-    expect(screen.getByText(/Expects/).query()).toBeNull();
     expect(screen.getByRole("link", { name: "LinkedIn" }).query()).toBeNull();
     vi.useRealTimers();
   });
+
+  it.each([false, true])(
+    "shows the employer as text, with no link to a unit (mobile: %s)",
+    async (isMobile) => {
+      mockIsMobile.mockReturnValue(isMobile);
+      const screen = await renderProfile({ candidates: [candidate()] });
+
+      await expect
+        .element(screen.getByText("Frontend developer at Globex"))
+        .toBeVisible();
+      await expect
+        .element(screen.getByRole("link", { name: /Globex/ }))
+        .not.toBeInTheDocument();
+      mockIsMobile.mockReturnValue(false);
+    },
+  );
 
   it("flags the documents that are missing", async () => {
     const screen = await renderProfile({

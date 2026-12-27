@@ -237,9 +237,7 @@ const getDataProviderWithCustomMethods = () => {
           }
         })();
         throw Object.assign(
-          new Error(
-            errorDetails?.message || "Failed to update account manager",
-          ),
+          new Error(errorDetails?.message || "Failed to update user"),
           { code: errorDetails?.code, email: errorDetails?.email },
         );
       }
@@ -333,7 +331,7 @@ const lifeCycleCallbacks: ResourceCallbacks[] = [
   {
     resource: "candidates",
     beforeSave: async (data: Candidate, _, __) => {
-      // The candidate resume is a file of the attachments bucket (E08)
+      // The candidate resume is a file of the attachments bucket
       if (data.resume?.rawFile instanceof File) {
         data.resume = await uploadToBucket(data.resume as RAFile);
       }
@@ -362,7 +360,7 @@ const lifeCycleCallbacks: ResourceCallbacks[] = [
 export const getDataProvider = () => {
   if (!window._atomicCrmConfig) {
     throw new Error(
-      "config.js is not loaded: index.html must load it before the app. See https://marmelab.com/atomic-crm/doc/developers/upgrade/",
+      "config.js is not loaded: index.html must load it before the app. See https://spopenko.github.io/crm-poc/doc/ (source: https://github.com/SPopenko/crm-poc)",
     );
   }
   if (!config.supabaseUrl) {

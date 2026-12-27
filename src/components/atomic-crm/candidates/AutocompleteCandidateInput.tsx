@@ -4,7 +4,6 @@ import {
 } from "ra-core";
 import type { InputProps, RaRecord } from "ra-core";
 import { useQueryClient } from "@tanstack/react-query";
-import { useWatch } from "react-hook-form";
 import { AutocompleteArrayInput } from "@/components/admin/autocomplete-array-input";
 
 import { candidateOptionText } from "../misc/CandidateOption";
@@ -45,7 +44,6 @@ const splitFullName = (fullName: string | undefined) => {
 const CreateCandidate = () => {
   const { filter, onCancel, onCreate } = useCreateSuggestionContext();
   const queryClient = useQueryClient();
-  const unit_id = useWatch({ name: "unit_id" });
 
   const handleSuccess = (candidate: RaRecord) => {
     queryClient.invalidateQueries({ queryKey: ["candidates_summary"] });
@@ -58,7 +56,7 @@ const CreateCandidate = () => {
       onOpenChange={(open) => {
         if (!open) onCancel();
       }}
-      defaultValues={{ ...splitFullName(filter), unit_id }}
+      defaultValues={splitFullName(filter)}
       mutationOptions={{ onSuccess: handleSuccess }}
       redirect={false}
     />

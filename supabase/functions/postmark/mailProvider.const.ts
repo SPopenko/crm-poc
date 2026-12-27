@@ -101,4 +101,10 @@ export const MAIL_PROVIDERS = [
   "bigpond.net.au",
   "online.de",
   "apple.com",
+  "icloud.com",
+  "proton.me",
+  "protonmail.com",
+  "ukr.net",
+  "i.ua",
+  "meta.ua",
 ];

@@ -1,8 +1,8 @@
 import type { Identifier, RaRecord } from "ra-core";
 
 /**
- * Recruiting resources (docs/design/data-model.md). Re-exported from types.ts,
- * which stays the single import path; feature epics append to this file.
+ * Recruiting resources (doc/src/content/docs/developers/data-model.mdx).
+ * Re-exported from types.ts, which stays the single import path.
  */
 
 export type StageKind =
@@ -18,7 +18,6 @@ export type Pipeline = {
   name: string;
   description?: string | null;
   is_default: boolean;
-  archived_at?: string | null;
   created_at?: string;
 } & Pick<RaRecord, "id">;
 
@@ -90,7 +89,7 @@ export type VacancySummary = Vacancy & {
   decision_maker_name?: string | null;
   unit_name?: string | null;
   recruiter_name?: string | null;
-  /** { [stage_id]: count } for non-rejected stages */
+  /** { [stage_id]: count } for every stage but Declined */
   stage_counts: Record<string, number>;
   active_count: number;
   placed_count: number;
@@ -130,7 +129,6 @@ export type ApplicationSummary = Application & {
   unit_name?: string | null;
   stage_name: string;
   stage_kind: StageKind;
-  stage_position: number;
   days_in_stage: number;
   next_interview_at?: string | null;
 };
@@ -195,13 +193,13 @@ export type Submission = {
   stage_kind: StageKind;
 } & Pick<RaRecord, "id">;
 
-/** Parameters and results of the recruiting dataProvider methods (docs/v1/design/flows.md) */
+/** Parameters and results of the recruiting dataProvider methods */
 export interface MoveApplicationParams {
   applicationId: Identifier;
   toStageId: Identifier;
   /** Position in the target column; defaults to 0 */
   index?: number;
-  /** Required when the target stage kind is `rejected` */
+  /** Required when the target stage kind is `declined` */
   rejectionReason?: string;
   /** Optional activity note, saved as a candidate_notes row linked to the application */
   note?: { text: string; type?: string };
@@ -221,7 +219,7 @@ export interface AddCandidatesToVacancyResult {
 
 export interface CloseVacancyAsFilledParams {
   vacancyId: Identifier;
-  /** Reject every non-placed, non-rejected application; default true */
+  /** Reject every application that is neither recommended nor declined; default true */
   rejectOthers?: boolean;
   /** Defaults to "Position filled" */
   rejectionReason?: string;

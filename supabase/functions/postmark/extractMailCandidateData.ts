@@ -2,7 +2,7 @@ import { parse } from "tldts";
 
 const capitalize = (str: string) => str.charAt(0).toUpperCase() + str.slice(1);
 
-export function extractUnitName(domain: string) {
+export function extractEmployerName(domain: string) {
   if (!domain) return "";
   let name = domain.split(".").at(-2) || domain;
 
@@ -60,16 +60,14 @@ export const extractMailCandidateData = (
       firstName = parts[0];
       lastName = parts.slice(1).join(" ");
     }
-    const unitName = extractUnitName(domain);
-    const website = `https://${domain}`;
+    const employerName = extractEmployerName(domain);
 
     return {
       firstName: capitalize(firstName),
       lastName: capitalize(lastName),
       email: candidate.Email,
       domain,
-      unitName,
-      website,
+      employerName,
     };
   });
 };

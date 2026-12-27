@@ -8,12 +8,11 @@ export const englishCrmMessages = {
         website: "Website",
         phone_number: "Phone number",
         created_at: "Created at",
-        nb_candidates: "Number of candidates",
         address: "Address",
         city: "City",
         country: "Country",
         description: "Description",
-        staff_id: "Account manager",
+        staff_id: "Recruiter",
       },
       empty: {
         description: "It seems your unit list is empty.",
@@ -38,7 +37,6 @@ export const englishCrmMessages = {
       followed_by: "Followed by %{name}",
       followed_by_you: "Followed by you",
       no_candidates: "No candidate",
-      nb_candidates: "%{smart_count} candidate |||| %{smart_count} candidates",
       nb_open_vacancies: "open vacancy |||| open vacancies",
       candidates: "Candidates",
       autocomplete: {
@@ -62,14 +60,13 @@ export const englishCrmMessages = {
         last_name: "Last name",
         last_seen: "Last seen",
         title: "Title",
-        unit_id: "Unit",
         email_jsonb: "Email addresses",
         email: "Email",
         phone_jsonb: "Phone numbers",
         phone_number: "Phone number",
         linkedin_url: "LinkedIn URL",
         background: "Background info (bio, how you met, etc)",
-        staff_id: "Account manager",
+        staff_id: "Recruiter",
         recruiter: "Recruiter",
       },
       action: {
@@ -93,8 +90,7 @@ export const englishCrmMessages = {
         followed_by_you: "Followed by you",
         status_none: "None",
       },
-      position_at: "%{title} at",
-      position_at_unit: "%{title} at %{unit}",
+      position_at_employer: "%{title} at %{employer}",
       empty: {
         description: "It seems your candidate list is empty.",
         title: "No candidates found",
@@ -241,7 +237,8 @@ export const englishCrmMessages = {
       },
       facts: {
         position_code: "Position %{code}",
-        openings_filled: "%{filled} of %{openings} openings filled",
+        openings_filled:
+          "%{filled} of %{openings} opening filled |||| %{filled} of %{openings} openings filled",
         label: "Vacancy facts",
         filled: "%{filled} of %{openings} filled",
         days_open: "%{smart_count} day open |||| %{smart_count} days open",
@@ -523,7 +520,7 @@ export const englishCrmMessages = {
       rejection_reason_required: "A rejection reason is required",
       other_pipeline: "The target stage must belong to the same pipeline",
       no_entry_stage: "This pipeline has no stage to add candidates to",
-      no_rejected_stage: "This pipeline has no rejected stage",
+      no_rejected_stage: "This pipeline has no Declined stage",
       letter_stage: "A letter is issued for a move to Recommended",
       not_found: "The record was not found",
       in_use: "This record is in use, so it was not deleted",
@@ -560,7 +557,7 @@ export const englishCrmMessages = {
     },
     common: {
       list_truncated: "Only the first %{shown} of %{total} are shown",
-      account_manager: "Account manager",
+      account_manager: "Recruiter",
       activity: "Activity",
       added: "added",
       details: "Details",
@@ -586,7 +583,6 @@ export const englishCrmMessages = {
       added_note: "%{name} added a note about",
       you_added_note: "You added a note about",
       at_unit: "at",
-      to: "to",
       load_more: "Load more activity",
     },
     dashboard: {
@@ -703,7 +699,6 @@ export const englishCrmMessages = {
         task_types: "Task types",
       },
       units: {
-        currency: "Currency",
         rejection_reasons: "Rejection reasons",
         unit_types: "Unit types",
         whole_days: "Enter a whole number of days",
@@ -795,10 +790,10 @@ export const englishCrmMessages = {
     },
     pipelines: {
       validation: {
-        one_placed: "A pipeline needs exactly one Placed stage.",
-        one_rejected: "A pipeline needs exactly one Rejected stage.",
-        one_active: "A pipeline needs at least one Active stage.",
-        first_active: "The first stage must be an Active stage.",
+        one_placed: "A pipeline needs exactly one Recommended stage.",
+        one_rejected: "A pipeline needs exactly one Declined stage.",
+        one_active: "A pipeline needs at least one In progress stage.",
+        first_active: "The first stage must be an In progress stage.",
         stage_name: "Every stage needs a name.",
       },
       stages: "Stages",

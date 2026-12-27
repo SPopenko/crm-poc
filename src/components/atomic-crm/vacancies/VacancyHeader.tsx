@@ -110,7 +110,8 @@ const VacancyMeta = ({ vacancy }: { vacancy: VacancySummary }) => {
       <MetaItem icon={<Users />} title="openings">
         {translate("resources.vacancies.facts.openings_filled", {
           ...getFilledLabelArgs(vacancy),
-          _: "%{filled} of %{openings} openings filled",
+          smart_count: vacancy.openings ?? 1,
+          _: "%{filled} of %{openings} opening filled |||| %{filled} of %{openings} openings filled",
         })}
       </MetaItem>
       {vacancy.decision_maker_name ? (

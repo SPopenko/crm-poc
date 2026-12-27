@@ -50,7 +50,7 @@ export const PipelineColumn = ({
           className="text-muted-foreground"
           aria-label={translate("crm.board.count", {
             smart_count: total,
-            _: `${total} candidates`,
+            _: "%{smart_count} candidate |||| %{smart_count} candidates",
           })}
         >
           {total}
@@ -106,7 +106,7 @@ export const PipelineColumn = ({
   );
 };
 
-/** The rejected stage, collapsed to a narrow strip with its count */
+/** The Declined stage, collapsed to a narrow strip with its count */
 export const CollapsedColumn = ({
   stage,
   total,

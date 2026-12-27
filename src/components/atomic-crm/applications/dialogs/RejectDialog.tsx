@@ -9,7 +9,7 @@ import { StageDialogFrame } from "./StageDialogFrame";
 import type { StageDialogProps } from "./types";
 
 /**
- * Rejection modal (flows.md §2): a reason from Settings is required, the note
+ * Rejection modal: a reason from Settings is required, the note
  * is optional and saved as a note on the application.
  */
 export const RejectDialog = ({

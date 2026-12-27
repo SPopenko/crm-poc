@@ -78,7 +78,6 @@ export type CRMProps = {
  * a default configuration but allows for customization through props.
  * Props override the code defaults; a configuration saved from the Settings page wins over both.
  *
- * @param {string} currency - The ISO 4217 currency code used to format monetary values (e.g. "USD", "EUR", "GBP").
  * @param {string} darkModeLogo - Logo shown in dark mode and on the auth pages. Must be an imported asset, an absolute URL, or a data URI — never a route-relative path like "./logos/x.svg", which breaks on nested routes such as /oauth/consent (issue #291).
  * @param {string} lightModeLogo - Logo shown in light mode. Same rule as darkModeLogo: imported asset, absolute URL, or data URI only.
  * @param {CandidateStatus[]} candidateStatuses - The candidate statuses, with a colour.
@@ -342,7 +341,7 @@ const MobileAdmin = (
         />
         <Resource name="submissions" list={MobileSubmissionList} />
         <Resource name="tasks" list={MobileTasksList} />
-        {/* the vacancy page, so its board works on mobile (E05) */}
+        {/* the vacancy page, so its board works on mobile */}
         <Resource
           name="vacancies"
           list={MobileVacancyList}
