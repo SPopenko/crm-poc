@@ -21,7 +21,7 @@ test.describe("notes from the mobile menu", () => {
     });
     const { error } = await adminSupabase
       .from("candidates")
-      .update({ status: "hot" })
+      .update({ status: "open-to-offers" })
       .eq("id", candidate.id);
     expect(error).toBeNull();
 
@@ -49,6 +49,6 @@ test.describe("notes from the mobile menu", () => {
       .select("status")
       .eq("id", candidate.id)
       .single();
-    expect(data!.status).toBe("hot");
+    expect(data!.status).toBe("open-to-offers");
   });
 });
