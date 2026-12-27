@@ -236,21 +236,13 @@ async function waitForProjectToBeReady({ projectRef }) {
 
 let retry = 0;
 async function linkProject({ projectRef, databasePassword }) {
-  await execa(
-    "npx",
-    [
-      "supabase",
-      "link",
-      "--project-ref",
-      projectRef,
-      "--password",
-      databasePassword,
-    ],
-    {
-      stdout: "ignore",
-      stderr: "ignore",
-    },
-  ).catch(() => {
+  // The password goes through the environment: other local users can read a
+  // process's arguments.
+  await execa("npx", ["supabase", "link", "--project-ref", projectRef], {
+    env: { SUPABASE_DB_PASSWORD: databasePassword },
+    stdout: "ignore",
+    stderr: "ignore",
+  }).catch(() => {
     retry++;
     if (retry === 1) {
       // eslint-disable-next-line no-console
@@ -265,17 +257,9 @@ async function linkProject({ projectRef, databasePassword }) {
 async function setupDatabase({ databasePassword }) {
   await execa(
     "npx",
-    [
-      "supabase",
-      "db",
-      "push",
-      "--linked",
-      "--include-roles",
-      "--include-seed",
-      "--password",
-      databasePassword,
-    ],
+    ["supabase", "db", "push", "--linked", "--include-roles", "--include-seed"],
     {
+      env: { SUPABASE_DB_PASSWORD: databasePassword },
       stdio: "inherit",
     },
   );

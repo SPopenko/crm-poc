@@ -21,8 +21,7 @@ concurrency:
     cancel-in-progress: true
 
 permissions:
-    contents: write
-    checks: write
+    contents: read
 
 jobs:
     lint:
@@ -30,9 +29,15 @@ jobs:
         runs-on: ubuntu-latest
         timeout-minutes: 10
         if: ${{ !github.event.pull_request.draft || github.event_name == 'push' }}
+        permissions:
+            contents: read
+            # lint-action reports its annotations as a check run
+            checks: write
         steps:
             - name: 📥 Checkout repo
               uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
 
             - name: ⚙️ Setup node
               uses: actions/setup-node@v7
@@ -62,6 +67,8 @@ jobs:
         steps:
             - name: 📥 Checkout repo
               uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
 
             - name: ⚙️ Setup node
               uses: actions/setup-node@v7
@@ -83,6 +90,8 @@ jobs:
         steps:
             - name: 📥 Checkout repo
               uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
 
             - name: ⚙️ Setup node
               uses: actions/setup-node@v7
@@ -111,6 +120,8 @@ jobs:
         steps:
             - name: 📥 Checkout repo
               uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
 
             - name: ⚙️ Setup node
               uses: actions/setup-node@v7
@@ -137,6 +148,8 @@ jobs:
       steps:
       - name: 📥 Checkout repo
         uses: actions/checkout@v7
+        with:
+            persist-credentials: false
 
       - name: ⚙️ Setup node
         uses: actions/setup-node@v7
@@ -152,8 +165,6 @@ jobs:
             path: dist
       - name: Install Playwright Browsers
         run: npx playwright install --with-deps chromium-headless-shell 1>/dev/null
-      - name: Install wait-on and serve
-        run: npm install -g wait-on serve
       - name: Run Playwright tests
         run: make test-e2e-ci
 
@@ -165,6 +176,8 @@ jobs:
         steps:
             - name: 📥 Checkout repo
               uses: actions/checkout@v7
+              with:
+                  persist-credentials: false
 
             - name: ⚙️ Setup node
               uses: actions/setup-node@v7
