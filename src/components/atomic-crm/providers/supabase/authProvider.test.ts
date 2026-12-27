@@ -31,7 +31,9 @@ describe("Supabase session isolation", () => {
 
     expect(signOut).toHaveBeenCalledExactlyOnceWith({ scope: "local" });
     expect(localStorage.getItem("RaStore.auth.is_initialized")).toBeNull();
-    expect(localStorage.getItem("RaStore.auth.current_staff_member")).toBeNull();
+    expect(
+      localStorage.getItem("RaStore.auth.current_staff_member"),
+    ).toBeNull();
   });
 
   it("propagates logout errors", async () => {
