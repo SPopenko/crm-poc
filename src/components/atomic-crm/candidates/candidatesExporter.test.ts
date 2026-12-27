@@ -16,7 +16,7 @@ describe("toExportedCandidate", () => {
       skills: ["Reporting", "Excel"],
       email_jsonb: [{ email: "ira@example.com", type: "Work" }],
       phone_jsonb: [],
-      unit_id: 9,
+      nb_tasks: 9,
       avatar: { src: "x" },
     } as unknown as Candidate;
 
@@ -34,7 +34,7 @@ describe("toExportedCandidate", () => {
       email_work: "ira@example.com",
     });
     expect(Object.keys(row)).not.toEqual(
-      expect.arrayContaining(["unit_id", "email_jsonb", "avatar.src"]),
+      expect.arrayContaining(["nb_tasks", "email_jsonb", "avatar.src"]),
     );
   });
 });

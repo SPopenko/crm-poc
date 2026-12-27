@@ -23,9 +23,7 @@ const data = {
     { id: 1, name: "Boulangerie Martin" },
     { id: 2, name: "Acme Corp" },
   ],
-  candidates: [
-    buildCandidate({ unit_id: 1, unit_name: "Boulangerie Martin", id: 1 }),
-  ],
+  candidates: [buildCandidate({ id: 1 })],
   candidate_notes: [
     {
       candidate_id: 1,
@@ -72,7 +70,7 @@ const data = {
 // Every record on id 0, the id the FakeRest generators start from.
 const zeroIdData = {
   units: [{ id: 0, name: "Zero Corp" }],
-  candidates: [buildCandidate({ unit_id: 0, unit_name: "Zero Corp", id: 0 })],
+  candidates: [buildCandidate({ id: 0 })],
   candidate_notes: [
     {
       candidate_id: 0,
@@ -234,6 +232,24 @@ describe("GlobalSearchDialog", () => {
     await expect
       .element(
         screen.getByRole("group", { name: "Vacancies" }).getByText("Zero Corp"),
+      )
+      .toBeVisible();
+  });
+
+  it("shows the candidate's employer as the subtitle", async () => {
+    const screen = await render(
+      <Dialog
+        data={{
+          candidates: [buildCandidate({ id: 1, current_company: "Globex" })],
+        }}
+      />,
+    );
+
+    await screen.getByPlaceholder(PLACEHOLDER).fill("Lovelace");
+
+    await expect
+      .element(
+        screen.getByRole("group", { name: "Candidates" }).getByText("Globex"),
       )
       .toBeVisible();
   });
@@ -459,7 +475,12 @@ describe("GlobalSearchDialog recently viewed candidates", () => {
   const twoCandidates = {
     candidates: [
       buildCandidate({ id: 1, first_name: "Ada", last_name: "Lovelace" }),
-      buildCandidate({ id: 2, first_name: "Alan", last_name: "Turing" }),
+      buildCandidate({
+        id: 2,
+        first_name: "Alan",
+        last_name: "Turing",
+        current_company: "Globex",
+      }),
     ],
   };
 
@@ -489,6 +510,7 @@ describe("GlobalSearchDialog recently viewed candidates", () => {
       expect.stringContaining("Alan Turing"),
       expect.stringContaining("Ada Lovelace"),
     ]);
+    await expect.element(group.getByText("Globex")).toBeVisible();
   });
 
   it("replaces them with search results once the user types", async () => {

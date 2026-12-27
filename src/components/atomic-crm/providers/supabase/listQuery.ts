@@ -8,7 +8,6 @@ const SEARCHED_COLUMNS: Record<string, readonly string[]> = {
   candidates: [
     "first_name",
     "last_name",
-    "unit_name",
     "title",
     "email_fts",
     "phone_fts",

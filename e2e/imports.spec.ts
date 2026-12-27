@@ -71,6 +71,56 @@ test.describe("imports", () => {
     await page.goto("/#/candidates");
     await expect(page.getByText("Olena Importova")).toBeVisible();
     await expect(page.getByText("Marta Importova")).toBeVisible();
+
+    // the `unit` column names the employer: it creates no Unit
+    const { data: candidates } = await adminSupabase
+      .from("candidates")
+      .select("current_company")
+      .eq("last_name", "Importova");
+    expect(candidates).toEqual([
+      { current_company: "North Unit" },
+      { current_company: "North Unit" },
+    ]);
+    const { data: units } = await adminSupabase.from("units").select("name");
+    expect(units).toEqual([]);
+  });
+
+  test("imports a unit CSV row and reports an unknown unit type", async ({
+    page,
+  }) => {
+    await page.goto("/#/units");
+    await page.getByRole("button", { name: "Import CSV" }).click();
+    const dialog = page.getByRole("dialog");
+    await dialog.locator('input[type="file"]').setInputFiles({
+      name: "units.csv",
+      mimeType: "text/csv",
+      buffer: Buffer.from(
+        [
+          "name,unit_type,region,notes",
+          "Unit 101,Field unit,Kyiv,Reachable on weekdays",
+          "Unit 207,Depot,Lviv,",
+        ].join("\n"),
+      ),
+    });
+    await dialog.getByRole("button", { name: "Start" }).click();
+
+    await expect(
+      page.getByText(/Imported 1 records, with 1 errors/),
+    ).toBeVisible();
+    await expect(
+      page.getByText(/Row 3: Unknown unit type "Depot"/),
+    ).toBeVisible();
+    const { data: units } = await adminSupabase
+      .from("units")
+      .select("name, unit_type, region, notes");
+    expect(units).toEqual([
+      {
+        name: "Unit 101",
+        unit_type: "field-unit",
+        region: "Kyiv",
+        notes: "Reachable on weekdays",
+      },
+    ]);
   });
 
   test("imports an exported candidate with two mobile phones", async ({
@@ -134,6 +184,12 @@ test.describe("imports", () => {
     await expect(
       page.getByText("All records were imported successfully."),
     ).toBeVisible();
+    const { data: candidate } = await adminSupabase
+      .from("candidates")
+      .select("current_company")
+      .eq("last_name", "Jsonov")
+      .single();
+    expect(candidate?.current_company).toBe("Json Unit");
     await page.goto("/#/candidates");
     await page.getByText("Ivan Jsonov").click();
     await expect(page.getByText("Imported note")).toBeVisible();

@@ -9,7 +9,7 @@ Candidates, units and vacancies have an **Import CSV** button on their list page
 
 ### Candidates
 
-Unknown columns are ignored. Units and tags named in the file are matched, or created. Likely duplicates are imported and tagged `possible-duplicate`. A row with a value that cannot be read is refused on its own, and the report names the value.
+Unknown columns are ignored. Tags named in the file are matched, or created. Importing candidates never creates Units: the employer's name is stored as text in `current_company`. Older files with a `unit` or `unit_name` column still work: its value fills `current_company` when that cell is empty. A `unit_id` column is ignored. Likely duplicates are imported and tagged `possible-duplicate`. A row with a value that cannot be read is refused on its own, and the report names the value.
 
 - Phones and emails have one column per type: work, home, other and mobile. Separate several values of one type with `; `. A comma does not separate values.
 - `date_of_birth` and `consent_date` are `YYYY-MM-DD` dates.
@@ -18,7 +18,7 @@ Unknown columns are ignored. Units and tags named in the file are matched, or cr
 - `consent_source` defaults to "CSV import".
 
 ```csv
-first_name,last_name,gender,title,background,first_seen,last_seen,status,tags,linkedin_url,unit,email_work,email_home,email_other,email_mobile,phone_work,phone_home,phone_other,phone_mobile,current_company,location,skills,expected_salary,available_from,source,pronouns,date_of_birth,citizenship,civilian_job,city,document_type,document_number,consent_legal_basis,consent_date,consent_source
+first_name,last_name,gender,title,background,first_seen,last_seen,status,tags,linkedin_url,email_work,email_home,email_other,email_mobile,phone_work,phone_home,phone_other,phone_mobile,current_company,location,skills,expected_salary,available_from,source,pronouns,date_of_birth,citizenship,civilian_job,city,document_type,document_number,consent_legal_basis,consent_date,consent_source
 ```
 
 `test-data/candidates.csv` in the repository is a sample you can import into a local stack.
@@ -26,10 +26,13 @@ first_name,last_name,gender,title,background,first_seen,last_seen,status,tags,li
 ### Units
 
 ```csv
-name,website,phone_number,address,city,country,description
+name,website,phone_number,address,city,country,description,unit_type,region,notes
 ```
 
-`name` is required.
+- `name` is required.
+- `unit_type` is one of the unit types of Settings, written as its label (for example "Field unit") or its stored value (`field-unit`). It can be empty. A row with an unknown type is refused on its own, and the report names the value.
+
+The Vacancies sample names the units of the Units sample, so import the Units sample first.
 
 ### Vacancies
 
@@ -61,16 +64,17 @@ The page offers a sample file.
 
 The file is one JSON object. All sections are optional, but it must hold at least one record. Keep the sections in the order of this table, because later records refer to earlier ones.
 
-| Section | Required fields | Optional fields |
-| --- | --- | --- |
-| `staff` (users) | `id`, `email`, `first_name`, `last_name` | None. An existing email is reused. Imported users are not administrators |
-| `units` | `id`, `name` | `unit_type`, `region`, `notes`, `description`, `address`, `city`, `country`, `website`, `phone_number`, `staff_id`, and `contact_points`: a list of `{ name, role?, phone?, email? }` |
-| `candidates` | `id`, `first_name`, `last_name` | `date_of_birth`, `citizenship`, `civilian_job`, `city`, `document_type`, `document_number`, `gender` (`male`, `female` or `nonbinary`), `title`, `background`, `linkedin_url`, `emails`, `phones`, `tags`, `unit_id`, `staff_id`, `created_at`, `updated_at` |
-| `notes` | `candidate_id`, `staff_id`, `text`, `date` | `attachments`: a list of `{ url, name }` with web links |
-| `tasks` | `candidate_id`, `staff_id`, `text` | `due_date`, `done_date` |
+| Section         | Required fields                            | Optional fields                                                                                                                                                                                                                                                                                            |
+| --------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `staff` (users) | `id`, `email`, `first_name`, `last_name`   | None. An existing email is reused. Imported users are not administrators                                                                                                                                                                                                                                   |
+| `units`         | `id`, `name`                               | `unit_type`, `region`, `notes`, `description`, `address`, `city`, `country`, `website`, `phone_number`, `staff_id`, and `contact_points`: a list of `{ name, role?, phone?, email? }`                                                                                                                      |
+| `candidates`    | `id`, `first_name`, `last_name`            | `date_of_birth`, `citizenship`, `civilian_job`, `city`, `document_type`, `document_number`, `gender` (`male`, `female` or `nonbinary`), `title`, `background`, `linkedin_url`, `emails`, `phones`, `tags`, `staff_id`, `current_company` (the employer's name, stored as text), `created_at`, `updated_at` |
+| `notes`         | `candidate_id`, `staff_id`, `text`, `date` | `attachments`: a list of `{ url, name }` with web links                                                                                                                                                                                                                                                    |
+| `tasks`         | `candidate_id`, `staff_id`, `text`         | `due_date`, `done_date`                                                                                                                                                                                                                                                                                    |
 
-- `id` values in the file only link records to each other (`staff_id`, `unit_id`, `candidate_id`); the database assigns its own. A record without a known `staff_id` is assigned to you.
+- `id` values in the file only link records to each other (`staff_id`, `candidate_id`); the database assigns its own. A record without a known `staff_id` is assigned to you.
 - `emails` is a list of `{ email, type }` and `phones` a list of `{ number, type }`.
+- Candidates never create Units; only the `units` section does. Older files that link a candidate with `unit_id` still work: without `current_company`, the candidate gets the name of the unit of the same file with that `id`.
 - `tags` is a list of tag names. A tag is matched by name and created when missing.
 - The database issues the candidate ID.
 - A candidate that shares a document number or a phone with an existing record, or with an earlier one in the file, gets the `possible-duplicate` tag and is still imported.

@@ -1,4 +1,4 @@
 title,unit,position_code,skills,description,recruiter_email,public,status
-Network technician,Unit 101,100100,networking; troubleshooting,Maintains the local network,janedoe@atomic.dev,yes,Active
+Network technician,Unit 101,100100,networking; troubleshooting,Maintains the local network,,yes,Active
 Logistics clerk,Unit 207,,inventory,Keeps the supply records,,yes,
 Mechanic-driver,Unit 207,207015,repair; driving,,,no,Active

@@ -151,14 +151,14 @@ async function createCandidate({
   first_name,
   last_name,
   title = "",
-  unit_id = null,
+  current_company,
   staff_id,
   notes = [],
 }: {
   first_name: string;
   last_name: string;
   title?: string;
-  unit_id?: string | number | null;
+  current_company?: string;
   staff_id: string | number;
   notes?: {
     text: string;
@@ -172,7 +172,7 @@ async function createCandidate({
       first_name,
       last_name,
       title,
-      unit_id,
+      current_company,
       staff_id,
       first_seen: new Date().toISOString(),
       last_seen: new Date().toISOString(),

@@ -49,7 +49,9 @@ export const isUnit = (data: any): data is UnitImport =>
 export type CandidateImport = {
   id: number;
   staff_id: number;
+  /** Older files: a unit of the same file whose name is the employer */
   unit_id?: number;
+  current_company?: string;
   first_name: string;
   last_name: string;
   title?: string;

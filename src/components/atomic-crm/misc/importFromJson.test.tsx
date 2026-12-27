@@ -1,10 +1,11 @@
 import { render } from "vitest-browser-react";
 import { page } from "vitest/browser";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { useGetList } from "ra-core";
 
 import { createCrmDb, StoryWrapper } from "@/test/StoryWrapper";
 import { createDataProvider } from "../providers/fakerest";
+import { defaultUnitTypes } from "../root/defaultConfiguration";
 import type { Candidate, Tag } from "../types";
 import sample from "./import-sample.json";
 import { validateImportFile } from "./importFileValidation";
@@ -162,9 +163,69 @@ describe("import from JSON: tags", () => {
   });
 });
 
+describe("import from JSON: employer", () => {
+  it("stores current_company, else the name of the unit of the file, even a unit that was not created", async () => {
+    const fake = createDataProvider({
+      db: createCrmDb(),
+      latency: 0,
+      silent: true,
+    });
+    const create = vi.fn(
+      async (resource: string, params: Parameters<typeof fake.create>[1]) => {
+        if (resource === "units") throw new Error("refused");
+        return fake.create(resource, params);
+      },
+    );
+    render(
+      <StoryWrapper
+        dataProvider={{ ...fake, create: create as typeof fake.create }}
+      >
+        <Harness
+          json={JSON.stringify({
+            candidates: [
+              { id: 1, first_name: "A", last_name: "One", unit_id: 10 },
+              {
+                id: 2,
+                first_name: "B",
+                last_name: "Two",
+                unit_id: 10,
+                current_company: "Acme",
+              },
+            ],
+            units: [{ id: 10, name: "Json Unit" }],
+          })}
+        />
+      </StoryWrapper>,
+    );
+
+    await page.getByRole("button", { name: "run import" }).click();
+    await expect
+      .poll(() => page.getByTestId("state").element().textContent)
+      .toBe("success");
+
+    const { data } = await fake.getList("candidates", {
+      filter: {},
+      pagination: { page: 1, perPage: 10 },
+      sort: { field: "last_name", order: "ASC" },
+    });
+    expect(data.map(({ current_company }) => current_company)).toEqual([
+      "Json Unit",
+      "Acme",
+    ]);
+  });
+});
+
 describe("validateImportFile", () => {
   it("accepts the sample file", () => {
     expect(validateImportFile(JSON.stringify(sample))).toEqual([]);
+  });
+
+  it("uses only unit types of the default settings", () => {
+    const defaults = defaultUnitTypes.map(({ value }) => value);
+
+    expect(
+      sample.units.filter(({ unit_type }) => !defaults.includes(unit_type)),
+    ).toEqual([]);
   });
 
   it("reports text that is not JSON", () => {

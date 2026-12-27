@@ -3,7 +3,6 @@ import { describe, it, expect, vi, beforeEach } from "vitest";
 import {
   addNoteToCandidate,
   findActiveStaffMemberByEmail,
-  getOrCreateUnitFromDomain,
   getOrCreateCandidateFromEmailInfo,
 } from "./addNoteToCandidate";
 
@@ -48,140 +47,6 @@ describe("addNoteToCandidate", () => {
   afterAll(() => {
     vi.resetAllMocks();
   });
-  describe("getOrCreateUnitFromDomain", () => {
-    it("returns the existing unit when it already exists in the database", async () => {
-      const existingUnit = {
-        id: 1,
-        name: "Acme",
-        website: "https://acme.com",
-        staff_id: 42,
-      };
-      mockFrom.mockReturnValue({
-        select: () => ({
-          or: () =>
-            single({
-              maybeSingle: () =>
-                Promise.resolve({ data: existingUnit, error: null }),
-            }),
-        }),
-      });
-
-      const result = await getOrCreateUnitFromDomain({
-        domain: "acme.com",
-        staffId: 42,
-        unitName: "Acme",
-        website: "https://acme.com",
-      });
-
-      expect(result).toEqual(existingUnit);
-      expect(mockFrom).toHaveBeenCalledWith("units");
-    });
-
-    it("throws when fetching the unit fails", async () => {
-      mockFrom.mockReturnValue({
-        select: () => ({
-          or: () =>
-            single({
-              maybeSingle: () =>
-                Promise.resolve({ data: null, error: { message: "DB error" } }),
-            }),
-        }),
-      });
-
-      await expect(
-        getOrCreateUnitFromDomain({
-          domain: "acme.com",
-          staffId: 42,
-          unitName: "Acme",
-          website: "https://acme.com",
-        }),
-      ).rejects.toThrow(
-        "Could not fetch units from database, name: acme.com, error: DB error",
-      );
-    });
-
-    it("returns null for a known mail provider domain without creating a unit", async () => {
-      const result = await getOrCreateUnitFromDomain({
-        domain: "gmail.com",
-        staffId: 42,
-        unitName: "Gmail",
-        website: "https://gmail.com",
-      });
-
-      expect(result).toBeNull();
-      // No database calls should be made for mail providers
-      expect(mockFrom).not.toHaveBeenCalled();
-    });
-
-    it("creates and returns a new unit when it does not exist and domain is not a mail provider", async () => {
-      const newUnit = {
-        id: 2,
-        name: "Acme",
-        website: "https://acme.com",
-        staff_id: 42,
-      };
-      mockFrom
-        .mockReturnValueOnce({
-          // first call: fetch
-          select: () => ({
-            or: () =>
-              single({
-                maybeSingle: () => Promise.resolve({ data: null, error: null }),
-              }),
-          }),
-        })
-        .mockReturnValueOnce({
-          // second call: insert
-          insert: () => ({
-            select: () => Promise.resolve({ data: [newUnit], error: null }),
-          }),
-        });
-
-      const result = await getOrCreateUnitFromDomain({
-        domain: "acme.com",
-        staffId: 42,
-        unitName: "Acme",
-        website: "https://acme.com",
-      });
-
-      expect(result).toEqual(newUnit);
-      expect(mockFrom).toHaveBeenCalledTimes(2);
-      expect(mockFrom).toHaveBeenNthCalledWith(2, "units");
-    });
-
-    it("throws when creating the unit fails", async () => {
-      mockFrom
-        .mockReturnValueOnce({
-          select: () => ({
-            or: () =>
-              single({
-                maybeSingle: () => Promise.resolve({ data: null, error: null }),
-              }),
-          }),
-        })
-        .mockReturnValueOnce({
-          insert: () => ({
-            select: () =>
-              Promise.resolve({
-                data: null,
-                error: { message: "Insert failed" },
-              }),
-          }),
-        });
-
-      await expect(
-        getOrCreateUnitFromDomain({
-          domain: "acme.com",
-          staffId: 42,
-          unitName: "Acme",
-          website: "https://acme.com",
-        }),
-      ).rejects.toThrow(
-        "Could not create unit in database, domain: acme.com, error: Insert failed",
-      );
-    });
-  });
-
   describe("getOrCreateCandidateFromEmailInfo", () => {
     const candidateParams = {
       email: "alice@acme.com",
@@ -189,8 +54,7 @@ describe("addNoteToCandidate", () => {
       lastName: "Smith",
       staffId: 42,
       domain: "acme.com",
-      unitName: "Acme",
-      website: "https://acme.com",
+      employerName: "Acme",
     };
 
     it("returns the existing candidate when it already exists in the database", async () => {
@@ -233,116 +97,48 @@ describe("addNoteToCandidate", () => {
       );
     });
 
-    it("creates and returns a new candidate with the associated unit", async () => {
-      const newCandidate = {
-        id: 11,
-        first_name: "Alice",
-        last_name: "Smith",
-        unit_id: 1,
-      };
-      const existingUnit = {
-        id: 1,
-        name: "Acme",
-        website: "https://acme.com",
-        staff_id: 42,
-      };
+    it.each([
+      ["a company domain", "acme.com", "Acme", "Acme"],
+      ["a public mail provider", "gmail.com", "Gmail", null],
+    ])(
+      "creates a candidate from %s with its employer, without touching units",
+      async (_, domain, employerName, currentCompany) => {
+        const insert = vi.fn(() => ({
+          select: () => Promise.resolve({ data: [{ id: 11 }], error: null }),
+        }));
+        mockFrom
+          .mockReturnValueOnce({
+            select: () => ({
+              contains: () =>
+                single({
+                  maybeSingle: () =>
+                    Promise.resolve({ data: null, error: null }),
+                }),
+            }),
+          })
+          .mockReturnValueOnce({ insert });
 
-      mockFrom
-        .mockReturnValueOnce({
-          // 1st call: fetch candidate → not found
-          select: () => ({
-            contains: () =>
-              single({
-                maybeSingle: () => Promise.resolve({ data: null, error: null }),
-              }),
-          }),
-        })
-        .mockReturnValueOnce({
-          // 2nd call: fetch unit → found
-          select: () => ({
-            or: () =>
-              single({
-                maybeSingle: () =>
-                  Promise.resolve({ data: existingUnit, error: null }),
-              }),
-          }),
-        })
-        .mockReturnValueOnce({
-          // 3rd call: insert candidate
-          insert: () => ({
-            select: () =>
-              Promise.resolve({ data: [newCandidate], error: null }),
-          }),
+        await getOrCreateCandidateFromEmailInfo({
+          ...candidateParams,
+          email: `alice@${domain}`,
+          domain,
+          employerName,
         });
 
-      const result = await getOrCreateCandidateFromEmailInfo(candidateParams);
-
-      expect(result).toEqual(newCandidate);
-      expect(mockFrom).toHaveBeenCalledTimes(3);
-    });
-
-    it("creates a candidate with null unit_id when domain is a mail provider", async () => {
-      const newCandidate = {
-        id: 12,
-        first_name: "Alice",
-        last_name: "Smith",
-        unit_id: null,
-      };
-
-      mockFrom
-        .mockReturnValueOnce({
-          // 1st call: fetch candidate → not found
-          select: () => ({
-            contains: () =>
-              single({
-                maybeSingle: () => Promise.resolve({ data: null, error: null }),
-              }),
-          }),
-        })
-        .mockReturnValueOnce({
-          // 2nd call: insert candidate (with null unit_id)
-          insert: () => ({
-            select: () =>
-              Promise.resolve({ data: [newCandidate], error: null }),
-          }),
-        });
-
-      const result = await getOrCreateCandidateFromEmailInfo({
-        ...candidateParams,
-        email: "alice@gmail.com",
-        domain: "gmail.com",
-        unitName: "Gmail",
-        website: "https://gmail.com",
-      });
-
-      expect(result).toEqual(newCandidate);
-      // Only 2 froms: candidates fetch, candidates insert (no unit fetch/insert for mail provider)
-      expect(mockFrom).toHaveBeenCalledTimes(2);
-    });
+        expect(insert).toHaveBeenCalledWith(
+          expect.objectContaining({ current_company: currentCompany }),
+        );
+        expect(mockFrom).not.toHaveBeenCalledWith("units");
+      },
+    );
 
     it("throws when creating the candidate fails", async () => {
-      const existingUnit = {
-        id: 1,
-        name: "Acme",
-        website: "https://acme.com",
-        staff_id: 42,
-      };
-
       mockFrom
         .mockReturnValueOnce({
           select: () => ({
             contains: () =>
               single({
                 maybeSingle: () => Promise.resolve({ data: null, error: null }),
-              }),
-          }),
-        })
-        .mockReturnValueOnce({
-          select: () => ({
-            or: () =>
-              single({
-                maybeSingle: () =>
-                  Promise.resolve({ data: existingUnit, error: null }),
               }),
           }),
         })
@@ -556,8 +352,7 @@ describe("addNoteToCandidate", () => {
       lastName: "Smith",
       noteContent: "A note",
       attachments: [],
-      unitName: "Acme",
-      website: "https://acme.com",
+      employerName: "Acme",
     };
 
     const candidateFound = (candidate: unknown) => ({
