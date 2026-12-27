@@ -1,0 +1,1 @@
+import{n as e}from"./index-CMu-XnOH.js";import{Rr as t,Sn as n,u as r,wr as i}from"./stageKinds-0hYGJX1C.js";import{ApplyPage as a}from"./ApplyPage-D1XOqdXp.js";var o=e(),s=new i,PublicApply=()=>(0,o.jsx)(t,{client:s,children:(0,o.jsx)(r,{children:(0,o.jsx)(n,{children:(0,o.jsx)(a,{})})})});export{PublicApply as default};
