@@ -517,7 +517,7 @@ Agent({ subagent_type: "developer",
 ```
 One progress line. SubagentStop hooks run.
 The skill has the developer run `npm run check:schema-drift` (resets the local database) then `npm run gen:types`, and commit `database.types.ts` with the migration. Carry the developer's statement (passed, or not run) into your final report; never claim a check that did not run.
-→ `NO_MIGRATION_NEEDED` → report done → STATE DONE. `FAILED` → report a generic failure, with the local database note from PD-MIG-REVIEW → STATE DONE. Else → STATE PD-MIG-REVIEW.
+→ `NO_MIGRATION_NEEDED` → STATE PD-DEPLOY (an earlier round's migration may still be unapplied; the apply records this round). `FAILED` → report a generic failure, with the local database note from PD-MIG-REVIEW → STATE DONE. Else → STATE PD-MIG-REVIEW.
 
 ### STATE PD-MIG-REVIEW — review the SQL
 

@@ -96,6 +96,37 @@ function reloadSchemaCache() {
   }
 }
 
+const argument = (flag) => {
+  const i = process.argv.indexOf(flag);
+  return i >= 0 ? process.argv[i + 1] : "";
+};
+const session = argument("--session");
+
+// The checkout must hold the session's latest migration: applying from another
+// branch would do nothing and still report success.
+if (session) {
+  const latest = run("git", [
+    "log",
+    "-1",
+    "--format=%H",
+    "--no-merges",
+    "--diff-filter=AM",
+    `session-base/${session}..session/${session}`,
+    "--",
+    "supabase/migrations/",
+  ]);
+  const commit = latest.code === 0 ? latest.out.trim() : "";
+  if (
+    commit &&
+    run("git", ["merge-base", "--is-ancestor", commit, "HEAD"]).code !== 0
+  ) {
+    err(
+      `${RED}The checked out branch does not contain the migration of ${session}. Nothing was applied.${NC}`,
+    );
+    process.exit(1);
+  }
+}
+
 if (await isSupabaseUp()) {
   // ── Apply migrations to running Supabase ──
   log(`${BOLD}Applying pending migrations to running Supabase...${NC}`);
@@ -170,12 +201,6 @@ if (await isSupabaseUp()) {
 }
 
 // Only reached after a successful apply; every failure above exits non-zero.
-const argument = (flag) => {
-  const i = process.argv.indexOf(flag);
-  return i >= 0 ? process.argv[i + 1] : "";
-};
-
-const session = argument("--session");
 if (session) {
   // The merge base with what is checked out: session work that never reached
   // this checkout was not applied.

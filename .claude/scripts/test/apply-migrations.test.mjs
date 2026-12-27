@@ -2,6 +2,7 @@ import { spawnSync } from "node:child_process";
 import {
   chmodSync,
   existsSync,
+  mkdirSync,
   mkdtempSync,
   rmSync,
   writeFileSync,
@@ -33,7 +34,7 @@ describe("apply-migrations", () => {
     expect(r.stderr).toContain("failed");
   });
 
-  const applyWith = (npxExit) => {
+  const applyWith = (npxExit, { migrationElsewhere = false } = {}) => {
     const dir = mkdtempSync(join(tmpdir(), "apply-migrations-"));
     writeFileSync(join(dir, "npx"), `#!/bin/sh\nexit ${npxExit}\n`);
     chmodSync(join(dir, "npx"), 0o755);
@@ -53,6 +54,16 @@ describe("apply-migrations", () => {
     git("init", "-q");
     git("commit", "-qm", "seed", "--allow-empty");
     git("branch", "session/ab12cd34");
+    if (migrationElsewhere) {
+      // The session has a migration that the checked out branch lacks.
+      git("branch", "session-base/ab12cd34");
+      git("checkout", "-q", "session/ab12cd34");
+      mkdirSync(join(dir, "supabase/migrations"), { recursive: true });
+      writeFileSync(join(dir, "supabase/migrations/1_a.sql"), "select 1;\n");
+      git("add", "supabase");
+      git("commit", "-qm", "migration");
+      git("checkout", "-q", "-");
+    }
     const approval = join(dir, "migration-approval.json");
     writeFileSync(approval, "{}");
     const r = spawnSync(
@@ -91,6 +102,13 @@ describe("apply-migrations", () => {
     expect(r.status).toBe(0);
     expect(r.recorded).toBe(r.head);
     expect(r.approvalLeft).toBe(false);
+  });
+
+  test("refuses to apply when the checkout lacks the session migration", () => {
+    const r = applyWith(0, { migrationElsewhere: true });
+    expect(r.status).toBe(1);
+    expect(r.recorded).toBe("");
+    expect(r.approvalLeft).toBe(true);
   });
 
   test("records nothing and keeps the approval when the apply fails", () => {

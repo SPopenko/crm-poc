@@ -16,7 +16,7 @@ Accept a replay as the end-to-end check: hooks called by hand with constructed p
 
 - Not verified: a run by real agents in a live local session, and the drift check, type generation and migration apply (no Docker).
 - Known gaps: a session forks only once; a resolved promotion conflict is not validated; an abandoned blocked simple commit is carried by the next merge.
-- More known gaps: a new ticket can pick up a failed ticket's branch; after `NO_MIGRATION_NEEDED` the session still counts as having a migration pending.
+- More known gaps: a new ticket can pick up a failed ticket's branch.
 
 ## Alternatives considered
 
