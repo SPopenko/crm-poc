@@ -11,7 +11,7 @@ The top-level session does the publishing steps (3 to 5); harness agents never p
 3. Publish the images: `node scripts/publish-screenshots.mjs <issue-number> <image> ...`. It pushes them to the orphan branch `pr-assets` under `issue-<N>/` (never merged, no code) and prints Markdown with raw GitHub URLs, so they render inline.
 4. Post ONE comment on the issue (`gh api repos/{owner}/{repo}/issues/<N>/comments -f body=...`): the acceptance criteria as a checklist, each ticked item followed by its screenshot, and a link to the PR. Name the environment the shots come from (local or prod).
 5. Open the PR with a body that starts with `Closes #N` and embeds one or two key screenshots. Never commit screenshots to the PR's own branch.
-6. Copy the images to `/mnt/project-files/<issue>/` when that folder exists, so the project chat can show them.
+6. Do not copy the images to the project's shared folder (`/mnt/project-files/`): screenshots live only in the issue and the PR.
 
 The user judges the feature from the issue (goals next to proof), merges the PR and closes the issue, or reopens it if unhappy.
 
