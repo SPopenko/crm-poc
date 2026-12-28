@@ -27,6 +27,11 @@ import { pipelineRoleSet } from "./lib/teams.mjs";
 // (pipeline:false): their background dispatch is correct.
 const PIPELINE_ROLES = pipelineRoleSet();
 
+// Entrypoints whose Agent tool has no run_in_background field, while a nested dispatch
+// there still blocks (checked live on the desktop app). Only verified values belong
+// here: in VS Code an absent field has meant background.
+const NESTED_BLOCKS_WITHOUT_FIELD = new Set(["claude-desktop"]);
+
 let input;
 try {
   input = JSON.parse(readFileSync(0, "utf8"));
@@ -52,6 +57,10 @@ try {
   // Only an EXPLICIT false is safe.
   const rib = input.tool_input?.run_in_background;
   if (rib === false) ctx.accept(`${childRole} foreground (explicit false)`);
+
+  const entrypoint = process.env.CLAUDE_CODE_ENTRYPOINT;
+  if (rib === undefined && NESTED_BLOCKS_WITHOUT_FIELD.has(entrypoint))
+    ctx.accept(`${childRole} foreground (no field, entrypoint=${entrypoint})`);
 
   ctx.block({
     reason:

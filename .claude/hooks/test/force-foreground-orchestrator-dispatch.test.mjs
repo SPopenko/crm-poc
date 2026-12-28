@@ -19,7 +19,12 @@ afterAll(() => rmSync(TMP, { recursive: true, force: true }));
 
 // `runInBackground` omitted entirely when `undefined`, so the payload matches what a
 // client that never sends the field actually produces.
-const run = ({ subagentType, prompt = "", runInBackground }) => {
+const run = ({
+  subagentType,
+  prompt = "",
+  runInBackground,
+  entrypoint = "cli",
+}) => {
   const toolInput = { subagent_type: subagentType, prompt };
   if (runInBackground !== undefined)
     toolInput.run_in_background = runInBackground;
@@ -29,7 +34,7 @@ const run = ({ subagentType, prompt = "", runInBackground }) => {
       session_id: "fg-1234",
       tool_input: toolInput,
     }),
-    env: { ...process.env, APP_DIR: TMP },
+    env: { ...process.env, APP_DIR: TMP, CLAUDE_CODE_ENTRYPOINT: entrypoint },
     encoding: "utf8",
   });
 };
@@ -91,10 +96,32 @@ describe("force-foreground-orchestrator-dispatch", () => {
   test("an unparseable payload allows the dispatch (fail-open)", () => {
     const r = spawnSync("node", [HOOK], {
       input: "not json",
-      env: { ...process.env, APP_DIR: TMP },
+      env: { ...process.env, APP_DIR: TMP, CLAUDE_CODE_ENTRYPOINT: "cli" },
       encoding: "utf8",
     });
     expect(r.status).toBe(0);
     expect(isBlocked(r)).toBe(false);
   });
+
+  test("desktop app, field absent → allowed (its Agent tool has no such field)", () => {
+    const r = run({ subagentType: "developer", entrypoint: "claude-desktop" });
+    expect(isBlocked(r)).toBe(false);
+  });
+
+  test("desktop app, explicit background → still blocked", () => {
+    const r = run({
+      subagentType: "developer",
+      entrypoint: "claude-desktop",
+      runInBackground: true,
+    });
+    expect(isBlocked(r)).toBe(true);
+  });
+
+  test.each(["claude-vscode", "something-new"])(
+    "%s, field absent → blocked",
+    (entrypoint) => {
+      const r = run({ subagentType: "developer", entrypoint });
+      expect(isBlocked(r)).toBe(true);
+    },
+  );
 });
