@@ -1,11 +1,12 @@
 // Tests for lib/validation.mjs: scopedLintFiles — the pure file-selection the
 // lint step feeds to eslint (extension filter + must-still-exist-on-disk).
 
-import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
+import { spawnSync } from "node:child_process";
+import { mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, test, expect } from "vitest";
-import { scopedLintFiles } from "../lib/validation.mjs";
+import { scopedLintFiles, timeoutPrefix } from "../lib/validation.mjs";
 
 const EXT = [".ts", ".tsx", ".mjs"];
 
@@ -49,5 +50,34 @@ describe("scopedLintFiles", () => {
   test("a diff of only non-code files → empty list", () => {
     const cwd = makeCwd(["schema.sql", "notes.md"]);
     expect(scopedLintFiles(["schema.sql", "notes.md"], cwd, EXT)).toEqual([]);
+  });
+});
+
+describe("timeoutPrefix", () => {
+  const dirs = [];
+  afterEach(() => {
+    for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
+  });
+  const which = (name) =>
+    spawnSync("bash", ["-c", `command -v ${name}`], {
+      encoding: "utf8",
+    }).stdout.trim();
+  const run = (env) =>
+    spawnSync(which("bash"), ["-c", `${timeoutPrefix(1)} sleep 5`], { env });
+
+  test("stops a command that outlives the limit", () => {
+    expect(run(process.env).status).toBe(124);
+  });
+
+  test("still enforces the limit where timeout(1) is missing (macOS)", () => {
+    // Arrange: a PATH that has perl and sleep but no timeout / gtimeout
+    const bin = mkdtempSync(join(tmpdir(), "no-timeout-"));
+    dirs.push(bin);
+    for (const tool of ["perl", "sleep"])
+      symlinkSync(which(tool), join(bin, tool));
+
+    // Act + Assert: 142 = ended by SIGALRM (the shell may exec perl directly)
+    const r = run({ PATH: bin });
+    expect(r.status === 142 || r.signal === "SIGALRM").toBe(true);
   });
 });

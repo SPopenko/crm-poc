@@ -79,7 +79,17 @@ const tryUnlink = (path) => {
   }
 };
 
-function runVitest(wt, configFile, projects = [], changedSince = "") {
+// A ticket's affected tests can be a third of the browser suite (minutes on a small
+// machine). Keep it under the 900s timeout of the validate-on-stop hook.
+const UNIT_TIMEOUT_SEC = 600;
+
+// macOS ships no `timeout`: fall back to gtimeout, then to perl's alarm, which
+// survives exec and ends the process with 142 (128 + SIGALRM).
+export function timeoutPrefix(seconds) {
+  return `t=$(command -v timeout || command -v gtimeout); if [ -n "$t" ]; then run() { "$t" ${seconds} "$@"; }; else run() { perl -e 'alarm shift; exec @ARGV' ${seconds} "$@"; }; fi; CI=true run`;
+}
+
+function runVitest(wt, configFile, projects, changedSince, timeoutSec) {
   const projectTag = projects.length ? `-${projects.join("-")}` : "";
   const out = join(
     tmpdir(),
@@ -94,12 +104,16 @@ function runVitest(wt, configFile, projects = [], changedSince = "") {
   // full suite on the integrated session branch, catching anything the module graph missed.
   const changedFlag = changedSince ? `--changed ${changedSince}` : "";
   const r = bash(
-    `CI=true timeout 180 npx vitest run --config ${configFile} ${projectFlags} ${changedFlag} > "${out}" 2>&1`,
+    `${timeoutPrefix(timeoutSec)} npx vitest run --config ${configFile} ${projectFlags} ${changedFlag} > "${out}" 2>&1`,
     { cwd: wt },
   );
   const output = tailFile(out, 40);
   tryUnlink(out);
-  return { status: r.status, output, timedOut: r.status === 124 };
+  return {
+    status: r.status,
+    output,
+    timedOut: r.status === 124 || r.status === 142,
+  };
 }
 
 // Files this worktree changed that lint should check: the config `extensions`,
@@ -155,16 +169,18 @@ function runStep(ctx, step, { cwd, base }) {
   const tail = TAIL_LINES[step.kind] ?? 40;
 
   if (step.runner === "vitest") {
+    const timeoutSec = step.timeoutSec ?? UNIT_TIMEOUT_SEC;
     const r = runVitest(
       cwd,
       step.config,
       step.projects,
       step.changedScoped ? base : "",
+      timeoutSec,
     );
     if (r.timedOut)
       return {
         ok: false,
-        output: "TIMEOUT (>180s) -- vitest did not exit. Tests may be hanging.",
+        output: `TIMEOUT (>${timeoutSec}s) -- vitest did not finish. Either a test hangs or the affected tests are too slow for this limit (timeoutSec of the step in harness.config.json).`,
       };
     return r.status === 0 ? { ok: true } : { ok: false, output: r.output };
   }
