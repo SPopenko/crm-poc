@@ -11,11 +11,16 @@ guard, so they can never drift:
 - `validate-on-stop.mjs` (SubagentStop) runs the whole chain after every
   developer / test-writer stop: the format step (prettier auto-fix + commit),
   typecheck, lint (eslint, scoped to the stop's changed files) and the unit steps.
+  On a `TASK-XXX` worktree the unit steps run only the test files next to the changed
+  files (`ticketScope: "neighbors"`); the SIMPLE flow runs every affected test.
   A failed step rejects the stop; the agent's internal loop fixes it and only a
   green stop returns control to the orchestrator.
   **e2e is NOT in this chain**: a ticket can legitimately be mid-feature, and the
   chain's `cwd:"repo"` steps run in the base-branch checkout, so a per-stop e2e run
   only ever tested code the ticket had not touched.
+- `e2e-on-feature-review.mjs` first runs the unit steps on every test affected by
+  the session (the one wide run of a ticket flow); a failure is recorded in
+  `e2e-result.json` as `failed` and e2e is not started.
 - `e2e-on-feature-review.mjs` (SubagentStop, `quality-reviewer`) is the ONLY place
   the e2e suite is launched. It fires on the `MODE: feature-review` stop, and only
   when that review APPROVED (it keys off the reviewer's own

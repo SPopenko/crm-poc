@@ -1,6 +1,6 @@
-import { existsSync, readFileSync, unlinkSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, unlinkSync } from "node:fs";
 import { tmpdir } from "node:os";
-import { basename, join } from "node:path";
+import { basename, dirname, join } from "node:path";
 import {
   getBaseBranch,
   getWorktreeChangeSummary,
@@ -89,7 +89,37 @@ export function timeoutPrefix(seconds) {
   return `t=$(command -v timeout || command -v gtimeout); if [ -n "$t" ]; then run() { "$t" ${seconds} "$@"; }; else run() { perl -e 'alarm shift; exec @ARGV' ${seconds} "$@"; }; fi; CI=true run`;
 }
 
-function runVitest(wt, configFile, projects, changedSince, timeoutSec) {
+const shellQuote = (value) => `'${value.replace(/'/g, `'\\''`)}'`;
+
+// The test files sitting next to what a ticket changed, or null when the change
+// reaches outside src/ (hooks, scripts, edge functions keep their tests elsewhere).
+// Docs and e2e specs have no unit tests and do not count.
+export function neighborTests(changedFiles, cwd) {
+  const relevant = changedFiles.filter((f) => !/^(doc|e2e)\/|\.mdx?$/.test(f));
+  if (relevant.some((f) => !f.startsWith("src/"))) return null;
+  const dirs = [...new Set(relevant.map((f) => dirname(f)))];
+  return dirs.flatMap((dir) =>
+    existsSync(join(cwd, dir))
+      ? readdirSync(join(cwd, dir))
+          .filter((name) => /\.test\.tsx?$/.test(name))
+          .map((name) => `${dir}/${name}`)
+      : [],
+  );
+}
+
+// A per-ticket developer stop runs only the neighbouring tests; the wider affected
+// set runs once on the integrated session branch (runUnitSteps).
+function ticketTests(step, cwd, base) {
+  if (step.ticketScope !== "neighbors") return null;
+  if (!/^TASK-\d+$/.test(basename(cwd))) return null;
+  const { changedFiles } = getWorktreeChangeSummary(
+    cwd,
+    base || getBaseBranch(),
+  );
+  return neighborTests(changedFiles, cwd);
+}
+
+function runVitest(wt, configFile, projects, changedSince, timeoutSec, files) {
   const projectTag = projects.length ? `-${projects.join("-")}` : "";
   const out = join(
     tmpdir(),
@@ -102,7 +132,11 @@ function runVitest(wt, configFile, projects, changedSince, timeoutSec) {
   // so a bare `--changed` (uncommitted-only) would find nothing and run zero tests (false
   // green). Empty ref -> full run (safe fallback). The end-of-feature smoke re-runs the
   // full suite on the integrated session branch, catching anything the module graph missed.
-  const changedFlag = changedSince ? `--changed ${changedSince}` : "";
+  const changedFlag = files
+    ? `--passWithNoTests ${files.map(shellQuote).join(" ")}`
+    : changedSince
+      ? `--changed ${changedSince}`
+      : "";
   const r = bash(
     `${timeoutPrefix(timeoutSec)} npx vitest run --config ${configFile} ${projectFlags} ${changedFlag} > "${out}" 2>&1`,
     { cwd: wt },
@@ -170,12 +204,16 @@ function runStep(ctx, step, { cwd, base }) {
 
   if (step.runner === "vitest") {
     const timeoutSec = step.timeoutSec ?? UNIT_TIMEOUT_SEC;
+    const files = ticketTests(step, cwd, base);
+    // no file filter would mean the whole suite, so an empty list skips the step
+    if (files && files.length === 0) return { ok: true };
     const r = runVitest(
       cwd,
       step.config,
       step.projects,
       step.changedScoped ? base : "",
       timeoutSec,
+      files,
     );
     if (r.timedOut)
       return {
@@ -213,6 +251,30 @@ function runStep(ctx, step, { cwd, base }) {
         tailLines(r.stdout, tail)
       : tailLines(r.stdout, tail);
   return { ok: false, output: detail };
+}
+
+// The unit steps on the tests affected by everything since `base`: the one wide
+// run of a ticket flow, on the integrated session worktree before e2e.
+export function runUnitSteps(ctx, { cwd, base }) {
+  let steps;
+  try {
+    steps = validationSteps(loadConfig(ctx.repo));
+  } catch (e) {
+    return { ok: false, step: "config", output: `${e.message}\n` };
+  }
+  for (const step of steps.filter((s) => s.kind === "unit")) {
+    if (stepSkipped(ctx, step)) continue;
+    appendProgress(ctx.sessionDir, `[validate:session] ${step.id}…`);
+    const r = runStep(ctx, step, { cwd, base });
+    if (!r.ok) {
+      return {
+        ok: false,
+        step: step.id,
+        output: `=== ${step.id} failed on the session branch ===\n${r.output}`,
+      };
+    }
+  }
+  return { ok: true };
 }
 
 // The full validation chain, run by validate-on-stop.mjs on SubagentStop (after

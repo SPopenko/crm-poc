@@ -2,11 +2,21 @@
 // lint step feeds to eslint (extension filter + must-still-exist-on-disk).
 
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node:fs";
+import {
+  mkdirSync,
+  mkdtempSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { afterEach, describe, test, expect } from "vitest";
-import { scopedLintFiles, timeoutPrefix } from "../lib/validation.mjs";
+import {
+  neighborTests,
+  scopedLintFiles,
+  timeoutPrefix,
+} from "../lib/validation.mjs";
 
 const EXT = [".ts", ".tsx", ".mjs"];
 
@@ -80,5 +90,36 @@ describe("timeoutPrefix", () => {
     // Act + Assert: 142 = ended by SIGALRM (the shell may exec perl directly)
     const r = run({ PATH: bin });
     expect(r.status === 142 || r.signal === "SIGALRM").toBe(true);
+  });
+});
+
+describe("neighborTests", () => {
+  const dirs = [];
+  afterEach(() => {
+    for (const d of dirs.splice(0)) rmSync(d, { recursive: true, force: true });
+  });
+  const tree = (...files) => {
+    const root = mkdtempSync(join(tmpdir(), "neighbors-"));
+    dirs.push(root);
+    for (const f of files) {
+      mkdirSync(join(root, f, ".."), { recursive: true });
+      writeFileSync(join(root, f), "");
+    }
+    return root;
+  };
+
+  test("picks the tests in the changed folders only, not deeper ones", () => {
+    const root = tree(
+      "src/a/x.test.tsx",
+      "src/a/deep/y.test.ts",
+      "src/b/z.test.ts",
+    );
+    expect(neighborTests(["src/a/x.tsx", "doc/p.mdx"], root)).toEqual([
+      "src/a/x.test.tsx",
+    ]);
+  });
+
+  test("gives up when the change reaches outside src/", () => {
+    expect(neighborTests(["src/a/x.ts", "scripts/y.mjs"], tree())).toBe(null);
   });
 });

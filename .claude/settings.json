@@ -210,8 +210,8 @@
           {
             "type": "command",
             "command": "$CLAUDE_PROJECT_DIR/.claude/hooks/e2e-on-feature-review.mjs",
-            "timeout": 900,
-            "statusMessage": "Running the end-of-feature e2e suite..."
+            "timeout": 1800,
+            "statusMessage": "Running the end-of-feature tests and e2e suite..."
           }
         ]
       },
