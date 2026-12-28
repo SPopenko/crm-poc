@@ -1,0 +1,1 @@
+import{n as e}from"./index-mIZfPC_l.js";import{Cn as t,Tr as n,u as r,zr as i}from"./stageKinds-BDvaQ571.js";import{ApplyPage as a}from"./ApplyPage-CPFLtNxr.js";var o=e(),s=new n,PublicApply=()=>(0,o.jsx)(i,{client:s,children:(0,o.jsx)(r,{children:(0,o.jsx)(t,{children:(0,o.jsx)(a,{})})})});export{PublicApply as default};
