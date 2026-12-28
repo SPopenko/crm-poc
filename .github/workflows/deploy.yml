@@ -144,6 +144,9 @@ jobs:
             # sign-up, so it stays enabled when a workplace domain is set.
             # APP_URL overrides the default GitHub Pages URL, e.g. for a custom
             # domain or a DEPLOY_REPOSITORY.
+            # AI assistants sign in through the OAuth server. Supabase appends the
+            # authorization path to the Site URL, which ends in auth-callback.html,
+            # so the path starts with "/.." to reach the consent page of the app.
             - if: ${{ env.IS_SUPABASE_CONFIGURED }}
               name: 🔐 Configure supabase auth
               shell: bash
@@ -184,12 +187,15 @@ jobs:
                         disable_signup: ($has_users and ($sso | not)),
                         mailer_autoconfirm: ($has_users | not),
                         mailer_secure_email_change_enabled: true,
-                        password_min_length: 8}
+                        password_min_length: 8,
+                        oauth_server_enabled: true,
+                        oauth_server_allow_dynamic_registration: true,
+                        oauth_server_authorization_path: "/../#/oauth/consent"}
                        + (if $no_password then {external_email_enabled: false} else {} end)')
                   curl --fail-with-body -sS -X PATCH "${api}/config/auth" \
                       -H "Authorization: Bearer ${SUPABASE_ACCESS_TOKEN}" \
                       -H "Content-Type: application/json" \
-                      -d "$payload" | jq '{site_url, uri_allow_list, disable_signup, mailer_autoconfirm, external_email_enabled}'
+                      -d "$payload" | jq '{site_url, uri_allow_list, disable_signup, mailer_autoconfirm, external_email_enabled, oauth_server_enabled, oauth_server_authorization_path}'
                   echo "Supabase auth site URL: ${app_url}auth-callback.html" >> "$GITHUB_STEP_SUMMARY"
 
             - if: ${{ !env.HAS_SUPABASE_ACCESS_TOKEN }}
