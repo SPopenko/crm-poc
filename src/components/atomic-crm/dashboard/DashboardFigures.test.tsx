@@ -25,7 +25,6 @@ const DECLINED = 7;
 
 const now = new Date();
 const weekStart = weekRange(now).start.toISOString();
-const thisWeek = setHours(startOfDay(weekRange(now).start), 12).toISOString();
 const upcoming = setHours(addDays(startOfDay(now), 1), 10).toISOString();
 const longAgo = subDays(now, 20).toISOString();
 
@@ -80,8 +79,8 @@ const data = {
     interview(1, 1, upcoming),
     interview(2, 2, upcoming),
     interview(3, 3, upcoming),
-    interview(4, 2, thisWeek, "completed"),
-    interview(5, 1, thisWeek, "cancelled"),
+    interview(4, 2, weekStart, "completed"),
+    interview(5, 1, weekStart, "cancelled"),
     // past and not logged yet: declined, then closed
     interview(6, 2, weekStart),
     interview(7, 3, weekStart),
