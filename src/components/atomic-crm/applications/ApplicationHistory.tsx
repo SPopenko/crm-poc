@@ -8,7 +8,7 @@ import type {
   PipelineStage,
   StaffMember,
 } from "../types";
-import { sortStageChanges } from "./applicationHistory";
+import { sortStageChanges } from "./stageChanges";
 import { staffName } from "./staffName";
 import { useApplicationTranslate } from "./useApplicationTranslate";
 

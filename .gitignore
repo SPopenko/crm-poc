@@ -42,6 +42,7 @@ dist-demo/
 
 # Harness scratch (promotion lock, kept on purpose; worktrees cleaned at SessionEnd)
 .promote.lock
+.promote.lock.d/
 # Rendered per-session harness board (render-status hook; cleaned at SessionEnd)
 /.harness/
 

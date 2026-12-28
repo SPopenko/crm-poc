@@ -35,6 +35,21 @@ const e2eResultPath = (ctx) => join(ctx.sessionDir, "e2e-result.json");
 const classify = (status, output) =>
   status !== 0 ? "failed" : /^SKIP:/m.test(output) ? "skipped" : "passed";
 
+// The dispatch prompt is the transcript's first user entry. Only it names the mode:
+// later entries quote the reviewer's instructions, which mention every mode.
+function dispatchPrompt(transcript) {
+  for (const line of transcript.split("\n")) {
+    try {
+      const entry = JSON.parse(line);
+      if (entry.type === "user")
+        return JSON.stringify(entry.message?.content ?? "");
+    } catch {
+      // not a JSON line
+    }
+  }
+  return "";
+}
+
 // The dispatch prompt's `MODE:` line is the precise signal, and unlike the reviewer's
 // FINAL message it is written at the top of the transcript, so it is long flushed by
 // the time we stop. Read it first and let a `feature-smoke` match END the lookup: the
@@ -44,7 +59,7 @@ function reviewMode(input) {
   const tp = input.agent_transcript_path || input.transcript_path;
   if (tp && existsSync(tp)) {
     try {
-      const m = readFileSync(tp, "utf8").match(
+      const m = dispatchPrompt(readFileSync(tp, "utf8")).match(
         /MODE:\s*(feature-review|feature-smoke)/,
       );
       if (m) return m[1];

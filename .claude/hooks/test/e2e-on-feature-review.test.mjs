@@ -159,7 +159,15 @@ describe("e2e-on-feature-review", () => {
     writeSmoke(SMOKE.record);
     approve();
     const tp = transcriptWithMeta("Feature-review smoke of the same feature");
-    writeFileSync(tp, "ROLE: quality-reviewer (MODE: feature-smoke)\n");
+    const entry = (type, content) =>
+      JSON.stringify({ type, message: { content } });
+    writeFileSync(
+      tp,
+      [
+        entry("user", "ROLE: quality-reviewer (MODE: feature-smoke)"),
+        entry("assistant", "MODE: feature-review is the other mode"),
+      ].join("\n"),
+    );
     const r = run(tp);
     expect(r.status).toBe(0);
     expect(existsSync(join(APP_DIR, "ran-with-src"))).toBe(false);

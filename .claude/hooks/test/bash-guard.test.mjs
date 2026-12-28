@@ -380,6 +380,27 @@ describe("bash-guard hook", () => {
       expect(isBlocked(r)).toBe(false);
     });
 
+    test("developer touching its own review flag → blocked", () => {
+      const r = runHook(
+        "developer-TASK-002",
+        `touch ${SD}/reviews/TASK-002-quality-reviewer`,
+      );
+      expect(isBlocked(r)).toBe(true);
+    });
+
+    test("orchestrator writing a flag from a node one-liner → blocked", () => {
+      const r = runHook(
+        "orchestrator",
+        `node -e "require('fs').writeFileSync('${SD}/reviews/TASK-002-quality-reviewer','')"`,
+      );
+      expect(isBlocked(r)).toBe(true);
+    });
+
+    test("developer running a local validation binary → blocked", () => {
+      const r = runHook("developer", "node_modules/.bin/vitest run");
+      expect(isBlocked(r)).toBe(true);
+    });
+
     test("orchestrator rm of an unrelated tmp file → allowed", () => {
       const r = runHook("orchestrator", `rm ${SD}/scratch/note.txt`);
       expect(isBlocked(r)).toBe(false);

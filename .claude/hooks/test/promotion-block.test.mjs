@@ -1,7 +1,14 @@
 // Runs the Stage B shell block exactly as merger.md gives it to the merger.
 
 import { spawnSync } from "node:child_process";
-import { mkdtempSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import {
+  copyFileSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
@@ -29,6 +36,12 @@ const setup = () => {
   git("config", "user.name", "t");
   writeFileSync(join(repo, "a.txt"), "a\n");
   writeFileSync(join(repo, "MEMORY.md"), "m\n");
+  // the block takes its lock through this script of the project
+  mkdirSync(join(repo, ".claude", "scripts"), { recursive: true });
+  copyFileSync(
+    join(HERE, "..", "..", "scripts", "with-lock.sh"),
+    join(repo, ".claude", "scripts", "with-lock.sh"),
+  );
   git("add", ".");
   git("commit", "-qm", "seed");
   git("config", "sessionbase.ab12cd34.branch", "work");

@@ -5,7 +5,7 @@ import { CalendarPlus } from "lucide-react";
 import { Button } from "@/components/ui/button";
 
 import type { ApplicationSummary, Interview, PipelineStage } from "../types";
-import { findNextStage } from "./applicationHistory";
+import { findNextStage } from "./stageChanges";
 import { CancelInterviewDialog } from "./dialogs/CancelInterviewDialog";
 import { candidateName } from "./dialogs/candidateName";
 import { RescheduleInterviewDialog } from "./dialogs/RescheduleInterviewDialog";
