@@ -51,7 +51,10 @@ for i in $(seq 0 $((SLOTS - 1))); do
   dir="$SLOT_LOCK_DIR/slot-$i.d"
   owner="$(cat "$dir/pid" 2>/dev/null || true)"
   [ -n "$owner" ] && ! kill -0 "$owner" 2>/dev/null && rm -rf "$dir"
-  if mkdir "$dir" 2>/dev/null; then echo "$$" > "$dir/pid"; slot="$i"; SLOT_DIR="$dir"; break; fi
+  mkdir "$dir" 2>/dev/null || continue
+  # A port still held by someone else's server would have the suite test their app
+  if (exec 3<>"/dev/tcp/127.0.0.1/$((5176 + i))") 2>/dev/null; then rm -rf "$dir"; continue; fi
+  echo "$$" > "$dir/pid"; slot="$i"; SLOT_DIR="$dir"; break
 done
 [ -z "$slot" ] && skip "all $SLOTS e2e slots busy; try again later."
 
@@ -155,7 +158,8 @@ if [ "$schema_changed" = "1" ] && [ -d "$workdir/supabase/schemas" ]; then
 fi
 
 # --- serve the app (dev server reads env at start, so no per-slot build) ----
-( cd "$SRC" && VITE_SUPABASE_URL="$VITE_SUPABASE_URL" npx vite --port "$app_port" --strictPort --mode e2e >"$workroot/app.log" 2>&1 ) &
+# exec, not npx: APP_PID must be vite itself, or the server outlives the run and keeps the port
+( cd "$SRC" && VITE_SUPABASE_URL="$VITE_SUPABASE_URL" exec ./node_modules/.bin/vite --port "$app_port" --strictPort --mode e2e >"$workroot/app.log" 2>&1 ) &
 APP_PID=$!
 npx wait-on -t 120000 "http-get://127.0.0.1:$api_port/auth/v1/health" "http-get://127.0.0.1:$app_port" >/dev/null 2>&1 \
   || skip "isolated stack did not become ready in time."

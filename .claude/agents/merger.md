@@ -79,7 +79,7 @@ The orchestrator parses this line by regex. Any other format is treated as `FAIL
    cd <WORKTREE_BASE>/_session \
      && git merge --no-ff <BRANCH_NAME> -m "<type>(<TASK_ID>): <ticket title>"
    ```
-   `<type>` = ticket's `type` field (feat / fix / chore). On `CONFLICT`: `git merge --abort`, emit `FAILED: <TASK_ID> merge conflict in <files>`, stop. Do NOT resolve — the developer rebases onto `session/<SESSION_SHORT_ID>` and retries.
+   `<type>` and `<ticket title>` are the `type` (feat / fix / chore) and `title` fields of `${TICKETS_DIR}/<TASK_ID>.json`: read the file first and never commit a placeholder. On `CONFLICT`: `git merge --abort`, emit `FAILED: <TASK_ID> merge conflict in <files>`, stop. Do NOT resolve — the developer rebases onto `session/<SESSION_SHORT_ID>` and retries.
 
    **MIGRATION mode with `APPROVAL_TRAILER`**: append it as a second commit paragraph so the migration's approval provenance is recorded in git history (traceable in the commit), e.g. `git merge --no-ff <BRANCH_NAME> -m "chore(MIGRATION): apply approved schema change" -m "<APPROVAL_TRAILER>"`.
 
