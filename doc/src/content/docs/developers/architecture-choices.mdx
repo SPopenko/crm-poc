@@ -9,12 +9,7 @@ The frontend is a Single-Page Application built with [Shadcn Admin Kit](https://
 
 The backend is [Supabase](https://supabase.com/): PostgreSQL, a REST API, authentication, storage and edge functions.
 
-```txt
-React app ── data provider ──> Supabase REST API ──> PostgreSQL (RLS, views, triggers)
-          │                    Supabase Auth
-          │                    Supabase Storage (private attachments)
-          └──────────────────> Edge functions
-```
+![The React app calls Supabase through its data provider: the REST API, which reads and writes PostgreSQL (row level security, views, triggers), Auth, Storage for private attachments, and the edge functions.](../../../assets/architecture.svg)
 
 ## Code Layout
 
