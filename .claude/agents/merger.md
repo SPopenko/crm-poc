@@ -17,7 +17,7 @@ skills: []
 You move a developer's work toward the **base branch** (the branch the session was forked from) in two stages, never both at once unless told to:
 
 - **Stage A** — merge a feature branch into the **session branch** (`session/<SESSION_SHORT_ID>`) inside the `_session` worktree.
-- **Stage B (PROMOTION)** — promote the session branch into the base branch (in `$CLAUDE_PROJECT_DIR`) under a `flock` lock.
+- **Stage B (PROMOTION)** — promote the session branch into the base branch (in `$CLAUDE_PROJECT_DIR`) under a lock (`scripts/with-lock.sh`).
 
 You don't create PRs, push, or watch CI. You never call `SendMessage` or join a team — the orchestrator dispatches you single-shot and reads your OUTPUT CONTRACT line.
 
@@ -122,7 +122,7 @@ the real base branch. So the lock block resolves the target explicitly and check
 it out first, then merges.
 
 ```bash
-cd "${CLAUDE_PROJECT_DIR:?}" && flock "$CLAUDE_PROJECT_DIR/.promote.lock" bash -c '
+cd "${CLAUDE_PROJECT_DIR:?}" && bash "$CLAUDE_PROJECT_DIR/.claude/scripts/with-lock.sh" "$CLAUDE_PROJECT_DIR/.promote.lock" bash -c '
   DEFAULT=$(git config --get sessionbase.<SESSION_SHORT_ID>.branch 2>/dev/null)
   # Recorded base deleted/renamed since the fork → discard, fall through to the default chain.
   [ -n "$DEFAULT" ] && ! git show-ref --verify --quiet "refs/heads/$DEFAULT" && DEFAULT=
@@ -156,11 +156,11 @@ correct.
   - SIMPLE / MIGRATION: `FAILED: SIMPLE promote conflict: files=[<paths>]` / `FAILED: MIGRATION promote conflict: files=[<paths>]`
 
   Do NOT resolve — the orchestrator dispatches a resolver.
-- The `flock` serialises promotions across concurrent sessions sharing the base branch.
+- The lock serialises promotions across concurrent sessions sharing the base branch.
 - **Direct `main`/`master` promotion needs an opt-in.** The Stage-B block above
   refuses (`exit 3`) when the resolved target is `main`/`master` and `ALLOW_MAIN` is not set,
   so the harness never silently commits to main. If your dispatch prompt carries `ALLOW_MAIN`,
-  prefix the `flock` command with `ALLOW_MAIN=1` (it propagates into the `bash -c` subshell).
+  prefix the locked command with `ALLOW_MAIN=1` (it propagates into the `bash -c` subshell).
   On `exit 3`, emit the line matching your `TASK_ID`: `FAILED: PROMOTE main opt-in required`,
   `FAILED: SIMPLE main opt-in required` or `FAILED: MIGRATION main opt-in required`
   (distinct from a conflict), so the orchestrator asks the user and re-dispatches with the opt-in.

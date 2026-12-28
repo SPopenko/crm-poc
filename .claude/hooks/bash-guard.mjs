@@ -46,7 +46,7 @@ if (browserViolation) {
   });
 }
 
-// Guard-state rule — orchestrator only: the orchestrator must NEVER mutate the
+// Guard-state rule: the orchestrator and developers must NEVER mutate the
 // hook state under <sessionDir>/reviews (review-verdict flags) or
 // <sessionDir>/breaker (planner/duplicate-dispatch markers). Those files ARE the
 // safety guards (block-merger-without-review, block-duplicate-dispatch) — an
@@ -56,7 +56,12 @@ if (browserViolation) {
 // when present, else the CLAUDE_AGENT_NAME-derived ctx.agentType, allowing a
 // suffixed runtime name (orchestrator-…) and the chat- prefix. (isOrchestrator
 // lives in lib/teams.mjs so both gates share one predicate.)
-if (isOrchestrator(agent || ctx.agentType)) {
+// Developers are covered too: a developer that touches its own ticket's flag would
+// approve its own work. The reviewer is the one agent that writes there.
+if (
+  isOrchestrator(agent || ctx.agentType) ||
+  isDeveloper(agent || ctx.agentType)
+) {
   // Match `reviews`/`breaker` as a path segment bounded on the left by `/` and
   // on the right by `/`, a quote, whitespace, or end-of-token. The trailing-slash
   // form alone missed the command the codebase actually teaches the reviewer to
@@ -71,19 +76,26 @@ if (isOrchestrator(agent || ctx.agentType)) {
     /\bsed\s+(-[a-zA-Z]*i\b|--in-place)/.test(cmd) ||
     /\|\s*tee\b/.test(cmd);
   const redirectToGuard = />>?\s*\S*\/(reviews|breaker)(\/|["'\s]|$)/.test(cmd);
-  if ((mutatingVerb && guardPath.test(cmd)) || redirectToGuard) {
+  const scriptedWrite =
+    /\b(node|python3?|perl)\s+-[ecp]\b.*(write|open|mkdir|rename|symlink)/s.test(
+      cmd,
+    );
+  if (
+    ((mutatingVerb || scriptedWrite) && guardPath.test(cmd)) ||
+    redirectToGuard
+  ) {
     ctx.block({
       reason:
-        "Refusing this command: the orchestrator must not write to or delete files under <session_dir>/reviews or <session_dir>/breaker — those ARE the review/dispatch guards. " +
+        "Refusing this command: only the reviewer may write to or delete files under <session_dir>/reviews or <session_dir>/breaker — those ARE the review/dispatch guards. " +
         "If a merger dispatch was blocked for 'no APPROVED verdict', do NOT fabricate the flag and do NOT re-dispatch the reviewer: the reviewer writes its own flag on APPROVED (quality-reviewer.md). A missing flag means the reviewer did NOT approve — read its output file and act on the real verdict. " +
         "If a dispatch was blocked as 'still in flight', wait for its task-notification instead of clearing the marker.",
-      log: `BLOCK orchestrator guard-state mutation cmd=${cmd.slice(0, 120)}`,
+      log: `BLOCK guard-state mutation cmd=${cmd.slice(0, 120)}`,
     });
   }
 }
 
 const runsTypecheck = (c) =>
-  /(make\s+typecheck|npm\s+run\s+typecheck|npx\s+tsc(\s|$)|tsc\s+--noEmit)/.test(
+  /(make\s+typecheck|npm\s+run\s+typecheck|npx\s+tsc(\s|$)|tsc\s+--noEmit|node_modules\/\.bin\/tsc\b)/.test(
     c,
   );
 const runsPrettier = (c) =>
@@ -91,10 +103,13 @@ const runsPrettier = (c) =>
     c,
   );
 const runsUnitTests = (c) =>
-  /(npm\s+run\s+test(:unit)?(:[a-z]+)?|npm\s+test\b|npx\s+vitest|make\s+test(-unit)?(-[a-z]+)?)/.test(
+  /(npm\s+run\s+test(:unit)?(:[a-z]+)?|npm\s+test\b|npx\s+vitest|node_modules\/\.bin\/vitest\b|make\s+test(-unit)?(-[a-z]+)?)/.test(
     c,
   );
-const runsLint = (c) => /(make\s+lint\b|npm\s+run\s+lint\b)/.test(c);
+const runsLint = (c) =>
+  /(make\s+lint\b|npm\s+run\s+lint\b|npx\s+eslint\b|node_modules\/\.bin\/eslint\b)/.test(
+    c,
+  );
 const runsBuild = (c) =>
   /(npx\s+vite\s+build|npm\s+run\s+build\b|make\s+build\b)/.test(c);
 

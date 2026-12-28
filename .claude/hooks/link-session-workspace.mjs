@@ -18,7 +18,7 @@ import {
   readdirSync,
   readFileSync,
   readlinkSync,
-  rmSync,
+  unlinkSync,
   symlinkSync,
 } from "node:fs";
 import { dirname, join } from "node:path";
@@ -76,7 +76,7 @@ try {
       ctx.log(`already linked to ${ctx.sessionDir}`);
       process.exit(0);
     }
-    rmSync(linkPath, { force: true });
+    unlinkSync(linkPath);
   }
   symlinkSync(ctx.sessionDir, linkPath);
   ctx.log(`linked ${LINK_NAME} -> ${ctx.sessionDir}`);

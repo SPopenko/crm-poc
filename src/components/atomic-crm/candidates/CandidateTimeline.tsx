@@ -21,7 +21,7 @@ import type {
   Interview,
   RecommendationLetter,
 } from "../types";
-import { mergeTimeline, type TimelineEntry } from "./candidateTimeline";
+import { mergeTimeline, type TimelineEntry } from "./timelineEntries";
 
 /**
  * Activity timeline of the record: the composer, then notes, stage moves and

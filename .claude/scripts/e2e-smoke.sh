@@ -5,7 +5,7 @@
 #
 # Isolation per run: a leased SLOT (0..K-1) gives offset = (slot+1)*20, applied to the
 # project_id, every Supabase port, and the app port + auth URLs, in a throwaway workdir.
-# The flock lease also CAPS concurrency (K stacks max) so we never OOM the host.
+# The slot lease also CAPS concurrency (K stacks max) so we never OOM the host.
 # The offset starts at 20, not 0, so no slot reuses the ports config.e2e.toml itself
 # declares (54340-54349, app 5175): those belong to a human `make start-e2e`, which does
 # not take part in the slot lease, and slot 0 used to collide with it.
@@ -43,12 +43,15 @@ if [ "$DRY" != "1" ] && [ -n "$avail_mb" ] && [ "$avail_mb" -lt "$MIN_MB" ]; the
   skip "only ${avail_mb}MB free, need ~${MIN_MB}MB for a Supabase e2e stack; run 'make test-e2e-ci' locally."
 fi
 
-# --- lease a slot (flock; also the concurrency cap) -------------------------
-slot=""; SLOT_FD=""
+# --- lease a slot (also the concurrency cap) -------------------------
+# A slot is a directory holding its owner's pid: mkdir is atomic on Linux and macOS
+# (no flock, no bash 4 needed). A slot whose owner is gone is free again.
+slot=""; SLOT_DIR=""
 for i in $(seq 0 $((SLOTS - 1))); do
-  exec {fd}>"$SLOT_LOCK_DIR/slot-$i.lock"
-  if flock -n "$fd"; then slot="$i"; SLOT_FD="$fd"; break; fi
-  exec {fd}>&-
+  dir="$SLOT_LOCK_DIR/slot-$i.d"
+  owner="$(cat "$dir/pid" 2>/dev/null || true)"
+  [ -n "$owner" ] && ! kill -0 "$owner" 2>/dev/null && rm -rf "$dir"
+  if mkdir "$dir" 2>/dev/null; then echo "$$" > "$dir/pid"; slot="$i"; SLOT_DIR="$dir"; break; fi
 done
 [ -z "$slot" ] && skip "all $SLOTS e2e slots busy; try again later."
 
@@ -66,7 +69,7 @@ cleanup() {
   local code=$?
   [ -n "$APP_PID" ] && kill "$APP_PID" 2>/dev/null || true
   [ "$DRY" != "1" ] && npx supabase stop --workdir "$workdir" --no-backup >/dev/null 2>&1 || true
-  [ -n "$SLOT_FD" ] && flock -u "$SLOT_FD" 2>/dev/null || true
+  [ -n "$SLOT_DIR" ] && rm -rf "$SLOT_DIR" 2>/dev/null || true
   rm -rf "$workroot" 2>/dev/null || true
   return $code
 }

@@ -1,5 +1,5 @@
 import type { ApplicationStageChange, PipelineStage } from "../types";
-import { findNextStage, sortStageChanges } from "./applicationHistory";
+import { findNextStage, sortStageChanges } from "./stageChanges";
 
 const stage = (
   id: number,

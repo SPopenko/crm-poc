@@ -1,4 +1,4 @@
-import { mergeTimeline } from "./candidateTimeline";
+import { mergeTimeline } from "./timelineEntries";
 import type {
   ApplicationStageChange,
   CandidateNote,
