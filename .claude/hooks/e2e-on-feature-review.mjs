@@ -20,12 +20,17 @@
 import { existsSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import { join } from "node:path";
 import { createHookContext } from "./lib/context.mjs";
+import { runUnitSteps } from "./lib/validation.mjs";
 import { readAgentMeta } from "./lib/agent-meta.mjs";
 import { appendProgress } from "./lib/progress-log.mjs";
 import { bash } from "./lib/process.mjs";
 import { git } from "./lib/git.mjs";
 import { reviewFlag } from "./lib/reviews.mjs";
-import { sessionBranch, sessionWorktreePath } from "./lib/topology.mjs";
+import {
+  sessionBaseBranch,
+  sessionBranch,
+  sessionWorktreePath,
+} from "./lib/topology.mjs";
 
 const FEATURE_REVIEW_KEY = "FEATURE";
 const E2E_TIMEOUT_MS = 15 * 60 * 1000;
@@ -98,6 +103,39 @@ const src = sessionWorktreePath(ctx);
 const script = join(ctx.repo, ".claude", "scripts", "e2e-smoke.sh");
 if (!existsSync(src))
   ctx.accept(`no session worktree at ${src} -> e2e skipped`);
+const record = (status, output) => {
+  try {
+    writeFileSync(
+      e2eResultPath(ctx),
+      JSON.stringify(
+        {
+          kind: "e2e-result",
+          status,
+          source: src,
+          // The session-branch commit the suite actually ran against. A session serves
+          // several requests, so this is what lets a reader tell "this verdict is about
+          // the code as it stands" from "this verdict predates later merges".
+          sessionSha: git(["rev-parse", sessionBranch(ctx)]).stdout.trim(),
+          finishedAt: new Date().toISOString(),
+          output: output.split("\n").slice(-40).join("\n"),
+        },
+        null,
+        2,
+      ),
+    );
+  } catch {
+    // best-effort: the progress line and the hook log still record the outcome
+  }
+};
+
+// Tickets only ran the tests next to their change: run everything the session
+// affects once, here. A failure takes the same path as a red e2e suite.
+const unit = runUnitSteps(ctx, { cwd: src, base: sessionBaseBranch(ctx) });
+if (!unit.ok) {
+  record("failed", unit.output);
+  appendProgress(ctx.sessionDir, `[validate:session] ${unit.step} FAILED`);
+  ctx.accept(`unit failed src=${src}`);
+}
 if (!existsSync(script)) ctx.accept(`no ${script} -> e2e skipped`);
 
 appendProgress(
@@ -115,28 +153,7 @@ const r = bash(`E2E_SMOKE_SRC='${src}' bash '${script}' 2>&1`, {
 const output = String(r.stdout || "");
 const status = classify(r.status, output);
 
-try {
-  writeFileSync(
-    e2eResultPath(ctx),
-    JSON.stringify(
-      {
-        kind: "e2e-result",
-        status,
-        source: src,
-        // The session-branch commit the suite actually ran against. A session serves
-        // several requests, so this is what lets a reader tell "this verdict is about
-        // the code as it stands" from "this verdict predates later merges".
-        sessionSha: git(["rev-parse", sessionBranch(ctx)]).stdout.trim(),
-        finishedAt: new Date().toISOString(),
-        output: output.split("\n").slice(-40).join("\n"),
-      },
-      null,
-      2,
-    ),
-  );
-} catch {
-  // best-effort: the progress line and the hook log still record the outcome
-}
+record(status, output);
 
 appendProgress(ctx.sessionDir, `[e2e] suite ${status}`);
 ctx.accept(`e2e ${status} src=${src}`);

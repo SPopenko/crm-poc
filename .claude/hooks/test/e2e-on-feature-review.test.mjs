@@ -109,6 +109,23 @@ describe("e2e-on-feature-review", () => {
     expect(ranWith).toBe(canonicalPath(join(sessionDir, "_session")));
   });
 
+  test("a failing unit run on the session branch is recorded and stops e2e", () => {
+    writeSmoke(SMOKE.record);
+    writeFileSync(
+      join(APP_DIR, "harness.config.json"),
+      JSON.stringify({
+        validation: {
+          steps: [{ id: "unit-app", kind: "unit", command: "false" }],
+        },
+      }),
+    );
+    approve();
+    run(transcriptWithMeta("Feature-review: x"));
+    expect(result().status).toBe("failed");
+    expect(result().output).toContain("unit-app failed");
+    expect(existsSync(join(APP_DIR, "ran-with-src"))).toBe(false);
+  });
+
   test("records a passing suite", () => {
     writeSmoke(SMOKE.pass);
     approve();

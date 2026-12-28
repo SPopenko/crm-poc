@@ -28,7 +28,8 @@
         "runner": "vitest",
         "config": "vitest.config.ts",
         "projects": ["app", "claude", "scripts"],
-        "changedScoped": true
+        "changedScoped": true,
+        "ticketScope": "neighbors"
       },
       {
         "id": "unit-fn",
@@ -37,6 +38,7 @@
         "config": "vitest.config.ts",
         "projects": ["functions"],
         "changedScoped": true,
+        "ticketScope": "neighbors",
         "condition": { "pathExists": "supabase/functions" }
       }
     ],
