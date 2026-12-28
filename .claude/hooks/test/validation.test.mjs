@@ -66,7 +66,8 @@ describe("timeoutPrefix", () => {
     spawnSync(which("bash"), ["-c", `${timeoutPrefix(1)} sleep 5`], { env });
 
   test("stops a command that outlives the limit", () => {
-    expect(run(process.env).status).toBe(124);
+    // 124 from timeout(1), 142 from the perl fallback (macOS)
+    expect([124, 142]).toContain(run(process.env).status);
   });
 
   test("still enforces the limit where timeout(1) is missing (macOS)", () => {
