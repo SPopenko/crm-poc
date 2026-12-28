@@ -107,12 +107,9 @@ jobs:
             - name: 🎭 Install Playwright browsers
               run: npx playwright install chromium-headless-shell 1>/dev/null
 
-            - name: 🔎 Unit Tests on App
+            # Runs every vitest project: app, claude (harness hooks), functions, scripts.
+            - name: 🔎 Unit Tests
               run: CI=1 npm run test:unit:app -- --run
-            - name: 🔎 Unit Tests on Supabase functions
-              run: CI=1 npm run test:unit:functions -- --run
-            - name: 🔎 Unit Tests on scripts
-              run: CI=1 npm run test:unit:scripts -- --run
 
     database:
         name: 🗄️ Schema and types

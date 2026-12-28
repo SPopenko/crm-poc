@@ -4,11 +4,11 @@ paths: []
 
 # Testing
 
-## Minimum coverage: 80%
+## New code paths need tests
 
-New code paths without tests are a blocking issue in code review. But coverage is a
-FLOOR, not a target: never write a test just to reach the number (that is what produces
-filler tests). Pertinence outranks the percentage.
+New code paths without tests are a blocking issue in code review. There is no coverage
+percentage to reach: never write a test just to have more of them (that is what produces
+filler tests). Pertinence outranks quantity.
 
 ## Pertinence: test behavior, not implementation
 

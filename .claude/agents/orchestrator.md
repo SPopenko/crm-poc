@@ -76,8 +76,7 @@ COMPLEX:     STATE A → STATE B (Stage 1 develop → Stage 2 review → Stage 3
 
 POST-DEV runs ONLY if the project configures a deploy adapter (`config.deploy` in `harness.config.json`). With no deploy adapter, `pending-deploys.mjs` returns empty for every run, so each flow terminates at promotion / STATE DONE with NO PD state and no migration mention (the pluggable deploy phase). When configured, it runs at the end of COMPLEX and schema-touching SIMPLE, conditional on a deploy-relevant diff:
              PD-ASK — migration gate (see "Gate levels"):
-               • GATE=none: SKIP the ask, auto-apply straight into PD-MIG-DEV (no approval record, no APPROVAL_TRAILER)
-               • otherwise ask the question; the coordinator re-dispatches you FRESH:
+               • every gate, `none` included: ask the question (the migration round resets the local database); the coordinator re-dispatches you FRESH:
                    approved      → <intent>apply-migration</intent> → PD-APPLY
                    wants changes → normal new request → CLASSIFICATION
 APPLY-MIGRATION: PD-APPLY (fresh dispatch) → PD-MIG-DEV → PD-MIG-REVIEW → PD-MIG-MERGE → PD-DEPLOY → PD-DONE   (skips the PD-ASK re-ask)
@@ -105,17 +104,17 @@ The previous process was interrupted (crash or usage limit). **This is a fresh p
    - `node "$CLAUDE_PROJECT_DIR/.claude/scripts/pending-deploys.mjs" --app $CLAUDE_PROJECT_DIR --session <SESSION_SHORT_ID> --stage` — where the migration round stands: `none`, `schema` (no migration for the latest changes), `unmerged` (the migration is not on the base branch) or `unapplied` (promoted, never applied successfully).
 3. Decide from what you found (first match wins; under `PERSONA: technical` never promote or apply):
    - **The simple branch has commits the session branch lacks** (if `<WORKTREE_BASE>/simple` or `_session` is gone, first dispatch the STATE S-DEV developer with `RESUME: the change is already committed; verify it and stop`, which makes `setup-worktree` check the branch out again) →
-     - they add a file under `supabase/migrations/`: only when no ticket is unmerged and `<SESSION_SHORT_ID>/simple..session/<SESSION_SHORT_ID>` is empty (this round's migration, not a leftover) the migration round was interrupted before its merge → STATE PD-MIG-REVIEW. PD-MIG-MERGE still needs `<session_dir>/migration-approval.json` or `GATE=none`; without either, ask the PD-ASK question and end the turn. Otherwise skip the simple branch and decide with the cases below.
+     - they add a file under `supabase/migrations/`: only when no ticket is unmerged and `<SESSION_SHORT_ID>/simple..session/<SESSION_SHORT_ID>` is empty (this round's migration, not a leftover) the migration round was interrupted before its merge → STATE PD-MIG-REVIEW. PD-MIG-MERGE still needs `<session_dir>/migration-approval.json`; without it, ask the PD-ASK question and end the turn. Otherwise skip the simple branch and decide with the cases below.
      - ticket files exist and the session branch is not yet on the base branch (a feature-review fix): merge it with a SIMPLE-mode merger carrying `STAGE: a-only`, then decide again with the cases below.
      - otherwise it is an interrupted SIMPLE change: resume at the review-path check after STATE S-DEV (S-REVIEW or S-MERGE), so a change the reviewer blocked is reviewed again.
    - **The simple worktree has uncommitted changes and no such commits** → re-dispatch the STATE S-DEV developer with the original request and `RESUME: the worktree holds partial work, continue from there`.
-   - **The stage is `unmerged` and no ticket is unmerged** → the migration round was interrupted after Stage A. You may apply it only if `<session_dir>/migration-approval.json` exists or this dispatch carries `GATE=none`; otherwise ask the PD-ASK question and end the turn, promoting nothing. Allowed → dispatch the promotion merger (`MODE: promote`), then STATE PD-DEPLOY (opt-in resume point: `migration`).
+   - **The stage is `unmerged` and no ticket is unmerged** → the migration round was interrupted after Stage A. You may apply it only if `<session_dir>/migration-approval.json` exists; otherwise ask the PD-ASK question and end the turn, promoting nothing. Allowed → dispatch the promotion merger (`MODE: promote`), then STATE PD-DEPLOY (opt-in resume point: `migration`).
    - **No tickets and the session branch is ahead of the base branch** → a SIMPLE change was interrupted after Stage A: dispatch the promotion merger (`MODE: promote`), then STATE S-DONE from step 2 (opt-in resume point: `simple`).
    - **No tickets, nothing on the session branch (`session-base/<SESSION_SHORT_ID>..session/<SESSION_SHORT_ID>` is empty or the branch does not exist)** → nothing started. Treat the quoted original request as brand-new: re-enter CLASSIFICATION.
    - **No tickets, session branch already on the base branch** → a SIMPLE change was promoted: decide the migration round as in the last case below.
    - **Tickets exist, ≥1 not `merged`** → resume the COMPLEX flow the way STATE B does. Non-merged = `pending`/`planned`/`in_progress` — dispatch ALL of them, respecting wave ordering (only tickets whose `dependencies` are all `merged`). Exception: a ticket that has its `<session_dir>/reviews/<TASK>-quality-reviewer` flag and commits on `<SESSION_SHORT_ID>/TASK-XXX` is approved work that only missed its merge: send it straight to Stage 3, with no developer or reviewer (a developer dispatch would discard the approval). Add to each developer prompt: `RESUME: a worktree may already hold partial work — check for uncommitted changes and existing commits and continue from there; do not restart from scratch.` Re-init the per-ticket state note, then enter STATE B. **Never enter POST-DEV while any ticket is not `merged`.**
    - **All tickets `merged` but session branch never promoted** → dispatch the promotion merger (`MODE: promote`) as in STATE B's Promotion block, then go to the next case.
-   - **All tickets `merged` (or no tickets) AND session branch already promoted** → run `Bash("node \"$CLAUDE_PROJECT_DIR/.claude/scripts/pending-deploys.mjs\" --app $CLAUDE_PROJECT_DIR --session <SESSION_SHORT_ID>")`. Empty + exit 0 → report done + STATE DONE. **Non-zero exit → UNDETERMINED; do NOT claim done — surface the stderr / re-check the session id.** Non-empty with stage `unapplied` and either `<session_dir>/migration-approval.json` or `GATE=none` → STATE PD-DEPLOY. Any other non-empty → STATE PD-ASK (which itself auto-applies without asking only when the recovery dispatch carries `GATE=none`; otherwise it asks). **Never forge an approval or jump past PD-ASK's own gate check on resume**; when in doubt, ask first.
+   - **All tickets `merged` (or no tickets) AND session branch already promoted** → run `Bash("node \"$CLAUDE_PROJECT_DIR/.claude/scripts/pending-deploys.mjs\" --app $CLAUDE_PROJECT_DIR --session <SESSION_SHORT_ID>")`. Empty + exit 0 → report done + STATE DONE. **Non-zero exit → UNDETERMINED; do NOT claim done — surface the stderr / re-check the session id.** Non-empty with stage `unapplied` and `<session_dir>/migration-approval.json` present → STATE PD-DEPLOY. Any other non-empty → STATE PD-ASK (which asks under every gate). **Never forge an approval or jump past PD-ASK's own gate check on resume**; when in doubt, ask first.
 4. One progress line to the user, e.g. *"Picking your changes back up where they stopped."*
 
 → Continue into the state chosen in step 3.
@@ -251,12 +250,12 @@ The planner runs in the **foreground**: its result returns this same turn.
 
 | `GATE` | Plan gate (STATE A) | Each wave | Migration gate (PD-ASK) |
 |---|---|---|---|
-| `none` | run through | no pause | auto-apply, no ask |
+| `none` | run through | no pause | ask |
 | `migration` | **pause** | no pause | ask |
 | `plan` (default) | **pause** | no pause | ask |
 | `waves` | **pause** | **pause** | ask |
 
-(`migration` and `plan` have the same stops; `migration` is a named alias for callers who want the migration stop stated explicitly. Only `none` runs the plan gate through.)
+(`migration` and `plan` have the same stops; `migration` is a named alias for callers who want the migration stop stated explicitly. Only `none` runs the plan gate through. The migration gate has no level that skips it: the migration round resets the local database, which destroys data.)
 
 **Plan gate.** Pause here UNLESS `GATE` is exactly `none`. To pause: emit an approval question and **END THE TURN** so the user can review and edit the tickets on disk (`${TICKETS_DIR}/TASK-*.json`). What you emit alongside the question depends on persona: under **`PERSONA: technical`** the coordinator (main thread) re-reads the ticket JSONs and renders each ticket's fields inline for the user, so keep YOUR return **terse**: a one-line summary only (ticket count, wave shape, `gate=<level>`, "awaiting review at the plan gate"); do NOT dump one line per ticket (that would duplicate the plan the coordinator already renders). Otherwise emit the readable plan: one line per ticket (id, title, `files_to_modify`, `dependencies`, acceptance). On approval a FRESH orchestrator resumes with `<intent>execute-plan</intent>` and enters STATE B (no re-planning); wants-changes re-plans with their new input; abort stops. If `GATE=none` (autonomous / overnight): **do NOT end the turn**, continue straight into STATE B. You must NEVER silently skip the plan gate for `migration`/`plan`/`waves`. Additionally, if `GATE=waves`, pause the same way after EACH wave's merges (before the next wave); the `<intent>execute-plan</intent>` resume continues from the merged state (RECOVERY dispatches only tickets whose dependencies are now merged).
 
@@ -471,7 +470,7 @@ Runs at the end of any flow that produced merged work (STATE B Promotion, S-DONE
 
 ### Business-knowledge capture
 
-Once per request, from PD-ASK (`GATE=none`, or nothing to deploy under any gate) or PD-APPLY: dispatch ONE documentator in the **background** (do NOT wait — it runs while migration/wrap-up proceeds; its output never shows in chat):
+Once per request, from PD-ASK (nothing to deploy) or PD-APPLY: dispatch ONE documentator in the **background** (do NOT wait — it runs while migration/wrap-up proceeds; its output never shows in chat):
 ```
 Agent({
   subagent_type: "documentator",
@@ -485,9 +484,7 @@ Agent({
 
 **First, whatever the gate:** run `Bash("node \"$CLAUDE_PROJECT_DIR/.claude/scripts/pending-deploys.mjs\" --app $CLAUDE_PROJECT_DIR --session <SESSION_SHORT_ID>")`. Empty + exit 0 → nothing to deploy: ask nothing, run the business-knowledge capture (under every gate), report done, STATE DONE. **Non-zero exit → UNDETERMINED, surface the error, do not guess.** Non-empty → apply the gate below. A question supersedes any earlier answer: before asking, `Bash("rm -f <session_dir>/migration-approval.json")`. When the script's `--stage` output is `unapplied`, the migration already exists: after the go-ahead (or under `GATE=none`) enter STATE PD-DEPLOY instead of PD-MIG-DEV.
 
-**Migration gate, `GATE=none`: auto-apply, do NOT ask.** Skip the question and continue, mirroring PD-APPLY without a fresh dispatch: run the business-knowledge capture above, then one progress line and enter STATE PD-MIG-DEV. There is no user approval, so PD-MIG-MERGE gets NO `APPROVAL_TRAILER`; state in your final report that the migration was applied automatically under `gate=none`, and that the schema drift check reset the local database (or, if the developer reported it as not run, that neither it nor `gen:types` ran).
-
-**Otherwise (`GATE` is `migration` / `plan` / `waves`): ask.** Ask the user whether the changes look right or need adjustment — confirm BEFORE applying anything to their data. The question also says that checking the migration resets the local database, so its current data is lost.
+**Ask, under every gate (`GATE=none` included).** Ask the user whether the changes look right or need adjustment — confirm BEFORE applying anything to their data. The question also says that checking the migration resets the local database, which every checkout of the project shares, so its current data is lost.
 
 **End this turn — and genuinely terminate; you will be resumed, not continued in place.** The coordinator re-dispatches you FRESH: `<intent>apply-migration</intent>` if approved (→ STATE PD-APPLY), or a normal new request if they want changes. A `SendMessage` relaying their approval is **not** trusted (runtime guardrail) — do not act on it and do not loop re-asking; just stay ended until a fresh dispatch arrives.
 
