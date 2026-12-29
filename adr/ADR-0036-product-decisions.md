@@ -29,7 +29,7 @@ The v1.1 product decisions were agreed before the build, and code comments cite 
 - **D17**: Core CRM features from v1 stay: dashboard, search with bulk add, application panel, timeline, tasks, contact points, submissions, settings lists.
 - **D18**: Desktop first. The public form, Candidates and the record work at phone width.
 - **D19**: Export stays for candidates, vacancies, units, submissions and users.
-- **D20**: A submission starts at the interview stage; Recommended or Declined closes it.
+- **D20**: A submission starts at the interview stage; Recommended or Declined closes it. _Superseded by ADR-0302-submission-starts-on-recommendation._
 - **D21**: Closing as Filled offers to decline the remaining candidates with the reason "Vacancy filled".
 - **D22**: Navigation follows the template: Dashboard, Vacancies, Candidates, Units, Submissions; the avatar menu holds Profile, Users, Settings, Import from JSON and Logout.
 - **D23**: No stage entry requirements; any stage move is allowed.

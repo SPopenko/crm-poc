@@ -390,7 +390,10 @@ export const SCENARIOS: {
       number: "2031-0001",
       next: "2031-0002",
       status: "filled",
-      board: [card("recommended"), card("declined", "position-filled")],
+      board: [
+        { ...card("recommended"), submitted: true },
+        card("declined", "position-filled"),
+      ],
       add: "The vacancy is closed",
       move: "The vacancy is closed",
       close: "Only an active vacancy can be closed",
@@ -424,7 +427,7 @@ export const SCENARIOS: {
     },
     expected: {
       taken: true,
-      board: [card("recommended"), card("applied")],
+      board: [{ ...card("recommended"), submitted: true }, card("applied")],
       letters: 1,
     },
   },
@@ -483,7 +486,10 @@ export const SCENARIOS: {
       first: "2031-0001",
       afterDelete: "2031-0002",
       refused: true,
-      boardAfterRefusal: [card("recommended"), card("applied")],
+      boardAfterRefusal: [
+        { ...card("recommended"), submitted: true },
+        card("applied"),
+      ],
       corrected: "2031-0002",
       afterOutOfRange: "2031-0003",
     },

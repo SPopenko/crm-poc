@@ -215,6 +215,47 @@ test("the database applies the recruiter rules to authorship, closed vacancies a
     .single();
   expect(application.data?.submitted_by).toBe(owner.id);
   expect(application.data?.submitted_at).not.toContain("2001");
+
+  // a submission starts on entering an interview or recommended stage, not on
+  // a later edit of the card
+  const { data: recommended } = await adminSupabase
+    .from("pipeline_stages")
+    .select("id")
+    .eq("pipeline_id", interview.pipeline_id)
+    .eq("kind", "recommended")
+    .single();
+  const { data: applied } = await adminSupabase
+    .from("pipeline_stages")
+    .select("id")
+    .eq("pipeline_id", interview.pipeline_id)
+    .eq("kind", "in_progress")
+    .order("position")
+    .limit(1)
+    .single();
+  // written by the server, so it has no submission date
+  const { data: seeded } = await adminSupabase
+    .from("applications")
+    .insert({
+      vacancy_id: vacancy!.id,
+      candidate_id: duplicate.id,
+      stage_id: interview.id,
+    })
+    .select("id")
+    .single();
+  const update = (values: { index?: number; stage_id?: number }) =>
+    working
+      .from("applications")
+      .update(values)
+      .eq("id", seeded!.id)
+      .select("submitted_at")
+      .single();
+  expect((await update({ index: 3 })).data?.submitted_at).toBeNull();
+  expect(
+    (await update({ stage_id: applied!.id })).data?.submitted_at,
+  ).toBeNull();
+  expect(
+    (await update({ stage_id: recommended!.id })).data?.submitted_at,
+  ).not.toBeNull();
   const letter = await working
     .from("recommendation_letters")
     .insert({
