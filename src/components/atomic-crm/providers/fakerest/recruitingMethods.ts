@@ -156,8 +156,12 @@ export const createRecruitingMethods = ({
       stage_entered_at: changedAt,
       index: options.index ?? 0,
     };
-    // a submission starts at the interview stage (D20)
-    if (toStage.kind === "interview" && !application.submitted_at) {
+    // like stamp_submission: see adr/ADR-0302-submission-starts-on-recommendation.md
+    if (
+      (toStage.kind === "interview" || isRecommendedKind(toStage.kind)) &&
+      !application.submitted_at &&
+      application.stage_id !== toStage.id
+    ) {
       data.submitted_at = changedAt;
       data.submitted_by = options.staffId ?? null;
     }

@@ -58,7 +58,7 @@ interface Counters {
 /**
  * Applications with a history that matches their current stage, plus the
  * interviews their path implies. Submissions follow from the history:
- * submitted_at is when the card first entered the interview stage. Filled vacancies
+ * submitted_at is when the card first entered an interview or recommended stage. Filled vacancies
  * get exactly `openings` recommended candidates.
  */
 export const generateApplications = (db: Db) => {
@@ -150,9 +150,9 @@ export const generateApplications = (db: Db) => {
 
       const applicationId = counters.application++;
       const currentStage = path[path.length - 1];
-      // a submission starts at the interview stage (D20)
+      // a submission starts at the interview or recommended stage
       const submittedIndex = path.findIndex(
-        (stage) => stage.kind === "interview",
+        (stage) => stage.kind === "interview" || isRecommendedKind(stage.kind),
       );
       const staffId = vacancy.staff_id ?? 0;
       applications.push({

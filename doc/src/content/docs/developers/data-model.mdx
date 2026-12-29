@@ -7,16 +7,16 @@ The declarative schema in `supabase/schemas/` is the source of truth; [migration
 
 ## Relationships
 
-| One                   | Has many                                                            | Meaning                                                                           |
-| --------------------- | ------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| One                   | Has many                                                            | Meaning                                                                                                                    |
+| --------------------- | ------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
 | `units`               | `vacancies`, `unit_contact_points`                                  | A unit owns its vacancies and contact points. A candidate has no link to a unit: the employer is text in `current_company` |
-| `unit_contact_points` | `vacancies`                                                         | The decision maker of a vacancy                                                   |
-| `pipelines`           | `pipeline_stages`, `vacancies`                                      | The recruitment pipeline                                                          |
-| `vacancies`           | `applications`                                                      | The vacancy board                                                                 |
-| `candidates`          | `applications`, `candidate_notes`, `tasks`, `candidate_id_aliases`  | Everything about one person                                                       |
-| `pipeline_stages`     | `applications`                                                      | The current stage of each application                                             |
-| `applications`        | `application_stage_changes`, `interviews`, `recommendation_letters` | History of one candidate in one vacancy                                           |
-| `staff`               | `vacancies`, `candidates`, `units`                                  | The recruiter who works or follows the record                                     |
+| `unit_contact_points` | `vacancies`                                                         | The decision maker of a vacancy                                                                                            |
+| `pipelines`           | `pipeline_stages`, `vacancies`                                      | The recruitment pipeline                                                                                                   |
+| `vacancies`           | `applications`                                                      | The vacancy board                                                                                                          |
+| `candidates`          | `applications`, `candidate_notes`, `tasks`, `candidate_id_aliases`  | Everything about one person                                                                                                |
+| `pipeline_stages`     | `applications`                                                      | The current stage of each application                                                                                      |
+| `applications`        | `application_stage_changes`, `interviews`, `recommendation_letters` | History of one candidate in one vacancy                                                                                    |
+| `staff`               | `vacancies`, `candidates`, `units`                                  | The recruiter who works or follows the record                                                                              |
 
 Notes and tasks belong to a candidate and can also be tied to an application.
 
@@ -49,13 +49,26 @@ Notes and tasks belong to a candidate and can also be tied to an application.
 | View                                                                               | Content                                                             |
 | ---------------------------------------------------------------------------------- | ------------------------------------------------------------------- |
 | `units_summary`, `candidates_summary`, `vacancies_summary`, `applications_summary` | A record with its related names and counts, used by lists and pages |
-| `submissions`                                                                      | Every application that reached an interview stage                   |
+| `submissions`                                                                      | Every application that has a submission date (see below)            |
 | `interviews_summary`, `recommendation_letters_summary`                             | Interviews and letters with their vacancy                           |
 | `pipeline_stage_counts`, `candidate_skills`                                        | Counts per stage and per skill                                      |
 | `activity_log`                                                                     | New units, candidates and notes                                     |
 | `init_state`                                                                       | Whether the first administrator exists                              |
 
 All views use `security_invoker`, except `init_state`. The FakeRest provider emulates the views in the browser (`src/components/atomic-crm/providers/fakerest/`).
+
+## Submissions
+
+A submission is a candidate put forward to a unit for one vacancy. It has no table of its own: it is an application with `submitted_at` set. The stage kind decides what a stage means:
+
+| Stage kind    | Meaning for the submission                                                |
+| ------------- | ------------------------------------------------------------------------- |
+| `in_progress` | Internal work of the recruiter. No submission yet                         |
+| `interview`   | The unit considers the candidate. Entering it starts the submission       |
+| `recommended` | Success: a letter is issued. Entering it also starts a missing submission |
+| `declined`    | Closed with a required reason. It never starts a submission               |
+
+`submitted_at` and `submitted_by` are set by the `stamp_submission` trigger on the first entry into an `interview` or `recommended` stage, and do not change on later moves. Reordering cards does not set them. Server-side writes (imports, seeds) skip the trigger and must set them.
 
 ## Rules Enforced in the Database
 

@@ -152,6 +152,29 @@ describe("moveApplication", () => {
     );
   });
 
+  it("submits a candidate recommended without an interview", async () => {
+    const dataProvider = setup();
+
+    await dataProvider.moveApplication({
+      applicationId: 1,
+      toStageId: RECOMMENDED,
+    });
+
+    expect((await getApplication(dataProvider, 1)).submitted_at).toBeTruthy();
+  });
+
+  it("does not submit a candidate declined before an interview", async () => {
+    const dataProvider = setup();
+
+    await dataProvider.moveApplication({
+      applicationId: 1,
+      toStageId: DECLINED,
+      rejectionReason: "position-filled",
+    });
+
+    expect((await getApplication(dataProvider, 1)).submitted_at).toBeFalsy();
+  });
+
   it("refuses to reject a candidate without a reason", async () => {
     const dataProvider = setup();
 
