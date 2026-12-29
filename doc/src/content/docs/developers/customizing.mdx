@@ -3,7 +3,7 @@ title: Configuration
 description: How to customize the Recruiting CRM.
 ---
 
-Administrators edit the business lists (pipeline stages, decline reasons, statuses, sources, unit types, task types, letter template) on the [Settings page](../../users/settings). Developers set the defaults in `src/components/atomic-crm/root/defaultConfiguration.ts` or with props of the `<CRM>` component. Other changes are made in the source code.
+Administrators edit pipeline stages, decline reasons, candidate statuses and sources, unit types, vacancy closure reasons, task types and the letter template on the [Settings page](../../users/settings). Developers set the defaults of these lists, except pipeline stages, and of note types (which have no Settings section) in `src/components/atomic-crm/root/defaultConfiguration.ts` or with props of the `<CRM>` component. Pipeline stages are stored in the database, not in the configuration. Other changes are made in the source code.
 
 ## The `<CRM>` component
 

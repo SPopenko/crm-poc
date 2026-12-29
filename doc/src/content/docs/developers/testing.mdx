@@ -1,0 +1,81 @@
+---
+title: Testing
+description: Run the unit tests, the end-to-end tests, the code checks and Storybook, and see what CI checks.
+---
+
+Install the dependencies and the test browsers once:
+
+```sh
+make install
+make install-playwright-browsers
+```
+
+## Code Checks
+
+| Command          | What it does                               |
+| ---------------- | ------------------------------------------ |
+| `make lint`      | Runs ESLint and checks Prettier formatting |
+| `make typecheck` | Checks the TypeScript types                |
+
+To fix what can be fixed automatically, run `npm run lint:apply` and `npm run prettier:apply`.
+
+## Unit Tests
+
+`make test` runs the unit tests with [Vitest](https://vitest.dev/). In a terminal, Vitest stays in watch mode: quit it to let the command continue.
+
+For a single run of every suite, as CI does it:
+
+```sh
+CI=1 npm run test:unit:app -- --run
+```
+
+The suites are the app (tests in a real Chromium browser), the edge functions, the build scripts and the agent harness. The last three need no browser and have their own commands: `npm run test:unit:functions`, `npm run test:unit:scripts` and `npm run test:unit:claude`.
+
+## End-To-End Tests
+
+The end-to-end tests use [Playwright](https://playwright.dev/) and need Docker. They run against a separate Supabase instance with its own ports (API on 54341, app on 5175), so your development database is not touched. Its database is new on every start.
+
+| Command                | What it does                                                             |
+| ---------------------- | ------------------------------------------------------------------------ |
+| `make test-e2e`        | Starts the e2e stack and opens the Playwright UI                         |
+| `make test-e2e-mobile` | The same, for the mobile viewport only                                   |
+| `make stop-e2e`        | Stops the e2e stack                                                      |
+| `make test-e2e-ci`     | Runs all tests without a UI against the built app (run `make build` first) |
+
+The stack keeps running after the tests: stop it with `make stop-e2e`.
+
+:::caution
+`make test-e2e-ci` points `dist/config.js` at the e2e instance. Build again before you deploy that folder.
+:::
+
+## Database Checks
+
+After a schema change, check that the schema files and the [migrations](../migrations/) agree, then regenerate the database types:
+
+```sh
+npm run check:schema-drift
+npm run gen:types
+```
+
+Both need the local Supabase stack. The drift check also needs `psql`.
+
+:::caution
+`npm run check:schema-drift` resets your local database, so its data is lost.
+:::
+
+## Storybook
+
+`make storybook` opens the component stories on [http://localhost:6006](http://localhost:6006).
+
+## Continuous Integration
+
+The Check workflow runs on pull requests (drafts are skipped) and on pushes to `main`, except a push that only changes `.md` files outside `doc/`. It runs:
+
+- ESLint and Prettier;
+- the type check;
+- all unit tests;
+- the schema drift check, and a check that the database types are up to date;
+- a build of the app, the demo and the documentation;
+- the end-to-end tests against that build.
+
+After a successful [deployment](../deploy/), a smoke test checks the deployed app. It is skipped when the `SMOKE_ADMIN_PASSWORD` secret is not set.

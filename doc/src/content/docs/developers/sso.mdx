@@ -113,6 +113,8 @@ You can optionally disable email/password authentication by providing the `VITE_
 VITE_DISABLE_EMAIL_PASSWORD_AUTHENTICATION=true
 ```
 
+If you deploy with [GitHub Actions](../deploy), the deployment does not use your `.env` file. In **Settings** > **Secrets and variables** > **Actions**, create the `VITE_GOOGLE_WORKPLACE_DOMAIN` **secret** and, optionally, the `VITE_DISABLE_EMAIL_PASSWORD_AUTHENTICATION` **variable** set to `true`, then re-run the deploy action. With the domain set, the deployment keeps sign-up enabled on the auth server, which single sign-on needs to create accounts.
+
 The login page will now show a button to log in with Google Workspace SSO.
 
 When users click on this button, they will be redirected to the Google login page. After they log in, they will be redirected back to the CRM and logged in automatically.

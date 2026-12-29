@@ -21,7 +21,7 @@ Type the following command to start the application with the FakeRest data provi
 make start-demo
 ```
 
-This will start the application on [http://localhost:5173/](http://localhost:5173/) using FakeRest as the data provider. You will be logged in as a demo user with admin rights. The CRM will be pre-filled with random test data. You can modify the data, but it will be reset when you reload the page.
+This will start the application on [http://localhost:5174/](http://localhost:5174/) using FakeRest as the data provider. You will be logged in as a demo user with admin rights. The CRM will be pre-filled with random test data. You can modify the data, but it will be reset when you reload the page.
 
 If you add custom fields and want them to be included in the FakeRest data, you can modify the data generator logic located in the [`src/components/atomic-crm/providers/fakerest/dataGenerator`](https://github.com/SPopenko/crm-poc/blob/main/src/components/atomic-crm/providers/fakerest/dataGenerator/) directory.
 
@@ -43,7 +43,7 @@ export default App;
 
 ```
 
-**Warning**: As supabase is still the default data provider, its environment variables (`VITE_SUPABASE_URL` and `VITE_SB_PUBLISHABLE_KEY`) are **still required**.
+**Note**: when you pass both `dataProvider` and `authProvider`, the app does not create the Supabase providers, so it does not need `VITE_SUPABASE_URL` or `VITE_SB_PUBLISHABLE_KEY` to start. Parts that show Supabase addresses, such as the MCP server URL on the profile page, still read `VITE_SUPABASE_URL`.
 
 ### Filters Syntax
 

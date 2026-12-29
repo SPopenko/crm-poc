@@ -73,12 +73,12 @@ To create a user from a script, first insert the new user's id into the `user_in
 ```ts
 const id = crypto.randomUUID();
 await supabaseAdmin.from("user_invitations").insert({ user_id: id });
-await supabaseAdmin.auth.admin.createUser({ id, email, password });
+await supabaseAdmin.auth.admin.createUser({ id, email, password, email_confirm: true });
 ```
 
 ## Data API Endpoints
 
-PostgREST generates the endpoints from the database schema: each table and view is available at `/rest/v1/<name>`, with `GET`, and `POST`, `PATCH` and `DELETE` where row level security allows it.
+PostgREST generates the endpoints from the database schema. The tables and views below are available to signed-in users at `/rest/v1/<name>`; `POST`, `PATCH` and `DELETE` work where the table grants and row level security allow it. Service tables (API keys, invitations, inbound email receipts and the like) are reserved for the server.
 
 | Domain                | Tables                                                                 | Read-only views                                            |
 | --------------------- | ---------------------------------------------------------------------- | ---------------------------------------------------------- |
@@ -87,6 +87,7 @@ PostgREST generates the endpoints from the database schema: each table and view 
 | Vacancies             | `vacancies`, `pipelines`, `pipeline_stages`                            | `vacancies_summary`, `pipeline_stage_counts`               |
 | Applications          | `applications`, `application_stage_changes`, `interviews`, `recommendation_letters` | `applications_summary`, `interviews_summary`, `recommendation_letters_summary`, `submissions` |
 | Users and settings    | `staff`, `configuration`                                               | `init_state`                                               |
+| History and merges    | `audit_log` (read only; non-administrators see part of it), `candidate_id_aliases` (read only; written by candidate merging) |                                                            |
 
 To list vacancies on a website without a user account, use the [public vacancies API](../public-api) with its own API key.
 
@@ -113,6 +114,17 @@ GET /rest/v1/candidates?select=last_name,first_name
 ```
 
 See the [PostgREST documentation](https://docs.postgrest.org/en/latest/references/api.html) for all query parameters.
+
+## Database Functions
+
+Some actions are database functions, called with `POST /rest/v1/rpc/<name>` and the same headers:
+
+- `add_candidates_to_vacancy`, `move_application`, `reorder_applications`, `close_vacancy`
+- `next_letter_number`, `issue_recommendation_letter`, `deleted_letter_numbers`
+- `search_candidates`, `global_search` (read only)
+- `replace_pipeline_stage`, `create_api_key` and `purge_expired_personal_data` (administrators only; the purge only counts unless you pass `"p_dry_run": false`)
+
+The functions that change data check your permissions. Use them instead of editing the rows one by one. The OpenAPI specification lists their parameters.
 
 ## Example Usage
 

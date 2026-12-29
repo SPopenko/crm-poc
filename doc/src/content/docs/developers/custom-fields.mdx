@@ -45,7 +45,9 @@ See [Migrations](../migrations/) for details.
 ## 4. Do Not Forget
 
 - The CSV sample `candidates/candidates_export.csv`, the import `candidates/useCandidateImport.tsx` and the export `candidates/candidatesExporter.ts`.
-- The merge logic: the `merge_candidates` edge function and `providers/commons/mergeCandidates.ts`.
+- The JSON import `misc/useImportFromJson.ts` and its sample `misc/import-sample.json` (candidates and units).
+- The merge logic: the `merge_candidates` edge function, `providers/commons/mergeCandidates.ts`, and the `CandidatesTable` type in `supabase/functions/_shared/db.ts`.
+- The audit log stores the old and new values of a changed column. For identity data or sensitive text, add the column to the `masked` list in `handle_audit_log` (`02_functions.sql`). To hide its history from recruiters too, add it to the excluded fields of the `audit_log` read policy (`05_policies.sql`).
 - The FakeRest data generator in `providers/fakerest/dataGenerator/`.
 - For units or vacancies: their summary view, CSV sample and import.
 - A field that stores files in the attachments bucket must be added to the reference list in `supabase/functions/_shared/unreferencedFiles.ts`, otherwise a file it shares with a note is deleted with that note.

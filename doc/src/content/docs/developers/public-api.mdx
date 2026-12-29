@@ -14,6 +14,11 @@ GET <supabase url>/functions/v1/public_vacancies[?unit=<unit id>]
 x-api-key: vk_...        (or: Authorization: Bearer vk_...)
 ```
 
+Call the API from your website's server. Browser JavaScript on another origin
+cannot send `x-api-key` (the CORS preflight refuses it). Only
+`Authorization: Bearer vk_...` passes there, and the key is then visible to every
+visitor.
+
 - `unit` (optional): only the vacancies of that unit.
 - A missing, unknown or revoked key returns `401`. A malformed `unit` returns `400`. Any method other than `GET` returns `405`.
 

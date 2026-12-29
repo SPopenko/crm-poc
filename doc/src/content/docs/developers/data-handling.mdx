@@ -35,8 +35,11 @@ The reasons behind these rules are recorded in [`adr/`](https://github.com/SPope
 - Logs creations, changes and deletions of candidates, vacancies, applications,
   interviews, letters, notes and units; deletions of stage history; changes of a
   recruiter's role, status and email, each with the person who made it.
-- A changed identity value or free text is logged without the value. A deleted
-  candidate or note is logged by its references only. A deleted letter is kept
+- A changed identity document number, birth date, public form answers, resume
+  text, note text or letter body is logged without the value. Other text, such as
+  a candidate's background, interview feedback, a vacancy description or unit
+  notes, is logged with its values.
+- A deleted candidate or note is logged by its references only. A deleted letter is kept
   whole, because it is an issued document.
 - Recruiters read the change history of candidates, vacancies and applications.
   Everything else is for administrators, as is the history of a candidate who

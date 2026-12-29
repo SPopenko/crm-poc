@@ -5,7 +5,7 @@ description: This document explains how to use MCP Server in Recruiting CRM.
 
 You can interact with the data stored in your Recruiting CRM instance using an AI assistant like Claude Desktop or Visual Studio Code, thanks to the MCP Server.
 
-The CRM MCP server is powered by Supabase Edge Functions and Supabase OAuth, and requires no installation. Your administrator must first enable the OAuth server on the Supabase instance (see [Enabling The OAuth Server](../../developers/supabase-configuration#enabling-the-oauth-server)).
+The CRM MCP server is powered by Supabase Edge Functions and Supabase OAuth, and requires no installation. The deploy workflow enables the OAuth server the connection needs. On an instance set up without that workflow, an administrator enables it by hand (see [Enabling The OAuth Server](../../developers/supabase-configuration#enabling-the-oauth-server)).
 
 ## What A Connected Assistant Can Do
 
@@ -24,6 +24,8 @@ To get the MCP Server URL, follow these steps:
 3. Select "Profile" from the dropdown menu.
 4. In the "Profile" page, scroll down to the "MCP Server" section.
 5. Here, you will find the MCP Server URL that you can copy and use to connect your AI assistant.
+
+On a phone, the "MCP Server" section is on the Settings page.
 
 ## Adding The MCP Server to Your AI Assistant
 

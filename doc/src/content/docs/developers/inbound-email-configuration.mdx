@@ -44,25 +44,34 @@ These commands will push the secrets to your remote Supabase project. All functi
 
 > **Note:** The list of authorized Postmark IPs can be found in the [Postmark support pages](https://postmarkapp.com/support/article/800-ips-for-firewalls#webhooks).
 
-If you are using this repository's GitHub Actions to automatically deploy to your Supabase instance, you will need to set these secrets in your repository's settings.
+If you are using this repository's GitHub Actions to automatically deploy to your Supabase instance, add these in your repository's settings, under **Settings** > **Secrets and variables** > **Actions**.
+
+In the **Secrets** tab:
 
 ```sh
 POSTMARK_WEBHOOK_USER=<user>
 POSTMARK_WEBHOOK_PASSWORD=<password>
 POSTMARK_WEBHOOK_AUTHORIZED_IPS=<comma-separated list of IPs>
+```
+
+In the **Variables** tab (a secret with this name is ignored):
+
+```sh
 VITE_INBOUND_EMAIL=<your-postmark-inbound-email>
 ```
 
+The deploy action passes these values to Supabase only when all three `POSTMARK_*` secrets are set.
+
 ## Application Configuration
 
-Store the Postmark inbound email address in a `.env` file at the root of the project, so that users can easily find it in the application.
+Store the Postmark inbound email address in a `.env` file at the root of the project, so that users can easily find it in the application. If you deploy with GitHub Actions, skip this step: the `VITE_INBOUND_EMAIL` repository variable is used for the application too.
 
 ```sh
 VITE_INBOUND_EMAIL=xxxxxxxxxxx@inbound.postmarkapp.com
 ```
 
 :::tip
-You need to provide `VITE_INBOUND_EMAIL` at two places: as a Supabase Secret ([Supabase Setup](#supabase-setup)), and in the `.env` file used by the Vite app (this section).
+Unless you deploy with GitHub Actions, you need to provide `VITE_INBOUND_EMAIL` at two places: as a Supabase Secret ([Supabase Setup](#supabase-setup)), and in the `.env` file used by the Vite app (this section).
 This is necessary because it is used both client-side, to display the Inbound Email in the the CRM app, and server-side (by the Edge Function) to detect when an email is forwarded to the CRM.
 :::
 
