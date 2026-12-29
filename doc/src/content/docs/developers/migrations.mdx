@@ -23,7 +23,7 @@ The `supabase/schemas/` directory contains the **source of truth** for the datab
 | `00_default_privileges.sql` | Default privileges |
 | `01_tables.sql` | Tables, foreign keys, indexes, extensions |
 | `02_functions.sql` | All PL/pgSQL functions |
-| `03_views.sql` | Views (`candidates_summary`, `units_summary`, `activity_log`, `init_state`) |
+| `03_views.sql` | Views: the record summaries, `submissions`, pipeline and skill counts, `activity_log`, `init_state` (see [Data Model](../data-model/#views)) |
 | `04_triggers.sql` | All triggers (public tables + auth.users) |
 | `05_policies.sql` | Row Level Security policies |
 | `06_grants.sql` | Grants and default privileges |
@@ -120,5 +120,7 @@ If you change the data structure of one of these, update its sample file and imp
 | Candidates | `candidates/candidates_export.csv`         | `candidates/useCandidateImport.tsx`     |
 | Units      | `dataImport/units_sample.csv`              | `dataImport/useUnitImport.ts`           |
 | Vacancies  | `vacancies/import/vacancies_sample.csv`    | `vacancies/import/useVacancyImport.ts`  |
+
+Administrators can also import users, units with contact points, candidates, notes and tasks from JSON. If you change one of these, update `misc/useImportFromJson.ts` and the sample `misc/import-sample.json`.
 
 Paths are relative to `src/components/atomic-crm/`. After a schema change, run `npm run gen:types` and `npm run check:schema-drift` (it resets the local database).

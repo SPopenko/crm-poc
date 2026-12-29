@@ -3,7 +3,7 @@ title: Inbound Email
 description: Add emails to candidate records by sending or forwarding them to the CRM.
 ---
 
-An email sent or forwarded to the CRM's inbound address becomes a note on the candidate. A developer must [set it up](../../developers/inbound-email-configuration) first. The address is then shown on your Profile page.
+An email sent or forwarded to the CRM's inbound address becomes a note on the candidate. A developer must [set it up](../../developers/inbound-email-configuration) first. The address is then shown on your Profile page (on a phone, in Settings).
 
 ## Usage
 
@@ -12,4 +12,4 @@ An email sent or forwarded to the CRM's inbound address becomes a note on the ca
 
 The CRM recognizes you by your sender address, which must be your login email or one of your secondary addresses. If no candidate has the address, one is created; if the address is on a company domain (not a public mail provider), the name read from the domain is stored as the candidate's current company. No Unit is created. Check such records, since they have no date of birth or citizenship.
 
-A message is accepted only with a valid DKIM signature of your mail domain, and may have at most 10 recipients, 20 attachments and 100,000 characters of text.
+A message is accepted only with a valid DKIM signature of your mail domain, and may have at most 10 recipients, 20 attachments and 100,000 characters of text. An email without a subject or without text is not filed. An attachment over 25 MB is left out, and the note is saved without it.

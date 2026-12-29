@@ -80,7 +80,7 @@ The edge functions read these settings from the project secrets (`npx supabase s
 | `VITE_INBOUND_EMAIL`              | Inbound email address, to recognize forwarded emails                                                                                 | For forwarded emails                                 |
 | `APPLY_SENDER_HEADER`             | Request header holding the sender's IP address, for the rate limit of the public application form                                    | No: chosen from the project address                  |
 
-Supabase itself provides `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY` and `SUPABASE_DB_URL`. `SB_JWT_ISSUER` is for local development only.
+Supabase itself provides `SUPABASE_URL`, `SUPABASE_SECRET_KEYS` (or `SUPABASE_SERVICE_ROLE_KEY` where there are no secret keys) and `SUPABASE_DB_URL`. `SB_JWT_ISSUER` is for local development only.
 
 ## Testing Production Mode
 
@@ -212,7 +212,7 @@ To enable it by hand:
 
 The CRM uses Supabase to send authentication-related emails (confirm signup, reset password, etc).
 
-When developing with a local Supabase instance, you test your custom mail templates via the [supabase TOML config](https://github.com/SPopenko/crm-poc/blob/main/supabase/config.toml) file. An example of a custom template has been done for the [recovery](https://github.com/SPopenko/crm-poc/blob/main/supabase/templates/recovery.html) email. Note that you will need to restart your supabase instance to apply the changes.
+When developing with a local Supabase instance, you test your custom mail templates via the [supabase TOML config](https://github.com/SPopenko/crm-poc/blob/main/supabase/config.toml) file. There are custom templates for the [invite](https://github.com/SPopenko/crm-poc/blob/main/supabase/templates/invite.html) and [recovery](https://github.com/SPopenko/crm-poc/blob/main/supabase/templates/recovery.html) emails. Note that you will need to restart your supabase instance to apply the changes. The deployment does not copy these templates to a remote Supabase instance.
 
 When using a remote Supabase instance, you can configure the email templates as follows:
 

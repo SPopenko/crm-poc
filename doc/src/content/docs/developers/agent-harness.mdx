@@ -23,22 +23,26 @@ Add a preferred start date to candidates #harness
 Let recruiters filter vacancies by position code #harness
 ```
 
-It coordinates specialized agents according to the size of the task, and pauses after planning so you can review the tickets before any code is written. When a change needs a database migration, it also asks before writing and applying it, because checking a migration resets the local database. It asks even with `gate=none`, which only skips the planning pause. As it needs many permissions, you should turn on automatic permission mode.
+It coordinates specialized agents according to the size of the task, and pauses after planning so you can review the tickets before any code is written. When a change needs a database migration, it also asks before writing and applying it, because checking a migration resets the local database. It asks even with `gate=none`, which only skips the planning pause. The default, `gate=plan`, pauses after planning and before a migration (`gate=migration` has the same stops). Add `gate=waves` to a request to also pause after each wave of tickets. As it needs many permissions, you should turn on automatic permission mode.
 
 :::caution
 The automatic permissions mode lets Claude Code run arbitrary commands on your machine and may modify or delete files. We advise you to run the harness in a sandboxed environment, such as a DevContainer (already configured in the repo) or a VM.
 :::
 
 :::tip
-The subagents work in a temporary directory (in `/tmp/<repo-slug>`) to keep your main checkout clean. The harness eventually backports the changes to your checkout in a branch and merges it with the current branch.
+The subagents work in a temporary directory (in `/tmp/<repo-slug>`) to keep your main checkout clean. The harness collects the changes on a `session/<id>` branch and then merges it into the branch the session started from. If that branch is `main` or `master`, it asks you first. If your project folder has uncommitted changes that block the merge, it asks you to commit or stash them. With `#technical-harness` it stops at the session branch: you review it, merge it and write any database migration yourself.
 :::
 
 :::tip
-Based on the complexity of the feature request, the main thread runs one of two workflows:
+Based on the complexity of the feature request, the orchestrator agent, which the main thread dispatches, runs one of two workflows:
 
 - **Simple**: a single cosmetic edit, a single-field change on an existing entity, or a filter reusing existing components. One developer agent, no planning overhead. A reviewer checks it when it touches `supabase/` or sign-in and permission code in `src/`.
 - **Complex**: everything else. The planner decomposes it into tickets; developers, reviewers, and the merger run as a coordinated wave.
   :::
+
+## Choosing the Target Branch
+
+The harness starts from, and merges back into, the branch of your project folder. To target another local branch, for example one checked out in a separate Git worktree, run `/harness-target <branch>` before the session's first code change.
 
 ## Decisions and Documentation
 
@@ -64,7 +68,7 @@ It shows the net set of changes the session built, isolated from any other work 
 
 ## Reverting a Change
 
-Because the merge is automatic, the harness may make a change you're not happy with. You can use the following command to revert the current session:
+Because a `#harness` run merges its own work, the harness may make a change you're not happy with. You can use the following command to revert the current session:
 
 ```
 /harness-revert
@@ -73,7 +77,7 @@ Because the merge is automatic, the harness may make a change you're not happy w
 This undoes everything the session merged into your branch and cleans up its temporary branches and worktrees. By default it targets the current session; if you run it from a fresh session and several previous runs exist, it lists them and asks which to revert.
 
 :::caution
-`/harness-revert` undoes the session's changes by reverting its merge commits, so it is safe even when several sessions have landed on the same branch; it removes only the selected session's work, not the others'. Uncommitted local edits are stashed first (recover them with `git stash pop`).
+By default `/harness-revert` reverts the session's merge commits, so it is safe even when several sessions have landed on the same branch, and removes only the selected session's work. It also offers a `hard` strategy that resets the branch to where the session started. That drops every later commit, so it refuses when other work would be lost unless you force it. Uncommitted local edits are stashed first (recover them with `git stash pop`).
 :::
 
 ## Monitoring a Session
@@ -90,3 +94,7 @@ make sessions               # list known sessions, newest first
 `make watch` re-renders a live view of the active agents, hook activity, and ticket statuses, useful to keep open in a second terminal while a COMPLEX session runs. `make monitor` prints the same information as a single snapshot.
 
 The commands run `.claude/scripts/harness-monitor.mjs`, which looks for sessions under `/tmp`. If the harness runs with `HARNESS_TMP_ROOT` set to another folder, set the same variable for these commands.
+
+## Claude on GitHub
+
+The repository also has a GitHub Actions workflow that runs Claude Code. Mention `@claude` in a new issue (title or text), an issue or pull request comment, or a review to start it. It needs the `CLAUDE_CODE_OAUTH_TOKEN` repository secret and does not run on pull requests from forks.

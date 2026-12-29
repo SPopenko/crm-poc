@@ -12,11 +12,11 @@ Recruiters can merge two records that share a document number, a phone or an ema
 2. Click **Merge with a duplicate** in the side panel.
 3. Pick the record to keep, check what moves, and confirm.
 
-Applications, notes, tasks and contact details move to the kept record, and the other record is deleted. Where both records have a value for the same field, the kept record's value wins. The deleted record's ID stays searchable as an alias. A merge cannot be undone.
+Applications, notes, tasks and contact details move to the kept record, and the other record is deleted. Where both records have a value for the same field, the kept record's value wins; emails, phones, tags and skills of both are combined. If both applied to the same vacancy, one application remains, at the stage that got further (Declined counts as the least far), with the history, interviews, notes, tasks and letters of both. The deleted record's ID stays searchable as an alias. A merge cannot be undone.
 
 ## Where Duplicates Come From
 
 - CSV or JSON files with overlapping data.
-- The public form, when a person applies with different details.
+- The public form: every submission creates a new record, even when the person is already in the CRM, and it is not tagged `possible-duplicate`.
 - An inbound email from a new address of a known person.
 - Manual creation: the New candidate form does not check for duplicates.

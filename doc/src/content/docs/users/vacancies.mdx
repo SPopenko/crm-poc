@@ -9,6 +9,10 @@ description: Create vacancies, move candidates through the recruitment pipeline,
 
 Filter by state (Active, Filled, Cancelled), by unit, by title, position code or skills, and switch on **Mine** to see your own. Create a vacancy with **New vacancy**, or [upload several as CSV](../import-data#vacancies).
 
+Select several vacancies to edit, close or export them. **Edit** changes the recruiter, the public setting or both on Active vacancies; a recruiter can only take them or leave them unassigned. **Close vacancies** sets one state and closure reason, and by default declines the remaining candidates. Vacancies you may not change are skipped and counted in the result.
+
+The vacancy header shows how many openings are filled, counted as the candidates in the Recommended stage.
+
 Every recruiter sees every vacancy. A vacancy has at most one working recruiter: any recruiter can **take** an unassigned vacancy or release their own, and an administrator can reassign it. Only the working recruiter or an administrator moves its candidates, schedules interviews and issues letters.
 
 ## The Pipeline
@@ -17,7 +21,9 @@ Every recruiter sees every vacancy. A vacancy has at most one working recruiter:
 
 Each vacancy has a board with one column per stage. All vacancies share one pipeline, by default: Applied, Screening call, Documents check, Tests, Interview, Recommended, Declined. An administrator edits the stages in [Settings](../settings).
 
-Add people with **Add candidates**, then drag cards between columns; any move is allowed. Cards show the number of days in the stage. Some stages open a dialog:
+Add people with **Add candidates**, then drag cards between columns; any move is allowed. Cards show the number of days in the stage. The box above the board filters cards by name or skill; cards cannot be dragged while it is filled in. Drag a card within a column to change its order. The Declined column starts collapsed. On a phone, move a candidate with the stage list on the card instead of dragging.
+
+Some stages open a dialog:
 
 | Stage kind  | Dialog                                                  |
 | ----------- | ------------------------------------------------------- |
@@ -25,7 +31,9 @@ Add people with **Add candidates**, then drag cards between columns; any move is
 | Recommended | Recommendation letter; names only a completed interview |
 | Declined    | Decline reason, required                                |
 
-Click a card to open the application panel: stage history, interviews, letter and notes. A letter is printed or saved as PDF from the browser.
+Click a card to open the application panel: the current stage, recommendation letter, interviews and stage history. Notes are read and written on the [candidate record](../candidates#notes). A letter is printed or saved as PDF from the browser.
+
+**Remove from pipeline** in the panel deletes the application with its interviews, recommendation letters and stage history; notes stay on the candidate. The vacancy's recruiter or an administrator can do this while the vacancy is Active. To keep the history, move the candidate to Declined instead.
 
 ## Interviews
 
@@ -36,6 +44,8 @@ Declining a candidate or closing the vacancy cancels the future interviews. The 
 ## Closing a Vacancy
 
 Change the state from the vacancy header to **Filled** or **Cancelled**, with a closure reason. You can decline the remaining candidates at the same time. A closed vacancy is not reopened: use **Duplicate as new**.
+
+The recommendation letter dialog also has **Mark vacancy as filled**, ticked by default when this recommendation fills the last opening. When it is ticked, the other active candidates are declined too, unless you untick that option.
 
 ## The Public Application Form
 

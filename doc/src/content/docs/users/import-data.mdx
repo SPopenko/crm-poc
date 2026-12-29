@@ -9,10 +9,12 @@ Candidates, units and vacancies have an **Import CSV** button on their list page
 
 ### Candidates
 
-Unknown columns are ignored. Tags named in the file are matched, or created. Importing candidates never creates Units: the employer's name is stored as text in `current_company`. Older files with a `unit` or `unit_name` column still work: its value fills `current_company` when that cell is empty. A `unit_id` column is ignored. Likely duplicates are imported and tagged `possible-duplicate`. A row with a value that cannot be read is refused on its own, and the report names the value.
+Unknown columns are ignored. Tags named in the file are matched, or created. Importing candidates never creates Units: the employer's name is stored as text in `current_company`. Older files with a `unit` or `unit_name` column still work: its value fills `current_company` when that cell is empty. A `unit_id` column is ignored. Likely duplicates are imported and tagged `possible-duplicate`. A row with a date or `consent_legal_basis` that cannot be read is refused on its own, and the report names the value. An unreadable `available_from` is left empty.
 
+- `first_name` and `last_name` are required.
+- Separate several `tags` or `skills` with commas.
 - Phones and emails have one column per type: work, home, other and mobile. Separate several values of one type with `; `. A comma does not separate values.
-- `date_of_birth` and `consent_date` are `YYYY-MM-DD` dates.
+- `date_of_birth`, `consent_date` and `available_from` are `YYYY-MM-DD` dates.
 - `first_seen` and `last_seen` are `YYYY-MM-DD` dates or ISO 8601 timestamps.
 - `consent_legal_basis` is `consent`, `legitimate_interest` or `contract`, or empty.
 - `consent_source` defaults to "CSV import".
@@ -43,6 +45,7 @@ title,unit,position_code,skills,description,recruiter_email,public,status
 - `title` and `unit` are required, and the unit must already exist.
 - `status` is Active (the default), Filled or Cancelled.
 - Separate skills with semicolons or commas.
+- `public` is yes or no. An empty cell means yes: an Active imported vacancy then accepts applications from the public form.
 - A recruiter can put only their own email in `recruiter_email`; an administrator can put any.
 - A vacancy with the same unit and title as an existing one is refused.
 
@@ -66,7 +69,7 @@ The file is one JSON object. All sections are optional, but it must hold at leas
 
 | Section         | Required fields                            | Optional fields                                                                                                                                                                                                                                                                                            |
 | --------------- | ------------------------------------------ | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `staff` (users) | `id`, `email`, `first_name`, `last_name`   | None. An existing email is reused. Imported users are not administrators                                                                                                                                                                                                                                   |
+| `staff` (users) | `id`, `email`, `first_name`, `last_name`   | None. An existing email is reused. Each new user is emailed an invitation. Imported users are not administrators                                                                                                                                                                                           |
 | `units`         | `id`, `name`                               | `unit_type`, `region`, `notes`, `description`, `address`, `city`, `country`, `website`, `phone_number`, `staff_id`, and `contact_points`: a list of `{ name, role?, phone?, email? }`                                                                                                                      |
 | `candidates`    | `id`, `first_name`, `last_name`            | `date_of_birth`, `citizenship`, `civilian_job`, `city`, `document_type`, `document_number`, `gender` (`male`, `female` or `nonbinary`), `title`, `background`, `linkedin_url`, `emails`, `phones`, `tags`, `staff_id`, `current_company` (the employer's name, stored as text), `created_at`, `updated_at` |
 | `notes`         | `candidate_id`, `staff_id`, `text`, `date` | `attachments`: a list of `{ url, name }` with web links                                                                                                                                                                                                                                                    |
